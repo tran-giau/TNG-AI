@@ -19620,8 +19620,18 @@
         document.getElementById("viewer-modal").classList.remove("show");
         if (window.viewerTimeout) clearTimeout(window.viewerTimeout);
         window.viewerTimeout = setTimeout(() => {
-          document.getElementById("viewer-modal-body").innerHTML = "";
-        }, 750);
+          let body = document.getElementById("viewer-modal-body");
+          if (body) {
+            body.querySelectorAll("audio, video").forEach((m) => {
+              try {
+                m.pause();
+                m.removeAttribute("src");
+                m.load();
+              } catch (e) {}
+            });
+            body.innerHTML = "";
+          }
+        }, 860);
       };
 
       window.currentSlideIndex = 0;
@@ -22330,8 +22340,10 @@
                   media.muted = true;
                   media.volume = 0;
                   media.pause();
-                  media.removeAttribute("src");
-                  media.load();
+                  if (media.tagName !== "VIDEO") {
+                    media.removeAttribute("src");
+                    media.load();
+                  }
                 } catch (e) {}
               });
           };
@@ -22359,18 +22371,6 @@
                 passive: true,
               });
               closeBtn.addEventListener("click", window.tngKillMusicNow, true);
-            }
-            const viewerModal = document.getElementById("viewer-modal");
-            if (viewerModal) {
-              viewerModal.addEventListener(
-                "click",
-                function (ev) {
-                  if (!ev.target.closest(".tng-ios-music-card")) {
-                    window.tngKillMusicNow();
-                  }
-                },
-                true,
-              );
             }
           }
 
@@ -48165,8 +48165,8 @@
 
     <style>
       /* ============================================================ */
-      /* TẤM LỤA NẢY GIA TỐC - CÔ LẬP SẠCH CHỈ MENU & HỘP THOẠI (V6.7)*/
-      /* 0% ảnh hưởng tin nhắn, ảnh chat, Thư viện, Sổ ghi chú        */
+      /* TẤM LỤA NẢY GIA TỐC - ỔN ĐỊNH TOÀN HỆ THỐNG (V6.8 - 0.85S)   */
+      /* Bảo toàn 100% z-index lớp phủ, 0% đụng tin nhắn & menu V7.1  */
       /* ============================================================ */
 
       /* 0. Giữ viền đèn đa sắc khung chat nằm dưới các menu nổi (+, Công cụ, Mô hình) */
@@ -48181,11 +48181,15 @@
         position: relative;
         z-index: 20 !important;
       }
+      /* CHỈ gắn lên khung neo cục bộ (position !== fixed & z-index < 999999) */
       html body .tng-sflip-persp-host {
         z-index: 999999 !important;
       }
 
-      /* 1. Khóa transition gốc ở transform/opacity/visibility để các thuộc tính lật chạy 120fps */
+      /* 1. Khóa sẵn transition-property ngay từ lúc bind để không bao giờ đổi giữa chừng */
+      html body .tng-sflip-bound {
+        transition-property: transform, opacity, visibility !important;
+      }
       html body .tng-sflip-active {
         transition-property: transform, opacity, visibility !important;
         will-change: transform, rotate, scale, opacity !important;
@@ -48302,8 +48306,8 @@
 
     <script>
       (function () {
-        if (window.__tngIos27VelvetScopedV67) return;
-        window.__tngIos27VelvetScopedV67 = true;
+        if (window.__tngIos27VelvetAllFixV68) return;
+        window.__tngIos27VelvetAllFixV68 = true;
 
         const DUR_MS = 850;
         const states = new WeakMap();
@@ -48312,7 +48316,7 @@
         let masterRaf = 0;
         let centerBreezeToggle = 1;
 
-        // 1. Nhóm Menu & Popup tự điều khiển bằng class .show (đã gỡ .active-tool-indicator)
+        // 1. Nhóm Menu & Popup tự điều khiển bằng class .show
         const SELF_SHOW_SEL =
           ".drop-menu, .sub-menu, .set-menu, .hist-options-menu, .account-modal, .multi-action-bar, .ai-options-menu, .tng-routine-box";
 
@@ -48428,7 +48432,6 @@
           if (el.classList.contains("sub-menu") && window.innerWidth <= 768) {
             return true;
           }
-          // Chốt chặn an toàn: không bao giờ đụng vào các phần tử nội dung bên trong tin nhắn chat
           if (
             !el.classList.contains("ai-options-menu") &&
             el.closest(".chat-view, .msg-row, .ai-msg")
@@ -48454,18 +48457,28 @@
           return false;
         };
 
+        // FIX TOÀN HỆ THỐNG: Bảo toàn 100% z-index của mọi overlay position: fixed & tính chuẩn perspective-origin
         const retainPerspective = (host, flipEl, st) => {
           if (!host || host === document.documentElement) return;
           st.perspHost = host;
           const prev = perspOwners.get(host);
-          const isCenteredOverlay =
-            host.classList.contains("settings-page-overlay") ||
-            host.classList.contains("custom-modal-overlay") ||
-            host.classList.contains("tng-modal-overlay") ||
-            host.classList.contains("tng-mailbox-overlay") ||
-            host.id === "viewer-modal" ||
-            host.classList.contains("anim-wrapper");
-          const needElevate = host !== document.body && !isCenteredOverlay;
+
+          const hostCS = window.getComputedStyle(host);
+          const isFixedHost = hostCS.position === "fixed";
+          const zNum = parseInt(hostCS.zIndex, 10);
+          const isHighOverlay =
+            isFixedHost ||
+            host.classList.contains("anim-wrapper") ||
+            (!isNaN(zNum) && zNum >= 999999);
+
+          // CHỈ nâng z-index cho khung neo cục bộ (ví dụ .tools.tool-container, .ai-action-wrap, .d-item PC)
+          // TUYỆT ĐỐI KHÔNG bao giờ hạ z-index của bất kỳ overlay fixed nào!
+          const needElevate =
+            host !== document.body &&
+            !isHighOverlay &&
+            !host.closest(
+              "#viewer-modal, .settings-page-overlay, .custom-modal-overlay, .tng-modal-overlay, .tng-mailbox-overlay",
+            );
 
           if (!prev) {
             perspOwners.set(host, {
@@ -48487,13 +48500,17 @@
           }
           host.style.setProperty("perspective", st.persp + "px", "important");
 
-          if (isCenteredOverlay) {
-            host.style.setProperty(
-              "perspective-origin",
-              "50% 50%",
-              "important",
-            );
-          } else if (host === document.body && flipEl && flipEl.isConnected) {
+          // Đặt điểm tụ 3D đúng tâm thẻ (tĩnh, không dùng getBoundingClientRect khi thẻ đang ở scale 0.02)
+          const flipCS =
+            flipEl && flipEl.isConnected
+              ? window.getComputedStyle(flipEl)
+              : null;
+          const isAbsPositionedInFullHost =
+            (host === document.body || isFixedHost) &&
+            flipCS &&
+            (flipCS.position === "absolute" || flipCS.position === "fixed");
+
+          if (isAbsPositionedInFullHost) {
             const ow = flipEl.offsetWidth || 0;
             const oh = flipEl.offsetHeight || 0;
             if (ow > 20 && oh > 20) {
@@ -48511,6 +48528,16 @@
                 "important",
               );
             }
+          } else if (
+            isFixedHost ||
+            host.classList.contains("anim-wrapper") ||
+            hostCS.display === "flex"
+          ) {
+            host.style.setProperty(
+              "perspective-origin",
+              "50% 50%",
+              "important",
+            );
           }
         };
 
@@ -48523,26 +48550,28 @@
           rec.count -= 1;
           if (rec.count <= 0) {
             perspOwners.delete(host);
-            if (rec.elevated) {
+            if (rec.elevated && host.isConnected) {
               host.classList.remove("tng-sflip-persp-host");
             }
-            if (rec.savedPersp) {
-              host.style.setProperty(
-                "perspective",
-                rec.savedPersp,
-                rec.savedPerspPrio || "",
-              );
-            } else {
-              host.style.removeProperty("perspective");
-            }
-            if (rec.savedOrig) {
-              host.style.setProperty(
-                "perspective-origin",
-                rec.savedOrig,
-                rec.savedOrigPrio || "",
-              );
-            } else {
-              host.style.removeProperty("perspective-origin");
+            if (host.isConnected) {
+              if (rec.savedPersp) {
+                host.style.setProperty(
+                  "perspective",
+                  rec.savedPersp,
+                  rec.savedPerspPrio || "",
+                );
+              } else {
+                host.style.removeProperty("perspective");
+              }
+              if (rec.savedOrig) {
+                host.style.setProperty(
+                  "perspective-origin",
+                  rec.savedOrig,
+                  rec.savedOrigPrio || "",
+                );
+              } else {
+                host.style.removeProperty("perspective-origin");
+              }
             }
           }
         };
@@ -48755,6 +48784,7 @@
           const uyDir = -ny / magDir;
 
           const freeTransform = isAnimWrapper && flipEl !== el;
+          const flipCS = window.getComputedStyle(flipEl);
 
           st.flipEl = flipEl;
           st.sheenEl = flipEl;
@@ -48793,14 +48823,8 @@
           st.savedSheenOverflow = flipEl.style.getPropertyValue("overflow");
           st.savedSheenOverflowPrio =
             flipEl.style.getPropertyPriority("overflow");
-          st.forcedRelPos = false;
+          st.forcedRelPos = Boolean(allowSheen && flipCS.position === "static");
           st.forcedClipOv = false;
-          if (
-            allowSheen &&
-            window.getComputedStyle(flipEl).position === "static"
-          ) {
-            st.forcedRelPos = true;
-          }
         };
 
         const eulerToAxisAngle = (rxDeg, ryDeg, rzDeg) => {
@@ -49260,7 +49284,7 @@
         };
 
         const finishRun = (el, st) => {
-          if (st.isOpen) {
+          if (st.isOpen && el.isConnected) {
             applyNeutralIdentity(st);
             st.warmLayer = true;
             if (st.settleTimer) clearTimeout(st.settleTimer);
@@ -49343,7 +49367,21 @@
           const wasActive = runningSet.has(el) || st.warmLayer;
           st.warmLayer = false;
 
-          if (wasActive && st.curPose && st.flipEl && st.flipEl.isConnected) {
+          // Kiểm tra nếu #viewer-modal vừa thay nội dung mới (vd: ảnh -> nhạc) thì khởi tạo lại sạch
+          const viewerTargetChanged =
+            el.id === "viewer-anim-wrapper" &&
+            st.flipEl &&
+            (!st.flipEl.isConnected ||
+              (el.querySelector(".tng-ios-music-card") &&
+                !st.flipEl.classList.contains("tng-ios-music-card")));
+
+          if (
+            wasActive &&
+            !viewerTargetChanged &&
+            st.curPose &&
+            st.flipEl &&
+            st.flipEl.isConnected
+          ) {
             st.startPose = { ...st.curPose };
             st.startSheen = st.curSheen ? { ...st.curSheen } : null;
             st.childStart = new Map();
@@ -49351,16 +49389,21 @@
               st.childStart.set(child, { ...val });
             });
           } else {
+            if (wasActive || viewerTargetChanged) {
+              finalizeCleanup(el, st);
+            }
             st.startPose = null;
             st.startSheen = null;
             st.childStart = null;
             clearWaveChildren(st);
+
+            // Pha READ duy nhất -> Pha WRITE duy nhất (0 ép reflow lần 2 gây giật khung đầu)
             prepareFlipGeometry(el, st);
             retainPerspective(st.perspTarget, st.flipEl, st);
 
             st.internalMutating = true;
             if (st.flipEl) {
-              st.flipEl.classList.add("tng-sflip-active");
+              st.flipEl.classList.add("tng-sflip-bound", "tng-sflip-active");
               if (st.freeTransform) {
                 st.flipEl.classList.add("tng-sflip-free");
               }
@@ -49393,39 +49436,34 @@
                 sEl.style.setProperty("overflow", "clip", "important");
                 st.forcedClipOv = true;
 
-                const compOv = window.getComputedStyle(sEl).overflow;
-                if (compOv !== "visible") {
-                  sEl.style.setProperty("--silk-ang", `${st.sheenAng}deg`);
-                  sEl.style.setProperty("--silk-band-ang", `${st.bandAng}deg`);
-                  sEl.style.setProperty(
-                    "--silk-rim-x",
-                    `${(st.uxDir * 1.5).toFixed(2)}px`,
-                  );
-                  sEl.style.setProperty(
-                    "--silk-rim-y",
-                    `${(st.uyDir * 1.5).toFixed(2)}px`,
-                  );
-                  sEl.style.setProperty(
-                    "--silk-rim-gx",
-                    `${(st.uxDir * 4.0).toFixed(2)}px`,
-                  );
-                  sEl.style.setProperty(
-                    "--silk-rim-gy",
-                    `${(st.uyDir * 4.0).toFixed(2)}px`,
-                  );
-                  sEl.style.setProperty(
-                    "--silk-rim-nx",
-                    `${(-st.uxDir * 3.2).toFixed(2)}px`,
-                  );
-                  sEl.style.setProperty(
-                    "--silk-rim-ny",
-                    `${(-st.uyDir * 3.2).toFixed(2)}px`,
-                  );
-                  sEl.classList.add("tng-sflip-sheen");
-                  st.sheenActive = true;
-                } else {
-                  restoreSheenOverflow(sEl, st);
-                }
+                sEl.style.setProperty("--silk-ang", `${st.sheenAng}deg`);
+                sEl.style.setProperty("--silk-band-ang", `${st.bandAng}deg`);
+                sEl.style.setProperty(
+                  "--silk-rim-x",
+                  `${(st.uxDir * 1.5).toFixed(2)}px`,
+                );
+                sEl.style.setProperty(
+                  "--silk-rim-y",
+                  `${(st.uyDir * 1.5).toFixed(2)}px`,
+                );
+                sEl.style.setProperty(
+                  "--silk-rim-gx",
+                  `${(st.uxDir * 4.0).toFixed(2)}px`,
+                );
+                sEl.style.setProperty(
+                  "--silk-rim-gy",
+                  `${(st.uyDir * 4.0).toFixed(2)}px`,
+                );
+                sEl.style.setProperty(
+                  "--silk-rim-nx",
+                  `${(-st.uxDir * 3.2).toFixed(2)}px`,
+                );
+                sEl.style.setProperty(
+                  "--silk-rim-ny",
+                  `${(-st.uyDir * 3.2).toFixed(2)}px`,
+                );
+                sEl.classList.add("tng-sflip-sheen");
+                st.sheenActive = true;
               }
             }
 
@@ -49559,6 +49597,13 @@
             internalMutating: false,
           };
           states.set(el, st);
+
+          // Khóa sẵn transition-property cho mọi mục tự quản lý (không phải .anim-wrapper chứa con)
+          if (!el.classList.contains("anim-wrapper") && !isSkippedElement(el)) {
+            st.internalMutating = true;
+            el.classList.add("tng-sflip-bound");
+            st.internalMutating = false;
+          }
 
           const initialOpen = getTargetOpen(el, st);
           const isDynamicJustInserted =
