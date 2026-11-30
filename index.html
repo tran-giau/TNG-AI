@@ -47318,147 +47318,177 @@
     </script>
 
     <style>
-      /* Chống cộng dồn độ nảy khi bấm đóng/mở liên tiếp giữa chừng (không đụng hiệu ứng gốc khi bấm bình thường) */
-      html body .acc-expanded-list.tng-no-compound {
-        transition:
-          max-height 0.42s cubic-bezier(0.22, 1, 0.36, 1),
-          padding-top 0.42s cubic-bezier(0.22, 1, 0.36, 1),
-          visibility 0.42s !important;
-      }
+      /* ============================================================ */
+      /* CHỐNG CỘNG DỒN NẢY 2 NHỊP: GIỮ NGUYÊN CẢM GIÁC NẢY KÉO LÊN   */
+      /* ============================================================ */
 
-      html body .acc-expanded-list.tng-no-compound .acc-row-btn:last-child {
+      /* 1. Danh sách tài khoản (.acc-expanded-list) */
+      html body .acc-expanded-list.tng-nc-deep {
         transition:
-          padding-bottom 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+          max-height 0.66s cubic-bezier(0.38, -0.45, 0.64, 1),
+          padding-top 0.66s cubic-bezier(0.38, -0.45, 0.64, 1),
+          visibility 0.66s !important;
+      }
+      html body .acc-expanded-list.show.tng-nc-deep {
+        transition:
+          max-height 0.62s cubic-bezier(0.34, 1.35, 0.64, 1),
+          padding-top 0.62s cubic-bezier(0.34, 1.35, 0.64, 1),
+          visibility 0.62s !important;
+      }
+      html body .acc-expanded-list.tng-nc-deep .acc-row-btn:last-child {
+        transition:
+          padding-bottom 0.66s cubic-bezier(0.38, -0.45, 0.64, 1),
+          background-color 0.2s ease !important;
+      }
+      html body .acc-expanded-list.show.tng-nc-deep .acc-row-btn:last-child {
+        transition:
+          padding-bottom 0.62s cubic-bezier(0.34, 1.35, 0.64, 1),
           background-color 0.2s ease !important;
       }
 
-      html body .acc-action-btns.tng-no-compound {
+      html body .acc-expanded-list.tng-nc-mid {
         transition:
-          max-height 0.42s cubic-bezier(0.22, 1, 0.36, 1),
-          padding-top 0.42s cubic-bezier(0.22, 1, 0.36, 1),
-          padding-bottom 0.42s cubic-bezier(0.22, 1, 0.36, 1),
-          margin-bottom 0.42s cubic-bezier(0.22, 1, 0.36, 1),
-          border-bottom-color 0.22s ease !important;
+          max-height 0.68s cubic-bezier(0.34, -1.2, 0.64, 1),
+          padding-top 0.68s cubic-bezier(0.34, -1.2, 0.64, 1),
+          visibility 0.68s !important;
       }
-
-      html body .tng-rp-list.tng-no-compound {
+      html body .acc-expanded-list.show.tng-nc-mid {
         transition:
-          max-height 0.42s cubic-bezier(0.22, 1, 0.36, 1),
-          padding-top 0.42s cubic-bezier(0.22, 1, 0.36, 1),
-          padding-bottom 0.42s cubic-bezier(0.22, 1, 0.36, 1),
-          row-gap 0.42s cubic-bezier(0.22, 1, 0.36, 1),
-          opacity 0.14s ease 0.28s,
-          border-width 0s linear 0.38s,
-          visibility 0s linear 0.42s !important;
+          max-height 0.66s cubic-bezier(0.34, 2, 0.64, 1),
+          padding-top 0.66s cubic-bezier(0.34, 2, 0.64, 1),
+          visibility 0.66s !important;
       }
-
-      html body .tng-rp-list.show.tng-no-compound {
+      html body .acc-expanded-list.tng-nc-mid .acc-row-btn:last-child {
         transition:
-          max-height 0.42s cubic-bezier(0.22, 1, 0.36, 1),
-          padding-top 0.42s cubic-bezier(0.22, 1, 0.36, 1),
-          padding-bottom 0.42s cubic-bezier(0.22, 1, 0.36, 1),
-          row-gap 0.42s cubic-bezier(0.22, 1, 0.36, 1),
-          opacity 0.1s ease 0s,
-          border-width 0s linear 0s,
-          visibility 0s linear 0s !important;
+          padding-bottom 0.68s cubic-bezier(0.34, -1.05, 0.64, 1),
+          background-color 0.2s ease !important;
       }
-
-      html body #custom-dropdown-menu.tng-no-compound {
+      html body .acc-expanded-list.show.tng-nc-mid .acc-row-btn:last-child {
         transition:
-          max-height 0.42s cubic-bezier(0.22, 1, 0.36, 1),
-          padding-top 0.42s cubic-bezier(0.22, 1, 0.36, 1),
-          padding-bottom 0.42s cubic-bezier(0.22, 1, 0.36, 1),
-          row-gap 0.42s cubic-bezier(0.22, 1, 0.36, 1),
-          opacity 0.14s ease 0.28s,
-          border-width 0s linear 0.38s,
-          visibility 0s linear 0.42s !important;
-      }
-
-      html body #custom-dropdown-menu.tng-no-compound[style*="display: block"],
-      html body #custom-dropdown-menu.tng-no-compound[style*="display:block"],
-      html body #custom-dropdown-menu.show.tng-no-compound {
-        transition:
-          max-height 0.42s cubic-bezier(0.22, 1, 0.36, 1),
-          padding-top 0.42s cubic-bezier(0.22, 1, 0.36, 1),
-          padding-bottom 0.42s cubic-bezier(0.22, 1, 0.36, 1),
-          row-gap 0.42s cubic-bezier(0.22, 1, 0.36, 1),
-          opacity 0.1s ease 0s,
-          border-width 0s linear 0s,
-          visibility 0s linear 0s !important;
-      }
-    </style>
-
-    <style>
-      /* Chống cộng dồn độ nảy khi bấm đóng/mở liên tiếp giữa chừng (giữ 100% hiệu ứng gốc khi bấm bình thường) */
-      html body .acc-expanded-list.tng-no-compound,
-      html body .acc-expanded-list.show.tng-no-compound {
-        transition:
-          max-height 0.36s cubic-bezier(0.22, 1, 0.36, 1),
-          padding-top 0.36s cubic-bezier(0.22, 1, 0.36, 1),
-          visibility 0.36s !important;
-      }
-
-      html body .acc-expanded-list.tng-no-compound .acc-row-btn:last-child,
-      html
-        body
-        .acc-expanded-list.show.tng-no-compound
-        .acc-row-btn:last-child {
-        transition:
-          padding-bottom 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+          padding-bottom 0.66s cubic-bezier(0.34, 1.9, 0.64, 1),
           background-color 0.2s ease !important;
       }
 
-      html body .acc-action-btns.tng-no-compound,
-      html body .acc-action-btns.show.tng-no-compound {
+      /* 2. Cụm nút Đăng nhập / Xóa (.acc-action-btns) */
+      html body .acc-action-btns.tng-nc-deep {
         transition:
-          max-height 0.36s cubic-bezier(0.22, 1, 0.36, 1),
-          padding-top 0.36s cubic-bezier(0.22, 1, 0.36, 1),
-          padding-bottom 0.36s cubic-bezier(0.22, 1, 0.36, 1),
-          margin-bottom 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+          max-height 0.66s cubic-bezier(0.38, -0.35, 0.64, 1),
+          padding-top 0.66s cubic-bezier(0.38, -0.35, 0.64, 1),
+          padding-bottom 0.66s cubic-bezier(0.38, -0.35, 0.64, 1),
+          margin-bottom 0.66s cubic-bezier(0.38, -0.35, 0.64, 1),
           border-bottom-color 0.22s ease !important;
       }
-
-      html body .tng-rp-list.tng-no-compound {
+      html body .acc-action-btns.show.tng-nc-deep {
         transition:
-          max-height 0.36s cubic-bezier(0.22, 1, 0.36, 1),
-          padding-top 0.36s cubic-bezier(0.22, 1, 0.36, 1),
-          padding-bottom 0.36s cubic-bezier(0.22, 1, 0.36, 1),
-          row-gap 0.36s cubic-bezier(0.22, 1, 0.36, 1),
-          opacity 0.14s ease 0.22s,
-          border-width 0s linear 0.32s,
-          visibility 0s linear 0.36s !important;
+          max-height 0.62s cubic-bezier(0.34, 1.25, 0.64, 1),
+          padding-top 0.62s cubic-bezier(0.34, 1.25, 0.64, 1),
+          padding-bottom 0.62s cubic-bezier(0.34, 1.25, 0.64, 1),
+          margin-bottom 0.62s cubic-bezier(0.34, 1.25, 0.64, 1),
+          border-bottom-color 0.25s ease !important;
       }
 
-      html body .tng-rp-list.show.tng-no-compound {
+      html body .acc-action-btns.tng-nc-mid {
         transition:
-          max-height 0.36s cubic-bezier(0.22, 1, 0.36, 1),
-          padding-top 0.36s cubic-bezier(0.22, 1, 0.36, 1),
-          padding-bottom 0.36s cubic-bezier(0.22, 1, 0.36, 1),
-          row-gap 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+          max-height 0.68s cubic-bezier(0.34, -0.9, 0.64, 1),
+          padding-top 0.68s cubic-bezier(0.34, -0.9, 0.64, 1),
+          padding-bottom 0.68s cubic-bezier(0.34, -0.9, 0.64, 1),
+          margin-bottom 0.68s cubic-bezier(0.34, -0.9, 0.64, 1),
+          border-bottom-color 0.22s ease !important;
+      }
+      html body .acc-action-btns.show.tng-nc-mid {
+        transition:
+          max-height 0.66s cubic-bezier(0.34, 1.8, 0.64, 1),
+          padding-top 0.66s cubic-bezier(0.34, 1.8, 0.64, 1),
+          padding-bottom 0.66s cubic-bezier(0.34, 1.8, 0.64, 1),
+          margin-bottom 0.66s cubic-bezier(0.34, 1.8, 0.64, 1),
+          border-bottom-color 0.25s ease !important;
+      }
+
+      /* 3. Dropdown Lặp lại & Quyền riêng tư (.tng-rp-list) */
+      html body .tng-rp-list.tng-nc-deep {
+        transition:
+          max-height 0.74s cubic-bezier(0.38, -0.55, 0.64, 1),
+          padding-top 0.74s cubic-bezier(0.38, -0.55, 0.64, 1),
+          padding-bottom 0.74s cubic-bezier(0.38, -0.55, 0.64, 1),
+          row-gap 0.74s cubic-bezier(0.38, -0.55, 0.64, 1),
+          opacity 0.15s ease 0.58s,
+          border-width 0s linear 0.68s,
+          visibility 0s linear 0.74s !important;
+      }
+      html body .tng-rp-list.show.tng-nc-deep {
+        transition:
+          max-height 0.68s cubic-bezier(0.34, 1.45, 0.64, 1),
+          padding-top 0.68s cubic-bezier(0.34, 1.45, 0.64, 1),
+          padding-bottom 0.68s cubic-bezier(0.34, 1.45, 0.64, 1),
+          row-gap 0.68s cubic-bezier(0.34, 1.45, 0.64, 1),
           opacity 0.1s ease 0s,
           border-width 0s linear 0s,
           visibility 0s linear 0s !important;
       }
 
-      html body #custom-dropdown-menu.tng-no-compound {
+      html body .tng-rp-list.tng-nc-mid {
         transition:
-          max-height 0.36s cubic-bezier(0.22, 1, 0.36, 1),
-          padding-top 0.36s cubic-bezier(0.22, 1, 0.36, 1),
-          padding-bottom 0.36s cubic-bezier(0.22, 1, 0.36, 1),
-          row-gap 0.36s cubic-bezier(0.22, 1, 0.36, 1),
-          opacity 0.14s ease 0.22s,
-          border-width 0s linear 0.32s,
-          visibility 0s linear 0.36s !important;
+          max-height 0.76s cubic-bezier(0.34, -1.65, 0.64, 1),
+          padding-top 0.76s cubic-bezier(0.34, -1.65, 0.64, 1),
+          padding-bottom 0.76s cubic-bezier(0.34, -1.65, 0.64, 1),
+          row-gap 0.76s cubic-bezier(0.34, -1.65, 0.64, 1),
+          opacity 0.15s ease 0.6s,
+          border-width 0s linear 0.7s,
+          visibility 0s linear 0.76s !important;
+      }
+      html body .tng-rp-list.show.tng-nc-mid {
+        transition:
+          max-height 0.72s cubic-bezier(0.34, 2.4, 0.64, 1),
+          padding-top 0.72s cubic-bezier(0.34, 2.4, 0.64, 1),
+          padding-bottom 0.72s cubic-bezier(0.34, 2.4, 0.64, 1),
+          row-gap 0.72s cubic-bezier(0.34, 2.4, 0.64, 1),
+          opacity 0.1s ease 0s,
+          border-width 0s linear 0s,
+          visibility 0s linear 0s !important;
       }
 
-      html body #custom-dropdown-menu.tng-no-compound[style*="display: block"],
-      html body #custom-dropdown-menu.tng-no-compound[style*="display:block"],
-      html body #custom-dropdown-menu.show.tng-no-compound {
+      /* 4. Dropdown Văn bản trong Sổ ghi chú (#custom-dropdown-menu) */
+      html body #custom-dropdown-menu.tng-nc-deep {
         transition:
-          max-height 0.36s cubic-bezier(0.22, 1, 0.36, 1),
-          padding-top 0.36s cubic-bezier(0.22, 1, 0.36, 1),
-          padding-bottom 0.36s cubic-bezier(0.22, 1, 0.36, 1),
-          row-gap 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+          max-height 0.71s cubic-bezier(0.38, -0.55, 0.64, 1),
+          padding-top 0.71s cubic-bezier(0.38, -0.55, 0.64, 1),
+          padding-bottom 0.71s cubic-bezier(0.38, -0.55, 0.64, 1),
+          row-gap 0.71s cubic-bezier(0.38, -0.55, 0.64, 1),
+          opacity 0.15s ease 0.56s,
+          border-width 0s linear 0.66s,
+          visibility 0s linear 0.71s !important;
+      }
+      html body #custom-dropdown-menu.tng-nc-deep[style*="display: block"],
+      html body #custom-dropdown-menu.tng-nc-deep[style*="display:block"],
+      html body #custom-dropdown-menu.show.tng-nc-deep {
+        transition:
+          max-height 0.66s cubic-bezier(0.34, 1.45, 0.64, 1),
+          padding-top 0.66s cubic-bezier(0.34, 1.45, 0.64, 1),
+          padding-bottom 0.66s cubic-bezier(0.34, 1.45, 0.64, 1),
+          row-gap 0.66s cubic-bezier(0.34, 1.45, 0.64, 1),
+          opacity 0.1s ease 0s,
+          border-width 0s linear 0s,
+          visibility 0s linear 0s !important;
+      }
+
+      html body #custom-dropdown-menu.tng-nc-mid {
+        transition:
+          max-height 0.73s cubic-bezier(0.34, -1.55, 0.64, 1),
+          padding-top 0.73s cubic-bezier(0.34, -1.55, 0.64, 1),
+          padding-bottom 0.73s cubic-bezier(0.34, -1.55, 0.64, 1),
+          row-gap 0.73s cubic-bezier(0.34, -1.55, 0.64, 1),
+          opacity 0.15s ease 0.58s,
+          border-width 0s linear 0.68s,
+          visibility 0s linear 0.73s !important;
+      }
+      html body #custom-dropdown-menu.tng-nc-mid[style*="display: block"],
+      html body #custom-dropdown-menu.tng-nc-mid[style*="display:block"],
+      html body #custom-dropdown-menu.show.tng-nc-mid {
+        transition:
+          max-height 0.7s cubic-bezier(0.34, 2.3, 0.64, 1),
+          padding-top 0.7s cubic-bezier(0.34, 2.3, 0.64, 1),
+          padding-bottom 0.7s cubic-bezier(0.34, 2.3, 0.64, 1),
+          row-gap 0.7s cubic-bezier(0.34, 2.3, 0.64, 1),
           opacity 0.1s ease 0s,
           border-width 0s linear 0s,
           visibility 0s linear 0s !important;
@@ -47467,17 +47497,17 @@
 
     <script>
       (function () {
-        if (window.__tngNoCompoundDropdownGuardV2) return;
-        window.__tngNoCompoundDropdownGuardV2 = true;
+        if (window.__tngNoCompoundDropdownGuardV3) return;
+        window.__tngNoCompoundDropdownGuardV3 = true;
 
         const GUARD_SEL =
           ".acc-expanded-list, .acc-action-btns, .tng-rp-list, #custom-dropdown-menu";
         const states = new WeakMap();
 
-        const getNormalDur = (el) => {
-          if (el.classList.contains("tng-rp-list")) return 800;
-          if (el.id === "custom-dropdown-menu") return 770;
-          return 720;
+        const getBaseDur = (el) => {
+          if (el.classList.contains("tng-rp-list")) return 780;
+          if (el.id === "custom-dropdown-menu") return 750;
+          return 700;
         };
 
         const isMenuOpen = (el) => {
@@ -47492,42 +47522,59 @@
         const cancelPending = (st) => {
           cancelAnimationFrame(st.armRaf1);
           cancelAnimationFrame(st.armRaf2);
+          clearTimeout(st.midTimer);
           clearTimeout(st.clearTimer);
           st.armRaf1 = 0;
           st.armRaf2 = 0;
+          st.midTimer = 0;
           st.clearTimer = 0;
           st.waitingArm = false;
         };
 
-        const armAfterStart = (el, st, dur) => {
+        const scheduleStages = (el, st, dur, immediateDeep) => {
           cancelPending(st);
           const token = ++st.token;
+          const midAt = Math.round(dur * 0.64);
+          const clearAt = Math.round(dur * 0.86);
           const now = performance.now();
-          st.busyUntil = now + dur;
-          st.waitingArm = true;
+          st.busyUntil = now + clearAt;
 
-          const doArm = () => {
-            if (!st.waitingArm || st.token !== token) return;
+          const applyDeep = () => {
+            if (st.token !== token) return;
             st.waitingArm = false;
             if (performance.now() < st.busyUntil) {
-              // Gắn chốt SAU khi hiệu ứng gốc đã khởi chạy -> không ảnh hưởng hiệu ứng gốc,
-              // nhưng chặn tức thì nếu người dùng bấm đảo chiều giữa chừng
-              el.classList.add("tng-no-compound");
+              el.classList.remove("tng-nc-mid");
+              el.classList.add("tng-nc-deep");
             }
           };
 
-          st.doArm = doArm;
-          st.armRaf1 = requestAnimationFrame(() => {
-            if (st.token !== token) return;
-            st.armRaf2 = requestAnimationFrame(doArm);
-          });
+          if (immediateDeep) {
+            el.classList.remove("tng-nc-mid");
+            el.classList.add("tng-nc-deep");
+          } else {
+            st.waitingArm = true;
+            st.doArm = applyDeep;
+            st.armRaf1 = requestAnimationFrame(() => {
+              if (st.token !== token) return;
+              st.armRaf2 = requestAnimationFrame(applyDeep);
+            });
+          }
 
+          // Qua đỉnh nảy sâu -> hạ dần chốt để nếu bấm đóng lúc vừa xổ xong vẫn có lực nhún tự nhiên
+          st.midTimer = setTimeout(() => {
+            if (st.token !== token) return;
+            st.waitingArm = false;
+            el.classList.remove("tng-nc-deep");
+            el.classList.add("tng-nc-mid");
+          }, midAt);
+
+          // Gần hết nhịp (86%) -> nhả hoàn toàn về 100% hiệu ứng gốc
           st.clearTimer = setTimeout(() => {
             if (st.token !== token) return;
             st.waitingArm = false;
             st.busyUntil = 0;
-            el.classList.remove("tng-no-compound");
-          }, dur + 20);
+            el.classList.remove("tng-nc-deep", "tng-nc-mid");
+          }, clearAt);
         };
 
         const handleToggle = (el, nextOpen) => {
@@ -47537,22 +47584,15 @@
 
           const now = performance.now();
           const isMidFlight = now < st.busyUntil;
+          const dur = getBaseDur(el);
 
           if (isMidFlight) {
-            // Đảo chiều giữa chừng -> .tng-no-compound đã được chốt sẵn từ trước, giữ cho tới khi thu/mở xong
-            cancelPending(st);
-            const token = ++st.token;
-            el.classList.add("tng-no-compound");
-            st.busyUntil = now + 390;
-            st.clearTimer = setTimeout(() => {
-              if (st.token !== token) return;
-              st.busyUntil = 0;
-              el.classList.remove("tng-no-compound");
-            }, 400);
+            // Đảo chiều giữa chừng -> chạy theo chốt đàn hồi mượt (không vọt quá đà, không rút gấp)
+            scheduleStages(el, st, Math.round(dur * 0.94), true);
           } else {
-            // Bấm từ trạng thái nghỉ -> chạy 100% hiệu ứng nảy gốc rồi mới gài chốt chờ
-            el.classList.remove("tng-no-compound");
-            armAfterStart(el, st, getNormalDur(el));
+            // Bấm từ trạng thái nghỉ -> chạy nguyên bản 100% hiệu ứng nảy gốc rồi gài chốt 2 nhịp
+            el.classList.remove("tng-nc-deep", "tng-nc-mid");
+            scheduleStages(el, st, dur, false);
           }
         };
 
@@ -47564,6 +47604,7 @@
             busyUntil: 0,
             armRaf1: 0,
             armRaf2: 0,
+            midTimer: 0,
             clearTimer: 0,
             waitingArm: false,
             doArm: null,
@@ -47571,7 +47612,6 @@
           };
           states.set(el, st);
 
-          // Gắn chốt ngay khoảnh khắc hiệu ứng gốc vừa thực sự khởi chạy
           el.addEventListener("transitionstart", (ev) => {
             if (ev.target === el && st.waitingArm && st.doArm) {
               st.doArm();
@@ -47579,7 +47619,7 @@
           });
 
           if (el.classList.contains("tng-rp-list") && initialOpen) {
-            armAfterStart(el, st, getNormalDur(el));
+            scheduleStages(el, st, getBaseDur(el), false);
           }
 
           new MutationObserver(() => {
