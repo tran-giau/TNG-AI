@@ -47319,195 +47319,264 @@
 
     <style>
       /* ============================================================ */
-      /* CHỐNG CỘNG DỒN NẢY 2 NHỊP: GIỮ NGUYÊN CẢM GIÁC NẢY KÉO LÊN   */
+      /* HIỆU ỨNG TẤM LỤA NHẸ TRONG GIÓ (GENTLE WIND SILK V7.1)       */
+      /* Giữ nguyên thời lượng gốc: 0.70s / 0.75s / 0.78s             */
       /* ============================================================ */
 
-      /* 1. Danh sách tài khoản (.acc-expanded-list) */
-      html body .acc-expanded-list.tng-nc-deep {
-        transition:
-          max-height 0.66s cubic-bezier(0.38, -0.45, 0.64, 1),
-          padding-top 0.66s cubic-bezier(0.38, -0.45, 0.64, 1),
-          visibility 0.66s !important;
-      }
-      html body .acc-expanded-list.show.tng-nc-deep {
-        transition:
-          max-height 0.62s cubic-bezier(0.34, 1.35, 0.64, 1),
-          padding-top 0.62s cubic-bezier(0.34, 1.35, 0.64, 1),
-          visibility 0.62s !important;
-      }
-      html body .acc-expanded-list.tng-nc-deep .acc-row-btn:last-child {
-        transition:
-          padding-bottom 0.66s cubic-bezier(0.38, -0.45, 0.64, 1),
-          background-color 0.2s ease !important;
-      }
-      html body .acc-expanded-list.show.tng-nc-deep .acc-row-btn:last-child {
-        transition:
-          padding-bottom 0.62s cubic-bezier(0.34, 1.35, 0.64, 1),
-          background-color 0.2s ease !important;
+      /* 1. Tắt CSS transition layout cũ trên 4 menu cuộn để động cơ lụa rAF kiểm soát 100% */
+      html body .acc-expanded-list,
+      html body .acc-expanded-list.show,
+      html body .acc-action-btns,
+      html body .acc-action-btns.show,
+      html body .tng-rp-list,
+      html body .tng-rp-list.show,
+      html body #custom-dropdown-menu,
+      html body #custom-dropdown-menu[style*="display: block"],
+      html body #custom-dropdown-menu[style*="display:block"],
+      html body #custom-dropdown-menu.show {
+        transition: none !important;
       }
 
-      html body .acc-expanded-list.tng-nc-mid {
-        transition:
-          max-height 0.68s cubic-bezier(0.34, -1.2, 0.64, 1),
-          padding-top 0.68s cubic-bezier(0.34, -1.2, 0.64, 1),
-          visibility 0.68s !important;
+      /* 2. Xóa triệt để toàn bộ margin âm cũ -> Hiển thị trọn vẹn 100% dòng cuối */
+      html body .acc-expanded-list,
+      html body .acc-expanded-list.show {
+        padding-top: 0 !important;
+        padding-bottom: 0 !important;
       }
-      html body .acc-expanded-list.show.tng-nc-mid {
-        transition:
-          max-height 0.66s cubic-bezier(0.34, 2, 0.64, 1),
-          padding-top 0.66s cubic-bezier(0.34, 2, 0.64, 1),
-          visibility 0.66s !important;
+      html body .acc-expanded-list > .acc-item-row:first-child {
+        padding-top: 3px !important;
+        margin-top: 0 !important;
       }
-      html body .acc-expanded-list.tng-nc-mid .acc-row-btn:last-child {
-        transition:
-          padding-bottom 0.68s cubic-bezier(0.34, -1.05, 0.64, 1),
-          background-color 0.2s ease !important;
-      }
-      html body .acc-expanded-list.show.tng-nc-mid .acc-row-btn:last-child {
-        transition:
-          padding-bottom 0.66s cubic-bezier(0.34, 1.9, 0.64, 1),
-          background-color 0.2s ease !important;
+      html body .acc-expanded-list .acc-row-btn:last-child,
+      html body .acc-expanded-list.show .acc-row-btn:last-child {
+        padding-bottom: 14px !important;
+        margin-bottom: 0 !important;
+        transition: background-color 0.2s ease !important;
       }
 
-      /* 2. Cụm nút Đăng nhập / Xóa (.acc-action-btns) */
-      html body .acc-action-btns.tng-nc-deep {
-        transition:
-          max-height 0.66s cubic-bezier(0.38, -0.35, 0.64, 1),
-          padding-top 0.66s cubic-bezier(0.38, -0.35, 0.64, 1),
-          padding-bottom 0.66s cubic-bezier(0.38, -0.35, 0.64, 1),
-          margin-bottom 0.66s cubic-bezier(0.38, -0.35, 0.64, 1),
-          border-bottom-color 0.22s ease !important;
+      html body .acc-action-btns,
+      html body .acc-action-btns.show {
+        padding-top: 0 !important;
+        padding-bottom: 0 !important;
       }
-      html body .acc-action-btns.show.tng-nc-deep {
-        transition:
-          max-height 0.62s cubic-bezier(0.34, 1.25, 0.64, 1),
-          padding-top 0.62s cubic-bezier(0.34, 1.25, 0.64, 1),
-          padding-bottom 0.62s cubic-bezier(0.34, 1.25, 0.64, 1),
-          margin-bottom 0.62s cubic-bezier(0.34, 1.25, 0.64, 1),
-          border-bottom-color 0.25s ease !important;
+      html body .acc-action-btns > button {
+        margin-top: 2px !important;
+        margin-bottom: 15px !important;
       }
 
-      html body .acc-action-btns.tng-nc-mid {
-        transition:
-          max-height 0.68s cubic-bezier(0.34, -0.9, 0.64, 1),
-          padding-top 0.68s cubic-bezier(0.34, -0.9, 0.64, 1),
-          padding-bottom 0.68s cubic-bezier(0.34, -0.9, 0.64, 1),
-          margin-bottom 0.68s cubic-bezier(0.34, -0.9, 0.64, 1),
-          border-bottom-color 0.22s ease !important;
+      html body .tng-rp-list,
+      html body .tng-rp-list.show {
+        padding: 0 !important;
+        row-gap: 0 !important;
       }
-      html body .acc-action-btns.show.tng-nc-mid {
-        transition:
-          max-height 0.66s cubic-bezier(0.34, 1.8, 0.64, 1),
-          padding-top 0.66s cubic-bezier(0.34, 1.8, 0.64, 1),
-          padding-bottom 0.66s cubic-bezier(0.34, 1.8, 0.64, 1),
-          margin-bottom 0.66s cubic-bezier(0.34, 1.8, 0.64, 1),
-          border-bottom-color 0.25s ease !important;
+      html body .tng-rp-list .tng-rp-opt,
+      html body .tng-rp-list .tng-rp-opt ~ .tng-rp-opt,
+      html body .tng-rp-list .tng-rp-opt:last-child,
+      html body .tng-rp-list .tng-rp-opt:not(:has(~ .tng-rp-opt)) {
+        margin-top: 0 !important;
+        margin-bottom: 0 !important;
       }
 
-      /* 3. Dropdown Lặp lại & Quyền riêng tư (.tng-rp-list) */
-      html body .tng-rp-list.tng-nc-deep {
-        transition:
-          max-height 0.74s cubic-bezier(0.38, -0.55, 0.64, 1),
-          padding-top 0.74s cubic-bezier(0.38, -0.55, 0.64, 1),
-          padding-bottom 0.74s cubic-bezier(0.38, -0.55, 0.64, 1),
-          row-gap 0.74s cubic-bezier(0.38, -0.55, 0.64, 1),
-          opacity 0.15s ease 0.58s,
-          border-width 0s linear 0.68s,
-          visibility 0s linear 0.74s !important;
+      html body #notebook-overlay #custom-dropdown-menu,
+      html
+        body
+        #notebook-overlay
+        #custom-dropdown-menu[style*="display: block"],
+      html body #notebook-overlay #custom-dropdown-menu[style*="display:block"],
+      html body #notebook-overlay #custom-dropdown-menu.show {
+        padding: 0 !important;
+        row-gap: 0 !important;
       }
-      html body .tng-rp-list.show.tng-nc-deep {
-        transition:
-          max-height 0.68s cubic-bezier(0.34, 1.45, 0.64, 1),
-          padding-top 0.68s cubic-bezier(0.34, 1.45, 0.64, 1),
-          padding-bottom 0.68s cubic-bezier(0.34, 1.45, 0.64, 1),
-          row-gap 0.68s cubic-bezier(0.34, 1.45, 0.64, 1),
-          opacity 0.1s ease 0s,
-          border-width 0s linear 0s,
-          visibility 0s linear 0s !important;
-      }
-
-      html body .tng-rp-list.tng-nc-mid {
-        transition:
-          max-height 0.76s cubic-bezier(0.34, -1.65, 0.64, 1),
-          padding-top 0.76s cubic-bezier(0.34, -1.65, 0.64, 1),
-          padding-bottom 0.76s cubic-bezier(0.34, -1.65, 0.64, 1),
-          row-gap 0.76s cubic-bezier(0.34, -1.65, 0.64, 1),
-          opacity 0.15s ease 0.6s,
-          border-width 0s linear 0.7s,
-          visibility 0s linear 0.76s !important;
-      }
-      html body .tng-rp-list.show.tng-nc-mid {
-        transition:
-          max-height 0.72s cubic-bezier(0.34, 2.4, 0.64, 1),
-          padding-top 0.72s cubic-bezier(0.34, 2.4, 0.64, 1),
-          padding-bottom 0.72s cubic-bezier(0.34, 2.4, 0.64, 1),
-          row-gap 0.72s cubic-bezier(0.34, 2.4, 0.64, 1),
-          opacity 0.1s ease 0s,
-          border-width 0s linear 0s,
-          visibility 0s linear 0s !important;
+      html body #notebook-overlay #custom-dropdown-menu .dropdown-opt,
+      html
+        body
+        #notebook-overlay
+        #custom-dropdown-menu
+        .dropdown-opt
+        ~ .dropdown-opt,
+      html
+        body
+        #notebook-overlay
+        #custom-dropdown-menu
+        .dropdown-opt:last-child,
+      html
+        body
+        #notebook-overlay
+        #custom-dropdown-menu
+        .dropdown-opt:not(:has(~ .dropdown-opt)) {
+        margin-top: 0 !important;
+        margin-bottom: 0 !important;
       }
 
-      /* 4. Dropdown Văn bản trong Sổ ghi chú (#custom-dropdown-menu) */
-      html body #custom-dropdown-menu.tng-nc-deep {
-        transition:
-          max-height 0.71s cubic-bezier(0.38, -0.55, 0.64, 1),
-          padding-top 0.71s cubic-bezier(0.38, -0.55, 0.64, 1),
-          padding-bottom 0.71s cubic-bezier(0.38, -0.55, 0.64, 1),
-          row-gap 0.71s cubic-bezier(0.38, -0.55, 0.64, 1),
-          opacity 0.15s ease 0.56s,
-          border-width 0s linear 0.66s,
-          visibility 0s linear 0.71s !important;
+      /* 3. Không gian phối cảnh 3D mềm mại cho làn sóng lụa */
+      html body .tng-silk-active {
+        perspective: 620px !important;
+        perspective-origin: 50% 0% !important;
+        contain: layout style;
+        transform: translateZ(0);
+        backface-visibility: hidden;
+        -webkit-backface-visibility: hidden;
       }
-      html body #custom-dropdown-menu.tng-nc-deep[style*="display: block"],
-      html body #custom-dropdown-menu.tng-nc-deep[style*="display:block"],
-      html body #custom-dropdown-menu.show.tng-nc-deep {
-        transition:
-          max-height 0.66s cubic-bezier(0.34, 1.45, 0.64, 1),
-          padding-top 0.66s cubic-bezier(0.34, 1.45, 0.64, 1),
-          padding-bottom 0.66s cubic-bezier(0.34, 1.45, 0.64, 1),
-          row-gap 0.66s cubic-bezier(0.34, 1.45, 0.64, 1),
-          opacity 0.1s ease 0s,
-          border-width 0s linear 0s,
-          visibility 0s linear 0s !important;
+      html body .tng-silk-active.tng-silk-dropup {
+        perspective-origin: 50% 100% !important;
       }
 
-      html body #custom-dropdown-menu.tng-nc-mid {
-        transition:
-          max-height 0.73s cubic-bezier(0.34, -1.55, 0.64, 1),
-          padding-top 0.73s cubic-bezier(0.34, -1.55, 0.64, 1),
-          padding-bottom 0.73s cubic-bezier(0.34, -1.55, 0.64, 1),
-          row-gap 0.73s cubic-bezier(0.34, -1.55, 0.64, 1),
-          opacity 0.15s ease 0.58s,
-          border-width 0s linear 0.68s,
-          visibility 0s linear 0.73s !important;
+      /* Tạm tắt CSS transition cũ trên từng dòng chỉ trong lúc lụa đang uốn lượn */
+      html body .tng-silk-active .tng-silk-row,
+      html body .tng-silk-active.tng-rp-list .tng-rp-opt.tng-silk-row,
+      html
+        body
+        .tng-silk-active#custom-dropdown-menu
+        .dropdown-opt.tng-silk-row {
+        transition: none !important;
+        will-change: transform, opacity !important;
+        backface-visibility: hidden;
+        -webkit-backface-visibility: hidden;
       }
-      html body #custom-dropdown-menu.tng-nc-mid[style*="display: block"],
-      html body #custom-dropdown-menu.tng-nc-mid[style*="display:block"],
-      html body #custom-dropdown-menu.show.tng-nc-mid {
-        transition:
-          max-height 0.7s cubic-bezier(0.34, 2.3, 0.64, 1),
-          padding-top 0.7s cubic-bezier(0.34, 2.3, 0.64, 1),
-          padding-bottom 0.7s cubic-bezier(0.34, 2.3, 0.64, 1),
-          row-gap 0.7s cubic-bezier(0.34, 2.3, 0.64, 1),
-          opacity 0.1s ease 0s,
-          border-width 0s linear 0s,
-          visibility 0s linear 0s !important;
+
+      html body .tng-silk-active > .tng-rp-glass-pill,
+      html body .tng-silk-active > .tng-glow-pill {
+        will-change: translate, scale, rotate, transform, opacity;
+        backface-visibility: hidden;
+        -webkit-backface-visibility: hidden;
       }
     </style>
 
     <script>
       (function () {
-        if (window.__tngNoCompoundDropdownGuardV3) return;
-        window.__tngNoCompoundDropdownGuardV3 = true;
+        if (window.__tngGentleWindSilkMenusV71) return;
+        window.__tngGentleWindSilkMenusV71 = true;
 
-        const GUARD_SEL =
+        const MENU_SEL =
           ".acc-expanded-list, .acc-action-btns, .tng-rp-list, #custom-dropdown-menu";
         const states = new WeakMap();
+        const runningSet = new Set();
+        let masterRaf = 0;
 
-        const getBaseDur = (el) => {
-          if (el.classList.contains("tng-rp-list")) return 780;
-          if (el.id === "custom-dropdown-menu") return 750;
-          return 700;
+        // Hàm vật lý thả lụa tự do C∞ (v=0 ở cả hai đầu, nảy sâu tự nhiên & lắng êm)
+        const createSilkCurve = (zeta, wd) => {
+          const a = (zeta / Math.sqrt(1 - zeta * zeta)) * wd;
+          const coeff = (a * a + wd * wd) / wd;
+          const raw = (t) =>
+            1 -
+            Math.exp(-a * t) * (Math.cos(wd * t) + (a / wd) * Math.sin(wd * t));
+          const rawD = (t) => coeff * Math.exp(-a * t) * Math.sin(wd * t);
+
+          const d = 1 - raw(1);
+          const v1 = rawD(1);
+          const c4 = -v1 - 3 * d;
+          const c3 = 4 * d + v1;
+
+          const evalPos = (u) => {
+            if (u <= 0) return 0;
+            if (u >= 1) return 1;
+            const u2 = u * u;
+            return raw(u) + u2 * u * (c3 + c4 * u);
+          };
+
+          const evalVel = (u) => {
+            if (u <= 0 || u >= 1) return 0;
+            const u2 = u * u;
+            return rawD(u) + u2 * (3 * c3 + 4 * c4 * u);
+          };
+
+          return { evalPos, evalVel };
+        };
+
+        // Đường bao gió C∞ dịu nhẹ (bằng 0 & vận tốc bằng 0 ở hai đầu)
+        const ENV_A = 1.65;
+        const ENV_B = 2.25;
+        const ENV_UPK = ENV_A / (ENV_A + ENV_B);
+        const ENV_PK = Math.pow(ENV_UPK, ENV_A) * Math.pow(1 - ENV_UPK, ENV_B);
+        const windEnvelope = (u) => {
+          if (u <= 0 || u >= 1) return 0;
+          return (Math.pow(u, ENV_A) * Math.pow(1 - u, ENV_B)) / ENV_PK;
+        };
+
+        // Giữ nguyên thời lượng gốc (700ms / 750ms / 780ms) & độ nảy sâu ~20-22%,
+        // hạ gia tốc xuống 1 nửa để lụa thả êm ái, không bị mạnh bạo
+        const CURVE_SETS = {
+          acc: {
+            open: createSilkCurve(0.43, 5.45),
+            close: createSilkCurve(0.43, 5.35),
+            beta: 1.42,
+          },
+          act: {
+            open: createSilkCurve(0.44, 5.4),
+            close: createSilkCurve(0.44, 5.3),
+            beta: 1.42,
+          },
+          rp: {
+            open: createSilkCurve(0.41, 5.5),
+            close: createSilkCurve(0.41, 5.35),
+            beta: 1.44,
+          },
+          cd: {
+            open: createSilkCurve(0.42, 5.48),
+            close: createSilkCurve(0.42, 5.35),
+            beta: 1.43,
+          },
+        };
+
+        const getMenuConfig = (el) => {
+          if (el.classList.contains("tng-rp-list")) {
+            return {
+              kind: "rp",
+              dur: 780,
+              openCurve: CURVE_SETS.rp.open,
+              closeCurve: CURVE_SETS.rp.close,
+              beta: CURVE_SETS.rp.beta,
+              lag: 0.3,
+              hasOpacity: true,
+              hasBorder: true,
+              maxRestH: 0,
+              mbRest: 0,
+              horizontal: false,
+            };
+          }
+          if (el.id === "custom-dropdown-menu") {
+            return {
+              kind: "cd",
+              dur: 750,
+              openCurve: CURVE_SETS.cd.open,
+              closeCurve: CURVE_SETS.cd.close,
+              beta: CURVE_SETS.cd.beta,
+              lag: 0.28,
+              hasOpacity: true,
+              hasBorder: true,
+              maxRestH: 0,
+              mbRest: 0,
+              horizontal: false,
+            };
+          }
+          if (el.classList.contains("acc-action-btns")) {
+            return {
+              kind: "act",
+              dur: 700,
+              openCurve: CURVE_SETS.act.open,
+              closeCurve: CURVE_SETS.act.close,
+              beta: CURVE_SETS.act.beta,
+              lag: 0.16,
+              hasOpacity: false,
+              hasBorder: false,
+              maxRestH: 0,
+              mbRest: 5,
+              horizontal: true,
+            };
+          }
+          return {
+            kind: "acc",
+            dur: 700,
+            openCurve: CURVE_SETS.acc.open,
+            closeCurve: CURVE_SETS.acc.close,
+            beta: CURVE_SETS.acc.beta,
+            lag: 0.28,
+            hasOpacity: false,
+            hasBorder: false,
+            maxRestH: 400,
+            mbRest: 0,
+            horizontal: false,
+          };
         };
 
         const isMenuOpen = (el) => {
@@ -47519,110 +47588,550 @@
           return el.classList.contains("show");
         };
 
-        const cancelPending = (st) => {
-          cancelAnimationFrame(st.armRaf1);
-          cancelAnimationFrame(st.armRaf2);
-          clearTimeout(st.midTimer);
-          clearTimeout(st.clearTimer);
-          st.armRaf1 = 0;
-          st.armRaf2 = 0;
-          st.midTimer = 0;
-          st.clearTimer = 0;
-          st.waitingArm = false;
+        const smoothstep = (e0, e1, x) => {
+          const t = Math.max(0, Math.min(1, (x - e0) / (e1 - e0)));
+          return t * t * (3 - 2 * t);
         };
 
-        const scheduleStages = (el, st, dur, immediateDeep) => {
-          cancelPending(st);
-          const token = ++st.token;
-          const midAt = Math.round(dur * 0.64);
-          const clearAt = Math.round(dur * 0.86);
-          const now = performance.now();
-          st.busyUntil = now + clearAt;
+        const getSilkRows = (el, kind) => {
+          if (kind === "rp") {
+            return Array.from(el.querySelectorAll(":scope > .tng-rp-opt"));
+          }
+          if (kind === "cd") {
+            return Array.from(el.querySelectorAll(":scope > .dropdown-opt"));
+          }
+          if (kind === "act") {
+            return Array.from(el.querySelectorAll(":scope > button"));
+          }
+          return Array.from(
+            el.querySelectorAll(
+              ":scope > .acc-item-row, :scope > .acc-wrap-box, :scope > .acc-row-btn",
+            ),
+          );
+        };
 
-          const applyDeep = () => {
-            if (st.token !== token) return;
-            st.waitingArm = false;
-            if (performance.now() < st.busyUntil) {
-              el.classList.remove("tng-nc-mid");
-              el.classList.add("tng-nc-deep");
-            }
-          };
+        const getInnerPill = (el, kind) => {
+          if (kind === "rp") {
+            return el.querySelector(":scope > .tng-rp-glass-pill");
+          }
+          if (kind === "cd") {
+            return el.querySelector(":scope > .tng-glow-pill");
+          }
+          return null;
+        };
 
-          if (immediateDeep) {
-            el.classList.remove("tng-nc-mid");
-            el.classList.add("tng-nc-deep");
-          } else {
-            st.waitingArm = true;
-            st.doArm = applyDeep;
-            st.armRaf1 = requestAnimationFrame(() => {
-              if (st.token !== token) return;
-              st.armRaf2 = requestAnimationFrame(applyDeep);
-            });
+        // Đo chiều cao tự nhiên chính xác 1 lần trước khi chạy -> 0 layout thrashing
+        const measureNaturalHeight = (el, cfg) => {
+          const prevH = el.style.getPropertyValue("height");
+          const prevHp = el.style.getPropertyPriority("height");
+          const prevMh = el.style.getPropertyValue("max-height");
+          const prevMhp = el.style.getPropertyPriority("max-height");
+          const prevBw = el.style.getPropertyValue("border-width");
+          const prevBwp = el.style.getPropertyPriority("border-width");
+
+          el.style.setProperty("height", "auto", "important");
+          el.style.setProperty("max-height", "none", "important");
+          if (cfg.hasBorder) {
+            el.style.setProperty("border-width", "1px", "important");
           }
 
-          // Qua đỉnh nảy sâu -> hạ dần chốt để nếu bấm đóng lúc vừa xổ xong vẫn có lực nhún tự nhiên
-          st.midTimer = setTimeout(() => {
-            if (st.token !== token) return;
-            st.waitingArm = false;
-            el.classList.remove("tng-nc-deep");
-            el.classList.add("tng-nc-mid");
-          }, midAt);
+          const rawH = Math.max(el.offsetHeight || 0, el.scrollHeight || 0);
 
-          // Gần hết nhịp (86%) -> nhả hoàn toàn về 100% hiệu ứng gốc
-          st.clearTimer = setTimeout(() => {
-            if (st.token !== token) return;
-            st.waitingArm = false;
-            st.busyUntil = 0;
-            el.classList.remove("tng-nc-deep", "tng-nc-mid");
-          }, clearAt);
+          const restore = (prop, val, prio) => {
+            if (val) el.style.setProperty(prop, val, prio);
+            else el.style.removeProperty(prop);
+          };
+          restore("height", prevH, prevHp);
+          restore("max-height", prevMh, prevMhp);
+          restore("border-width", prevBw, prevBwp);
+
+          if (cfg.maxRestH > 0)
+            return Math.min(cfg.maxRestH, Math.max(1, rawH));
+          return Math.max(1, rawH);
+        };
+
+        const evalClosePos = (cfg, u) => {
+          const uc = Math.max(0, Math.min(1, u));
+          const tc = Math.pow(1 - uc, cfg.beta);
+          return cfg.closeCurve.evalPos(tc);
+        };
+
+        const evalCloseVelNorm = (cfg, u) => {
+          const uc = Math.max(0, Math.min(1, u));
+          const om = 1 - uc;
+          if (om <= 0 || uc <= 0) return 0;
+          const tc = Math.pow(om, cfg.beta);
+          const dtc = -cfg.beta * Math.pow(om, cfg.beta - 1);
+          return cfg.closeCurve.evalVel(tc) * dtc;
+        };
+
+        // Quỹ đạo vỏ tấm lụa + nối Hermite mượt giữ quán tính khi đảo chiều giữa chừng
+        const evalContainer = (st, u) => {
+          const uc = Math.max(0, Math.min(1, u));
+          if (st.mode === "open") return st.cfg.openCurve.evalPos(uc);
+          if (st.mode === "close") return evalClosePos(st.cfg, uc);
+
+          const u2 = uc * uc;
+          const u3 = u2 * uc;
+          const h00 = 2 * u3 - 3 * u2 + 1;
+          const h10 = u3 - 2 * u2 + uc;
+          const h01 = -2 * u3 + 3 * u2;
+          let val = h00 * st.p0 + h10 * st.m0 + h01 * st.target;
+          if (st.target === 1 && st.p0 < 0.78) {
+            const bell =
+              Math.pow(uc, 2.2) * Math.pow(1 - uc, 1.8) * 16.2 * (1 - st.p0);
+            val += 0.1 * bell;
+          }
+          return Math.max(0, val);
+        };
+
+        const evalContainerVel = (st, u) => {
+          const durSec = st.animDur / 1000;
+          if (durSec <= 0) return 0;
+          const uc = Math.max(0, Math.min(1, u));
+          if (st.mode === "open") return st.cfg.openCurve.evalVel(uc) / durSec;
+          if (st.mode === "close") return evalCloseVelNorm(st.cfg, uc) / durSec;
+
+          const u2 = uc * uc;
+          const dh00 = 6 * u2 - 6 * uc;
+          const dh10 = 3 * u2 - 4 * uc + 1;
+          const dh01 = -6 * u2 + 6 * uc;
+          return (dh00 * st.p0 + dh10 * st.m0 + dh01 * st.target) / durSec;
+        };
+
+        // Biến dạng uốn lượn nhẹ nhàng như tấm lụa mỏng khẽ bay trong gió thoảng
+        const computeWindSilkDeform = (
+          u,
+          pBox,
+          qi,
+          vi,
+          depth,
+          H,
+          dir,
+          isOpen,
+          horiz,
+          swaySign,
+        ) => {
+          // Một nhịp gió thoảng chậm rãi (0.95 chu kỳ) truyền mềm dọc theo thân lụa
+          const env = windEnvelope(u);
+          const wDepth = 0.14 + 0.86 * Math.pow(depth, 1.2);
+          const travelD = isOpen ? depth : 1 - depth;
+          const phase = 2 * Math.PI * 0.95 * u - 1.85 * travelD;
+          const wSin = env * Math.sin(phase) * wDepth * swaySign;
+          const wCos = env * Math.cos(phase) * wDepth * swaySign;
+          const wBillow = env * Math.cos(phase) * wDepth;
+          const wLift = env * Math.sin(phase) * wDepth;
+
+          const s = 1 / (1 + Math.exp(-4.5 * (qi - 0.9)));
+          const hEff = Math.min(H, 260);
+          const qm1 = qi - 1;
+          const pm1 = pBox - 1;
+          const velWave = Math.tanh(vi / 3) * (0.35 + 0.65 * depth);
+
+          // 1. Trượt & rũ đáy êm ái bám sát mép lụa (0px cắt dòng cuối)
+          const yFold = qm1 * 0.11 * hEff * (0.28 + 0.72 * depth);
+          const yDrape =
+            (0.48 * pm1 + 0.14 * qm1) * hEff * (0.14 + 0.86 * depth);
+          const y = dir * (yFold * (1 - s) + yDrape * s + 1.2 * wLift);
+
+          // 2. Lượn ngang chữ S thoảng nhẹ (~2px)
+          const tx = horiz ? 0 : 2 * wSin;
+
+          // 3. Co giãn thớ lụa thanh mảnh (0.74 -> 1.08, mềm dẻo mà không méo chữ)
+          const kSyFold = 0.16 + 0.07 * depth;
+          const kSyDrape = 0.22 + 0.16 * depth;
+          let sy =
+            1 +
+            qm1 * (kSyFold * (1 - s) + kSyDrape * s) +
+            0.032 * velWave +
+            0.014 * wBillow;
+          sy = Math.max(0.74, Math.min(1.12, sy));
+
+          const sxFold = 1 + qm1 * (0.025 + 0.02 * depth);
+          const sxDrape = 1 - (sy - 1) * 0.24;
+          const sx = sxFold * (1 - s) + sxDrape * s;
+
+          // 4. Uốn cong 3D & nghiêng gió dịu mắt
+          const rx =
+            dir * (qm1 * (14 + 8 * depth) + 2.8 * velWave + 3.4 * wBillow);
+          const rz = horiz ? 0.3 * wCos : 0.55 * wCos;
+          const skx = horiz ? 0 : -1.1 * wCos;
+          const tz = 3.5 * wLift;
+
+          return { tx, y, tz, sx, sy, rx, rz, skx };
+        };
+
+        const applyFrame = (el, st, u) => {
+          const cfg = st.cfg;
+          const H = st.naturalH;
+          const p = Math.max(0, evalContainer(st, u));
+          const curH = p * H;
+
+          const isDropUp = Boolean(el.style.bottom && !el.style.top);
+          const dir = isDropUp ? -1 : 1;
+          const originStr = isDropUp ? "50% 100%" : "50% 0%";
+
+          st.internalMutating = true;
+          el.classList.toggle("tng-silk-dropup", isDropUp);
+
+          // 1. Hình học tấm lụa ngoài (chỉ cập nhật 1 thuộc tính height mượt subpixel)
+          el.style.setProperty("height", curH.toFixed(2) + "px", "important");
+          el.style.setProperty(
+            "max-height",
+            Math.max(curH + 6, H * 1.35).toFixed(2) + "px",
+            "important",
+          );
+          el.style.setProperty("overflow", "hidden", "important");
+
+          if (cfg.kind === "acc") {
+            el.style.setProperty(
+              "visibility",
+              curH > 0.35 ? "visible" : "hidden",
+              "important",
+            );
+            el.style.setProperty("opacity", "1", "important");
+          } else if (cfg.kind === "act") {
+            const mb = cfg.mbRest * smoothstep(0, 0.52, p);
+            el.style.setProperty(
+              "margin-bottom",
+              mb.toFixed(2) + "px",
+              "important",
+            );
+            el.style.setProperty(
+              "border-bottom-width",
+              curH > 0.8 ? "1px" : "0px",
+              "important",
+            );
+            el.style.setProperty("opacity", "1", "important");
+          } else {
+            const boxOp = smoothstep(0, 0.14, p);
+            el.style.setProperty("opacity", boxOp.toFixed(3), "important");
+            el.style.setProperty(
+              "visibility",
+              curH > 0.35 ? "visible" : "hidden",
+              "important",
+            );
+            el.style.setProperty("border-width", "1px", "important");
+            el.style.setProperty(
+              "pointer-events",
+              st.isOpen && p > 0.25 ? "auto" : "none",
+              "important",
+            );
+          }
+
+          // 2. Sóng gió uốn lượn & co giãn 3D lan truyền qua từng dòng bên trong
+          const rows = st.rows;
+          const count = rows.length;
+          const blendIn = st.mode === "interrupt" ? smoothstep(0, 0.34, u) : 1;
+
+          let pillTrackRow = null;
+          let pillState = null;
+          if (st.pillEl && count > 0) {
+            pillTrackRow =
+              el._tngCurrentTarget ||
+              el.querySelector(".tng-rp-opt.tng-rp-hover") ||
+              el.querySelector(".tng-rp-opt.active") ||
+              el.querySelector(".dropdown-opt.tng-pill-focus") ||
+              rows[0];
+          }
+
+          for (let i = 0; i < count; i++) {
+            const row = rows[i];
+            if (!row.isConnected) continue;
+
+            const rawD = count > 1 ? i / (count - 1) : 0.78;
+            const depth = cfg.horizontal ? 0.82 : isDropUp ? 1 - rawD : rawD;
+
+            // Pha sóng & vận tốc riêng của từng dòng
+            let qi;
+            let vi;
+            if (st.mode === "open") {
+              const pe =
+                1 + (cfg.horizontal ? rawD * cfg.lag : depth * cfg.lag);
+              const ui = u > 0 ? Math.pow(u, pe) : 0;
+              qi = cfg.openCurve.evalPos(ui);
+              vi =
+                u > 0
+                  ? cfg.openCurve.evalVel(ui) * pe * Math.pow(u, pe - 1)
+                  : 0;
+            } else if (st.mode === "close") {
+              const pe =
+                1 +
+                (cfg.horizontal ? (1 - rawD) * cfg.lag : (1 - depth) * cfg.lag);
+              const ui = u > 0 ? Math.pow(u, pe) : 0;
+              qi = evalClosePos(cfg, ui);
+              vi =
+                u > 0
+                  ? evalCloseVelNorm(cfg, ui) * pe * Math.pow(u, pe - 1)
+                  : 0;
+            } else {
+              const pe =
+                1 +
+                (st.target === 1
+                  ? depth * cfg.lag * 0.55
+                  : (1 - depth) * cfg.lag * 0.55);
+              const ui = u > 0 ? Math.pow(u, pe) : 0;
+              qi = evalContainer(st, ui);
+              vi =
+                u > 0
+                  ? evalContainerVel(st, ui) *
+                    (st.animDur / 1000) *
+                    pe *
+                    Math.pow(u, pe - 1)
+                  : 0;
+            }
+
+            let { tx, y, tz, sx, sy, rx, rz, skx } = computeWindSilkDeform(
+              u,
+              p,
+              qi,
+              vi,
+              depth,
+              H,
+              dir,
+              st.isOpen,
+              cfg.horizontal,
+              st.swaySign,
+            );
+
+            // Hơi thở độ mờ dịu ở nếp gấp (không bao giờ mất chữ sớm khi cuộn lên)
+            let op = st.isOpen
+              ? 0.14 + 0.86 * smoothstep(0, 0.46, qi)
+              : 0.28 + 0.72 * smoothstep(0, 0.34, qi);
+
+            // Hòa mượt trạng thái từng dòng nếu người dùng bấm đảo chiều giữa chừng
+            if (blendIn < 1) {
+              const prev = st.rowStart.get(row);
+              if (prev) {
+                tx = prev.tx + (tx - prev.tx) * blendIn;
+                y = prev.y + (y - prev.y) * blendIn;
+                tz = prev.tz + (tz - prev.tz) * blendIn;
+                sx = prev.sx + (sx - prev.sx) * blendIn;
+                sy = prev.sy + (sy - prev.sy) * blendIn;
+                rx = prev.rx + (rx - prev.rx) * blendIn;
+                rz = prev.rz + (rz - prev.rz) * blendIn;
+                skx = prev.skx + (skx - prev.skx) * blendIn;
+                op = prev.op + (op - prev.op) * blendIn;
+              }
+            }
+
+            const curRowState = { tx, y, tz, sx, sy, rx, rz, skx, op };
+            st.rowNow.set(row, curRowState);
+
+            row.style.setProperty("transform-origin", originStr, "important");
+            row.style.setProperty(
+              "transform",
+              `translate3d(${tx.toFixed(2)}px, ${y.toFixed(2)}px, ${tz.toFixed(2)}px) rotateX(${rx.toFixed(2)}deg) rotateZ(${rz.toFixed(2)}deg) skewX(${skx.toFixed(2)}deg) scale3d(${sx.toFixed(4)}, ${sy.toFixed(4)}, 1)`,
+              "important",
+            );
+            row.style.setProperty("opacity", op.toFixed(3), "important");
+
+            if (row === pillTrackRow) {
+              pillState = curRowState;
+            }
+          }
+
+          // Đồng bộ viên kính Liquid Glass uốn cong & bay nhẹ cùng dòng đang chọn
+          if (st.pillEl && st.pillEl.isConnected && pillState) {
+            st.pillEl.style.transformOrigin = originStr;
+            st.pillEl.style.translate = `${(pillState.tx * 0.35).toFixed(2)}px ${pillState.y.toFixed(2)}px`;
+            st.pillEl.style.scale = `${pillState.sx.toFixed(4)} ${pillState.sy.toFixed(4)}`;
+            st.pillEl.style.rotate = `x ${pillState.rx.toFixed(2)}deg`;
+          }
+
+          st.internalMutating = false;
+        };
+
+        const clearRowsSilk = (st) => {
+          st.rows.forEach((row) => {
+            if (!row || !row.isConnected) return;
+            row.classList.remove("tng-silk-row");
+            row.style.removeProperty("transform");
+            row.style.removeProperty("transform-origin");
+            row.style.removeProperty("opacity");
+          });
+          if (st.pillEl && st.pillEl.isConnected) {
+            st.pillEl.style.removeProperty("translate");
+            st.pillEl.style.removeProperty("scale");
+            st.pillEl.style.removeProperty("rotate");
+            st.pillEl.style.removeProperty("transform-origin");
+          }
+          st.rowNow.clear();
+          st.rowStart.clear();
+        };
+
+        // Trả về trạng thái nghỉ nguyên bản -> giữ 100% cuộn, hover, nhấn lún & FLIP xóa/thêm
+        const settleMenu = (el, st, open) => {
+          const cfg = st.cfg;
+          st.internalMutating = true;
+
+          el.classList.remove("tng-silk-active", "tng-silk-dropup");
+          clearRowsSilk(st);
+
+          if (open) {
+            el.style.removeProperty("height");
+            el.style.removeProperty("max-height");
+            el.style.removeProperty("overflow");
+            el.style.removeProperty("margin-bottom");
+            el.style.removeProperty("border-width");
+            el.style.removeProperty("border-bottom-width");
+            el.style.removeProperty("opacity");
+            el.style.removeProperty("visibility");
+            el.style.removeProperty("pointer-events");
+          } else {
+            el.style.setProperty("height", "0px", "important");
+            el.style.setProperty("max-height", "0px", "important");
+            el.style.setProperty("overflow", "hidden", "important");
+            if (cfg.kind === "acc") {
+              el.style.setProperty("visibility", "hidden", "important");
+            } else if (cfg.kind === "act") {
+              el.style.setProperty("margin-bottom", "0px", "important");
+              el.style.setProperty("border-bottom-width", "0px", "important");
+            } else {
+              el.style.setProperty("opacity", "0", "important");
+              el.style.setProperty("visibility", "hidden", "important");
+              el.style.setProperty("border-width", "0px", "important");
+              el.style.setProperty("pointer-events", "none", "important");
+            }
+          }
+
+          st.internalMutating = false;
+        };
+
+        const tickMaster = (now) => {
+          masterRaf = 0;
+          const finished = [];
+
+          runningSet.forEach((el) => {
+            const st = states.get(el);
+            if (!st || !el.isConnected) {
+              finished.push(el);
+              return;
+            }
+
+            const elapsed = Math.max(0, now - st.startTime);
+            const u = st.animDur > 0 ? Math.min(1, elapsed / st.animDur) : 1;
+
+            if (u >= 1) {
+              st.curP = st.target;
+              st.curV = 0;
+              settleMenu(el, st, st.target === 1);
+              finished.push(el);
+            } else {
+              st.curP = evalContainer(st, u);
+              st.curV = evalContainerVel(st, u);
+              applyFrame(el, st, u);
+            }
+          });
+
+          finished.forEach((el) => runningSet.delete(el));
+          if (runningSet.size > 0) {
+            masterRaf = requestAnimationFrame(tickMaster);
+          }
+        };
+
+        const startLoop = () => {
+          if (!masterRaf && runningSet.size > 0) {
+            masterRaf = requestAnimationFrame(tickMaster);
+          }
+        };
+
+        const startSilkAnimation = (el, st, nextOpen) => {
+          const now = performance.now();
+          const wasRunning = runningSet.has(el);
+
+          if (wasRunning && st.animDur > 0) {
+            const prevU = Math.min(
+              1,
+              Math.max(0, (now - st.startTime) / st.animDur),
+            );
+            st.curP = evalContainer(st, prevU);
+            st.curV = evalContainerVel(st, prevU);
+            st.rowStart = new Map(st.rowNow);
+          } else {
+            st.curP = nextOpen ? 0 : 1;
+            st.curV = 0;
+            st.rowStart.clear();
+          }
+
+          st.isOpen = nextOpen;
+          st.target = nextOpen ? 1 : 0;
+          // Đảo nhẹ chiều gió mỗi lần mở/đóng cho cảm giác bay tự nhiên không lặp cứng
+          st.swaySign = nextOpen ? 1 : -1;
+
+          st.rows = getSilkRows(el, st.cfg.kind);
+          st.pillEl = getInnerPill(el, st.cfg.kind);
+          const measured = measureNaturalHeight(el, st.cfg);
+          if (measured > 4) st.naturalH = measured;
+
+          const fromRest =
+            !wasRunning ||
+            (nextOpen ? st.curP < 0.02 : Math.abs(st.curP - 1) < 0.02);
+
+          if (fromRest) {
+            st.mode = nextOpen ? "open" : "close";
+            st.animDur = st.cfg.dur;
+          } else {
+            st.mode = "interrupt";
+            const dist = Math.min(1, Math.abs(st.target - st.curP));
+            st.animDur = Math.round(st.cfg.dur * (0.52 + 0.48 * dist));
+            st.p0 = st.curP;
+            const rawM0 = st.curV * (st.animDur / 1000);
+            st.m0 = Math.max(-1.65, Math.min(1.65, rawM0));
+          }
+
+          st.startTime = now;
+          st.internalMutating = true;
+          el.classList.add("tng-silk-active");
+          st.rows.forEach((r) => r.classList.add("tng-silk-row"));
+          st.internalMutating = false;
+
+          applyFrame(el, st, 0);
+          runningSet.add(el);
+          startLoop();
         };
 
         const handleToggle = (el, nextOpen) => {
           const st = states.get(el);
-          if (!st || nextOpen === st.wasOpen) return;
-          st.wasOpen = nextOpen;
-
-          const now = performance.now();
-          const isMidFlight = now < st.busyUntil;
-          const dur = getBaseDur(el);
-
-          if (isMidFlight) {
-            // Đảo chiều giữa chừng -> chạy theo chốt đàn hồi mượt (không vọt quá đà, không rút gấp)
-            scheduleStages(el, st, Math.round(dur * 0.94), true);
-          } else {
-            // Bấm từ trạng thái nghỉ -> chạy nguyên bản 100% hiệu ứng nảy gốc rồi gài chốt 2 nhịp
-            el.classList.remove("tng-nc-deep", "tng-nc-mid");
-            scheduleStages(el, st, dur, false);
-          }
+          if (!st || st.internalMutating || nextOpen === st.isOpen) return;
+          startSilkAnimation(el, st, nextOpen);
         };
 
-        const bindGuard = (el) => {
+        const bindMenu = (el) => {
           if (!el || states.has(el)) return;
+          const cfg = getMenuConfig(el);
           const initialOpen = isMenuOpen(el);
           const st = {
-            wasOpen: initialOpen,
-            busyUntil: 0,
-            armRaf1: 0,
-            armRaf2: 0,
-            midTimer: 0,
-            clearTimer: 0,
-            waitingArm: false,
-            doArm: null,
-            token: 0,
+            cfg,
+            isOpen: initialOpen,
+            target: initialOpen ? 1 : 0,
+            curP: initialOpen ? 1 : 0,
+            curV: 0,
+            p0: 0,
+            m0: 0,
+            mode: "open",
+            animDur: cfg.dur,
+            startTime: 0,
+            naturalH: 120,
+            swaySign: 1,
+            rows: [],
+            pillEl: null,
+            rowNow: new Map(),
+            rowStart: new Map(),
+            internalMutating: false,
           };
           states.set(el, st);
 
-          el.addEventListener("transitionstart", (ev) => {
-            if (ev.target === el && st.waitingArm && st.doArm) {
-              st.doArm();
-            }
-          });
-
           if (el.classList.contains("tng-rp-list") && initialOpen) {
-            scheduleStages(el, st, getBaseDur(el), false);
+            st.isOpen = false;
+            st.curP = 0;
+            startSilkAnimation(el, st, true);
+          } else if (!initialOpen) {
+            settleMenu(el, st, false);
           }
 
           new MutationObserver(() => {
+            if (st.internalMutating) return;
             handleToggle(el, isMenuOpen(el));
           }).observe(el, {
             attributes: true,
@@ -47635,16 +48144,15 @@
           const _origToggleCustomDD = window.toggleCustomDropdown;
           window.toggleCustomDropdown = function (e) {
             const menu = document.getElementById("custom-dropdown-menu");
-            if (menu) {
-              bindGuard(menu);
-              handleToggle(menu, menu.style.display !== "block");
-            }
-            return _origToggleCustomDD.apply(this, arguments);
+            if (menu) bindMenu(menu);
+            const res = _origToggleCustomDD.apply(this, arguments);
+            if (menu) handleToggle(menu, isMenuOpen(menu));
+            return res;
           };
         }
 
         const scanAll = () => {
-          document.querySelectorAll(GUARD_SEL).forEach(bindGuard);
+          document.querySelectorAll(MENU_SEL).forEach(bindMenu);
         };
 
         scanAll();
