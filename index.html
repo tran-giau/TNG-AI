@@ -49380,59 +49380,58 @@
 
     <style>
       /* ============================================================ */
-      /* BỘ GIAO DIỆN TIẾN ĐỘ & TỐC ĐỘ TẢI CẬP NHẬT THỰC TẾ (IOS 27)  */
+      /* BỘ GIAO DIỆN TIẾN ĐỘ & TỐC ĐỘ TẢI CẬP NHẬT CHUẨN IOS (KIỂU 1) */
       /* ============================================================ */
       html body #sp-body .tng-upd-box {
         width: 100%;
         display: flex;
         flex-direction: column;
-        gap: 10px;
-        padding: 12px 14px 10px;
-        border-radius: 16px;
-        background: rgba(255, 255, 255, 0.045);
-        border: 1px solid var(--glass-border);
+        gap: 9px;
+        padding: 6px 2px 4px;
+        background: transparent !important;
+        border: none !important;
+        box-shadow: none !important;
         box-sizing: border-box;
       }
-      html body[data-theme="light"] #sp-body .tng-upd-box {
-        background: #f8f9fa !important;
-        border-color: #dadce0 !important;
-      }
 
+      /* Hàng trên: Trạng thái (trái) — Thời gian còn lại (phải) */
       html body #sp-body .tng-upd-top {
         display: flex;
-        align-items: center;
+        align-items: baseline;
         justify-content: space-between;
-        gap: 10px;
+        gap: 12px;
         width: 100%;
       }
       html body #sp-body .tng-upd-status {
         font-size: 13.5px;
         font-weight: 500;
         color: var(--text-main);
+        min-width: 0;
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
       }
-      html body #sp-body .tng-upd-pct {
-        font-size: 13.5px;
-        font-weight: 700;
-        color: var(--btn-blue);
+      html body #sp-body .tng-upd-eta {
+        font-size: 13px;
+        font-weight: 500;
+        color: var(--text-sub);
         font-variant-numeric: tabular-nums;
+        white-space: nowrap;
         flex-shrink: 0;
+        text-align: right;
       }
 
+      /* Thanh tiến trình mảnh 5px chuẩn iOS */
       html body #sp-body .tng-upd-track {
         position: relative;
         width: 100%;
-        height: 7px;
+        height: 5px;
         border-radius: 999px;
-        background: rgba(255, 255, 255, 0.1);
+        background: rgba(255, 255, 255, 0.12);
         overflow: hidden;
-        box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.28);
       }
       html body[data-theme="light"] #sp-body .tng-upd-track {
         background: rgba(15, 23, 42, 0.1) !important;
-        box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.08);
       }
 
       html body #sp-body .tng-upd-fill {
@@ -49440,14 +49439,14 @@
         height: 100%;
         border-radius: 999px;
         background: linear-gradient(90deg, #4285f4 0%, var(--btn-blue) 100%);
-        box-shadow: 0 0 12px rgba(168, 199, 250, 0.45);
+        box-shadow: 0 0 10px rgba(168, 199, 250, 0.42);
         transition: width 0.26s linear;
         overflow: hidden;
         will-change: width;
       }
       html body[data-theme="light"] #sp-body .tng-upd-fill {
         background: linear-gradient(90deg, #1a73e8 0%, #4285f4 100%) !important;
-        box-shadow: 0 0 10px rgba(26, 115, 232, 0.35);
+        box-shadow: 0 0 8px rgba(26, 115, 232, 0.3);
       }
       html body #sp-body .tng-upd-fill::after {
         content: "";
@@ -49456,7 +49455,7 @@
         background: linear-gradient(
           105deg,
           transparent 0%,
-          rgba(255, 255, 255, 0.38) 50%,
+          rgba(255, 255, 255, 0.4) 50%,
           transparent 100%
         );
         transform: translateX(-100%);
@@ -49471,112 +49470,96 @@
         }
       }
 
+      /* Hàng dưới: Dung lượng · % (trái) — Tốc độ tải chữ phẳng (phải) */
       html body #sp-body .tng-upd-meta {
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: 10px;
-        font-size: 12px;
+        gap: 12px;
+        width: 100%;
+        font-size: 12.5px;
         color: var(--text-sub);
         font-variant-numeric: tabular-nums;
+      }
+      html body #sp-body .tng-upd-left-meta {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        min-width: 0;
+        white-space: nowrap;
+        overflow: hidden;
       }
       html body #sp-body .tng-upd-mb {
         font-weight: 500;
         color: var(--text-sub);
         white-space: nowrap;
-        min-width: 0;
-        overflow: hidden;
-        text-overflow: ellipsis;
       }
-      html body #sp-body .tng-upd-speed {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        min-width: 86px;
-        box-sizing: border-box;
-        flex-shrink: 0;
-        padding: 2px 8px;
-        border-radius: 999px;
-        font-size: 11.5px;
+      html body #sp-body .tng-upd-dot {
+        opacity: 0.45;
+        font-weight: 700;
+        user-select: none;
+      }
+      html body #sp-body .tng-upd-pct {
         font-weight: 600;
         color: var(--btn-blue);
-        background: rgba(168, 199, 250, 0.14);
-        border: 1px solid rgba(168, 199, 250, 0.24);
-        transition:
-          color 0.25s ease,
-          background-color 0.25s ease,
-          border-color 0.25s ease;
         white-space: nowrap;
+      }
+
+      html body #sp-body .tng-upd-speed {
+        font-size: 12.5px;
+        font-weight: 600;
+        color: var(--text-main);
+        background: transparent !important;
+        border: none !important;
+        padding: 0 !important;
+        white-space: nowrap;
+        flex-shrink: 0;
+        text-align: right;
+        transition: color 0.25s ease;
       }
       html body #sp-body .tng-upd-speed.is-fast {
         color: #6ee7b7;
-        background: rgba(52, 199, 89, 0.15);
-        border-color: rgba(52, 199, 89, 0.3);
       }
       html body #sp-body .tng-upd-speed.is-slow {
         color: var(--text-sub);
-        background: rgba(255, 255, 255, 0.06);
-        border-color: var(--glass-border);
       }
+
+      /* Đồng bộ Giao diện Sáng */
+      html body[data-theme="light"] #sp-body .tng-upd-status,
       html body[data-theme="light"] #sp-body .tng-upd-speed {
-        color: #005bb5 !important;
-        background: rgba(0, 91, 181, 0.1) !important;
-        border-color: rgba(0, 91, 181, 0.2) !important;
+        color: #202124 !important;
+      }
+      html body[data-theme="light"] #sp-body .tng-upd-eta,
+      html body[data-theme="light"] #sp-body .tng-upd-mb,
+      html body[data-theme="light"] #sp-body .tng-upd-speed.is-slow {
+        color: #5f6368 !important;
+      }
+      html body[data-theme="light"] #sp-body .tng-upd-pct {
+        color: #1a73e8 !important;
       }
       html body[data-theme="light"] #sp-body .tng-upd-speed.is-fast {
         color: #137333 !important;
-        background: rgba(52, 199, 89, 0.14) !important;
-        border-color: rgba(52, 199, 89, 0.28) !important;
       }
-      html body[data-theme="light"] #sp-body .tng-upd-speed.is-slow {
-        color: #5f6368 !important;
-        background: rgba(15, 23, 42, 0.06) !important;
-        border-color: rgba(15, 23, 42, 0.12) !important;
-      }
-      html body #sp-body .tng-upd-header-eta {
-        display: flex;
-        flex-direction: column;
-        align-items: flex-end;
-        justify-content: center;
-        gap: 3px;
-        flex-shrink: 0;
-        text-align: right;
-        font-variant-numeric: tabular-nums;
-      }
-      html body #sp-body .tng-upd-eta-lbl {
-        font-size: 11.5px;
-        font-weight: 400;
-        color: var(--text-sub);
-        line-height: 1.2;
-        white-space: nowrap;
-      }
-      html body #sp-body .tng-upd-eta {
-        font-size: 14px;
-        font-weight: 600;
-        color: var(--text-main);
-        line-height: 1.3;
-        white-space: nowrap;
-      }
-      html body[data-theme="light"] #sp-body .tng-upd-eta-lbl {
-        color: #5f6368 !important;
-      }
-      html body[data-theme="light"] #sp-body .tng-upd-eta {
-        color: #202124 !important;
-      }
-      @media (max-width: 560px) {
-        html body #sp-body .tng-upd-eta-lbl {
-          font-size: 11px;
+
+      /* Co chữ nhẹ trên điện thoại màn hình hẹp để luôn giữ trọn 2 hàng cân đối */
+      @media (max-width: 480px) {
+        html body #sp-body .tng-upd-status {
+          font-size: 12.5px;
         }
         html body #sp-body .tng-upd-eta {
-          font-size: 13px;
+          font-size: 12px;
+        }
+        html body #sp-body .tng-upd-meta,
+        html body #sp-body .tng-upd-speed {
+          font-size: 11.5px;
         }
       }
     </style>
 
     <script>
       (function () {
-        if (window.__tngRealisticUpdateEngineV3) return;
-        window.__tngRealisticUpdateEngineV3 = true;
+        if (window.__tngRealisticUpdateEngineV4) return;
+        window.__tngRealisticUpdateEngineV4 = true;
 
         const HISTORY_KEY = "tng_update_dur_history_v2";
         const PROFILE_KEY = "tng_update_profile_v2";
@@ -49671,7 +49654,6 @@
             if (!blocked.has(s)) pool.push(s);
           }
 
-          // Nếu đã thử hết mọi giá trị trong khoảng ±20% cho bản này -> xoay vòng nhưng vẫn chặn các lần gần nhất
           if (pool.length === 0) {
             store.byVer[version] = [];
             const lastSet = new Set([
@@ -49702,7 +49684,7 @@
           return chosen;
         };
 
-        // 3. Sinh hồ sơ tốc độ tải bất quy luật (nhiều pha ngẫu nhiên, chuẩn hóa khớp đúng 100% sizeMB)
+        // 3. Sinh hồ sơ tốc độ tải bất quy luật, chuẩn hóa khớp 100% sizeMB
         const buildDownloadProfile = (
           version,
           sizeMB,
@@ -49711,11 +49693,11 @@
         ) => {
           const N = Math.max(5, Math.round(totalSecs));
           const regimes = [
-            { lo: 1.35, hi: 2.3, dMin: 2, dMax: 6, w: 0.22 }, // Tăng tốc CDN đột biến
-            { lo: 1.02, hi: 1.38, dMin: 3, dMax: 8, w: 0.25 }, // Băng thông khỏe
-            { lo: 0.72, hi: 1.12, dMin: 3, dMax: 9, w: 0.27 }, // Dao động tự do
-            { lo: 0.3, hi: 0.66, dMin: 2, dMax: 6, w: 0.17 }, // Nghẽn mạng nhẹ
-            { lo: 0.06, hi: 0.24, dMin: 1, dMax: 3, w: 0.09 }, // Khựng mạng ngắn
+            { lo: 1.35, hi: 2.3, dMin: 2, dMax: 6, w: 0.22 },
+            { lo: 1.02, hi: 1.38, dMin: 3, dMax: 8, w: 0.25 },
+            { lo: 0.72, hi: 1.12, dMin: 3, dMax: 9, w: 0.27 },
+            { lo: 0.3, hi: 0.66, dMin: 2, dMax: 6, w: 0.17 },
+            { lo: 0.06, hi: 0.24, dMin: 1, dMax: 3, w: 0.09 },
           ];
 
           const pickRegime = (avoidIdx) => {
@@ -49744,7 +49726,6 @@
 
           while (i < N) {
             if (i < rampLen) {
-              // Pha khởi động TCP slow-start (tăng tốc dần ở 2-4 giây đầu)
               const t = (i + 1) / Math.max(1, rampLen);
               curVal = Math.max(0.12, 0.22 + 0.72 * t + randRange(-0.08, 0.08));
               raw[i++] = curVal;
@@ -49766,7 +49747,6 @@
             }
           }
 
-          // Chuẩn hóa để tổng dung lượng tải trong N giây bằng đúng sizeMB
           let sumRaw = 0;
           for (let j = 0; j < N; j++) sumRaw += raw[j];
           const scale = sumRaw > 0 ? sizeMB / sumRaw : sizeMB / N;
@@ -49783,13 +49763,7 @@
             accK += valK;
           }
 
-          return {
-            version,
-            sizeMB,
-            totalSecs: N,
-            startTime,
-            deltasK,
-          };
+          return { version, sizeMB, totalSecs: N, startTime, deltasK };
         };
 
         const saveProfile = (profile) => {
@@ -49865,37 +49839,26 @@
           return `${String(s).padStart(2, "0")} giây`;
         };
 
+        // Bố cục Kiểu 1: 4 góc không viền chuẩn iOS
         const ensureDownloadUI = (actionArea, profile) => {
           if (!actionArea) return false;
-
-          const headerFlex = document.querySelector(".tng-update-header");
-          if (
-            headerFlex &&
-            !headerFlex.querySelector("#tng-upd-header-eta") &&
-            !headerFlex.querySelector("#update-badge-status")
-          ) {
-            headerFlex.insertAdjacentHTML(
-              "beforeend",
-              `<div id="tng-upd-header-eta" class="tng-upd-header-eta">
-                <span class="tng-upd-eta-lbl">Thời gian còn lại</span>
-                <span id="tng-upd-eta" class="tng-upd-eta">Đang ước tính...</span>
-              </div>`,
-            );
-          }
-
           if (actionArea.querySelector("#tng-upd-real-box")) return true;
 
           actionArea.innerHTML = `
             <div id="tng-upd-real-box" class="tng-upd-box">
               <div class="tng-upd-top">
-                <div id="update-status-text" class="tng-upd-status">Đang kết nối máy chủ cập nhật...</div>
-                <div id="tng-upd-pct" class="tng-upd-pct">0.0%</div>
+                <div id="update-status-text" class="tng-upd-status">Đang kết nối máy chủ...</div>
+                <div id="tng-upd-eta" class="tng-upd-eta">Đang ước tính...</div>
               </div>
               <div class="tng-upd-track">
                 <div id="update-progress-bar" class="tng-upd-fill" style="width: 0%;"></div>
               </div>
               <div class="tng-upd-meta">
-                <span id="tng-upd-mb" class="tng-upd-mb">0.0 / ${profile.sizeMB.toFixed(1)} MB</span>
+                <div class="tng-upd-left-meta">
+                  <span id="tng-upd-mb" class="tng-upd-mb">0.0 / ${profile.sizeMB.toFixed(1)} MB</span>
+                  <span class="tng-upd-dot">·</span>
+                  <span id="tng-upd-pct" class="tng-upd-pct">0.0%</span>
+                </div>
                 <span id="tng-upd-speed" class="tng-upd-speed">-- KB/s</span>
               </div>
             </div>`;
@@ -49911,9 +49874,6 @@
               </div>`;
           }
 
-          const headerEta = document.getElementById("tng-upd-header-eta");
-          if (headerEta) headerEta.remove();
-
           const headerFlex = document.querySelector(".tng-update-header");
           if (headerFlex && !document.getElementById("update-badge-status")) {
             const titleCol =
@@ -49927,7 +49887,6 @@
           }
         };
 
-        // 4. Bắt đầu tải: tính thời gian random ±0–20% không trùng + lưu hồ sơ mạng
         window.startSimulatedUpdate = function (baseSecondsFromBtn) {
           const meta = resolveUpdateMeta(baseSecondsFromBtn);
           if (meta.version) {
@@ -49959,7 +49918,6 @@
           window.resumeSimulatedUpdate(randomizedSecs);
         };
 
-        // 5. Đồng bộ tiến độ, dung lượng MB, tốc độ bất quy luật & thanh tiến trình mỗi 250ms
         window.resumeSimulatedUpdate = function (fallbackSecs) {
           if (window.updateInterval) clearInterval(window.updateInterval);
 
@@ -50014,12 +49972,12 @@
                   mbEl.textContent = `${sizeMB.toFixed(1)} / ${sizeMB.toFixed(1)} MB`;
                 if (statusEl)
                   statusEl.textContent = "Đang xác minh gói cập nhật...";
+                if (etaEl) etaEl.textContent = "Sẵn sàng cài đặt";
                 if (speedEl) {
                   speedEl.classList.remove("is-slow");
                   speedEl.classList.add("is-fast");
                   speedEl.textContent = "Hoàn tất";
                 }
-                if (etaEl) etaEl.textContent = "Sẵn sàng cài đặt";
                 setTimeout(finishDownloadUI, 620);
               }
               return;
@@ -50034,7 +49992,6 @@
             const nextDeltaMB =
               profile.deltasK[Math.min(N - 1, idx + 1)] / 1000;
 
-            // Dung lượng & % tiến độ tăng trực tiếp theo lượng MB tải thực ở từng giây
             const downloadedMB = Math.min(
               sizeMB,
               cumMB[idx] + curDeltaMB * frac,
@@ -50043,7 +50000,6 @@
             const remainingMB = Math.max(0, sizeMB - downloadedMB);
             const trueRemSec = Math.max(0.1, N - elapsedSec);
 
-            // Tốc độ tức thời nội suy + nhiễu nhẹ bất quy luật
             const interpSpeed = curDeltaMB * (1 - frac) + nextDeltaMB * frac;
             if (now - lastSpeedDrawTs >= 420 || lastSpeedDrawTs === 0) {
               lastSpeedDrawTs = now;
@@ -50052,7 +50008,6 @@
               smoothedSpeed = smoothedSpeed * 0.72 + displayedSpeed * 0.28;
             }
 
-            // Thời gian còn lại phản ứng theo tốc độ thực và hội tụ chuẩn ở 8 giây cuối
             if (now - lastEtaDrawTs >= 650 || lastEtaDrawTs === 0) {
               lastEtaDrawTs = now;
               const dynEta =
@@ -50091,11 +50046,11 @@
               etaEl.textContent =
                 elapsedSec < 1.1
                   ? "Đang ước tính..."
-                  : `~${formatEta(displayedEta)}`;
+                  : `Còn ~${formatEta(displayedEta)}`;
             }
             if (statusEl) {
               if (elapsedSec < 1.2) {
-                statusEl.textContent = "Đang kết nối máy chủ cập nhật...";
+                statusEl.textContent = "Đang kết nối máy chủ...";
               } else if (trueRemSec <= 1.2) {
                 statusEl.textContent = "Đang hoàn tất gói dữ liệu...";
               } else {
@@ -50108,7 +50063,6 @@
           window.updateInterval = setInterval(renderTick, 250);
         };
 
-        // 6. Dọn hồ sơ tải khi hoàn tất cài đặt
         if (typeof window.finishUpdate === "function") {
           const _origFinish = window.finishUpdate;
           window.finishUpdate = function () {
@@ -50117,7 +50071,6 @@
           };
         }
 
-        // Tự nối tiếp ngầm nếu đang tải dở trước khi tải lại trang
         if (localStorage.getItem("tng_update_start_time")) {
           window.resumeSimulatedUpdate(
             localStorage.getItem("tng_update_total_seconds"),
