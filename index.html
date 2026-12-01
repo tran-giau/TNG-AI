@@ -12316,7 +12316,7 @@
                 transform: translate3d(0, 0, 0) !important;
               }
 
-              /* 2. Khóa #set-menu.show trên 1 tầng GPU ổn định + tắt mask-composite & animation vô hạn gây chớp riêng ở Giao diện/Trợ giúp */
+              /* 2. Khóa #set-menu.show trên 1 tầng GPU ổn định + giữ nguyên 100% màng nước, viền khúc xạ, gợn sóng & nảy chạm cho Giao diện/Trợ giúp */
               html body #set-menu.set-menu.show {
                 transform: translate3d(0, 0, 0) scale(1);
                 backface-visibility: hidden !important;
@@ -12330,33 +12330,13 @@
                 backface-visibility: visible !important;
                 -webkit-backface-visibility: visible !important;
               }
-              html body #set-menu .tng-sub-water-pill > .tng-lg-drop {
+              /* Chỉ dừng nhịp idle vô hình khi đứng yên (vẫn cho phép .tng-lg-release bung nảy & .tng-rip-go gợn sóng khi chạm) */
+              html body #set-menu .tng-sub-water-pill > .tng-lg-drop:not(.tng-lg-release) {
                 animation: none !important;
-                contain: none !important;
-                isolation: auto !important;
-                will-change: auto !important;
-                backface-visibility: visible !important;
-                -webkit-backface-visibility: visible !important;
               }
-              html body #set-menu .tng-sub-water-pill .tng-lg-flow,
-              html body #set-menu .tng-sub-water-pill .tng-lg-r1,
-              html body #set-menu .tng-sub-water-pill .tng-lg-r2,
-              html body #set-menu .tng-sub-water-pill .tng-lg-in,
-              html body #set-menu .tng-sub-water-pill .tng-lg-rip {
-                animation: none !important;
-                will-change: auto !important;
-              }
-              html body #set-menu .tng-sub-water-pill .tng-lg-rim {
-                -webkit-mask: none !important;
-                mask: none !important;
-                -webkit-mask-composite: initial !important;
-                mask-composite: initial !important;
-                background: none !important;
-                border: 1px solid rgba(255, 255, 255, 0.2) !important;
-                border-bottom: none !important;
-              }
-              html body[data-theme="light"] #set-menu .tng-sub-water-pill .tng-lg-rim {
-                border-color: rgba(15, 23, 42, 0.12) !important;
+              /* Chỉ tạm nghỉ dòng chảy nước trong đúng lúc đang kéo giãn chiều cao menu con để không chớp khung hình */
+              html body #set-menu .d-item.flex-between.tng-sub-animating > .tng-sub-water-pill .tng-lg-flow {
+                animation-play-state: paused !important;
               }
 
               /* 3. Khóa sẵn tầng GPU ổn định cho bảng cài đặt (KHÔNG đè transform: scale(0.02) của .account-modal để thu gọn chuẩn về Avatar) */
@@ -49402,32 +49382,32 @@
         -webkit-backdrop-filter: none !important;
       }
 
-      /* 2A. Lớp Fresnel bắt sáng cạnh nâng & bóng nếp gấp (chạy thuần CSS GPU) */
+      /* 2A. Lớp Fresnel bắt sáng cạnh nâng & bóng nếp gấp (tách tầng GPU tĩnh, bỏ blur nặng) */
       html body .tng-sflip-sheen::before {
         content: "" !important;
         position: absolute !important;
         inset: 0 !important;
         border-radius: inherit !important;
+        border: 1px solid rgba(255, 255, 255, 0.22) !important;
         pointer-events: none !important;
         z-index: 9998 !important;
         opacity: 0;
+        transform: translate3d(0, 0, 0);
+        backface-visibility: hidden !important;
+        -webkit-backface-visibility: hidden !important;
+        will-change: opacity !important;
         background: linear-gradient(
           var(--silk-ang, 135deg),
-          rgba(255, 252, 245, 0.1) 0%,
-          rgba(255, 255, 255, 0.022) 34%,
+          rgba(255, 252, 245, 0.14) 0%,
+          rgba(216, 236, 255, 0.04) 34%,
           rgba(0, 0, 0, 0) 56%,
-          rgba(0, 0, 0, 0.13) 100%
+          rgba(0, 0, 0, 0.16) 100%
         ) !important;
-        box-shadow:
-          inset var(--silk-rim-x, 1.5px) var(--silk-rim-y, 1.5px) 2px 0
-            rgba(255, 255, 255, 0.44),
-          inset var(--silk-rim-gx, 4px) var(--silk-rim-gy, 4px) 14px -4px
-            rgba(216, 236, 255, 0.2),
-          inset var(--silk-rim-nx, -3px) var(--silk-rim-ny, -3px) 16px -5px
-            rgba(0, 0, 0, 0.21) !important;
+        box-shadow: inset var(--silk-rim-x, 1.5px) var(--silk-rim-y, 1.5px) 0 0
+          rgba(255, 255, 255, 0.34) !important;
       }
 
-      /* 2B. Dải lụa sáng trượt xuyên trọn mặt thẻ từ ngoài mép vào -> thoát hẳn ra mép đối diện */
+      /* 2B. Dải lụa sáng trượt xuyên trọn mặt thẻ (khóa sẵn texture GPU, 0ms rasterize lại mỗi khung hình) */
       html body .tng-sflip-sheen::after {
         content: "" !important;
         position: absolute !important;
@@ -49443,6 +49423,9 @@
         z-index: 9999 !important;
         opacity: 0;
         transform-origin: center center !important;
+        backface-visibility: hidden !important;
+        -webkit-backface-visibility: hidden !important;
+        will-change: transform, opacity !important;
         background: linear-gradient(
           90deg,
           rgba(255, 255, 255, 0) 0%,
@@ -49458,20 +49441,16 @@
 
       /* Đồng bộ quang học Giao diện Sáng */
       html body[data-theme="light"] .tng-sflip-sheen::before {
+        border-color: rgba(255, 255, 255, 0.72) !important;
         background: linear-gradient(
           var(--silk-ang, 135deg),
-          rgba(255, 255, 255, 0.35) 0%,
-          rgba(255, 255, 255, 0.065) 34%,
+          rgba(255, 255, 255, 0.4) 0%,
+          rgba(180, 216, 255, 0.09) 34%,
           rgba(15, 23, 42, 0) 56%,
-          rgba(15, 23, 42, 0.07) 100%
+          rgba(15, 23, 42, 0.085) 100%
         ) !important;
-        box-shadow:
-          inset var(--silk-rim-x, 1.5px) var(--silk-rim-y, 1.5px) 2px 0
-            rgba(255, 255, 255, 0.82),
-          inset var(--silk-rim-gx, 4px) var(--silk-rim-gy, 4px) 14px -4px
-            rgba(180, 216, 255, 0.27),
-          inset var(--silk-rim-nx, -3px) var(--silk-rim-ny, -3px) 15px -5px
-            rgba(15, 23, 42, 0.1) !important;
+        box-shadow: inset var(--silk-rim-x, 1.5px) var(--silk-rim-y, 1.5px) 0 0
+          rgba(255, 255, 255, 0.78) !important;
       }
 
       html body[data-theme="light"] .tng-sflip-sheen::after {
@@ -50195,8 +50174,12 @@
           const uyDir = -ny / magDir;
 
           const diag = Math.hypot(cw, ch);
-          const beamH = Math.ceil(diag * 1.08);
-          const beamW = Math.ceil(Math.max(140, diag * 0.44));
+          const maxBeamH = mobile ? 760 : 980;
+          const beamH = Math.min(maxBeamH, Math.ceil(diag * 1.04));
+          const beamW = Math.min(
+            mobile ? 320 : 420,
+            Math.ceil(Math.max(140, diag * 0.42)),
+          );
           const travelPx = Math.ceil(diag * 0.52 + beamW * 0.52);
 
           const bandAngDeg = Math.round(
@@ -50697,37 +50680,25 @@
                 }
                 const peakOp = st.isLarge ? 0.76 : 0.9;
                 const rimPeak = st.isLarge ? 0.7 : 0.84;
-                sEl.style.setProperty("--silk-ang", `${st.gradAng}deg`);
-                sEl.style.setProperty("--silk-band-ang", `${st.bandAng}deg`);
-                sEl.style.setProperty("--silk-w", `${st.beamW}px`);
-                sEl.style.setProperty("--silk-h", `${st.beamH}px`);
-                sEl.style.setProperty("--silk-travel", `${st.travelPx}px`);
-                sEl.style.setProperty("--silk-peak-op", peakOp.toFixed(2));
-                sEl.style.setProperty("--silk-rim-peak", rimPeak.toFixed(2));
-                sEl.style.setProperty(
-                  "--silk-rim-x",
-                  `${(st.uxDir * 1.5).toFixed(2)}px`,
-                );
-                sEl.style.setProperty(
-                  "--silk-rim-y",
-                  `${(st.uyDir * 1.5).toFixed(2)}px`,
-                );
-                sEl.style.setProperty(
-                  "--silk-rim-gx",
-                  `${(st.uxDir * 4.0).toFixed(2)}px`,
-                );
-                sEl.style.setProperty(
-                  "--silk-rim-gy",
-                  `${(st.uyDir * 4.0).toFixed(2)}px`,
-                );
-                sEl.style.setProperty(
-                  "--silk-rim-nx",
-                  `${(-st.uxDir * 3.2).toFixed(2)}px`,
-                );
-                sEl.style.setProperty(
-                  "--silk-rim-ny",
-                  `${(-st.uyDir * 3.2).toFixed(2)}px`,
-                );
+                const sig = `${st.gradAng}|${st.bandAng}|${st.beamW}|${st.beamH}|${st.travelPx}|${peakOp}`;
+                if (st.lastSheenSig !== sig) {
+                  st.lastSheenSig = sig;
+                  sEl.style.setProperty("--silk-ang", `${st.gradAng}deg`);
+                  sEl.style.setProperty("--silk-band-ang", `${st.bandAng}deg`);
+                  sEl.style.setProperty("--silk-w", `${st.beamW}px`);
+                  sEl.style.setProperty("--silk-h", `${st.beamH}px`);
+                  sEl.style.setProperty("--silk-travel", `${st.travelPx}px`);
+                  sEl.style.setProperty("--silk-peak-op", peakOp.toFixed(2));
+                  sEl.style.setProperty("--silk-rim-peak", rimPeak.toFixed(2));
+                  sEl.style.setProperty(
+                    "--silk-rim-x",
+                    `${(st.uxDir * 1.5).toFixed(2)}px`,
+                  );
+                  sEl.style.setProperty(
+                    "--silk-rim-y",
+                    `${(st.uyDir * 1.5).toFixed(2)}px`,
+                  );
+                }
                 sEl.classList.add("tng-sflip-sheen");
                 st.sheenActive = true;
               }
