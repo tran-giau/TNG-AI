@@ -12316,7 +12316,12 @@
                 transform: translate3d(0, 0, 0) !important;
               }
 
-              /* 2. Gỡ lớp GPU lẻ tẻ bên trong #set-menu -> hết lỗi mất trắng nửa dưới khi bung Trợ giúp/Giao diện */
+              /* 2. Khóa #set-menu.show trên 1 tầng GPU ổn định + tắt mask-composite & animation vô hạn gây chớp riêng ở Giao diện/Trợ giúp */
+              html body #set-menu.set-menu.show {
+                transform: translate3d(0, 0, 0) scale(1);
+                backface-visibility: hidden !important;
+                -webkit-backface-visibility: hidden !important;
+              }
               html body #set-menu.set-menu > .d-divider,
               html body #set-menu.set-menu > #u-loc,
               html body #set-menu .d-item.flex-between > .sub-menu > .d-item {
@@ -12324,6 +12329,34 @@
                 will-change: auto !important;
                 backface-visibility: visible !important;
                 -webkit-backface-visibility: visible !important;
+              }
+              html body #set-menu .tng-sub-water-pill > .tng-lg-drop {
+                animation: none !important;
+                contain: none !important;
+                isolation: auto !important;
+                will-change: auto !important;
+                backface-visibility: visible !important;
+                -webkit-backface-visibility: visible !important;
+              }
+              html body #set-menu .tng-sub-water-pill .tng-lg-flow,
+              html body #set-menu .tng-sub-water-pill .tng-lg-r1,
+              html body #set-menu .tng-sub-water-pill .tng-lg-r2,
+              html body #set-menu .tng-sub-water-pill .tng-lg-in,
+              html body #set-menu .tng-sub-water-pill .tng-lg-rip {
+                animation: none !important;
+                will-change: auto !important;
+              }
+              html body #set-menu .tng-sub-water-pill .tng-lg-rim {
+                -webkit-mask: none !important;
+                mask: none !important;
+                -webkit-mask-composite: initial !important;
+                mask-composite: initial !important;
+                background: none !important;
+                border: 1px solid rgba(255, 255, 255, 0.2) !important;
+                border-bottom: none !important;
+              }
+              html body[data-theme="light"] #set-menu .tng-sub-water-pill .tng-lg-rim {
+                border-color: rgba(15, 23, 42, 0.12) !important;
               }
 
               /* 3. Khóa sẵn tầng GPU ổn định cho bảng cài đặt (KHÔNG đè transform: scale(0.02) của .account-modal để thu gọn chuẩn về Avatar) */
@@ -42357,6 +42390,12 @@
             }
 
             const menuObs = new MutationObserver(() => {
+              if (
+                window.innerWidth <= 768 &&
+                container.classList.contains("sub-menu")
+              ) {
+                return;
+              }
               const isOpen =
                 container.classList.contains("show") ||
                 container.style.display === "block";
@@ -43051,7 +43090,9 @@
             }
           });
 
-          updateSetMenuOpenFlag();
+          if (!anyMoving) {
+            updateSetMenuOpenFlag();
+          }
 
           if (anyMoving) {
             globalRaf = requestAnimationFrame(stepAllSprings);
