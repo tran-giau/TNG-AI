@@ -12355,6 +12355,73 @@
                 -webkit-backface-visibility: visible !important;
               }
 
+              /* 2B. FIX TRIỆT ĐỂ RỚT TILE / MẤT NỀN / MẤT NỬA DƯỚI TRÊN IOS WEBKIT KHI XỔ GIAO DIỆN & TRỢ GIÚP */
+              html body #set-menu.set-menu.show:not(.tng-sflip-active) {
+                transform: none !important;
+                will-change: auto !important;
+                backface-visibility: visible !important;
+                -webkit-backface-visibility: visible !important;
+                contain: none !important;
+              }
+              /* Ép phẳng toàn bộ 40+ lớp GPU con thừa (đè quy tắc .d-item transform:scale(1) & will-change toàn cục) */
+              html body #set-menu.set-menu > .d-item,
+              html body #set-menu.set-menu > .d-divider,
+              html body #set-menu.set-menu > #u-loc,
+              html body #set-menu.set-menu .d-item > *:not(.sub-menu):not(.tng-sub-water-pill),
+              html body #set-menu.set-menu .d-item.flex-between > span::after,
+              html body #set-menu.set-menu .d-item.flex-between > .sub-menu,
+              html body #set-menu.set-menu .d-item.flex-between > .sub-menu > .d-item {
+                will-change: auto !important;
+                backface-visibility: visible !important;
+                -webkit-backface-visibility: visible !important;
+              }
+              html body #set-menu.set-menu > .d-item,
+              html body #set-menu.set-menu > .d-divider,
+              html body #set-menu.set-menu > #u-loc,
+              html body #set-menu.set-menu .d-item.flex-between > .sub-menu > .d-item {
+                transform: none !important;
+              }
+              /* Tắt transition box-shadow 20px trên khung bọc lúc đang giãn chiều cao */
+              html body #set-menu.set-menu .d-item.flex-between,
+              html body #set-menu.set-menu .d-item.flex-between.tng-sub-open {
+                box-shadow: none !important;
+                transition: background-color 0.2s ease !important;
+              }
+              /* Tắt CSS drop-shadow trùng lặp trên 11 icon SVG trong #set-menu (bên trong SVG đã có bóng sẵn) */
+              html body #set-menu.set-menu .ios27-art svg {
+                filter: none !important;
+              }
+              /* Ẩn hẳn .tng-glow-pill khi đang xổ menu con để không giữ tầng GPU ẩn */
+              html body #set-menu.tng-has-sub-open > .tng-glow-pill {
+                display: none !important;
+              }
+              /* Chuyển màng nước Giao diện/Trợ giúp sang 2D thuần (giữ nguyên viền khúc xạ & độ trong, không tạo tầng 3D gây rớt tile) */
+              html body #set-menu .tng-sub-water-pill,
+              html body #set-menu .tng-sub-water-pill * {
+                will-change: auto !important;
+                backface-visibility: visible !important;
+                -webkit-backface-visibility: visible !important;
+              }
+              html body #set-menu .tng-sub-water-pill > .tng-lg-drop {
+                contain: none !important;
+                isolation: auto !important;
+                animation: none !important;
+                transform: scale(1);
+                transition: transform 0.38s cubic-bezier(0.22, 1.48, 0.36, 1) !important;
+              }
+              html body #set-menu .tng-sub-water-pill > .tng-lg-drop.tng-lg-pressing {
+                transform: scale(0.96, 0.88) !important;
+                transition: transform 0.09s cubic-bezier(0.22, 1, 0.36, 1) !important;
+              }
+              html body #set-menu .tng-sub-water-pill .tng-lg-flow {
+                animation: none !important;
+              }
+              /* Giữ .sub-menu luôn opacity: 1 khi mở/đang chạy -> triệt tiêu cú chớp hủy layer lúc kết thúc (00:07.33) */
+              html body #set-menu .d-item.flex-between > .sub-menu.show,
+              html body #set-menu .d-item.flex-between > .sub-menu.tng-sub-animating {
+                opacity: 1 !important;
+              }
+
               /* 3. Khóa sẵn tầng GPU ổn định cho bảng cài đặt (KHÔNG đè transform: scale(0.02) của .account-modal để thu gọn chuẩn về Avatar) */
               html body .settings-page-content {
                 transform: translate3d(0, 0, 0);
@@ -43040,10 +43107,10 @@
           const hy = Math.round(ry * h);
           const ox = Math.round((1 - rx) * w);
           const oy = Math.round((1 - ry) * h);
-          const tf = `translate3d(${hx}px,${hy}px,0)`;
+          const tf = `translate(${hx}px,${hy}px)`;
           lg.r1.style.transform = tf;
           lg.inEl.style.transform = tf;
-          lg.r2.style.transform = `translate3d(${ox}px,${oy}px,0)`;
+          lg.r2.style.transform = `translate(${ox}px,${oy}px)`;
           return { hx, hy };
         };
 
@@ -43104,21 +43171,15 @@
             }
 
             const clampedH = Math.max(0, st.h);
-            const denom = st.target > 0 ? st.target : st.lastTarget || 80;
+            const roundedH = Math.round(clampedH);
 
-            sub.style.setProperty(
-              "height",
-              clampedH.toFixed(2) + "px",
-              "important",
-            );
-
-            const op = st.opening
-              ? Math.max(0, Math.min(1, clampedH / (denom * 0.45)))
-              : Math.max(0, Math.min(1, clampedH / (denom * 0.65)));
-            sub.style.setProperty("opacity", op.toFixed(3), "important");
+            if (st.lastPx !== roundedH) {
+              st.lastPx = roundedH;
+              sub.style.setProperty("height", roundedH + "px", "important");
+            }
 
             const settled =
-              Math.abs(st.target - st.h) < 0.25 && Math.abs(st.v) < 0.8;
+              Math.abs(st.target - st.h) < 0.6 && Math.abs(st.v) < 2.2;
 
             if (settled) {
               st.running = false;
@@ -43126,15 +43187,14 @@
               st.v = 0;
 
               if (st.opening) {
-                sub.style.setProperty(
-                  "height",
-                  st.target.toFixed(2) + "px",
-                  "important",
-                );
+                const finalH = Math.round(st.target);
+                st.lastPx = finalH;
+                sub.style.setProperty("height", finalH + "px", "important");
                 sub.style.setProperty("opacity", "1", "important");
                 sub.classList.remove("tng-sub-animating");
                 if (st.parent) st.parent.classList.remove("tng-sub-animating");
               } else {
+                st.lastPx = 0;
                 sub.style.setProperty("height", "0px", "important");
                 sub.style.setProperty("opacity", "0", "important");
                 sub.classList.remove("tng-sub-animating");
@@ -43279,58 +43339,6 @@
             st.wasOpen = isOpen;
 
             measureHeaderHeight(parent, sub);
-
-            if (isOpen) {
-              const startH = st.h || sub.getBoundingClientRect().height || 0;
-              const naturalH = measureNaturalSubHeight(sub);
-              st.lastTarget = naturalH;
-              st.opening = true;
-              st.target = naturalH;
-              st.h = startH;
-              st.running = true;
-
-              sub.classList.add("tng-sub-animating");
-              if (parent) {
-                parent.classList.add("tng-sub-open", "tng-sub-animating");
-              }
-              sub.style.setProperty(
-                "height",
-                startH.toFixed(2) + "px",
-                "important",
-              );
-              updateSetMenuOpenFlag();
-              startSpringLoop();
-            } else {
-              const curH = st.h || sub.getBoundingClientRect().height || 0;
-              st.lastTarget = Math.max(curH, st.lastTarget || 80);
-              st.opening = false;
-              st.h = curH;
-              st.target = 0;
-              st.running = curH > 0.5;
-
-              if (st.running) {
-                sub.classList.add("tng-sub-animating");
-                if (parent) {
-                  parent.classList.remove("tng-sub-open");
-                  parent.classList.add("tng-sub-animating");
-                }
-                sub.style.setProperty(
-                  "height",
-                  curH.toFixed(2) + "px",
-                  "important",
-                );
-                updateSetMenuOpenFlag();
-                startSpringLoop();
-              } else {
-                sub.style.setProperty("height", "0px", "important");
-                sub.style.setProperty("opacity", "0", "important");
-                sub.classList.remove("tng-sub-animating");
-                if (parent) {
-                  parent.classList.remove("tng-sub-open", "tng-sub-animating");
-                }
-                updateSetMenuOpenFlag();
-              }
-            }
           };
 
           new MutationObserver(onSubClassChange).observe(sub, {
@@ -49322,7 +49330,7 @@
         z-index: 999999 !important;
       }
 
-      /* Đồng bộ tốc độ 0.9s KHÔNG dùng !important để giữ nguyên inline style.transition="none" khi đo vị trí nhấn */
+      /* Đồng bộ tốc độ 0.85s KHÔNG dùng !important để giữ nguyên inline style.transition="none" khi đo vị trí nhấn */
       html body .drop-menu,
       html body #set-menu.set-menu,
       html body .set-menu,
@@ -49342,11 +49350,11 @@
       html body .holiday-letter-reader,
       html body .tng-saved-overlay,
       html body .tng-saved-card {
-        transition-duration: 0.9s;
+        transition-duration: 0.85s;
       }
       @media (min-width: 769px) {
         html body .sub-menu {
-          transition-duration: 0.9s;
+          transition-duration: 0.85s;
           backdrop-filter: none !important;
           -webkit-backdrop-filter: none !important;
         }
@@ -49380,7 +49388,7 @@
       html body #liquid-color-modal > div:not([style*="transition: none"]),
       html body #tng-alert-modal-v27 > div:not([style*="transition: none"]) {
         transition-property: transform, opacity, visibility !important;
-        transition-duration: 0.9s !important;
+        transition-duration: 0.85s !important;
       }
 
       /* Khóa tĩnh perspective trên các lớp phủ hộp thoại -> 0% giật toàn màn hình khi dừng */
@@ -49411,257 +49419,6 @@
         -webkit-backdrop-filter: none !important;
       }
 
-      /* 2A. Lớp Fresnel bắt sáng cạnh nâng & bóng nếp gấp (tách tầng GPU tĩnh, bỏ blur nặng) */
-      html body .tng-sflip-sheen::before {
-        content: "" !important;
-        position: absolute !important;
-        inset: 0 !important;
-        border-radius: inherit !important;
-        border: 1px solid rgba(255, 255, 255, 0.22) !important;
-        pointer-events: none !important;
-        z-index: 9998 !important;
-        opacity: 0;
-        transform: translate3d(0, 0, 0);
-        backface-visibility: hidden !important;
-        -webkit-backface-visibility: hidden !important;
-        will-change: opacity !important;
-        background: linear-gradient(
-          var(--silk-ang, 135deg),
-          rgba(255, 252, 245, 0.14) 0%,
-          rgba(216, 236, 255, 0.04) 34%,
-          rgba(0, 0, 0, 0) 56%,
-          rgba(0, 0, 0, 0.16) 100%
-        ) !important;
-        box-shadow: inset var(--silk-rim-x, 1.5px) var(--silk-rim-y, 1.5px) 0 0
-          rgba(255, 255, 255, 0.34) !important;
-      }
-
-      /* 2B. Dải lụa sáng trượt xuyên trọn mặt thẻ (khóa sẵn texture GPU, 0ms rasterize lại mỗi khung hình) */
-      html body .tng-sflip-sheen::after {
-        content: "" !important;
-        position: absolute !important;
-        left: 50% !important;
-        top: 50% !important;
-        width: var(--silk-w, 260px) !important;
-        height: var(--silk-h, 540px) !important;
-        margin-left: calc(var(--silk-w, 260px) * -0.5) !important;
-        margin-top: calc(var(--silk-h, 540px) * -0.5) !important;
-        border-radius: 0 !important;
-        box-shadow: none !important;
-        pointer-events: none !important;
-        z-index: 9999 !important;
-        opacity: 0;
-        transform-origin: center center !important;
-        backface-visibility: hidden !important;
-        -webkit-backface-visibility: hidden !important;
-        will-change: transform, opacity !important;
-        background: linear-gradient(
-          90deg,
-          rgba(255, 255, 255, 0) 0%,
-          rgba(255, 246, 232, 0.05) 18%,
-          rgba(255, 252, 246, 0.16) 36%,
-          rgba(255, 255, 255, 0.27) 50%,
-          rgba(204, 232, 255, 0.17) 64%,
-          rgba(176, 215, 255, 0.05) 82%,
-          rgba(255, 255, 255, 0) 100%
-        ) !important;
-        mix-blend-mode: normal !important;
-      }
-
-      /* Đồng bộ quang học Giao diện Sáng */
-      html body[data-theme="light"] .tng-sflip-sheen::before {
-        border-color: rgba(255, 255, 255, 0.72) !important;
-        background: linear-gradient(
-          var(--silk-ang, 135deg),
-          rgba(255, 255, 255, 0.4) 0%,
-          rgba(180, 216, 255, 0.09) 34%,
-          rgba(15, 23, 42, 0) 56%,
-          rgba(15, 23, 42, 0.085) 100%
-        ) !important;
-        box-shadow: inset var(--silk-rim-x, 1.5px) var(--silk-rim-y, 1.5px) 0 0
-          rgba(255, 255, 255, 0.78) !important;
-      }
-
-      html body[data-theme="light"] .tng-sflip-sheen::after {
-        background: linear-gradient(
-          90deg,
-          rgba(255, 255, 255, 0) 0%,
-          rgba(15, 23, 42, 0.036) 18%,
-          rgba(255, 252, 245, 0.35) 36%,
-          rgba(255, 255, 255, 0.6) 50%,
-          rgba(176, 216, 255, 0.21) 64%,
-          rgba(15, 23, 42, 0.026) 82%,
-          rgba(255, 255, 255, 0) 100%
-        ) !important;
-      }
-
-      /* Hoạt ảnh trượt ánh sáng xuyên trọn tấm lụa thuần GPU (0.9s) */
-      @keyframes tngSilkSweepOpenA {
-        0% {
-          opacity: 0;
-          transform: rotate(var(--silk-band-ang, 45deg))
-            translate3d(calc(var(--silk-travel, 420px) * -1), 0, 0);
-        }
-        10% {
-          opacity: var(--silk-peak-op, 0.86);
-        }
-        70% {
-          opacity: var(--silk-peak-op, 0.86);
-        }
-        94% {
-          opacity: 0;
-        }
-        100% {
-          opacity: 0;
-          transform: rotate(var(--silk-band-ang, 45deg))
-            translate3d(var(--silk-travel, 420px), 0, 0);
-        }
-      }
-      @keyframes tngSilkSweepOpenB {
-        0% {
-          opacity: 0;
-          transform: rotate(var(--silk-band-ang, 45deg))
-            translate3d(calc(var(--silk-travel, 420px) * -1), 0, 0);
-        }
-        10% {
-          opacity: var(--silk-peak-op, 0.86);
-        }
-        70% {
-          opacity: var(--silk-peak-op, 0.86);
-        }
-        94% {
-          opacity: 0;
-        }
-        100% {
-          opacity: 0;
-          transform: rotate(var(--silk-band-ang, 45deg))
-            translate3d(var(--silk-travel, 420px), 0, 0);
-        }
-      }
-
-      @keyframes tngSilkSweepCloseA {
-        0% {
-          opacity: 0;
-          transform: rotate(var(--silk-band-ang, 45deg))
-            translate3d(var(--silk-travel, 420px), 0, 0);
-        }
-        12% {
-          opacity: var(--silk-peak-op, 0.82);
-        }
-        75% {
-          opacity: calc(var(--silk-peak-op, 0.82) * 0.72);
-        }
-        100% {
-          opacity: 0;
-          transform: rotate(var(--silk-band-ang, 45deg))
-            translate3d(calc(var(--silk-travel, 420px) * -1), 0, 0);
-        }
-      }
-      @keyframes tngSilkSweepCloseB {
-        0% {
-          opacity: 0;
-          transform: rotate(var(--silk-band-ang, 45deg))
-            translate3d(var(--silk-travel, 420px), 0, 0);
-        }
-        12% {
-          opacity: var(--silk-peak-op, 0.82);
-        }
-        75% {
-          opacity: calc(var(--silk-peak-op, 0.82) * 0.72);
-        }
-        100% {
-          opacity: 0;
-          transform: rotate(var(--silk-band-ang, 45deg))
-            translate3d(calc(var(--silk-travel, 420px) * -1), 0, 0);
-        }
-      }
-
-      @keyframes tngSilkRimOpenA {
-        0% {
-          opacity: 0;
-        }
-        12% {
-          opacity: var(--silk-rim-peak, 0.8);
-        }
-        60% {
-          opacity: calc(var(--silk-rim-peak, 0.8) * 0.5);
-        }
-        96% {
-          opacity: 0;
-        }
-        100% {
-          opacity: 0;
-        }
-      }
-      @keyframes tngSilkRimOpenB {
-        0% {
-          opacity: 0;
-        }
-        12% {
-          opacity: var(--silk-rim-peak, 0.8);
-        }
-        60% {
-          opacity: calc(var(--silk-rim-peak, 0.8) * 0.5);
-        }
-        96% {
-          opacity: 0;
-        }
-        100% {
-          opacity: 0;
-        }
-      }
-
-      @keyframes tngSilkRimCloseA {
-        0% {
-          opacity: 0;
-        }
-        14% {
-          opacity: var(--silk-rim-peak, 0.76);
-        }
-        100% {
-          opacity: 0;
-        }
-      }
-      @keyframes tngSilkRimCloseB {
-        0% {
-          opacity: 0;
-        }
-        14% {
-          opacity: var(--silk-rim-peak, 0.76);
-        }
-        100% {
-          opacity: 0;
-        }
-      }
-
-      html body .tng-sflip-sheen.tng-sheen-open-a::after {
-        animation: tngSilkSweepOpenA 0.9s cubic-bezier(0.22, 0.42, 0.52, 0.98)
-          both !important;
-      }
-      html body .tng-sflip-sheen.tng-sheen-open-b::after {
-        animation: tngSilkSweepOpenB 0.9s cubic-bezier(0.22, 0.42, 0.52, 0.98)
-          both !important;
-      }
-      html body .tng-sflip-sheen.tng-sheen-close-a::after {
-        animation: tngSilkSweepCloseA 0.5s cubic-bezier(0.2, 0.55, 0.35, 1) both !important;
-      }
-      html body .tng-sflip-sheen.tng-sheen-close-b::after {
-        animation: tngSilkSweepCloseB 0.5s cubic-bezier(0.2, 0.55, 0.35, 1) both !important;
-      }
-
-      html body .tng-sflip-sheen.tng-sheen-open-a::before {
-        animation: tngSilkRimOpenA 0.9s ease-out both !important;
-      }
-      html body .tng-sflip-sheen.tng-sheen-open-b::before {
-        animation: tngSilkRimOpenB 0.9s ease-out both !important;
-      }
-      html body .tng-sflip-sheen.tng-sheen-close-a::before {
-        animation: tngSilkRimCloseA 0.48s ease-out both !important;
-      }
-      html body .tng-sflip-sheen.tng-sheen-close-b::before {
-        animation: tngSilkRimCloseB 0.48s ease-out both !important;
-      }
-
       /* 3. Khối nội dung con co giãn 2D đàn hồi theo lụa */
       html body .tng-sflip-child {
         transition-property:
@@ -49675,7 +49432,7 @@
         if (window.__tngIos27VelvetCompositorV73) return;
         window.__tngIos27VelvetCompositorV73 = true;
 
-        const OPEN_DUR_MS = 900;
+        const OPEN_DUR_MS = 850;
         const DYN_CLOSE_DUR_MS = 840;
         const KF_STEPS = 30;
         const states = new WeakMap();
@@ -49715,13 +49472,6 @@
           "#tng-alert-modal-v27 > div",
           '[id$="-modal"] > div[style*="scale("]',
         ].join(", ");
-
-        const SHEEN_CLASSES = [
-          "tng-sheen-open-a",
-          "tng-sheen-open-b",
-          "tng-sheen-close-a",
-          "tng-sheen-close-b",
-        ];
 
         const incRunning = (st) => {
           if (!st.countedRunning) {
@@ -50167,17 +49917,11 @@
           let perspHost =
             isAnimWrapper && !isSelfCardWrapper ? el : el.parentElement;
 
-          let allowSheen = true;
           if (flipEl && flipEl.id === "viewer-modal-body") {
             const musicCard = flipEl.querySelector(".tng-ios-music-card");
             if (musicCard) {
               flipEl = musicCard;
               perspHost = el;
-            } else if (
-              flipEl.querySelector("img, video") &&
-              !flipEl.querySelector(".tng-report-list, .tng-learn-list")
-            ) {
-              allowSheen = false;
             }
           }
 
@@ -50200,32 +49944,9 @@
             (isLarge ? 0.122 : 0.15) * Math.min(1, pivotAtt + 0.15);
 
           const horizDominant = Math.abs(nx) > Math.abs(ny) * 1.15;
-
-          const magDir = Math.hypot(nx, ny) || 1;
-          const uxDir = -nx / magDir;
-          const uyDir = -ny / magDir;
-
-          const diag = Math.hypot(cw, ch);
-          const maxBeamH = mobile ? 760 : 980;
-          const beamH = Math.min(maxBeamH, Math.ceil(diag * 1.04));
-          const beamW = Math.min(
-            mobile ? 320 : 420,
-            Math.ceil(Math.max(140, diag * 0.42)),
-          );
-          const travelPx = Math.ceil(diag * 0.52 + beamW * 0.52);
-
-          const bandAngDeg = Math.round(
-            (Math.atan2(uyDir, uxDir) * 180) / Math.PI,
-          );
-          const gradAngDeg = Math.round(
-            (Math.atan2(uxDir, -uyDir) * 180) / Math.PI,
-          );
-
           const freeTransform = isAnimWrapper && flipEl !== el;
-          const flipCS = window.getComputedStyle(flipEl);
 
           st.flipEl = flipEl;
-          st.sheenEl = flipEl;
           st.freeTransform = freeTransform;
           st.perspTarget = perspHost;
           st.isMobile = mobile;
@@ -50242,23 +49963,8 @@
           st.horizDominant = horizDominant;
           st.fromBottom = ny >= 0;
           st.fromRight = nx >= 0;
-          st.bandAng = bandAngDeg;
-          st.gradAng = gradAngDeg;
-          st.beamW = beamW;
-          st.beamH = beamH;
-          st.travelPx = travelPx;
-          st.uxDir = uxDir;
-          st.uyDir = uyDir;
-          st.allowSheen = allowSheen;
           st.waveChildren = mobile ? [] : collectWaveChildren(flipEl, mobile);
           st.singleLayerFlex = st.waveChildren.length <= 1;
-
-          st.savedSheenOverflow = flipEl.style.getPropertyValue("overflow");
-          st.savedSheenOverflowPrio =
-            flipEl.style.getPropertyPriority("overflow");
-          st.needsOverflowClip = flipCS.overflow === "visible";
-          st.forcedRelPos = Boolean(allowSheen && flipCS.position === "static");
-          st.forcedClipOv = false;
         };
 
         const computeShellPose = (st, u, isOpen) => {
@@ -50511,30 +50217,6 @@
           decRunning(st);
         };
 
-        const restoreSheenOverflow = (sEl, st) => {
-          if (!sEl || !sEl.isConnected || !st.forcedClipOv) return;
-          if (st.savedSheenOverflow) {
-            sEl.style.setProperty(
-              "overflow",
-              st.savedSheenOverflow,
-              st.savedSheenOverflowPrio || "",
-            );
-          } else {
-            sEl.style.removeProperty("overflow");
-          }
-          st.forcedClipOv = false;
-        };
-
-        const stopSheenOnly = (st) => {
-          const sEl = st.sheenEl;
-          if (!sEl || !sEl.isConnected) return;
-          st.internalMutating = true;
-          sEl.classList.remove("tng-sflip-sheen", ...SHEEN_CLASSES);
-          restoreSheenOverflow(sEl, st);
-          st.sheenActive = false;
-          st.internalMutating = false;
-        };
-
         const clearWaveChildren = (st) => {
           if (!st.waveChildren) return;
           st.waveChildren.forEach((child) => {
@@ -50549,17 +50231,6 @@
           cancelRunningAnims(st);
           st.internalMutating = true;
           const flipEl = st.flipEl || el;
-          const sEl = st.sheenEl || flipEl;
-
-          if (sEl && sEl.isConnected) {
-            sEl.classList.remove("tng-sflip-sheen", ...SHEEN_CLASSES);
-            restoreSheenOverflow(sEl, st);
-            if (!keepRestingLayer && st.forcedRelPos) {
-              sEl.style.removeProperty("position");
-              st.forcedRelPos = false;
-            }
-          }
-          st.sheenActive = false;
 
           if (flipEl && flipEl.isConnected) {
             flipEl.classList.remove("tng-sflip-active", "tng-sflip-free");
@@ -50693,63 +50364,6 @@
             !nextOpen && isDynamicAutoRemove ? DYN_CLOSE_DUR_MS : OPEN_DUR_MS;
           st.lastDur = durMs;
 
-          st.internalMutating = true;
-          if (st.allowSheen && st.sheenEl && st.sheenEl.isConnected) {
-            const sEl = st.sheenEl;
-            const subOpenOnPC =
-              sEl.id === "set-menu" &&
-              !isMobileViewport() &&
-              Boolean(sEl.querySelector(".sub-menu.show"));
-
-            if (!subOpenOnPC) {
-              if (!st.sheenActive || forceRestart) {
-                if (st.forcedRelPos) {
-                  sEl.style.setProperty("position", "relative");
-                }
-                if (st.needsOverflowClip) {
-                  sEl.style.setProperty("overflow", "clip", "important");
-                  st.forcedClipOv = true;
-                }
-                const peakOp = st.isLarge ? 0.76 : 0.9;
-                const rimPeak = st.isLarge ? 0.7 : 0.84;
-                const sig = `${st.gradAng}|${st.bandAng}|${st.beamW}|${st.beamH}|${st.travelPx}|${peakOp}`;
-                if (st.lastSheenSig !== sig) {
-                  st.lastSheenSig = sig;
-                  sEl.style.setProperty("--silk-ang", `${st.gradAng}deg`);
-                  sEl.style.setProperty("--silk-band-ang", `${st.bandAng}deg`);
-                  sEl.style.setProperty("--silk-w", `${st.beamW}px`);
-                  sEl.style.setProperty("--silk-h", `${st.beamH}px`);
-                  sEl.style.setProperty("--silk-travel", `${st.travelPx}px`);
-                  sEl.style.setProperty("--silk-peak-op", peakOp.toFixed(2));
-                  sEl.style.setProperty("--silk-rim-peak", rimPeak.toFixed(2));
-                  sEl.style.setProperty(
-                    "--silk-rim-x",
-                    `${(st.uxDir * 1.5).toFixed(2)}px`,
-                  );
-                  sEl.style.setProperty(
-                    "--silk-rim-y",
-                    `${(st.uyDir * 1.5).toFixed(2)}px`,
-                  );
-                }
-                sEl.classList.add("tng-sflip-sheen");
-                st.sheenActive = true;
-              }
-              st.sheenParity ^= 1;
-              sEl.classList.remove(...SHEEN_CLASSES);
-              const cls = nextOpen
-                ? st.sheenParity
-                  ? "tng-sheen-open-a"
-                  : "tng-sheen-open-b"
-                : st.sheenParity
-                  ? "tng-sheen-close-a"
-                  : "tng-sheen-close-b";
-              sEl.classList.add(cls);
-            } else if (st.sheenActive) {
-              stopSheenOnly(st);
-            }
-          }
-          st.internalMutating = false;
-
           const startGpuAnims = () => {
             st.pendingRaf = 0;
             if (st.runId !== myRunId || !el.isConnected) return;
@@ -50838,18 +50452,6 @@
           }
         };
 
-        const setMenuEl = document.getElementById("set-menu");
-        if (setMenuEl) {
-          setMenuEl.querySelectorAll(".sub-menu").forEach((sub) => {
-            new MutationObserver(() => {
-              if (!isMobileViewport() && sub.classList.contains("show")) {
-                const st = states.get(setMenuEl);
-                if (st && st.sheenActive) stopSheenOnly(st);
-              }
-            }).observe(sub, { attributes: true, attributeFilter: ["class"] });
-          });
-        }
-
         if (typeof window.showWithOrigin === "function") {
           const _origShowWithOrigin = window.showWithOrigin;
           window.showWithOrigin = function (elementId) {
@@ -50888,17 +50490,9 @@
             kind,
             overlay: overlay || null,
             flipEl: el,
-            sheenEl: el,
             freeTransform: false,
             perspTarget: null,
             perspHost: null,
-            savedSheenOverflow: "",
-            savedSheenOverflowPrio: "",
-            needsOverflowClip: false,
-            forcedRelPos: false,
-            forcedClipOv: false,
-            sheenActive: false,
-            sheenParity: 0,
             isMobile: false,
             singleLayerFlex: false,
             isOpen: false,
@@ -50915,8 +50509,6 @@
             preCapturedSnap: null,
             nx: -0.4,
             ny: 0.66,
-            uxDir: 0.5,
-            uyDir: -0.85,
             persp: 780,
             baseRx: 30,
             baseRy: 23,
@@ -50928,12 +50520,6 @@
             horizDominant: false,
             fromBottom: true,
             fromRight: false,
-            bandAng: 45,
-            gradAng: 135,
-            beamW: 260,
-            beamH: 540,
-            travelPx: 420,
-            allowSheen: true,
             waveChildren: [],
             startPose: null,
             childStart: null,
