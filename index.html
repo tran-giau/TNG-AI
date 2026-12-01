@@ -12326,10 +12326,13 @@
                 -webkit-backface-visibility: visible !important;
               }
 
-              /* 3. Khóa sẵn tầng GPU ổn định cho bảng cài đặt & thanh cuộn #sp-body -> diệt chớp đen sau khi mở xong */
-              html body .settings-page-content,
-              html body .account-modal {
+              /* 3. Khóa sẵn tầng GPU ổn định cho bảng cài đặt (KHÔNG đè transform: scale(0.02) của .account-modal để thu gọn chuẩn về Avatar) */
+              html body .settings-page-content {
                 transform: translate3d(0, 0, 0);
+                backface-visibility: hidden !important;
+                -webkit-backface-visibility: hidden !important;
+              }
+              html body .account-modal {
                 backface-visibility: hidden !important;
                 -webkit-backface-visibility: hidden !important;
               }
@@ -12344,30 +12347,6 @@
 
               html body .tng-glow-pill {
                 will-change: auto !important;
-              }
-
-              html body .tng-lg-drop,
-              html body .tng-lg-flow {
-                animation-play-state: paused !important;
-              }
-              html body .greeting h1,
-              html body #live-btn-home,
-              html body #live-btn-chat,
-              html body #send-btn-home,
-              html body #send-btn-chat,
-              html body .header-right .upgrade-btn,
-              html body .header-right .upgrade-btn svg,
-              html body .chips .chip:first-child .si-ic svg,
-              html body .input-box:focus-within::after {
-                animation: none !important;
-                filter: none !important;
-              }
-
-              html body .tng-sflip-sheen::before,
-              html body .tng-sflip-sheen::after {
-                display: none !important;
-                animation: none !important;
-                box-shadow: none !important;
               }
             }
           `;
@@ -50138,7 +50117,7 @@
           st.travelPx = travelPx;
           st.uxDir = uxDir;
           st.uyDir = uyDir;
-          st.allowSheen = mobile ? false : allowSheen;
+          st.allowSheen = allowSheen;
           st.waveChildren = mobile ? [] : collectWaveChildren(flipEl, mobile);
           st.singleLayerFlex = st.waveChildren.length <= 1;
 
