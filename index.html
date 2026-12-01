@@ -43339,6 +43339,55 @@
             st.wasOpen = isOpen;
 
             measureHeaderHeight(parent, sub);
+
+            if (isOpen) {
+              const startH = st.h || sub.getBoundingClientRect().height || 0;
+              const naturalH = measureNaturalSubHeight(sub);
+              st.lastTarget = naturalH;
+              st.opening = true;
+              st.target = naturalH;
+              st.h = startH;
+              st.lastPx = Math.round(startH);
+              st.running = true;
+
+              sub.classList.add("tng-sub-animating");
+              if (parent) {
+                parent.classList.add("tng-sub-open", "tng-sub-animating");
+              }
+              sub.style.setProperty("opacity", "1", "important");
+              sub.style.setProperty("height", st.lastPx + "px", "important");
+              updateSetMenuOpenFlag();
+              startSpringLoop();
+            } else {
+              const curH = st.h || sub.getBoundingClientRect().height || 0;
+              st.lastTarget = Math.max(curH, st.lastTarget || 80);
+              st.opening = false;
+              st.h = curH;
+              st.target = 0;
+              st.lastPx = Math.round(curH);
+              st.running = curH > 0.5;
+
+              if (st.running) {
+                sub.classList.add("tng-sub-animating");
+                if (parent) {
+                  parent.classList.remove("tng-sub-open");
+                  parent.classList.add("tng-sub-animating");
+                }
+                sub.style.setProperty("opacity", "1", "important");
+                sub.style.setProperty("height", st.lastPx + "px", "important");
+                updateSetMenuOpenFlag();
+                startSpringLoop();
+              } else {
+                st.lastPx = 0;
+                sub.style.setProperty("height", "0px", "important");
+                sub.style.setProperty("opacity", "0", "important");
+                sub.classList.remove("tng-sub-animating");
+                if (parent) {
+                  parent.classList.remove("tng-sub-open", "tng-sub-animating");
+                }
+                updateSetMenuOpenFlag();
+              }
+            }
           };
 
           new MutationObserver(onSubClassChange).observe(sub, {
