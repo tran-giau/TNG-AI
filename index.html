@@ -20557,14 +20557,40 @@
         { passive: true, capture: true },
       );
 
+      let _tngPendingOriginEl = null;
       function showWithOrigin(elementId) {
         let m = document.getElementById(elementId);
         if (!m || m.classList.contains("show")) return;
+        if (_tngPendingOriginEl && _tngPendingOriginEl !== m) {
+          if (_tngPendingOriginEl._tngOriginRaf) {
+            cancelAnimationFrame(_tngPendingOriginEl._tngOriginRaf);
+            _tngPendingOriginEl._tngOriginRaf = 0;
+          }
+          _tngPendingOriginEl.style.transition = "";
+          _tngPendingOriginEl.style.transform = "";
+          _tngPendingOriginEl.style.opacity = "";
+        }
+        if (m._tngOriginRaf) {
+          cancelAnimationFrame(m._tngOriginRaf);
+          m._tngOriginRaf = 0;
+        }
+        _tngPendingOriginEl = m;
+        const nowTs = performance.now();
+        let rect =
+          m._tngOriginRect && nowTs - (m._tngOriginRectTs || 0) < 280
+            ? m._tngOriginRect
+            : null;
         m.style.transition = "none";
-        m.style.transform = "scale(1)";
-        m.style.opacity = "1";
-        void m.offsetWidth;
-        let rect = m.getBoundingClientRect();
+        if (!rect) {
+          m.style.transform = "scale(1)";
+          m.style.opacity = "1";
+          void m.offsetWidth;
+          rect = m.getBoundingClientRect();
+          if (rect.width > 10 && rect.height > 10) {
+            m._tngOriginRect = rect;
+            m._tngOriginRectTs = nowTs;
+          }
+        }
         let ox = lastClickX - rect.left,
           oy = lastClickY - rect.top;
         ox = Math.max(0, Math.min(ox, rect.width));
@@ -20574,7 +20600,12 @@
         m.style.opacity = "0";
         void m.offsetWidth;
         m.style.transition = "";
-        requestAnimationFrame(() => {
+        const token = (m._tngOriginToken || 0) + 1;
+        m._tngOriginToken = token;
+        m._tngOriginRaf = requestAnimationFrame(() => {
+          m._tngOriginRaf = 0;
+          if (_tngPendingOriginEl === m) _tngPendingOriginEl = null;
+          if (m._tngOriginToken !== token || !m.isConnected) return;
           m.style.transform = "";
           m.style.opacity = "";
           m.classList.add("show");
@@ -20584,12 +20615,20 @@
       function openModalWithOrigin(overlayId, animWrapperId) {
         let anim = document.getElementById(animWrapperId);
         if (anim) {
+          if (anim._tngOriginRaf) {
+            cancelAnimationFrame(anim._tngOriginRaf);
+            anim._tngOriginRaf = 0;
+          }
           anim.style.transition = "none";
           anim.style.transformOrigin = `${lastClickX}px ${lastClickY}px`;
           anim.style.transform = "scale(0.02)";
           void anim.offsetWidth;
           anim.style.transition = "";
-          requestAnimationFrame(() => {
+          const token = (anim._tngOriginToken || 0) + 1;
+          anim._tngOriginToken = token;
+          anim._tngOriginRaf = requestAnimationFrame(() => {
+            anim._tngOriginRaf = 0;
+            if (anim._tngOriginToken !== token || !anim.isConnected) return;
             anim.style.transform = "";
           });
         }
@@ -20643,9 +20682,12 @@
       };
 
       window.closeViewer = function () {
-        document.getElementById("viewer-modal").classList.remove("show");
+        const vm = document.getElementById("viewer-modal");
+        if (vm) vm.classList.remove("show");
         if (window.viewerTimeout) clearTimeout(window.viewerTimeout);
         window.viewerTimeout = setTimeout(() => {
+          window.viewerTimeout = null;
+          if (vm && vm.classList.contains("show")) return;
           let body = document.getElementById("viewer-modal-body");
           if (body) {
             body.querySelectorAll("audio, video").forEach((m) => {
@@ -41411,27 +41453,44 @@
 
           const now = performance.now();
           const last = lastRunTime.get(view) || 0;
-          if (!force && now - last < 120) return;
+          if (now - last < (force ? 150 : 120)) return;
           lastRunTime.set(view, now);
+
+          if (typeof window.__tngMarkPerfBusy === "function") {
+            window.__tngMarkPerfBusy(1100);
+          }
 
           const targets = collectTargets(view);
           if (!targets.length) return;
 
+          // Pha 1 (Write): Hủy sạch animation cũ trước khi đo để tránh ép reflow từng thẻ (0 layout thrashing)
+          const liveTargets = [];
+          for (let idx = 0; idx < targets.length; idx++) {
+            const item = targets[idx];
+            const el = item.el;
+            if (!el || !el.isConnected) continue;
+            stopExistingAnim(el, Boolean(item.keepLayer));
+            if (el.classList.contains("note-card")) el.style.animation = "none";
+            liveTargets.push(item);
+          }
+          if (!liveTargets.length) return;
+
+          // Pha 2 (Read): Đo toàn bộ tọa độ trong đúng 1 lượt layout duy nhất
           const viewRect = view.getBoundingClientRect();
           const cx = viewRect.left + viewRect.width / 2;
           const cy = viewRect.top + viewRect.height * 0.42;
+          const winH = window.innerHeight;
+          const maxAnimated = window.innerWidth <= 768 ? 16 : 26;
 
-          // Đo tọa độ 1 lượt trước khi gắn animation
           const measured = [];
-          targets.forEach((item, idx) => {
+          for (let idx = 0; idx < liveTargets.length; idx++) {
+            const item = liveTargets[idx];
             const el = item.el;
-            if (!el || !el.isConnected) return;
-            stopExistingAnim(el, Boolean(item.keepLayer));
-            if (el.classList.contains("note-card")) el.style.animation = "none";
             const r = el.getBoundingClientRect();
-            if (idx > 20 && r.top > window.innerHeight + 280) return;
+            if (idx >= maxAnimated || (idx > 14 && r.top > winH + 240))
+              continue;
             measured.push({ item, el, r });
-          });
+          }
 
           measured.forEach(({ item, el, r }) => {
             const elCx = r.left + r.width / 2;
@@ -41498,6 +41557,9 @@
               playSilkEnter(view);
             } else if (!nowVisible && wasVisible) {
               wasVisible = false;
+              view.querySelectorAll(".tng-silk-anim").forEach((el) => {
+                stopExistingAnim(el, el.closest("#iw-home") !== null);
+              });
             }
           });
           obs.observe(view, {
@@ -44744,7 +44806,7 @@
           moveRaf = 0;
           const e = pendingEvt;
           pendingEvt = null;
-          if (!e) return;
+          if (!e || window.__tngSilkRunningCount > 0) return;
 
           const menu =
             e.target && e.target.closest ? e.target.closest(MENU_SEL) : null;
@@ -46707,24 +46769,36 @@
           return Math.round(560 + ((maxDist - 60) / 360) * 120);
         };
 
-        // 2. LÀN SƯƠNG HƠI NƯỚC KHUẾCH TÁN THEO LUỒNG KHÍ THUẦN GPU
+        // 2. LÀN SƯƠNG HƠI NƯỚC KHUẾCH TÁN THEO LUỒNG KHÍ THUẦN GPU (CÓ TRẦN CHỐNG SPAM)
+        const activeVaporStages = [];
         const spawnVaporOverRect = (rect, density = 1) => {
           if (!rect || rect.width <= 0 || rect.height <= 0) return;
+          const isMobile = window.innerWidth <= 768;
+          const maxStages = isMobile ? 6 : 10;
+          while (activeVaporStages.length >= maxStages) {
+            const oldest = activeVaporStages.shift();
+            if (oldest && oldest.isConnected) oldest.remove();
+          }
+          const loadScale =
+            activeVaporStages.length >= 4 ? 0.65 : isMobile ? 0.8 : 1;
+          const effDensity = density * loadScale;
+
           const stage = document.createElement("div");
           stage.className = "tng-vapor-stage";
           stage.style.left = rect.left + "px";
           stage.style.top = rect.top + "px";
           stage.style.width = rect.width + "px";
           stage.style.height = rect.height + "px";
+          activeVaporStages.push(stage);
 
           const isCompact = rect.width < 95 && rect.height < 95;
           const wispCount = Math.max(
             2,
-            Math.min(5, Math.round((isCompact ? 2 : 3.5) * density)),
+            Math.min(5, Math.round((isCompact ? 2 : 3.5) * effDensity)),
           );
           const moteCount = Math.max(
-            4,
-            Math.min(11, Math.round((isCompact ? 4 : 7) * density)),
+            3,
+            Math.min(11, Math.round((isCompact ? 4 : 7) * effDensity)),
           );
           // Luồng gió nhẹ đồng nhất giúp toàn bộ làn sương tản tự nhiên theo cùng chiều không khí
           const breeze =
@@ -49123,8 +49197,10 @@
 
           st.rows = getSilkRows(el, st.cfg.kind);
           st.pillEl = getInnerPill(el, st.cfg.kind);
-          const measured = measureNaturalHeight(el, st.cfg);
-          if (measured > 4) st.naturalH = measured;
+          if (!wasRunning || st.naturalH <= 4) {
+            const measured = measureNaturalHeight(el, st.cfg);
+            if (measured > 4) st.naturalH = measured;
+          }
 
           const fromRest =
             !wasRunning ||
@@ -50303,9 +50379,10 @@
         };
 
         const buildShellKeyframes = (st, isOpen, startPose) => {
+          const steps = st.kfSteps || KF_STEPS;
           const frames = [];
-          for (let k = 0; k <= KF_STEPS; k++) {
-            const u = k / KF_STEPS;
+          for (let k = 0; k <= steps; k++) {
+            const u = k / steps;
             const blendB = startPose ? quinticStep(0, 0.34, u) : 1;
             const pose = blendShellPose(
               startPose,
@@ -50313,7 +50390,7 @@
               blendB,
             );
             if (st.freeTransform) {
-              if (k === KF_STEPS && isOpen) {
+              if (k === steps && isOpen) {
                 frames.push({ transform: "translate3d(0, 0, 0)" });
               } else {
                 frames.push({
@@ -50337,9 +50414,10 @@
         };
 
         const buildChildKeyframes = (st, i, n, isOpen, prevC) => {
+          const steps = st.kfSteps || KF_STEPS;
           const frames = [];
-          for (let k = 0; k <= KF_STEPS; k++) {
-            const u = k / KF_STEPS;
+          for (let k = 0; k <= steps; k++) {
+            const u = k / steps;
             const blendB = prevC ? quinticStep(0, 0.34, u) : 1;
             const p = blendChildPose(
               prevC,
@@ -50518,6 +50596,14 @@
             return;
           }
           const now = performance.now();
+          const sinceLast = now - (st.lastTriggerAt || 0);
+          if (forceRestart && sinceLast < 75) return;
+          st.lastTriggerAt = now;
+          const isSpamming =
+            sinceLast < 220 || (window.__tngSilkRunningCount || 0) >= 2;
+          st.kfSteps = isSpamming ? (isMobileViewport() ? 18 : 22) : KF_STEPS;
+          st.skipWaveUnderLoad =
+            isSpamming && (window.__tngSilkRunningCount || 0) >= 2;
 
           if (typeof window.__tngMarkPerfBusy === "function") {
             window.__tngMarkPerfBusy(1280);
@@ -50701,7 +50787,7 @@
 
             const kids = st.waveChildren;
             const n = kids.length;
-            if (n > 1) {
+            if (n > 1 && !st.skipWaveUnderLoad) {
               for (let i = 0; i < n; i++) {
                 const child = kids[i];
                 if (
