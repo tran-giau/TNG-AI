@@ -11369,6 +11369,441 @@
     </style>
     <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+    <script>
+      /* ============================================================ */
+      /* TNG AI SYSTEM-WIDE MOBILE PERFORMANCE & ANTI-FLICKER (V1.0)  */
+      /* Tự động thuần hóa timer/observer nặng & chống tràn VRAM GPU  */
+      /* ============================================================ */
+      (function () {
+        if (window.__tngSystemPerfBoostV1) return;
+        window.__tngSystemPerfBoostV1 = true;
+
+        let busyUntil = 0;
+        let busyClassTimer = 0;
+
+        const markBusy = (ms) => {
+          const next = performance.now() + (ms || 900);
+          if (next > busyUntil) busyUntil = next;
+          if (document.body) {
+            document.body.classList.add("tng-perf-busy");
+            if (busyClassTimer) clearTimeout(busyClassTimer);
+            busyClassTimer = setTimeout(
+              () => {
+                if (performance.now() >= busyUntil - 20) {
+                  document.body.classList.remove("tng-perf-busy");
+                }
+              },
+              Math.max(120, Math.round(busyUntil - performance.now()) + 30),
+            );
+          }
+        };
+
+        const isSystemBusy = () =>
+          document.hidden ||
+          performance.now() < busyUntil ||
+          Boolean(document.querySelector(".tng-sflip-active"));
+
+        window.__tngMarkPerfBusy = markBusy;
+
+        // Tự động nhận biết thao tác chạm/cuộn để nhường 100% CPU cho hoạt ảnh
+        window.addEventListener("pointerdown", () => markBusy(920), {
+          capture: true,
+          passive: true,
+        });
+        window.addEventListener("scroll", () => markBusy(260), {
+          capture: true,
+          passive: true,
+        });
+
+        // 1. THUẦN HÓA 6 BỘ ĐẾM setInterval CHẠY NGẦM 10 LẦN/GIÂY
+        const _nativeSetInterval = window.setInterval.bind(window);
+        const throttledTasks = [];
+        let clickRefreshTimer = 0;
+
+        const scheduleInteractiveRefresh = () => {
+          if (clickRefreshTimer) clearTimeout(clickRefreshTimer);
+          clickRefreshTimer = setTimeout(() => {
+            if (isSystemBusy()) return;
+            throttledTasks.forEach((task) => {
+              try {
+                task();
+              } catch (e) {}
+            });
+          }, 960);
+        };
+
+        window.addEventListener("click", scheduleInteractiveRefresh, {
+          capture: true,
+          passive: true,
+        });
+
+        window.setInterval = function (fn, delay) {
+          if (typeof fn !== "function") {
+            return _nativeSetInterval.apply(window, arguments);
+          }
+
+          const src = Function.prototype.toString.call(fn);
+          const args = Array.prototype.slice.call(arguments, 2);
+
+          // A. Diệt vòng lặp L29108: querySelectorAll("*") + el.innerText (reflow 10 lần/giây)
+          if (
+            src.includes("checkAndApplyUpdateState") &&
+            src.includes('querySelectorAll("*")')
+          ) {
+            const safeUpdateCheck = () => {
+              if (isSystemBusy()) return;
+              if (typeof window.checkAndApplyUpdateState === "function") {
+                window.checkAndApplyUpdateState();
+              }
+            };
+            throttledTasks.push(safeUpdateCheck);
+            return _nativeSetInterval(safeUpdateCheck, 3500);
+          }
+
+          // B. Giãn nhịp L26895: forceUpgradeText (TreeWalker quét toàn DOM 10 lần/giây)
+          if (
+            fn.name === "forceUpgradeText" ||
+            (src.includes("createTreeWalker") && src.includes("TNG"))
+          ) {
+            const safeUpgradeText = () => {
+              if (isSystemBusy()) return;
+              fn.apply(this, args);
+            };
+            throttledTasks.push(safeUpgradeText);
+            return _nativeSetInterval(safeUpgradeText, 3000);
+          }
+
+          // C. Giãn nhịp L27590: tngEngineInterval (100ms -> 1800ms + đồng bộ sau thao tác)
+          if (
+            src.includes("enforceBasicDefaultModel") &&
+            src.includes("lockPremiumUI")
+          ) {
+            const safeEngine = () => {
+              if (isSystemBusy()) return;
+              fn.apply(this, args);
+            };
+            throttledTasks.push(safeEngine);
+            return _nativeSetInterval(safeEngine, 1800);
+          }
+
+          // D. Tối ưu L28768: syncPinToGrid chỉ chạy khi Thư viện thực sự đang hiển thị
+          if (
+            fn.name === "syncPinToGrid" ||
+            (src.includes(".mc-item-wrap") && src.includes("tng-pin-badge"))
+          ) {
+            const safePinSync = () => {
+              if (isSystemBusy()) return;
+              const mcView = document.getElementById("my-content-view");
+              if (!mcView || mcView.style.display === "none") return;
+              fn.apply(this, args);
+            };
+            return _nativeSetInterval(safePinSync, 1500);
+          }
+
+          // E. Tối ưu L32190: updateButtonState chỉ ghi DOM khi ô nhập thực sự đổi trạng thái
+          if (
+            src.includes("updateButtonState") &&
+            src.includes("live-btn-home")
+          ) {
+            let lastHomeState = null;
+            let lastChatState = null;
+            const safeBtnSync = () => {
+              if (document.hidden) return;
+              const iH = document.getElementById("ui-home");
+              const iC = document.getElementById("ui-chat");
+              const hHas = iH ? iH.value.trim().length > 0 : false;
+              const cHas = iC ? iC.value.trim().length > 0 : false;
+              if (hHas !== lastHomeState || cHas !== lastChatState) {
+                lastHomeState = hHas;
+                lastChatState = cHas;
+                fn.apply(this, args);
+              }
+            };
+            setTimeout(safeBtnSync, 120);
+            return _nativeSetInterval(safeBtnSync, 400);
+          }
+
+          // F. L33526: processMailboxUserChange tạm nghỉ khi đang chạy hoạt ảnh
+          if (src.includes("processMailboxUserChange")) {
+            return _nativeSetInterval(
+              () => {
+                if (isSystemBusy()) return;
+                fn.apply(this, args);
+              },
+              Math.max(delay || 1500, 2200),
+            );
+          }
+
+          return _nativeSetInterval.apply(window, arguments);
+        };
+
+        // 2. GỘP 3 MUTATIONOBSERVER BỌC CHỮ TRÙNG LẶP THÀNH 1 BỘ QUÉT TĂNG DẦN
+        const _NativeMO = window.MutationObserver;
+        let textWrapMounted = false;
+        const TEXT_WRAP_SEL =
+          '.ai-option-item, .sb-item, .d-item, .m-item, .s-item, .sv-item, .qa-item, .am-item, .acc-wrap-box, button[style*="flex: 1"], button[style*="flex:1"], button';
+
+        const wrapTextInRoot = (root) => {
+          if (!root || root.nodeType !== 1) return;
+          const list = [];
+          if (root.matches && root.matches(TEXT_WRAP_SEL)) list.push(root);
+          if (root.querySelectorAll) {
+            root.querySelectorAll(TEXT_WRAP_SEL).forEach((el) => list.push(el));
+          }
+          for (let i = 0; i < list.length; i++) {
+            const el = list[i];
+            if (el.dataset.tngTwDone === "1") continue;
+            const nodes = el.childNodes;
+            let wrapped = false;
+            for (let j = nodes.length - 1; j >= 0; j--) {
+              const node = nodes[j];
+              if (node.nodeType === 3 && node.nodeValue.trim().length > 0) {
+                const span = document.createElement("span");
+                span.textContent = node.nodeValue;
+                span.style.display = "inline-block";
+                span.style.pointerEvents = "none";
+                span.style.transformOrigin = "left center";
+                el.replaceChild(span, node);
+                wrapped = true;
+              }
+            }
+            if (wrapped || nodes.length > 0) el.dataset.tngTwDone = "1";
+          }
+        };
+
+        window.MutationObserver = function (callback) {
+          if (typeof callback === "function") {
+            const src = Function.prototype.toString.call(callback);
+            const isBareTextWrapper =
+              src.includes("nodeType === 3") && src.includes("replaceChild");
+
+            if (isBareTextWrapper) {
+              if (textWrapMounted) {
+                return {
+                  observe: function () {},
+                  disconnect: function () {},
+                  takeRecords: function () {
+                    return [];
+                  },
+                };
+              }
+              textWrapMounted = true;
+              const pendingRoots = new Set();
+              let flushTimer = 0;
+
+              const flushWrap = () => {
+                flushTimer = 0;
+                if (isSystemBusy()) {
+                  flushTimer = setTimeout(flushWrap, 260);
+                  return;
+                }
+                pendingRoots.forEach((node) => {
+                  if (node && node.isConnected) wrapTextInRoot(node);
+                });
+                pendingRoots.clear();
+              };
+
+              return new _NativeMO((mutations) => {
+                let hasAdded = false;
+                for (let i = 0; i < mutations.length; i++) {
+                  const added = mutations[i].addedNodes;
+                  for (let j = 0; j < added.length; j++) {
+                    if (added[j].nodeType === 1) {
+                      pendingRoots.add(added[j]);
+                      hasAdded = true;
+                    }
+                  }
+                }
+                if (hasAdded && !flushTimer) {
+                  flushTimer = setTimeout(flushWrap, 180);
+                }
+              });
+            }
+          }
+          return new _NativeMO(callback);
+        };
+        window.MutationObserver.prototype = _NativeMO.prototype;
+
+        // 3. CHÈN CSS TỐI ƯU GPU & CHỐNG CHỚP DI ĐỘNG SAU CÙNG (GIỮ NGUYÊN 100% GIAO DIỆN PC)
+        const injectMobileGpuCss = () => {
+          if (document.getElementById("tng-mobile-perf-css-v1")) return;
+          const st = document.createElement("style");
+          st.id = "tng-mobile-perf-css-v1";
+          st.textContent = `
+            /* Giữ nét chữ 500 cho bảng cập nhật bằng CSS thuần (thay cho querySelectorAll("*") 10 lần/giây) */
+            [class*="update"], [id*="update"] {
+              font-weight: 500;
+            }
+
+            /* Cô lập vùng vẽ cho các mục danh sách để cuộn mượt hơn trên cả PC & điện thoại */
+            .msg-row,
+            .mc-item-wrap,
+            .note-card,
+            .swipe-container,
+            .act-card {
+              contain: layout style;
+            }
+
+            /* Khóa transition-property cho các overlay để không nội suy sai thuộc tính khi ẩn/hiện */
+            .settings-page-overlay,
+            .custom-modal-overlay,
+            .tng-modal-overlay,
+            .tng-mailbox-overlay,
+            .sb-overlay {
+              transition-property: opacity, visibility !important;
+            }
+
+            /* ================== CHỈ ÁP DỤNG TỐI ƯU GPU CHO ĐIỆN THOẠI ================== */
+            @media (max-width: 768px) {
+              /* A. Giải phóng hàng trăm lớp GPU VRAM cố định -> diệt lỗi chớp đen/trắng từng mảng */
+              html body button,
+              html body .avatar,
+              html body .chip,
+              html body .tool-chip,
+              html body .mc-item-wrap,
+              html body .note-card,
+              html body .msg-row,
+              html body .chat-img,
+              html body .sb-item > *,
+              html body .d-item > *,
+              html body .m-item > *,
+              html body .s-item > *,
+              html body .sv-item > *,
+              html body .qa-item > *,
+              html body .am-item > *,
+              html body .acc-row-btn > *,
+              html body .plan-card,
+              html body .holiday-letter-card,
+              html body .swipe-delete-btn,
+              html body .act-card,
+              html body .tng-glow-pill,
+              html body .tng-rp-opt {
+                will-change: auto !important;
+              }
+
+              /* B. Tắt fullscreen backdrop-filter đang mờ dần trên lớp phủ (thủ phạm số 1 gây chớp trên Chrome/Safari mobile) */
+              html body .settings-page-overlay,
+              html body .custom-modal-overlay,
+              html body .tng-modal-overlay,
+              html body .tng-mailbox-overlay,
+              html body .tng-saved-overlay,
+              html body .tng-routine-subpage,
+              html body #tng-media-alert,
+              html body #tng-copy-alert-modal,
+              html body #tng-alert-modal-v27,
+              html body #liquid-color-modal,
+              html body #custom-gender-modal,
+              html body #custom-dob-modal,
+              html body #custom-child-manage-modal,
+              html body #custom-child-add-modal,
+              html body #custom-manage-modal,
+              html body #custom-add-modal,
+              html body #custom-detail-modal {
+                backdrop-filter: none !important;
+                -webkit-backdrop-filter: none !important;
+                background-color: rgba(6, 8, 14, 0.62) !important;
+              }
+              html body[data-theme="light"] .settings-page-overlay,
+              html body[data-theme="light"] .custom-modal-overlay,
+              html body[data-theme="light"] .tng-modal-overlay,
+              html body[data-theme="light"] .tng-mailbox-overlay,
+              html body[data-theme="light"] .tng-saved-overlay,
+              html body[data-theme="light"] .tng-routine-subpage,
+              html body[data-theme="light"] #tng-media-alert,
+              html body[data-theme="light"] #tng-copy-alert-modal,
+              html body[data-theme="light"] #tng-alert-modal-v27,
+              html body[data-theme="light"] #liquid-color-modal,
+              html body[data-theme="light"] #custom-gender-modal,
+              html body[data-theme="light"] #custom-dob-modal,
+              html body[data-theme="light"] #custom-child-manage-modal,
+              html body[data-theme="light"] #custom-child-add-modal,
+              html body[data-theme="light"] #custom-manage-modal,
+              html body[data-theme="light"] #custom-add-modal,
+              html body[data-theme="light"] #custom-detail-modal {
+                background-color: rgba(15, 23, 42, 0.34) !important;
+              }
+
+              /* C. Tắt blur(35px-42px) dư thừa trên các hộp thoại/menu có nền gần đặc (0.94-0.98) */
+              html body .drop-menu,
+              html body .hist-options-menu,
+              html body .account-modal,
+              html body .ai-options-menu,
+              html body .tng-modal-box,
+              html body .tng-saved-card,
+              html body .tng-del-box,
+              html body .tng-del-hd-box,
+              html body .tng-alert-box,
+              html body .tng-rp-list,
+              html body .tng-rp-menu,
+              html body .custom-modal,
+              html body .sp-header,
+              html body .letter-glass-overlay,
+              html body .tng-pin-badge,
+              html body #tng-alert-modal-v27 > div,
+              html body #custom-gender-modal > div,
+              html body #custom-dob-modal > div,
+              html body #custom-child-manage-modal > div,
+              html body #custom-child-add-modal > div,
+              html body #custom-manage-modal > div,
+              html body #custom-add-modal > div,
+              html body #custom-detail-modal > div,
+              html body #liquid-color-modal > div {
+                backdrop-filter: none !important;
+                -webkit-backdrop-filter: none !important;
+              }
+
+              /* D. Hạ bán kính blur xuống mức nhẹ GPU (12px) trên các vùng kính mờ chính */
+              html body .sidebar,
+              html body .header,
+              html body .input-box,
+              html body .tng-ios-music-card {
+                backdrop-filter: blur(12px) !important;
+                -webkit-backdrop-filter: blur(12px) !important;
+              }
+              html body .tng-mp-ambient-bg {
+                filter: blur(16px) saturate(145%) brightness(0.68) !important;
+              }
+
+              /* E. Dừng hoạt ảnh nền vô hạn gây repaint (drop-shadow / box-shadow / nước nhấp nhô) trên mobile */
+              html body .tng-lg-drop,
+              html body .tng-lg-flow {
+                animation-play-state: paused !important;
+              }
+              html body .greeting h1 {
+                animation: none !important;
+                filter: none !important;
+              }
+              html body #live-btn-home,
+              html body #live-btn-chat,
+              html body #send-btn-home,
+              html body #send-btn-chat,
+              html body .header-right .upgrade-btn,
+              html body .header-right .upgrade-btn svg,
+              html body .chips .chip:first-child .si-ic svg,
+              html body .input-box:focus-within::after {
+                animation: none !important;
+                filter: none !important;
+              }
+
+              /* F. Bỏ lớp vẽ bóng phụ tốn kém khi V6.9 lật 3D trên màn hình nhỏ -> 60/120fps ổn định */
+              html body .tng-sflip-active {
+                will-change: transform, opacity !important;
+              }
+              html body .tng-sflip-sheen::before {
+                box-shadow: none !important;
+              }
+            }
+          `;
+          (document.body || document.head).appendChild(st);
+        };
+
+        if (document.readyState === "loading") {
+          document.addEventListener("DOMContentLoaded", injectMobileGpuCss);
+        } else {
+          injectMobileGpuCss();
+        }
+      })();
+    </script>
   </head>
   <body data-theme="dark">
     <canvas
