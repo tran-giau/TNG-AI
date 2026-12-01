@@ -12043,6 +12043,14 @@
                 });
               });
             }
+
+            // H. Trên điện thoại: tắt vòng lặp rAF 560ms ép reflow khi đóng/mở Sidebar (diệt chớp mất danh sách)
+            if (src.includes("holdSync(560")) {
+              return new _NativeMO((mutations, obs) => {
+                if (window.innerWidth <= 768) return;
+                callback(mutations, obs);
+              });
+            }
           }
           return new _NativeMO(callback);
         };
@@ -12294,8 +12302,47 @@
                 background-color: rgba(15, 23, 42, 0.36) !important;
               }
 
-              html body .tng-glow-pill,
+              /* 1. Sidebar trượt thuần GPU bằng transform thay cho margin-left -> hết chớp mất danh sách */
+              html body .sidebar {
+                margin-left: 0 !important;
+                transform: translate3d(-100%, 0, 0) !important;
+                transition: transform 0.44s cubic-bezier(0.32, 0.72, 0, 1) !important;
+                backface-visibility: hidden !important;
+                -webkit-backface-visibility: hidden !important;
+                will-change: transform !important;
+              }
+              html body .sidebar.open {
+                margin-left: 0 !important;
+                transform: translate3d(0, 0, 0) !important;
+              }
+
+              /* 2. Gỡ lớp GPU lẻ tẻ bên trong #set-menu -> hết lỗi mất trắng nửa dưới khi bung Trợ giúp/Giao diện */
+              html body #set-menu.set-menu > .d-divider,
+              html body #set-menu.set-menu > #u-loc,
+              html body #set-menu .d-item.flex-between > .sub-menu > .d-item {
+                transform: none !important;
+                will-change: auto !important;
+                backface-visibility: visible !important;
+                -webkit-backface-visibility: visible !important;
+              }
+
+              /* 3. Khóa sẵn tầng GPU ổn định cho bảng cài đặt & thanh cuộn #sp-body -> diệt chớp đen sau khi mở xong */
+              html body .settings-page-content,
+              html body .account-modal {
+                transform: translate3d(0, 0, 0);
+                backface-visibility: hidden !important;
+                -webkit-backface-visibility: hidden !important;
+              }
+              html body .settings-page-content .sp-body {
+                transform: translate3d(0, 0, 0);
+                backface-visibility: hidden;
+                -webkit-backface-visibility: hidden;
+              }
               html body .tng-sflip-active {
+                will-change: transform !important;
+              }
+
+              html body .tng-glow-pill {
                 will-change: auto !important;
               }
 
@@ -12316,7 +12363,10 @@
                 filter: none !important;
               }
 
-              html body .tng-sflip-sheen::before {
+              html body .tng-sflip-sheen::before,
+              html body .tng-sflip-sheen::after {
+                display: none !important;
+                animation: none !important;
                 box-shadow: none !important;
               }
             }
@@ -41379,8 +41429,9 @@
             const radialFactor =
               Math.hypot(relX, relY) / Math.max(viewRect.width, 400);
 
+            const useFlat2D = Boolean(item.flat2D) || window.innerWidth <= 768;
             const spreadX = item.spreadX || 0.42;
-            const dx = item.flat2D ? 0 : clamp(relX * spreadX, -260, 260);
+            const dx = useFlat2D ? 0 : clamp(relX * spreadX, -260, 260);
             const dy = clamp(relY * 0.2 + (item.lift || 60), -130, 240);
             const dz = clamp((item.depth || 240) + radialFactor * 75, 145, 420);
 
@@ -41393,14 +41444,7 @@
             const delay = (item.delay || 0) + extraRadialDelay;
             const duration = 1000;
 
-            const frames = buildSilkFrames(
-              dx,
-              dy,
-              dz,
-              rx,
-              ry,
-              Boolean(item.flat2D),
-            );
+            const frames = buildSilkFrames(dx, dy, dz, rx, ry, useFlat2D);
 
             el.classList.add("tng-silk-anim");
             if (!item.keepLayer) el.style.willChange = "transform, opacity";
@@ -50038,7 +50082,7 @@
           const pivotAtt =
             pivotDist > 210 ? Math.max(0.62, 210 / pivotDist) : 1;
 
-          const mobScale = mobile ? 0.94 : 1;
+          const mobScale = mobile ? (isLarge ? 0.56 : 0.82) : 1;
           const rxMax = (isLarge ? 29.5 : 36.5) * pivotAtt * mobScale;
           const ryMax = (isLarge ? 23.5 : 29.0) * pivotAtt * mobScale;
           const rzMax = (isLarge ? 3.4 : 5.0) * pivotAtt * mobScale;
@@ -50094,8 +50138,8 @@
           st.travelPx = travelPx;
           st.uxDir = uxDir;
           st.uyDir = uyDir;
-          st.allowSheen = allowSheen;
-          st.waveChildren = collectWaveChildren(flipEl, mobile);
+          st.allowSheen = mobile ? false : allowSheen;
+          st.waveChildren = mobile ? [] : collectWaveChildren(flipEl, mobile);
           st.singleLayerFlex = st.waveChildren.length <= 1;
 
           st.savedSheenOverflow = flipEl.style.getPropertyValue("overflow");
@@ -50128,7 +50172,7 @@
           const shearWave = isOpen
             ? env * Math.sin(Math.PI * Math.pow(u, 0.85) * 1.4)
             : -env * 0.65;
-          const skAmp = st.isLarge ? 2.7 : 3.6;
+          const skAmp = st.isMobile ? 0 : st.isLarge ? 2.7 : 3.6;
           const skx = -st.nx * skAmp * shearWave;
           const sky = st.ny * (skAmp * 0.65) * shearWave;
 
@@ -50441,6 +50485,18 @@
 
         const triggerFlipOverlay = (el, st, nextOpen, forceRestart = false) => {
           if (isSkippedElement(el)) return;
+          if (
+            !nextOpen &&
+            isMobileViewport() &&
+            el.id === "set-menu" &&
+            document
+              .getElementById("settings-page-overlay")
+              ?.classList.contains("show")
+          ) {
+            finalizeCleanup(el, st, false);
+            st.isOpen = false;
+            return;
+          }
           const now = performance.now();
 
           if (typeof window.__tngMarkPerfBusy === "function") {
