@@ -12316,11 +12316,12 @@
                 transform: translate3d(0, 0, 0) !important;
               }
 
-              /* 2. Khóa #set-menu.show trên 1 tầng GPU ổn định + giữ nguyên 100% màng nước, viền khúc xạ, gợn sóng & nảy chạm cho Giao diện/Trợ giúp */
-              html body #set-menu.set-menu.show {
-                transform: translate3d(0, 0, 0) scale(1);
-                backface-visibility: hidden !important;
-                -webkit-backface-visibility: hidden !important;
+              /* 2. Không ép GPU layer tĩnh lên #set-menu khi đang đứng mở -> Chrome/iOS không hủy & vẽ lại tile lúc giãn chiều cao */
+              html body #set-menu.set-menu.show:not(.tng-sflip-active) {
+                transform: none !important;
+                will-change: auto !important;
+                backface-visibility: visible !important;
+                -webkit-backface-visibility: visible !important;
               }
               html body #set-menu.set-menu > .d-divider,
               html body #set-menu.set-menu > #u-loc,
@@ -12330,13 +12331,28 @@
                 backface-visibility: visible !important;
                 -webkit-backface-visibility: visible !important;
               }
-              /* Chỉ dừng nhịp idle vô hình khi đứng yên (vẫn cho phép .tng-lg-release bung nảy & .tng-rip-go gợn sóng khi chạm) */
+              /* Giữ nguyên viền khúc xạ, ánh sáng r1/r2, gợn sóng & nảy chạm; chỉ tắt vòng lặp nền vô hạn gây chớp màn hình */
+              html body #set-menu .tng-sub-water-pill > .tng-lg-drop {
+                contain: none !important;
+                isolation: auto !important;
+                backface-visibility: visible !important;
+                -webkit-backface-visibility: visible !important;
+              }
               html body #set-menu .tng-sub-water-pill > .tng-lg-drop:not(.tng-lg-release) {
                 animation: none !important;
               }
-              /* Chỉ tạm nghỉ dòng chảy nước trong đúng lúc đang kéo giãn chiều cao menu con để không chớp khung hình */
-              html body #set-menu .d-item.flex-between.tng-sub-animating > .tng-sub-water-pill .tng-lg-flow {
-                animation-play-state: paused !important;
+              html body #set-menu .tng-sub-water-pill .tng-lg-flow {
+                animation: none !important;
+                will-change: auto !important;
+                backface-visibility: visible !important;
+                -webkit-backface-visibility: visible !important;
+              }
+              html body #set-menu .tng-sub-water-pill .tng-lg-r1,
+              html body #set-menu .tng-sub-water-pill .tng-lg-r2,
+              html body #set-menu .tng-sub-water-pill .tng-lg-in {
+                will-change: auto !important;
+                backface-visibility: visible !important;
+                -webkit-backface-visibility: visible !important;
               }
 
               /* 3. Khóa sẵn tầng GPU ổn định cho bảng cài đặt (KHÔNG đè transform: scale(0.02) của .account-modal để thu gọn chuẩn về Avatar) */
@@ -43185,8 +43201,9 @@
           activePressedLg = null;
           p.classList.remove("tng-sub-pressed");
           lg.drop.classList.remove("tng-lg-pressing", "tng-lg-release");
-          void lg.drop.offsetWidth;
-          lg.drop.classList.add("tng-lg-release");
+          requestAnimationFrame(() => {
+            if (lg.drop.isConnected) lg.drop.classList.add("tng-lg-release");
+          });
         };
 
         document.addEventListener("pointerup", releaseSubWater, true);
@@ -43224,8 +43241,10 @@
                   lg.ripEl.classList.remove("tng-rip-go");
                   lg.ripEl.style.left = pos.hx + "px";
                   lg.ripEl.style.top = pos.hy + "px";
-                  void lg.ripEl.offsetWidth;
-                  lg.ripEl.classList.add("tng-rip-go");
+                  requestAnimationFrame(() => {
+                    if (lg.ripEl.isConnected)
+                      lg.ripEl.classList.add("tng-rip-go");
+                  });
                 }
               },
               true,
@@ -49328,6 +49347,16 @@
       @media (min-width: 769px) {
         html body .sub-menu {
           transition-duration: 0.9s;
+          backdrop-filter: none !important;
+          -webkit-backdrop-filter: none !important;
+        }
+        html body #set-menu.set-menu {
+          backdrop-filter: none !important;
+          -webkit-backdrop-filter: none !important;
+        }
+        html body #set-menu .d-item.flex-between:has(> .sub-menu) {
+          perspective: 780px;
+          perspective-origin: 50% 50%;
         }
       }
 
@@ -49835,7 +49864,10 @@
             host.classList.contains("tng-mailbox-overlay") ||
             host.classList.contains("tng-modal-overlay") ||
             host.classList.contains("tng-saved-overlay") ||
-            host.classList.contains("tng-routine-subpage")
+            host.classList.contains("tng-routine-subpage") ||
+            (host.classList.contains("d-item") &&
+              host.parentElement &&
+              host.parentElement.id === "set-menu")
           ) {
             return;
           }
