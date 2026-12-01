@@ -11371,31 +11371,19 @@
     <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
     <script>
       /* ============================================================ */
-      /* TNG AI SYSTEM-WIDE MOBILE PERFORMANCE & ANTI-FLICKER (V1.0)  */
-      /* Tự động thuần hóa timer/observer nặng & chống tràn VRAM GPU  */
+      /* TNG AI SYSTEM-WIDE MOBILE PERFORMANCE & ANTI-FLICKER (V2.0)  */
+      /* Diệt sạch backdrop-filter sót trên mobile & chống giật 960ms */
       /* ============================================================ */
       (function () {
-        if (window.__tngSystemPerfBoostV1) return;
-        window.__tngSystemPerfBoostV1 = true;
+        if (window.__tngSystemPerfBoostV2) return;
+        window.__tngSystemPerfBoostV2 = true;
 
         let busyUntil = 0;
-        let busyClassTimer = 0;
 
+        // Tuyệt đối KHÔNG thêm/xóa class trên document.body để tránh ép tính lại style toàn trang
         const markBusy = (ms) => {
-          const next = performance.now() + (ms || 900);
+          const next = performance.now() + (ms || 1100);
           if (next > busyUntil) busyUntil = next;
-          if (document.body) {
-            document.body.classList.add("tng-perf-busy");
-            if (busyClassTimer) clearTimeout(busyClassTimer);
-            busyClassTimer = setTimeout(
-              () => {
-                if (performance.now() >= busyUntil - 20) {
-                  document.body.classList.remove("tng-perf-busy");
-                }
-              },
-              Math.max(120, Math.round(busyUntil - performance.now()) + 30),
-            );
-          }
         };
 
         const isSystemBusy = () =>
@@ -11405,31 +11393,43 @@
 
         window.__tngMarkPerfBusy = markBusy;
 
-        // Tự động nhận biết thao tác chạm/cuộn để nhường 100% CPU cho hoạt ảnh
-        window.addEventListener("pointerdown", () => markBusy(920), {
+        window.addEventListener("pointerdown", () => markBusy(1150), {
           capture: true,
           passive: true,
         });
-        window.addEventListener("scroll", () => markBusy(260), {
+        window.addEventListener("scroll", () => markBusy(320), {
           capture: true,
           passive: true,
         });
 
-        // 1. THUẦN HÓA 6 BỘ ĐẾM setInterval CHẠY NGẦM 10 LẦN/GIÂY
+        // 1. THUẦN HÓA CÁC BỘ ĐẾM setInterval NGẦM & CHIA NHỎ SAU KHI HẾT HOẠT ẢNH
         const _nativeSetInterval = window.setInterval.bind(window);
         const throttledTasks = [];
         let clickRefreshTimer = 0;
 
+        const runStaggeredTasks = (idx) => {
+          if (idx >= throttledTasks.length || isSystemBusy()) return;
+          try {
+            throttledTasks[idx]();
+          } catch (e) {}
+          if (idx + 1 < throttledTasks.length) {
+            setTimeout(() => runStaggeredTasks(idx + 1), 90);
+          }
+        };
+
         const scheduleInteractiveRefresh = () => {
           if (clickRefreshTimer) clearTimeout(clickRefreshTimer);
+          // Đẩy sang 1550ms (sau khi mọi hiệu ứng 850ms đã hoàn toàn yên tĩnh)
           clickRefreshTimer = setTimeout(() => {
             if (isSystemBusy()) return;
-            throttledTasks.forEach((task) => {
-              try {
-                task();
-              } catch (e) {}
-            });
-          }, 960);
+            if (typeof window.requestIdleCallback === "function") {
+              window.requestIdleCallback(() => runStaggeredTasks(0), {
+                timeout: 400,
+              });
+            } else {
+              runStaggeredTasks(0);
+            }
+          }, 1550);
         };
 
         window.addEventListener("click", scheduleInteractiveRefresh, {
@@ -11445,7 +11445,6 @@
           const src = Function.prototype.toString.call(fn);
           const args = Array.prototype.slice.call(arguments, 2);
 
-          // A. Diệt vòng lặp L29108: querySelectorAll("*") + el.innerText (reflow 10 lần/giây)
           if (
             src.includes("checkAndApplyUpdateState") &&
             src.includes('querySelectorAll("*")')
@@ -11457,10 +11456,9 @@
               }
             };
             throttledTasks.push(safeUpdateCheck);
-            return _nativeSetInterval(safeUpdateCheck, 3500);
+            return _nativeSetInterval(safeUpdateCheck, 4000);
           }
 
-          // B. Giãn nhịp L26895: forceUpgradeText (TreeWalker quét toàn DOM 10 lần/giây)
           if (
             fn.name === "forceUpgradeText" ||
             (src.includes("createTreeWalker") && src.includes("TNG"))
@@ -11470,23 +11468,44 @@
               fn.apply(this, args);
             };
             throttledTasks.push(safeUpgradeText);
-            return _nativeSetInterval(safeUpgradeText, 3000);
+            return _nativeSetInterval(safeUpgradeText, 4000);
           }
 
-          // C. Giãn nhịp L27590: tngEngineInterval (100ms -> 1800ms + đồng bộ sau thao tác)
           if (
             src.includes("enforceBasicDefaultModel") &&
             src.includes("lockPremiumUI")
           ) {
+            // Ẩn cứng nút .m-upgrade xanh dương khi mục đã bị khóa để không bao giờ lộ ra dù 1 khung hình
+            if (!document.getElementById("tng-lock-upgrade-fix")) {
+              const lockCss = document.createElement("style");
+              lockCss.id = "tng-lock-upgrade-fix";
+              lockCss.textContent =
+                ".m-item.tng-locked .m-upgrade { display: none !important; }";
+              (document.head || document.documentElement).appendChild(lockCss);
+            }
+
+            const runEngineNow = () => {
+              try {
+                fn.apply(this, args);
+              } catch (e) {}
+              // Gỡ triệt để nút .m-upgrade cũ bằng textContent (chạy đúng cả khi menu đang ẩn)
+              document
+                .querySelectorAll(".m-item.tng-locked .m-upgrade")
+                .forEach((n) => n.remove());
+            };
+
+            // Chạy ngay lập tức lúc tải trang (0ms) để khóa cứng Pro & Ultra trước khi người dùng kịp bấm
+            runEngineNow();
+            setTimeout(runEngineNow, 80);
+
             const safeEngine = () => {
               if (isSystemBusy()) return;
-              fn.apply(this, args);
+              runEngineNow();
             };
             throttledTasks.push(safeEngine);
-            return _nativeSetInterval(safeEngine, 1800);
+            return _nativeSetInterval(safeEngine, 1500);
           }
 
-          // D. Tối ưu L28768: syncPinToGrid chỉ chạy khi Thư viện thực sự đang hiển thị
           if (
             fn.name === "syncPinToGrid" ||
             (src.includes(".mc-item-wrap") && src.includes("tng-pin-badge"))
@@ -11497,10 +11516,9 @@
               if (!mcView || mcView.style.display === "none") return;
               fn.apply(this, args);
             };
-            return _nativeSetInterval(safePinSync, 1500);
+            return _nativeSetInterval(safePinSync, 1800);
           }
 
-          // E. Tối ưu L32190: updateButtonState chỉ ghi DOM khi ô nhập thực sự đổi trạng thái
           if (
             src.includes("updateButtonState") &&
             src.includes("live-btn-home")
@@ -11520,24 +11538,23 @@
               }
             };
             setTimeout(safeBtnSync, 120);
-            return _nativeSetInterval(safeBtnSync, 400);
+            return _nativeSetInterval(safeBtnSync, 450);
           }
 
-          // F. L33526: processMailboxUserChange tạm nghỉ khi đang chạy hoạt ảnh
           if (src.includes("processMailboxUserChange")) {
             return _nativeSetInterval(
               () => {
                 if (isSystemBusy()) return;
                 fn.apply(this, args);
               },
-              Math.max(delay || 1500, 2200),
+              Math.max(delay || 1500, 2600),
             );
           }
 
           return _nativeSetInterval.apply(window, arguments);
         };
 
-        // 2. GỘP 3 MUTATIONOBSERVER BỌC CHỮ TRÙNG LẶP THÀNH 1 BỘ QUÉT TĂNG DẦN
+        // 2. GỘP 3 MUTATIONOBSERVER BỌC CHỮ THÀNH 1 BỘ QUÉT TĂNG DẦN (CHỜ HẾT HOẠT ẢNH MỚI CHẠY)
         const _NativeMO = window.MutationObserver;
         let textWrapMounted = false;
         const TEXT_WRAP_SEL =
@@ -11594,7 +11611,7 @@
               const flushWrap = () => {
                 flushTimer = 0;
                 if (isSystemBusy()) {
-                  flushTimer = setTimeout(flushWrap, 260);
+                  flushTimer = setTimeout(flushWrap, 360);
                   return;
                 }
                 pendingRoots.forEach((node) => {
@@ -11615,7 +11632,7 @@
                   }
                 }
                 if (hasAdded && !flushTimer) {
-                  flushTimer = setTimeout(flushWrap, 180);
+                  flushTimer = setTimeout(flushWrap, 260);
                 }
               });
             }
@@ -11624,18 +11641,16 @@
         };
         window.MutationObserver.prototype = _NativeMO.prototype;
 
-        // 3. CHÈN CSS TỐI ƯU GPU & CHỐNG CHỚP DI ĐỘNG SAU CÙNG (GIỮ NGUYÊN 100% GIAO DIỆN PC)
+        // 3. CSS TỐI ƯU GPU DI ĐỘNG TRIỆT ĐỂ (CHỈ MOBILE <= 768PX, GIỮ NGUYÊN 100% PC)
         const injectMobileGpuCss = () => {
-          if (document.getElementById("tng-mobile-perf-css-v1")) return;
+          if (document.getElementById("tng-mobile-perf-css-v2")) return;
           const st = document.createElement("style");
-          st.id = "tng-mobile-perf-css-v1";
+          st.id = "tng-mobile-perf-css-v2";
           st.textContent = `
-            /* Giữ nét chữ 500 cho bảng cập nhật bằng CSS thuần (thay cho querySelectorAll("*") 10 lần/giây) */
             [class*="update"], [id*="update"] {
               font-weight: 500;
             }
 
-            /* Cô lập vùng vẽ cho các mục danh sách để cuộn mượt hơn trên cả PC & điện thoại */
             .msg-row,
             .mc-item-wrap,
             .note-card,
@@ -11644,7 +11659,6 @@
               contain: layout style;
             }
 
-            /* Khóa transition-property cho các overlay để không nội suy sai thuộc tính khi ẩn/hiện */
             .settings-page-overlay,
             .custom-modal-overlay,
             .tng-modal-overlay,
@@ -11655,7 +11669,62 @@
 
             /* ================== CHỈ ÁP DỤNG TỐI ƯU GPU CHO ĐIỆN THOẠI ================== */
             @media (max-width: 768px) {
-              /* A. Giải phóng hàng trăm lớp GPU VRAM cố định -> diệt lỗi chớp đen/trắng từng mảng */
+              /* A. Tắt toàn bộ backdrop-filter trên mobile (kể cả 4 overlay tạo động không có ID/class)
+                    -> triệt tiêu 100% lỗi chớp ô lưới Skia khi khung lật 3D đi qua vùng kính mờ */
+              html body *,
+              html body *::before,
+              html body *::after {
+                backdrop-filter: none !important;
+                -webkit-backdrop-filter: none !important;
+              }
+
+              /* Bù độ mờ đục gọn mắt cho nền kính mờ & lớp phủ sau khi tắt backdrop-filter trên mobile */
+              html body .sidebar {
+                background: rgba(18, 20, 28, 0.96) !important;
+              }
+              html body[data-theme="light"] .sidebar {
+                background: rgba(255, 255, 255, 0.97) !important;
+              }
+              html body .header {
+                background: rgba(18, 20, 28, 0.92) !important;
+              }
+              html body[data-theme="light"] .header {
+                background: rgba(255, 255, 255, 0.94) !important;
+              }
+              html body .input-box {
+                background: rgba(26, 28, 36, 0.96) !important;
+              }
+              html body[data-theme="light"] .input-box {
+                background: rgba(255, 255, 255, 0.97) !important;
+              }
+              html body .tng-ios-music-card {
+                background: rgba(34, 36, 48, 0.88) !important;
+              }
+              html body .tng-mp-ambient-bg {
+                filter: blur(14px) saturate(140%) brightness(0.68) !important;
+              }
+
+              html body .settings-page-overlay,
+              html body .custom-modal-overlay,
+              html body .tng-modal-overlay,
+              html body .tng-mailbox-overlay,
+              html body .tng-saved-overlay,
+              html body .tng-routine-subpage,
+              html body div[style*="position: fixed"][style*="backdrop-filter"] {
+                background-color: rgba(6, 8, 14, 0.64) !important;
+                transition-property: opacity, visibility !important;
+              }
+              html body[data-theme="light"] .settings-page-overlay,
+              html body[data-theme="light"] .custom-modal-overlay,
+              html body[data-theme="light"] .tng-modal-overlay,
+              html body[data-theme="light"] .tng-mailbox-overlay,
+              html body[data-theme="light"] .tng-saved-overlay,
+              html body[data-theme="light"] .tng-routine-subpage,
+              html body[data-theme="light"] div[style*="position: fixed"][style*="backdrop-filter"] {
+                background-color: rgba(15, 23, 42, 0.36) !important;
+              }
+
+              /* B. Giải phóng toàn bộ will-change cố định gây tràn VRAM -> hết chớp từng dòng */
               html body button,
               html body .avatar,
               html body .chip,
@@ -11677,102 +11746,17 @@
               html body .swipe-delete-btn,
               html body .act-card,
               html body .tng-glow-pill,
-              html body .tng-rp-opt {
+              html body .tng-rp-opt,
+              html body .tng-sflip-active {
                 will-change: auto !important;
               }
 
-              /* B. Tắt fullscreen backdrop-filter đang mờ dần trên lớp phủ (thủ phạm số 1 gây chớp trên Chrome/Safari mobile) */
-              html body .settings-page-overlay,
-              html body .custom-modal-overlay,
-              html body .tng-modal-overlay,
-              html body .tng-mailbox-overlay,
-              html body .tng-saved-overlay,
-              html body .tng-routine-subpage,
-              html body #tng-media-alert,
-              html body #tng-copy-alert-modal,
-              html body #tng-alert-modal-v27,
-              html body #liquid-color-modal,
-              html body #custom-gender-modal,
-              html body #custom-dob-modal,
-              html body #custom-child-manage-modal,
-              html body #custom-child-add-modal,
-              html body #custom-manage-modal,
-              html body #custom-add-modal,
-              html body #custom-detail-modal {
-                backdrop-filter: none !important;
-                -webkit-backdrop-filter: none !important;
-                background-color: rgba(6, 8, 14, 0.62) !important;
-              }
-              html body[data-theme="light"] .settings-page-overlay,
-              html body[data-theme="light"] .custom-modal-overlay,
-              html body[data-theme="light"] .tng-modal-overlay,
-              html body[data-theme="light"] .tng-mailbox-overlay,
-              html body[data-theme="light"] .tng-saved-overlay,
-              html body[data-theme="light"] .tng-routine-subpage,
-              html body[data-theme="light"] #tng-media-alert,
-              html body[data-theme="light"] #tng-copy-alert-modal,
-              html body[data-theme="light"] #tng-alert-modal-v27,
-              html body[data-theme="light"] #liquid-color-modal,
-              html body[data-theme="light"] #custom-gender-modal,
-              html body[data-theme="light"] #custom-dob-modal,
-              html body[data-theme="light"] #custom-child-manage-modal,
-              html body[data-theme="light"] #custom-child-add-modal,
-              html body[data-theme="light"] #custom-manage-modal,
-              html body[data-theme="light"] #custom-add-modal,
-              html body[data-theme="light"] #custom-detail-modal {
-                background-color: rgba(15, 23, 42, 0.34) !important;
-              }
-
-              /* C. Tắt blur(35px-42px) dư thừa trên các hộp thoại/menu có nền gần đặc (0.94-0.98) */
-              html body .drop-menu,
-              html body .hist-options-menu,
-              html body .account-modal,
-              html body .ai-options-menu,
-              html body .tng-modal-box,
-              html body .tng-saved-card,
-              html body .tng-del-box,
-              html body .tng-del-hd-box,
-              html body .tng-alert-box,
-              html body .tng-rp-list,
-              html body .tng-rp-menu,
-              html body .custom-modal,
-              html body .sp-header,
-              html body .letter-glass-overlay,
-              html body .tng-pin-badge,
-              html body #tng-alert-modal-v27 > div,
-              html body #custom-gender-modal > div,
-              html body #custom-dob-modal > div,
-              html body #custom-child-manage-modal > div,
-              html body #custom-child-add-modal > div,
-              html body #custom-manage-modal > div,
-              html body #custom-add-modal > div,
-              html body #custom-detail-modal > div,
-              html body #liquid-color-modal > div {
-                backdrop-filter: none !important;
-                -webkit-backdrop-filter: none !important;
-              }
-
-              /* D. Hạ bán kính blur xuống mức nhẹ GPU (12px) trên các vùng kính mờ chính */
-              html body .sidebar,
-              html body .header,
-              html body .input-box,
-              html body .tng-ios-music-card {
-                backdrop-filter: blur(12px) !important;
-                -webkit-backdrop-filter: blur(12px) !important;
-              }
-              html body .tng-mp-ambient-bg {
-                filter: blur(16px) saturate(145%) brightness(0.68) !important;
-              }
-
-              /* E. Dừng hoạt ảnh nền vô hạn gây repaint (drop-shadow / box-shadow / nước nhấp nhô) trên mobile */
+              /* C. Dừng hoạt ảnh nền vô hạn gây vẽ lại trên điện thoại */
               html body .tng-lg-drop,
               html body .tng-lg-flow {
                 animation-play-state: paused !important;
               }
-              html body .greeting h1 {
-                animation: none !important;
-                filter: none !important;
-              }
+              html body .greeting h1,
               html body #live-btn-home,
               html body #live-btn-chat,
               html body #send-btn-home,
@@ -11785,10 +11769,6 @@
                 filter: none !important;
               }
 
-              /* F. Bỏ lớp vẽ bóng phụ tốn kém khi V6.9 lật 3D trên màn hình nhỏ -> 60/120fps ổn định */
-              html body .tng-sflip-active {
-                will-change: transform, opacity !important;
-              }
               html body .tng-sflip-sheen::before {
                 box-shadow: none !important;
               }
@@ -27981,7 +27961,7 @@
               } else if (
                 n.nodeType === 1 &&
                 !n.classList.contains("tng-lock-badge") &&
-                /Nâng\s*cấp/i.test(n.innerText)
+                /Nâng\s*cấp/i.test(n.textContent || "")
               ) {
                 n.remove();
               }
@@ -48600,8 +48580,8 @@
 
     <style>
       /* ============================================================ */
-      /* TẤM LỤA ĐÀN HỒI MƯỢT PC & MOBILE - ZERO FLICKER (V6.9-0.85S) */
-      /* Co giãn chữ & phần tử theo lụa - Tối ưu VRAM GPU di động     */
+      /* TẤM LỤA GPU COMPOSITOR + ÁNH SÁNG LƯỚT XUYÊN HẾT THẺ (V7.1)  */
+      /* 0 rAF/khung hình - Trơn tru 60/120fps trên cả Điện thoại & PC*/
       /* ============================================================ */
 
       /* 0. Giữ viền đèn đa sắc khung chat nằm dưới các menu nổi (+, Công cụ, Mô hình) */
@@ -48616,30 +48596,34 @@
         position: relative;
         z-index: 20 !important;
       }
-      /* CHỈ gắn lên khung neo cục bộ (position !== fixed & z-index < 999999) */
       html body .tng-sflip-persp-host {
         z-index: 999999 !important;
       }
 
-      /* 1. Khóa sẵn transition-property để không giật nhịp giữa chừng */
-      html body .tng-sflip-bound {
-        transition-property: transform, opacity, visibility !important;
+      /* Khóa tĩnh perspective trên các lớp phủ hộp thoại -> 0% giật toàn màn hình khi dừng */
+      html body .tng-mailbox-overlay,
+      html body .tng-modal-overlay,
+      html body .tng-saved-overlay,
+      html body .tng-routine-subpage {
+        perspective: 1150px;
+        perspective-origin: 50% 50%;
       }
+
+      /* 1. Khóa sẵn transition-property để không xung đột với WAAPI */
+      html body .tng-sflip-bound,
       html body .tng-sflip-active {
         transition-property: transform, opacity, visibility !important;
-        will-change: transform, rotate, scale, opacity !important;
       }
       html body .tng-sflip-active.tng-sflip-free {
         transition: none !important;
       }
 
-      /* Tạm tắt blur(40px) thừa bên trong thẻ thư khi đang lật 3D -> diệt 100% lỗi trắng/mất chữ trên Android */
       html body .tng-sflip-active .letter-glass-overlay {
         backdrop-filter: none !important;
         -webkit-backdrop-filter: none !important;
       }
 
-      /* 2A. Lớp Fresnel bắt sáng cạnh nâng & bóng nếp gấp (không isolation/readback) */
+      /* 2A. Lớp Fresnel bắt sáng cạnh nâng & bóng nếp gấp (chạy thuần CSS GPU) */
       html body .tng-sflip-sheen::before {
         content: "" !important;
         position: absolute !important;
@@ -48647,53 +48631,50 @@
         border-radius: inherit !important;
         pointer-events: none !important;
         z-index: 9998 !important;
-        opacity: var(--silk-rim-op, 0) !important;
+        opacity: 0;
         background: linear-gradient(
           var(--silk-ang, 135deg),
-          rgba(255, 252, 245, 0.1) 0%,
-          rgba(255, 255, 255, 0.022) 34%,
+          rgba(255, 252, 245, 0.095) 0%,
+          rgba(255, 255, 255, 0.02) 34%,
           rgba(0, 0, 0, 0) 56%,
-          rgba(0, 0, 0, 0.13) 100%
+          rgba(0, 0, 0, 0.125) 100%
         ) !important;
         box-shadow:
           inset var(--silk-rim-x, 1.5px) var(--silk-rim-y, 1.5px) 2px 0
-            rgba(255, 255, 255, 0.44),
+            rgba(255, 255, 255, 0.42),
           inset var(--silk-rim-gx, 4px) var(--silk-rim-gy, 4px) 14px -4px
-            rgba(216, 236, 255, 0.2),
+            rgba(216, 236, 255, 0.19),
           inset var(--silk-rim-nx, -3px) var(--silk-rim-ny, -3px) 16px -5px
-            rgba(0, 0, 0, 0.22) !important;
-        will-change: opacity !important;
+            rgba(0, 0, 0, 0.2) !important;
       }
 
-      /* 2B. Dải sáng lụa tối ưu VRAM (inset -26% gọn nhẹ hơn 2.7 lần, bỏ mix-blend-mode: screen) */
+      /* 2B. Dải lụa sáng kích thước tối ưu (~1x diện tích thẻ), trượt xuyên từ ngoài mép này sang ngoài mép kia */
       html body .tng-sflip-sheen::after {
         content: "" !important;
         position: absolute !important;
-        inset: -26% !important;
+        left: 50% !important;
+        top: 50% !important;
+        width: var(--silk-w, 260px) !important;
+        height: var(--silk-h, 540px) !important;
+        margin-left: calc(var(--silk-w, 260px) * -0.5) !important;
+        margin-top: calc(var(--silk-h, 540px) * -0.5) !important;
         border-radius: 0 !important;
         box-shadow: none !important;
         pointer-events: none !important;
         z-index: 9999 !important;
-        opacity: var(--silk-op, 0) !important;
-        transform: translate3d(
-          var(--silk-tx, 0%),
-          var(--silk-ty, 0%),
-          0
-        ) !important;
+        opacity: 0;
+        transform-origin: center center !important;
         background: linear-gradient(
-          var(--silk-grad-ang, 135deg),
+          90deg,
           rgba(255, 255, 255, 0) 0%,
-          rgba(255, 255, 255, 0) 28%,
-          rgba(255, 246, 232, 0.05) 37%,
-          rgba(255, 252, 246, 0.145) 45%,
-          rgba(255, 255, 255, 0.245) 50%,
-          rgba(204, 232, 255, 0.155) 55%,
-          rgba(176, 215, 255, 0.05) 63%,
-          rgba(255, 255, 255, 0) 73%,
+          rgba(255, 246, 232, 0.048) 18%,
+          rgba(255, 252, 246, 0.155) 36%,
+          rgba(255, 255, 255, 0.265) 50%,
+          rgba(204, 232, 255, 0.165) 64%,
+          rgba(176, 215, 255, 0.048) 82%,
           rgba(255, 255, 255, 0) 100%
         ) !important;
         mix-blend-mode: normal !important;
-        will-change: transform, opacity !important;
       }
 
       /* Đồng bộ quang học Giao diện Sáng */
@@ -48703,7 +48684,7 @@
           rgba(255, 255, 255, 0.34) 0%,
           rgba(255, 255, 255, 0.06) 34%,
           rgba(15, 23, 42, 0) 56%,
-          rgba(15, 23, 42, 0.07) 100%
+          rgba(15, 23, 42, 0.068) 100%
         ) !important;
         box-shadow:
           inset var(--silk-rim-x, 1.5px) var(--silk-rim-y, 1.5px) 2px 0
@@ -48716,66 +48697,202 @@
 
       html body[data-theme="light"] .tng-sflip-sheen::after {
         background: linear-gradient(
-          var(--silk-grad-ang, 135deg),
+          90deg,
           rgba(255, 255, 255, 0) 0%,
-          rgba(255, 255, 255, 0) 28%,
-          rgba(15, 23, 42, 0.038) 37%,
-          rgba(255, 252, 245, 0.34) 45%,
+          rgba(15, 23, 42, 0.036) 18%,
+          rgba(255, 252, 245, 0.34) 36%,
           rgba(255, 255, 255, 0.58) 50%,
-          rgba(176, 216, 255, 0.2) 55.5%,
-          rgba(15, 23, 42, 0.028) 64%,
-          rgba(255, 255, 255, 0) 74%,
+          rgba(176, 216, 255, 0.2) 64%,
+          rgba(15, 23, 42, 0.026) 82%,
           rgba(255, 255, 255, 0) 100%
         ) !important;
       }
 
-      /* Tối ưu riêng trên điện thoại: giảm nhẹ đổ bóng kép để giữ 60/120fps, chống rớt ô lưới Skia */
-      @media (max-width: 768px) {
-        html body #set-menu.tng-sflip-active {
-          will-change: transform, opacity !important;
-          backface-visibility: visible !important;
-          -webkit-backface-visibility: visible !important;
+      /* Hoạt ảnh trượt ánh sáng xuyên trọn tấm lụa thuần GPU (cặp A/B đảo chiều 0 reflow) */
+      @keyframes tngSilkSweepOpenA {
+        0% {
+          opacity: 0;
+          transform: rotate(var(--silk-band-ang, 45deg))
+            translate3d(calc(var(--silk-travel, 420px) * -1), 0, 0);
         }
-        html body .tng-sflip-sheen::before {
-          box-shadow: inset var(--silk-rim-x, 1.5px) var(--silk-rim-y, 1.5px)
-            2px 0 rgba(255, 255, 255, 0.4) !important;
+        10% {
+          opacity: var(--silk-peak-op, 0.84);
         }
-        html body[data-theme="light"] .tng-sflip-sheen::before {
-          box-shadow: inset var(--silk-rim-x, 1.5px) var(--silk-rim-y, 1.5px)
-            2px 0 rgba(255, 255, 255, 0.78) !important;
+        72% {
+          opacity: var(--silk-peak-op, 0.84);
+        }
+        96% {
+          opacity: 0;
+        }
+        100% {
+          opacity: 0;
+          transform: rotate(var(--silk-band-ang, 45deg))
+            translate3d(var(--silk-travel, 420px), 0, 0);
+        }
+      }
+      @keyframes tngSilkSweepOpenB {
+        0% {
+          opacity: 0;
+          transform: rotate(var(--silk-band-ang, 45deg))
+            translate3d(calc(var(--silk-travel, 420px) * -1), 0, 0);
+        }
+        10% {
+          opacity: var(--silk-peak-op, 0.84);
+        }
+        72% {
+          opacity: var(--silk-peak-op, 0.84);
+        }
+        96% {
+          opacity: 0;
+        }
+        100% {
+          opacity: 0;
+          transform: rotate(var(--silk-band-ang, 45deg))
+            translate3d(var(--silk-travel, 420px), 0, 0);
         }
       }
 
-      /* 3. Khối nội dung con co giãn 2D đàn hồi theo lụa (KHÔNG ép will-change tràn lan trên mobile) */
+      @keyframes tngSilkSweepCloseA {
+        0% {
+          opacity: 0;
+          transform: rotate(var(--silk-band-ang, 45deg))
+            translate3d(var(--silk-travel, 420px), 0, 0);
+        }
+        12% {
+          opacity: var(--silk-peak-op, 0.82);
+        }
+        75% {
+          opacity: calc(var(--silk-peak-op, 0.82) * 0.72);
+        }
+        100% {
+          opacity: 0;
+          transform: rotate(var(--silk-band-ang, 45deg))
+            translate3d(calc(var(--silk-travel, 420px) * -1), 0, 0);
+        }
+      }
+      @keyframes tngSilkSweepCloseB {
+        0% {
+          opacity: 0;
+          transform: rotate(var(--silk-band-ang, 45deg))
+            translate3d(var(--silk-travel, 420px), 0, 0);
+        }
+        12% {
+          opacity: var(--silk-peak-op, 0.82);
+        }
+        75% {
+          opacity: calc(var(--silk-peak-op, 0.82) * 0.72);
+        }
+        100% {
+          opacity: 0;
+          transform: rotate(var(--silk-band-ang, 45deg))
+            translate3d(calc(var(--silk-travel, 420px) * -1), 0, 0);
+        }
+      }
+
+      @keyframes tngSilkRimOpenA {
+        0% {
+          opacity: 0;
+        }
+        12% {
+          opacity: var(--silk-rim-peak, 0.78);
+        }
+        62% {
+          opacity: calc(var(--silk-rim-peak, 0.78) * 0.52);
+        }
+        100% {
+          opacity: 0;
+        }
+      }
+      @keyframes tngSilkRimOpenB {
+        0% {
+          opacity: 0;
+        }
+        12% {
+          opacity: var(--silk-rim-peak, 0.78);
+        }
+        62% {
+          opacity: calc(var(--silk-rim-peak, 0.78) * 0.52);
+        }
+        100% {
+          opacity: 0;
+        }
+      }
+
+      @keyframes tngSilkRimCloseA {
+        0% {
+          opacity: 0;
+        }
+        14% {
+          opacity: var(--silk-rim-peak, 0.75);
+        }
+        100% {
+          opacity: 0;
+        }
+      }
+      @keyframes tngSilkRimCloseB {
+        0% {
+          opacity: 0;
+        }
+        14% {
+          opacity: var(--silk-rim-peak, 0.75);
+        }
+        100% {
+          opacity: 0;
+        }
+      }
+
+      html body .tng-sflip-sheen.tng-sheen-open-a::after {
+        animation: tngSilkSweepOpenA 0.85s cubic-bezier(0.22, 0.42, 0.52, 0.98)
+          both !important;
+      }
+      html body .tng-sflip-sheen.tng-sheen-open-b::after {
+        animation: tngSilkSweepOpenB 0.85s cubic-bezier(0.22, 0.42, 0.52, 0.98)
+          both !important;
+      }
+      html body .tng-sflip-sheen.tng-sheen-close-a::after {
+        animation: tngSilkSweepCloseA 0.48s cubic-bezier(0.2, 0.55, 0.35, 1)
+          both !important;
+      }
+      html body .tng-sflip-sheen.tng-sheen-close-b::after {
+        animation: tngSilkSweepCloseB 0.48s cubic-bezier(0.2, 0.55, 0.35, 1)
+          both !important;
+      }
+
+      html body .tng-sflip-sheen.tng-sheen-open-a::before {
+        animation: tngSilkRimOpenA 0.85s ease-out both !important;
+      }
+      html body .tng-sflip-sheen.tng-sheen-open-b::before {
+        animation: tngSilkRimOpenB 0.85s ease-out both !important;
+      }
+      html body .tng-sflip-sheen.tng-sheen-close-a::before {
+        animation: tngSilkRimCloseA 0.46s ease-out both !important;
+      }
+      html body .tng-sflip-sheen.tng-sheen-close-b::before {
+        animation: tngSilkRimCloseB 0.46s ease-out both !important;
+      }
+
+      /* 3. Khối nội dung con co giãn 2D đàn hồi theo lụa */
       html body .tng-sflip-child {
         transition-property:
           transform, background-color, color, box-shadow, border-color, opacity !important;
         transform-origin: center center;
       }
-      @media (min-width: 769px) {
-        html body .tng-sflip-child {
-          will-change: translate, rotate, scale !important;
-        }
-      }
     </style>
 
     <script>
       (function () {
-        if (window.__tngIos27VelvetElasticV69) return;
-        window.__tngIos27VelvetElasticV69 = true;
+        if (window.__tngIos27VelvetCompositorV71) return;
+        window.__tngIos27VelvetCompositorV71 = true;
 
         const DUR_MS = 850;
+        const KF_STEPS = 28; // 29 mốc -> sai số < 0.1°, chạy 100% trên GPU Compositor Thread
         const states = new WeakMap();
-        const runningSet = new Set();
         const perspOwners = new Map();
-        let masterRaf = 0;
         let centerBreezeToggle = 1;
 
-        // 1. Nhóm Menu & Popup tự điều khiển bằng class .show
         const SELF_SHOW_SEL =
           ".drop-menu, .sub-menu, .set-menu, .hist-options-menu, .account-modal, .multi-action-bar, .ai-options-menu, .tng-routine-box";
 
-        // 2. Nhóm Bảng & Hộp thoại kích hoạt theo class .show của overlay cha
         const OVERLAY_CHILD_PAIRS = [
           [".settings-page-overlay", ".anim-wrapper"],
           [".custom-modal-overlay", ".anim-wrapper"],
@@ -48785,7 +48902,6 @@
           [".tng-mailbox-overlay", ".holiday-letter-reader"],
         ];
 
-        // 3. Nhóm Hộp thoại tạo động dùng inline style transform: scale(1) <-> scale(0.02)
         const INLINE_SEL = [
           ".tng-saved-card",
           ".tng-del-box",
@@ -48805,8 +48921,15 @@
           "#tng-alert-modal-v27 > div",
         ].join(", ");
 
+        const SHEEN_CLASSES = [
+          "tng-sheen-open-a",
+          "tng-sheen-open-b",
+          "tng-sheen-close-a",
+          "tng-sheen-close-b",
+        ];
+
         // =========================================================================
-        // ĐỘNG CƠ LỤA ĐÀN HỒI C2 (MƯỢT 60/120FPS TRÊN CẢ ĐIỆN THOẠI & PC)
+        // ĐỘNG CƠ TOÁN HỌC LỤA ĐÀN HỒI C2 (TÍNH 1 LẦN -> CHẠY THUẦN GPU COMPOSITOR)
         // =========================================================================
 
         const O_A = 2.75;
@@ -48881,7 +49004,6 @@
         };
 
         const lerp = (a, b, t) => a + (b - a) * t;
-
         const isMobileViewport = () => window.innerWidth <= 768;
 
         const isSkippedElement = (el) => {
@@ -48914,22 +49036,33 @@
           return false;
         };
 
-        const retainPerspective = (host, flipEl, st) => {
+        const retainPerspective = (host, st) => {
           if (!host || host === document.documentElement) return;
-          st.perspHost = host;
-          const prev = perspOwners.get(host);
+          if (host === document.body || st.freeTransform) return;
+
+          if (
+            host.classList.contains("tng-mailbox-overlay") ||
+            host.classList.contains("tng-modal-overlay") ||
+            host.classList.contains("tng-saved-overlay") ||
+            host.classList.contains("tng-routine-subpage")
+          ) {
+            return;
+          }
 
           const hostCS = window.getComputedStyle(host);
-          const isFixedHost = hostCS.position === "fixed";
-          const zNum = parseInt(hostCS.zIndex, 10);
-          const isHighOverlay =
-            isFixedHost ||
-            host.classList.contains("anim-wrapper") ||
-            (!isNaN(zNum) && zNum >= 999999);
+          if (hostCS.position === "fixed") {
+            if (!host.style.perspective) {
+              host.style.setProperty("perspective", st.persp + "px");
+              host.style.setProperty("perspective-origin", "50% 50%");
+            }
+            return;
+          }
 
+          st.perspHost = host;
+          const prev = perspOwners.get(host);
+          const zNum = parseInt(hostCS.zIndex, 10);
           const needElevate =
-            host !== document.body &&
-            !isHighOverlay &&
+            (isNaN(zNum) || zNum < 999999) &&
             !host.closest(
               "#viewer-modal, .settings-page-overlay, .custom-modal-overlay, .tng-modal-overlay, .tng-mailbox-overlay",
             );
@@ -48949,49 +49082,8 @@
             if (needElevate) prev.elevated = true;
           }
 
-          if (needElevate) {
-            host.classList.add("tng-sflip-persp-host");
-          }
+          if (needElevate) host.classList.add("tng-sflip-persp-host");
           host.style.setProperty("perspective", st.persp + "px", "important");
-
-          const flipCS =
-            flipEl && flipEl.isConnected
-              ? window.getComputedStyle(flipEl)
-              : null;
-          const isAbsPositionedInFullHost =
-            (host === document.body || isFixedHost) &&
-            flipCS &&
-            (flipCS.position === "absolute" || flipCS.position === "fixed");
-
-          if (isAbsPositionedInFullHost) {
-            const ow = flipEl.offsetWidth || 0;
-            const oh = flipEl.offsetHeight || 0;
-            if (ow > 20 && oh > 20) {
-              const cx = flipEl.offsetLeft + ow * 0.5;
-              const cy = flipEl.offsetTop + oh * 0.5;
-              host.style.setProperty(
-                "perspective-origin",
-                `${cx.toFixed(1)}px ${cy.toFixed(1)}px`,
-                "important",
-              );
-            } else {
-              host.style.setProperty(
-                "perspective-origin",
-                "50% 50%",
-                "important",
-              );
-            }
-          } else if (
-            isFixedHost ||
-            host.classList.contains("anim-wrapper") ||
-            hostCS.display === "flex"
-          ) {
-            host.style.setProperty(
-              "perspective-origin",
-              "50% 50%",
-              "important",
-            );
-          }
         };
 
         const releasePerspective = (st) => {
@@ -49072,20 +49164,16 @@
           return true;
         };
 
-        // Thu thập thông minh các dải nội dung con (bóc cả lớp bọc trong Thư chúc mừng & giới hạn tầng GPU trên điện thoại)
         const collectWaveChildren = (flipEl, mobile) => {
           if (!flipEl || !flipEl.children) return [];
           const maxNodes = mobile ? 6 : 14;
           let direct = Array.from(flipEl.children).filter(isValidWaveNode);
 
-          // Nếu chỉ có 1 khung bọc nội dung duy nhất (ví dụ khung chữ z-index:3 trong .holiday-letter-reader) -> bóc ra để tiêu đề/nội dung/chữ ký co giãn theo sóng
           if (direct.length === 1 && direct[0].children.length >= 2) {
             const unwrapped = Array.from(direct[0].children).filter(
               isValidWaveNode,
             );
-            if (unwrapped.length >= 2) {
-              direct = unwrapped;
-            }
+            if (unwrapped.length >= 2) direct = unwrapped;
           }
 
           const out = [];
@@ -49119,12 +49207,7 @@
             out.push(c);
           }
 
-          // TRÊN ĐIỆN THOẠI: nếu danh sách quá dài (vd #set-menu 14 dòng) -> gộp thành 1 lớp GPU duy nhất
-          // và để bộ co giãn lụa trên toàn thẻ kéo dãn toàn bộ chữ/mục ở 60/120fps, tuyệt đối không rớt ô lưới!
-          if (mobile && out.length > maxNodes) {
-            return [];
-          }
-
+          if (mobile && out.length > maxNodes) return [];
           return out.slice(0, maxNodes);
         };
 
@@ -49211,6 +49294,43 @@
           return { nx, ny, pivotDist };
         };
 
+        const eulerToAxisAngle = (rxDeg, ryDeg, rzDeg, fallbackAxis) => {
+          const deg2rad = Math.PI / 180;
+          const hx = rxDeg * 0.5 * deg2rad;
+          const hy = ryDeg * 0.5 * deg2rad;
+          const hz = rzDeg * 0.5 * deg2rad;
+
+          const cx = Math.cos(hx);
+          const sx = Math.sin(hx);
+          const cy = Math.cos(hy);
+          const sy = Math.sin(hy);
+          const cz = Math.cos(hz);
+          const sz = Math.sin(hz);
+
+          const qw = cx * cy * cz - sx * sy * sz;
+          const qx = sx * cy * cz + cx * sy * sz;
+          const qy = cx * sy * cz - sx * cy * sz;
+          const qz = cx * cy * sz + sx * sy * cz;
+
+          const norm = Math.hypot(qx, qy, qz);
+          if (norm < 1e-6) {
+            return fallbackAxis
+              ? {
+                  ax: fallbackAxis.ax,
+                  ay: fallbackAxis.ay,
+                  az: fallbackAxis.az,
+                  deg: 0,
+                }
+              : { ax: 1, ay: 0, az: 0, deg: 0 };
+          }
+          return {
+            ax: qx / norm,
+            ay: qy / norm,
+            az: qz / norm,
+            deg: (2 * Math.atan2(norm, qw)) / deg2rad,
+          };
+        };
+
         const prepareFlipGeometry = (el, st) => {
           const mobile = isMobileViewport();
           const isAnimWrapper = el.classList.contains("anim-wrapper");
@@ -49239,7 +49359,6 @@
 
           const pivotAtt = pivotDist > 210 ? Math.max(0.6, 210 / pivotDist) : 1;
 
-          // Biên độ lật 3D cân đối trên PC và mượt gọn trên màn hình dọc điện thoại
           const mobScale = mobile ? 0.88 : 1;
           const rxMax = (isLarge ? 24 : 30) * pivotAtt * mobScale;
           const ryMax = (isLarge ? 18.5 : 23.5) * pivotAtt * mobScale;
@@ -49256,7 +49375,16 @@
           const uxDir = -nx / magDir;
           const uyDir = -ny / magDir;
 
-          // Góc CSS linear-gradient khớp chính xác vector di chuyển (uxDir, uyDir) -> không cần rotate ::after!
+          // Tính kích thước & quãng đường trượt chính xác để dải sáng xuyên trọn tấm lụa từ ngoài vào -> ngoài ra
+          const diag = Math.hypot(cw, ch);
+          const beamH = Math.ceil(diag * 1.08);
+          const beamW = Math.ceil(Math.max(140, diag * 0.44));
+          const travelPx = Math.ceil(diag * 0.52 + beamW * 0.52);
+
+          // Góc xoay cho dải sáng trượt dọc trục (uxDir, uyDir) & góc gradient cạnh Fresnel
+          const bandAngDeg = Math.round(
+            (Math.atan2(uyDir, uxDir) * 180) / Math.PI,
+          );
           const gradAngDeg = Math.round(
             (Math.atan2(uxDir, -uyDir) * 180) / Math.PI,
           );
@@ -49275,58 +49403,30 @@
           st.baseRx = ny * rxMax;
           st.baseRy = -nx * ryMax;
           st.baseRz = -nx * (ny >= 0 ? 1 : -1) * rzMax;
+          st.baseAxis = eulerToAxisAngle(st.baseRx, st.baseRy, st.baseRz, null);
           st.bouncePara = bouncePara;
           st.bouncePerp = bouncePerp;
           st.isLarge = isLarge;
           st.horizDominant = horizDominant;
           st.fromBottom = ny >= 0;
           st.fromRight = nx >= 0;
+          st.bandAng = bandAngDeg;
           st.gradAng = gradAngDeg;
+          st.beamW = beamW;
+          st.beamH = beamH;
+          st.travelPx = travelPx;
           st.uxDir = uxDir;
           st.uyDir = uyDir;
           st.allowSheen = allowSheen;
           st.waveChildren = collectWaveChildren(flipEl, mobile);
-          // Nếu là menu dài gộp 1 lớp trên mobile (waveChildren rỗng), tăng nhẹ độ co giãn lụa toàn khối
           st.singleLayerFlex = st.waveChildren.length <= 1;
 
-          st.savedFlipTransform = flipEl.style.getPropertyValue("transform");
-          st.savedFlipTransformPrio =
-            flipEl.style.getPropertyPriority("transform");
           st.savedSheenOverflow = flipEl.style.getPropertyValue("overflow");
           st.savedSheenOverflowPrio =
             flipEl.style.getPropertyPriority("overflow");
+          st.needsOverflowClip = flipCS.overflow === "visible";
           st.forcedRelPos = Boolean(allowSheen && flipCS.position === "static");
           st.forcedClipOv = false;
-        };
-
-        const eulerToAxisAngle = (rxDeg, ryDeg, rzDeg) => {
-          const deg2rad = Math.PI / 180;
-          const hx = rxDeg * 0.5 * deg2rad;
-          const hy = ryDeg * 0.5 * deg2rad;
-          const hz = rzDeg * 0.5 * deg2rad;
-
-          const cx = Math.cos(hx);
-          const sx = Math.sin(hx);
-          const cy = Math.cos(hy);
-          const sy = Math.sin(hy);
-          const cz = Math.cos(hz);
-          const sz = Math.sin(hz);
-
-          const qw = cx * cy * cz - sx * sy * sz;
-          const qx = sx * cy * cz + cx * sy * sz;
-          const qy = cx * sy * cz - sx * cy * sz;
-          const qz = cx * cy * sz + sx * sy * cz;
-
-          const norm = Math.hypot(qx, qy, qz);
-          if (norm < 1e-6) {
-            return { ax: 1, ay: 0, az: 0, deg: 0 };
-          }
-          return {
-            ax: qx / norm,
-            ay: qy / norm,
-            az: qz / norm,
-            deg: (2 * Math.atan2(norm, qw)) / deg2rad,
-          };
         };
 
         const computeShellPose = (st, u, isOpen) => {
@@ -49355,7 +49455,6 @@
           const skx = -st.nx * skAmp * shearWave;
           const sky = st.ny * (skAmp * 0.65) * shearWave;
 
-          // Sóng co giãn đàn hồi bảo toàn diện tích (Poisson) ngay trên vỏ lụa -> mọi chữ & phần tử co giãn mượt theo!
           const clothAmp = st.singleLayerFlex
             ? st.isLarge
               ? 0.034
@@ -49372,7 +49471,6 @@
             const bPerp = evalKineticBounce(u > 0 ? Math.pow(u, 1.12) : 0);
             const sPara = (1 + st.bouncePara * bPara) * (1 + clothFlex);
             const sPerp = (1 + st.bouncePerp * bPerp) * (1 - clothFlex * 0.45);
-
             if (st.horizDominant) {
               sx = sPara;
               sy = sPerp;
@@ -49393,79 +49491,176 @@
             }
           }
 
+          return { rx, ry, rz, skx, sky, sx, sy };
+        };
+
+        const blendShellPose = (p0, pose, blendB) => {
+          if (!p0 || blendB >= 1) return pose;
           return {
-            rx,
-            ry,
-            rz,
-            skx,
-            sky,
-            sx,
-            sy,
-            fMain: st.horizDominant ? fy : fx,
+            rx: lerp(p0.rx, pose.rx, blendB),
+            ry: lerp(p0.ry, pose.ry, blendB),
+            rz: lerp(p0.rz, pose.rz, blendB),
+            skx: lerp(p0.skx || 0, pose.skx, blendB),
+            sky: lerp(p0.sky || 0, pose.sky, blendB),
+            sx: lerp(p0.sx, pose.sx, blendB),
+            sy: lerp(p0.sy, pose.sy, blendB),
           };
         };
 
-        // Quét ánh sáng trong biên an toàn ±15.5% (với inset: -26% -> không bao giờ hở cạnh, gọn nhẹ VRAM)
-        const computeSheenPose = (st, f, u, isOpen) => {
-          const env = evalSilkEnv(u);
-          const sizeGain = st.isLarge ? 0.72 : 0.86;
+        const computeChildPoseAt = (st, i, n, u, isOpen) => {
+          const env = evalSilkEnv(u) * (isOpen ? 1 : 0.55);
+          const swayAmpX = st.isLarge ? 3.2 : 4.2;
+          const swayAmpY = st.isLarge ? 3.4 : 4.2;
+          const ampWhipY = st.isLarge ? 7.0 : 8.8;
+          const ampWhipX = st.isLarge ? 4.8 : 6.2;
+          const ampElastic = st.isLarge ? 0.052 : 0.068;
+          const ampWaveStretch = st.isLarge ? 0.03 : 0.038;
+          const dirY = st.fromBottom ? 1 : -1;
+          const dirX = st.fromRight ? 1 : -1;
 
-          if (isOpen) {
-            const sweep = Math.max(
-              -15.5,
-              Math.min(15.5, -14 + (1 - f) * 19 + u * 9),
-            );
-            const fadeIn = Math.min(1, u / 0.08);
-            const tailT = Math.max(0, (u - 0.72) / 0.28);
-            const fadeOut = 1 - tailT * tailT;
-            const fadeIO = fadeIn * fadeOut;
-            const tiltEnergy = Math.min(1, Math.abs(f) * 1.05 + env * 0.44);
+          const rawD = n > 1 ? i / (n - 1) : 0;
+          const distFromLead = st.fromBottom ? 1 - rawD : rawD;
+          const clothFreedom = 0.26 + 0.74 * Math.pow(distFromLead, 1.08);
 
-            return {
-              sweep,
-              op: Math.max(
-                0,
-                Math.min(1, fadeIO * (0.5 + 0.5 * tiltEnergy) * sizeGain),
-              ),
-              rimOp: Math.max(
-                0,
-                Math.min(
-                  1,
-                  fadeIO *
-                    Math.min(1, Math.abs(f) * 1.25 + 0.26 * env) *
-                    (sizeGain * 0.94),
-                ),
-              ),
-            };
-          }
+          const travelCoord = isOpen ? distFromLead : 1 - distFromLead;
+          const phase = 2 * Math.PI * 0.9 * u - 1.95 * travelCoord;
+          const wSin = env * Math.sin(phase) * clothFreedom;
+          const wCos = env * Math.cos(phase) * clothFreedom;
 
-          const sweep = Math.max(-15.5, Math.min(15.5, 11 - f * 21 - u * 5));
-          const fadeIn = Math.min(1, u / 0.04);
-          const tailT = Math.max(0, (u - 0.38) / 0.62);
-          const fadeOut = 1 - Math.pow(tailT, 1.5);
-          const fadeIO = fadeIn * fadeOut;
+          const lagExp =
+            1 + (isOpen ? distFromLead * 0.42 : (1 - distFromLead) * 0.34);
+          const ui = u > 0 ? Math.pow(u, lagExp) : 0;
+          const fi = isOpen ? evalOpenSilk(ui) : evalCloseReverseFlip(ui);
+          const bi = isOpen ? evalKineticBounce(ui) : 0;
 
+          const weight = 0.26 + 0.74 * distFromLead;
+          const cx = st.nx * fi * ampWhipX * weight - dirX * swayAmpX * wSin;
+          const cy = st.ny * fi * ampWhipY * weight + dirY * swayAmpY * wCos;
+
+          const stretch = isOpen
+            ? bi * ampElastic * weight + ampWaveStretch * wCos
+            : (evalCloseAirCushion(ui) - 1) * 0.1 * weight +
+              ampWaveStretch * 0.45 * wCos;
+
+          const csx = st.horizDominant ? 1 + stretch : 1 - stretch * 0.36;
+          const csy = st.horizDominant ? 1 - stretch * 0.36 : 1 + stretch;
+          const crz =
+            -dirX * (st.isLarge ? 1.05 : 1.45) * (wSin + fi * 0.28 * weight);
+
+          return { cx, cy, crz, csx, csy };
+        };
+
+        const blendChildPose = (p0, pose, blendB) => {
+          if (!p0 || blendB >= 1) return pose;
           return {
-            sweep,
-            op: Math.max(
-              0,
-              Math.min(
-                1,
-                fadeIO *
-                  (0.46 + 0.54 * Math.min(1, Math.abs(f) * 1.2 + 0.22)) *
-                  sizeGain,
-              ),
-            ),
-            rimOp: Math.max(
-              0,
-              Math.min(
-                1,
-                fadeIO *
-                  Math.min(1, Math.abs(f) * 1.28 + 0.22) *
-                  (sizeGain * 0.94),
-              ),
-            ),
+            cx: lerp(p0.cx, pose.cx, blendB),
+            cy: lerp(p0.cy, pose.cy, blendB),
+            crz: lerp(p0.crz, pose.crz, blendB),
+            csx: lerp(p0.csx, pose.csx, blendB),
+            csy: lerp(p0.csy, pose.csy, blendB),
           };
+        };
+
+        const buildShellKeyframes = (st, isOpen, startPose) => {
+          const frames = [];
+          for (let k = 0; k <= KF_STEPS; k++) {
+            const u = k / KF_STEPS;
+            const blendB = startPose ? quinticStep(0, 0.34, u) : 1;
+            const pose = blendShellPose(
+              startPose,
+              computeShellPose(st, u, isOpen),
+              blendB,
+            );
+            if (st.freeTransform) {
+              frames.push({
+                transform: `perspective(${st.persp}px) rotateX(${pose.rx.toFixed(2)}deg) rotateY(${pose.ry.toFixed(2)}deg) rotateZ(${pose.rz.toFixed(2)}deg) skew(${pose.skx.toFixed(2)}deg, ${pose.sky.toFixed(2)}deg) scale3d(${pose.sx.toFixed(4)}, ${pose.sy.toFixed(4)}, 1)`,
+              });
+            } else {
+              const aa = eulerToAxisAngle(
+                pose.rx,
+                pose.ry,
+                pose.rz,
+                st.baseAxis,
+              );
+              frames.push({
+                rotate: `${aa.ax.toFixed(4)} ${aa.ay.toFixed(4)} ${aa.az.toFixed(4)} ${aa.deg.toFixed(2)}deg`,
+                scale: `${pose.sx.toFixed(4)} ${pose.sy.toFixed(4)}`,
+              });
+            }
+          }
+          return frames;
+        };
+
+        const buildChildKeyframes = (st, i, n, isOpen, prevC) => {
+          const frames = [];
+          for (let k = 0; k <= KF_STEPS; k++) {
+            const u = k / KF_STEPS;
+            const blendB = prevC ? quinticStep(0, 0.34, u) : 1;
+            const p = blendChildPose(
+              prevC,
+              computeChildPoseAt(st, i, n, u, isOpen),
+              blendB,
+            );
+            frames.push({
+              translate: `${p.cx.toFixed(2)}px ${p.cy.toFixed(2)}px`,
+              rotate: `${p.crz.toFixed(2)}deg`,
+              scale: `${p.csx.toFixed(4)} ${p.csy.toFixed(4)}`,
+            });
+          }
+          return frames;
+        };
+
+        const snapshotLiveState = (st, now) => {
+          if (!st.isAnimating) return null;
+          const u = Math.max(0, Math.min(1, (now - st.animStart) / DUR_MS));
+          const blendB = st.startPose ? quinticStep(0, 0.34, u) : 1;
+          const shell = blendShellPose(
+            st.startPose,
+            computeShellPose(st, u, st.animIsOpen),
+            blendB,
+          );
+          const childMap = new Map();
+          const kids = st.waveChildren;
+          const n = kids.length;
+          if (n > 1) {
+            for (let i = 0; i < n; i++) {
+              const child = kids[i];
+              if (!child || !child.isConnected) continue;
+              const prevC = st.childStart ? st.childStart.get(child) : null;
+              childMap.set(
+                child,
+                blendChildPose(
+                  prevC,
+                  computeChildPoseAt(st, i, n, u, st.animIsOpen),
+                  blendB,
+                ),
+              );
+            }
+          }
+          return { shell, childMap };
+        };
+
+        const cancelRunningAnims = (st) => {
+          if (st.pendingRaf) {
+            cancelAnimationFrame(st.pendingRaf);
+            st.pendingRaf = 0;
+          }
+          if (st.shellAnim) {
+            st.shellAnim.onfinish = null;
+            try {
+              st.shellAnim.cancel();
+            } catch (e) {}
+            st.shellAnim = null;
+          }
+          if (st.childAnims.length) {
+            for (let i = 0; i < st.childAnims.length; i++) {
+              try {
+                st.childAnims[i].cancel();
+              } catch (e) {}
+            }
+            st.childAnims = [];
+          }
+          st.isAnimating = false;
         };
 
         const restoreSheenOverflow = (sEl, st) => {
@@ -49482,237 +49677,42 @@
           st.forcedClipOv = false;
         };
 
-        const applySilkFrame = (st, pose, u, isOpen, blendB) => {
-          const flipEl = st.flipEl;
-          if (!flipEl || !flipEl.isConnected) return;
-
+        const stopSheenOnly = (st) => {
+          const sEl = st.sheenEl;
+          if (!sEl || !sEl.isConnected) return;
           st.internalMutating = true;
-
-          // 1. Áp vòng cung lụa 3D + co giãn đàn hồi lên vỏ thẻ
-          if (st.freeTransform) {
-            flipEl.style.setProperty(
-              "transform",
-              `rotateX(${pose.rx.toFixed(2)}deg) rotateY(${pose.ry.toFixed(2)}deg) rotateZ(${pose.rz.toFixed(2)}deg) skew(${pose.skx.toFixed(2)}deg, ${pose.sky.toFixed(2)}deg) scale3d(${pose.sx.toFixed(4)}, ${pose.sy.toFixed(4)}, 1)`,
-              "important",
-            );
-          } else {
-            const aa = eulerToAxisAngle(pose.rx, pose.ry, pose.rz);
-            flipEl.style.setProperty(
-              "rotate",
-              `${aa.ax.toFixed(4)} ${aa.ay.toFixed(4)} ${aa.az.toFixed(4)} ${aa.deg.toFixed(2)}deg`,
-              "important",
-            );
-            flipEl.style.setProperty(
-              "scale",
-              `${pose.sx.toFixed(4)} ${pose.sy.toFixed(4)}`,
-              "important",
-            );
-          }
-
-          // 2. Quang học ánh sáng gọn nhẹ thuần GPU (trượt translate3d 2 trục, không rotate)
-          if (st.sheenActive && st.sheenEl && st.sheenEl.isConnected) {
-            const sEl = st.sheenEl;
-            if (
-              sEl.id === "set-menu" &&
-              !isMobileViewport() &&
-              sEl.querySelector(".sub-menu.show")
-            ) {
-              sEl.classList.remove("tng-sflip-sheen");
-              restoreSheenOverflow(sEl, st);
-              st.sheenActive = false;
-            } else {
-              let sh = computeSheenPose(st, pose.fMain || 0, u, isOpen);
-              if (blendB < 1 && st.startSheen) {
-                sh = {
-                  sweep: lerp(st.startSheen.sweep, sh.sweep, blendB),
-                  op: lerp(st.startSheen.op, sh.op, blendB),
-                  rimOp: lerp(st.startSheen.rimOp, sh.rimOp, blendB),
-                };
-              }
-              st.curSheen = sh;
-              const tx = (st.uxDir * sh.sweep).toFixed(2);
-              const ty = (st.uyDir * sh.sweep).toFixed(2);
-              sEl.style.setProperty("--silk-tx", `${tx}%`);
-              sEl.style.setProperty("--silk-ty", `${ty}%`);
-              sEl.style.setProperty("--silk-op", sh.op.toFixed(3));
-              sEl.style.setProperty("--silk-rim-op", sh.rimOp.toFixed(3));
-            }
-          }
-
-          // 3. Sóng co giãn 2D thuần mặt phẳng cho chữ & các phần tử con (KHÔNG 3D Z -> 0% cắt/chớp trên mobile!)
-          const kids = st.waveChildren;
-          const n = kids.length;
-          if (n > 1) {
-            const env = evalSilkEnv(u) * (isOpen ? 1 : 0.55);
-            const swayAmpX = st.isLarge ? 3.2 : 4.2;
-            const swayAmpY = st.isLarge ? 3.4 : 4.2;
-            const ampWhipY = st.isLarge ? 7.0 : 8.8;
-            const ampWhipX = st.isLarge ? 4.8 : 6.2;
-            // Biên độ co giãn đàn hồi rõ nét cho chữ & nút theo thớ lụa
-            const ampElastic = st.isLarge ? 0.052 : 0.068;
-            const ampWaveStretch = st.isLarge ? 0.03 : 0.038;
-            const dirY = st.fromBottom ? 1 : -1;
-            const dirX = st.fromRight ? 1 : -1;
-
-            for (let i = 0; i < n; i++) {
-              const child = kids[i];
-              if (!child.isConnected) continue;
-
-              const rawD = i / (n - 1);
-              const distFromLead = st.fromBottom ? 1 - rawD : rawD;
-              const clothFreedom = 0.26 + 0.74 * Math.pow(distFromLead, 1.08);
-
-              const travelCoord = isOpen ? distFromLead : 1 - distFromLead;
-              const phase = 2 * Math.PI * 0.9 * u - 1.95 * travelCoord;
-              const wSin = env * Math.sin(phase) * clothFreedom;
-              const wCos = env * Math.cos(phase) * clothFreedom;
-
-              const lagExp =
-                1 + (isOpen ? distFromLead * 0.42 : (1 - distFromLead) * 0.34);
-              const ui = u > 0 ? Math.pow(u, lagExp) : 0;
-              const fi = isOpen ? evalOpenSilk(ui) : evalCloseReverseFlip(ui);
-              const bi = isOpen ? evalKineticBounce(ui) : 0;
-
-              const weight = 0.26 + 0.74 * distFromLead;
-              let cx = st.nx * fi * ampWhipX * weight - dirX * swayAmpX * wSin;
-              let cy = st.ny * fi * ampWhipY * weight + dirY * swayAmpY * wCos;
-
-              // Co giãn dị hướng bảo toàn diện tích (Poisson): kéo dãn theo sóng, thon nhẹ trục ngang
-              const stretch = isOpen
-                ? bi * ampElastic * weight + ampWaveStretch * wCos
-                : (evalCloseAirCushion(ui) - 1) * 0.1 * weight +
-                  ampWaveStretch * 0.45 * wCos;
-
-              let csx;
-              let csy;
-              if (st.horizDominant) {
-                csx = 1 + stretch;
-                csy = 1 - stretch * 0.36;
-              } else {
-                csy = 1 + stretch;
-                csx = 1 - stretch * 0.36;
-              }
-
-              // Nghiêng nhẹ 2D trong mặt phẳng thẻ (tạo độ uyển chuyển mềm mại, không bị cắt Z-buffer)
-              let crz =
-                -dirX *
-                (st.isLarge ? 1.05 : 1.45) *
-                (wSin + fi * 0.28 * weight);
-
-              if (blendB < 1 && st.childStart) {
-                const prevC = st.childStart.get(child);
-                if (prevC) {
-                  cx = lerp(prevC.cx, cx, blendB);
-                  cy = lerp(prevC.cy, cy, blendB);
-                  crz = lerp(prevC.crz, crz, blendB);
-                  csx = lerp(prevC.csx, csx, blendB);
-                  csy = lerp(prevC.csy, csy, blendB);
-                }
-              }
-
-              st.childCur.set(child, { cx, cy, crz, csx, csy });
-
-              child.style.setProperty(
-                "translate",
-                `${cx.toFixed(2)}px ${cy.toFixed(2)}px`,
-                "important",
-              );
-              child.style.setProperty(
-                "rotate",
-                `${crz.toFixed(2)}deg`,
-                "important",
-              );
-              child.style.setProperty(
-                "scale",
-                `${csx.toFixed(4)} ${csy.toFixed(4)}`,
-                "important",
-              );
-            }
-          }
-
-          st.internalMutating = false;
-        };
-
-        const applyNeutralIdentity = (st) => {
-          const flipEl = st.flipEl;
-          if (!flipEl || !flipEl.isConnected) return;
-          st.internalMutating = true;
-          if (st.freeTransform) {
-            flipEl.style.setProperty(
-              "transform",
-              "translateZ(0) scale3d(1, 1, 1)",
-              "important",
-            );
-          } else {
-            flipEl.style.setProperty("rotate", "0deg", "important");
-            flipEl.style.setProperty("scale", "1 1", "important");
-          }
-          if (st.sheenActive && st.sheenEl && st.sheenEl.isConnected) {
-            st.sheenEl.style.setProperty("--silk-op", "0");
-            st.sheenEl.style.setProperty("--silk-rim-op", "0");
-          }
-          st.waveChildren.forEach((child) => {
-            if (!child || !child.isConnected) return;
-            child.style.setProperty("translate", "0px 0px", "important");
-            child.style.setProperty("rotate", "0deg", "important");
-            child.style.setProperty("scale", "1 1", "important");
-          });
-          st.curPose = {
-            rx: 0,
-            ry: 0,
-            rz: 0,
-            skx: 0,
-            sky: 0,
-            sx: 1,
-            sy: 1,
-            fMain: 0,
-          };
-          st.curSheen = { sweep: 11, op: 0, rimOp: 0 };
-          st.childCur.forEach((_, child) => {
-            st.childCur.set(child, {
-              cx: 0,
-              cy: 0,
-              crz: 0,
-              csx: 1,
-              csy: 1,
-            });
-          });
+          sEl.classList.remove("tng-sflip-sheen", ...SHEEN_CLASSES);
+          restoreSheenOverflow(sEl, st);
+          st.sheenActive = false;
           st.internalMutating = false;
         };
 
         const clearWaveChildren = (st) => {
           if (!st.waveChildren) return;
           st.waveChildren.forEach((child) => {
-            if (!child || !child.isConnected) return;
-            child.classList.remove("tng-sflip-child");
-            child.style.removeProperty("translate");
-            child.style.removeProperty("rotate");
-            child.style.removeProperty("scale");
+            if (child && child.isConnected) {
+              child.classList.remove("tng-sflip-child");
+            }
           });
           st.waveChildren = [];
-          st.childCur.clear();
-          st.childStart = null;
         };
 
         const finalizeCleanup = (el, st) => {
-          if (st.settleTimer) {
-            clearTimeout(st.settleTimer);
-            st.settleTimer = 0;
-          }
-          st.warmLayer = false;
+          cancelRunningAnims(st);
           st.internalMutating = true;
           const flipEl = st.flipEl || el;
           const sEl = st.sheenEl || flipEl;
 
           if (sEl && sEl.isConnected) {
-            sEl.classList.remove("tng-sflip-sheen");
+            sEl.classList.remove("tng-sflip-sheen", ...SHEEN_CLASSES);
             restoreSheenOverflow(sEl, st);
             sEl.style.removeProperty("--silk-ang");
-            sEl.style.removeProperty("--silk-grad-ang");
-            sEl.style.removeProperty("--silk-tx");
-            sEl.style.removeProperty("--silk-ty");
-            sEl.style.removeProperty("--silk-op");
-            sEl.style.removeProperty("--silk-rim-op");
+            sEl.style.removeProperty("--silk-band-ang");
+            sEl.style.removeProperty("--silk-w");
+            sEl.style.removeProperty("--silk-h");
+            sEl.style.removeProperty("--silk-travel");
+            sEl.style.removeProperty("--silk-peak-op");
+            sEl.style.removeProperty("--silk-rim-peak");
             sEl.style.removeProperty("--silk-rim-x");
             sEl.style.removeProperty("--silk-rim-y");
             sEl.style.removeProperty("--silk-rim-gx");
@@ -49728,114 +49728,24 @@
 
           if (flipEl && flipEl.isConnected) {
             flipEl.classList.remove("tng-sflip-active", "tng-sflip-free");
-            if (st.freeTransform) {
-              if (st.savedFlipTransform) {
-                flipEl.style.setProperty(
-                  "transform",
-                  st.savedFlipTransform,
-                  st.savedFlipTransformPrio || "",
-                );
-              } else {
-                flipEl.style.removeProperty("transform");
-              }
-            } else {
-              flipEl.style.removeProperty("rotate");
-              flipEl.style.removeProperty("scale");
-            }
           }
 
           clearWaveChildren(st);
           releasePerspective(st);
-          st.curPose = null;
           st.startPose = null;
-          st.curSheen = null;
-          st.startSheen = null;
+          st.childStart = null;
           st.internalMutating = false;
-        };
-
-        const finishRun = (el, st) => {
-          if (st.isOpen && el.isConnected) {
-            applyNeutralIdentity(st);
-            st.warmLayer = true;
-            if (st.settleTimer) clearTimeout(st.settleTimer);
-            st.settleTimer = setTimeout(() => {
-              st.settleTimer = 0;
-              if (!runningSet.has(el)) {
-                finalizeCleanup(el, st);
-              }
-            }, 90);
-          } else {
-            finalizeCleanup(el, st);
-          }
-        };
-
-        const tickMaster = (now) => {
-          masterRaf = 0;
-          const finished = [];
-
-          runningSet.forEach((el) => {
-            const st = states.get(el);
-            if (!st || !el.isConnected || isSkippedElement(el)) {
-              if (st) finalizeCleanup(el, st);
-              finished.push(el);
-              return;
-            }
-
-            if (st.syncFirstFrame) {
-              st.syncFirstFrame = false;
-              st.startTime = now;
-            }
-
-            const elapsed = Math.max(0, now - st.startTime);
-            const u = Math.min(1, elapsed / st.animDur);
-
-            if (u >= 1) {
-              finishRun(el, st);
-              finished.push(el);
-            } else {
-              let pose = computeShellPose(st, u, st.isOpen);
-              const blendB = st.startPose ? quinticStep(0, 0.34, u) : 1;
-              if (blendB < 1 && st.startPose) {
-                const p0 = st.startPose;
-                pose = {
-                  rx: lerp(p0.rx, pose.rx, blendB),
-                  ry: lerp(p0.ry, pose.ry, blendB),
-                  rz: lerp(p0.rz, pose.rz, blendB),
-                  skx: lerp(p0.skx || 0, pose.skx, blendB),
-                  sky: lerp(p0.sky || 0, pose.sky, blendB),
-                  sx: lerp(p0.sx, pose.sx, blendB),
-                  sy: lerp(p0.sy, pose.sy, blendB),
-                  fMain: lerp(p0.fMain || 0, pose.fMain || 0, blendB),
-                };
-              }
-              st.curPose = pose;
-              applySilkFrame(st, pose, u, st.isOpen, blendB);
-            }
-          });
-
-          finished.forEach((el) => runningSet.delete(el));
-          if (runningSet.size > 0) {
-            masterRaf = requestAnimationFrame(tickMaster);
-          }
-        };
-
-        const startLoop = () => {
-          if (!masterRaf && runningSet.size > 0) {
-            masterRaf = requestAnimationFrame(tickMaster);
-          }
         };
 
         const triggerFlipOverlay = (el, st, nextOpen) => {
           if (isSkippedElement(el)) return;
           const now = performance.now();
 
-          if (st.settleTimer) {
-            clearTimeout(st.settleTimer);
-            st.settleTimer = 0;
+          if (typeof window.__tngMarkPerfBusy === "function") {
+            window.__tngMarkPerfBusy(1100);
           }
 
-          const wasActive = runningSet.has(el) || st.warmLayer;
-          st.warmLayer = false;
+          const myRunId = ++st.runId;
 
           const viewerTargetChanged =
             el.id === "viewer-anim-wrapper" &&
@@ -49844,36 +49754,30 @@
               (el.querySelector(".tng-ios-music-card") &&
                 !st.flipEl.classList.contains("tng-ios-music-card")));
 
-          // Kiểm tra nếu nội dung bên trong (vd: Hòm thư / Thư chúc mừng) vừa bị render lại DOM mới
           const childrenDetached =
             st.waveChildren.length > 0 &&
             st.waveChildren.some((c) => !c.isConnected);
 
-          if (
-            wasActive &&
+          let snap = null;
+          if (st.preCapturedSnap && !viewerTargetChanged && !childrenDetached) {
+            snap = st.preCapturedSnap;
+            st.preCapturedSnap = null;
+          } else if (
+            st.isAnimating &&
             !viewerTargetChanged &&
             !childrenDetached &&
-            st.curPose &&
             st.flipEl &&
             st.flipEl.isConnected
           ) {
-            st.startPose = { ...st.curPose };
-            st.startSheen = st.curSheen ? { ...st.curSheen } : null;
-            st.childStart = new Map();
-            st.childCur.forEach((val, child) => {
-              st.childStart.set(child, { ...val });
-            });
-          } else {
-            if (wasActive || viewerTargetChanged || childrenDetached) {
-              finalizeCleanup(el, st);
-            }
-            st.startPose = null;
-            st.startSheen = null;
-            st.childStart = null;
-            clearWaveChildren(st);
+            snap = snapshotLiveState(st, now);
+          }
 
+          cancelRunningAnims(st);
+
+          if (!snap) {
+            if (st.flipEl) finalizeCleanup(el, st);
             prepareFlipGeometry(el, st);
-            retainPerspective(st.perspTarget, st.flipEl, st);
+            retainPerspective(st.perspTarget, st);
 
             st.internalMutating = true;
             if (st.flipEl) {
@@ -49882,24 +49786,42 @@
                 st.flipEl.classList.add("tng-sflip-free");
               }
             }
+            st.waveChildren.forEach((c) => c.classList.add("tng-sflip-child"));
+            st.internalMutating = false;
+          }
 
-            st.sheenActive = false;
-            if (st.allowSheen && st.sheenEl && st.sheenEl.isConnected) {
-              const sEl = st.sheenEl;
-              const subOpenOnPC =
-                sEl.id === "set-menu" &&
-                !isMobileViewport() &&
-                Boolean(sEl.querySelector(".sub-menu.show"));
+          st.startPose = snap ? snap.shell : null;
+          st.childStart = snap ? snap.childMap : null;
+          st.isOpen = nextOpen;
+          st.animIsOpen = nextOpen;
 
-              if (!subOpenOnPC) {
+          // Kích hoạt lớp ánh sáng lướt xuyên trọn thẻ bằng CSS @keyframes thuần GPU
+          st.internalMutating = true;
+          if (st.allowSheen && st.sheenEl && st.sheenEl.isConnected) {
+            const sEl = st.sheenEl;
+            const subOpenOnPC =
+              sEl.id === "set-menu" &&
+              !isMobileViewport() &&
+              Boolean(sEl.querySelector(".sub-menu.show"));
+
+            if (!subOpenOnPC) {
+              if (!st.sheenActive) {
                 if (st.forcedRelPos) {
                   sEl.style.setProperty("position", "relative");
                 }
-                sEl.style.setProperty("overflow", "clip", "important");
-                st.forcedClipOv = true;
-
+                if (st.needsOverflowClip) {
+                  sEl.style.setProperty("overflow", "clip", "important");
+                  st.forcedClipOv = true;
+                }
+                const peakOp = st.isLarge ? 0.74 : 0.88;
+                const rimPeak = st.isLarge ? 0.68 : 0.82;
                 sEl.style.setProperty("--silk-ang", `${st.gradAng}deg`);
-                sEl.style.setProperty("--silk-grad-ang", `${st.gradAng}deg`);
+                sEl.style.setProperty("--silk-band-ang", `${st.bandAng}deg`);
+                sEl.style.setProperty("--silk-w", `${st.beamW}px`);
+                sEl.style.setProperty("--silk-h", `${st.beamH}px`);
+                sEl.style.setProperty("--silk-travel", `${st.travelPx}px`);
+                sEl.style.setProperty("--silk-peak-op", peakOp.toFixed(2));
+                sEl.style.setProperty("--silk-rim-peak", rimPeak.toFixed(2));
                 sEl.style.setProperty(
                   "--silk-rim-x",
                   `${(st.uxDir * 1.5).toFixed(2)}px`,
@@ -49927,29 +49849,96 @@
                 sEl.classList.add("tng-sflip-sheen");
                 st.sheenActive = true;
               }
+              // Đảo cặp class A/B để khởi chạy lại animation ánh sáng mà 0 cần forced reflow
+              st.sheenParity ^= 1;
+              sEl.classList.remove(...SHEEN_CLASSES);
+              const cls = nextOpen
+                ? st.sheenParity
+                  ? "tng-sheen-open-a"
+                  : "tng-sheen-open-b"
+                : st.sheenParity
+                  ? "tng-sheen-close-a"
+                  : "tng-sheen-close-b";
+              sEl.classList.add(cls);
+            } else if (st.sheenActive) {
+              stopSheenOnly(st);
+            }
+          }
+          st.internalMutating = false;
+
+          const startGpuAnims = () => {
+            st.pendingRaf = 0;
+            if (st.runId !== myRunId || !el.isConnected) return;
+            const flipEl = st.flipEl;
+            if (
+              !flipEl ||
+              !flipEl.isConnected ||
+              typeof flipEl.animate !== "function"
+            ) {
+              finalizeCleanup(el, st);
+              return;
             }
 
-            st.waveChildren.forEach((c) => c.classList.add("tng-sflip-child"));
-            st.internalMutating = false;
-          }
+            st.animStart = performance.now();
+            st.isAnimating = true;
 
-          st.isOpen = nextOpen;
-          st.animDur = DUR_MS;
-          st.startTime = now;
+            const shellFrames = buildShellKeyframes(st, nextOpen, st.startPose);
+            try {
+              const anim = flipEl.animate(shellFrames, {
+                duration: DUR_MS,
+                easing: "linear",
+                fill: "none",
+              });
+              st.shellAnim = anim;
+              anim.onfinish = () => {
+                if (st.runId === myRunId) {
+                  finalizeCleanup(el, st);
+                }
+              };
+            } catch (e) {
+              finalizeCleanup(el, st);
+              return;
+            }
 
-          st.syncFirstFrame = Boolean(
+            const kids = st.waveChildren;
+            const n = kids.length;
+            if (n > 1) {
+              for (let i = 0; i < n; i++) {
+                const child = kids[i];
+                if (
+                  !child ||
+                  !child.isConnected ||
+                  typeof child.animate !== "function"
+                ) {
+                  continue;
+                }
+                const prevC = st.childStart ? st.childStart.get(child) : null;
+                const cFrames = buildChildKeyframes(st, i, n, nextOpen, prevC);
+                try {
+                  st.childAnims.push(
+                    child.animate(cFrames, {
+                      duration: DUR_MS,
+                      easing: "linear",
+                      fill: "none",
+                    }),
+                  );
+                } catch (e) {}
+              }
+            }
+          };
+
+          const needSyncFrame = Boolean(
             st.kind === "overlay-child" &&
             nextOpen &&
-            !wasActive &&
+            !snap &&
             (el.style.transform || "").includes("0.02"),
           );
 
-          const pInit = st.startPose || computeShellPose(st, 0, nextOpen);
-          st.curPose = pInit;
-          applySilkFrame(st, pInit, 0, nextOpen, st.startPose ? 0 : 1);
-
-          runningSet.add(el);
-          startLoop();
+          if (needSyncFrame) {
+            st.pendingRaf = requestAnimationFrame(startGpuAnims);
+          } else {
+            startGpuAnims();
+          }
         };
 
         const checkState = (el) => {
@@ -49961,6 +49950,20 @@
           }
         };
 
+        // Nếu #set-menu PC vừa mở menu con trong lúc 850ms chưa hết -> nhả overflow ngay để không cắt menu con
+        const setMenuEl = document.getElementById("set-menu");
+        if (setMenuEl) {
+          setMenuEl.querySelectorAll(".sub-menu").forEach((sub) => {
+            new MutationObserver(() => {
+              if (!isMobileViewport() && sub.classList.contains("show")) {
+                const st = states.get(setMenuEl);
+                if (st && st.sheenActive) stopSheenOnly(st);
+              }
+            }).observe(sub, { attributes: true, attributeFilter: ["class"] });
+          });
+        }
+
+        // Bảo toàn phép đo transform-origin khi bấm mở lại menu ngay lúc đang đóng giữa chừng
         if (typeof window.showWithOrigin === "function") {
           const _origShowWithOrigin = window.showWithOrigin;
           window.showWithOrigin = function (elementId) {
@@ -49970,23 +49973,11 @@
               m &&
               st &&
               !m.classList.contains("show") &&
-              (runningSet.has(m) || st.warmLayer) &&
+              st.isAnimating &&
               !st.freeTransform
             ) {
-              const savedRot = m.style.getPropertyValue("rotate");
-              const savedRotP = m.style.getPropertyPriority("rotate");
-              const savedSc = m.style.getPropertyValue("scale");
-              const savedScP = m.style.getPropertyPriority("scale");
-              st.internalMutating = true;
-              m.style.removeProperty("rotate");
-              m.style.removeProperty("scale");
-              st.internalMutating = false;
-              const res = _origShowWithOrigin.apply(this, arguments);
-              st.internalMutating = true;
-              if (savedRot) m.style.setProperty("rotate", savedRot, savedRotP);
-              if (savedSc) m.style.setProperty("scale", savedSc, savedScP);
-              st.internalMutating = false;
-              return res;
+              st.preCapturedSnap = snapshotLiveState(st, performance.now());
+              cancelRunningAnims(st);
             }
             return _origShowWithOrigin.apply(this, arguments);
           };
@@ -49994,7 +49985,6 @@
 
         const bindTarget = (el, kind, overlay) => {
           if (!el || states.has(el)) return;
-          // Loại trừ tuyệt đối 4 menu cuộn lụa V7.1 & mọi phần tử nội dung trong tin nhắn
           if (
             el.classList.contains("acc-expanded-list") ||
             el.classList.contains("acc-action-btns") ||
@@ -50014,21 +50004,24 @@
             freeTransform: false,
             perspTarget: null,
             perspHost: null,
-            savedFlipTransform: "",
-            savedFlipTransformPrio: "",
             savedSheenOverflow: "",
             savedSheenOverflowPrio: "",
+            needsOverflowClip: false,
             forcedRelPos: false,
             forcedClipOv: false,
             sheenActive: false,
-            warmLayer: false,
-            settleTimer: 0,
-            syncFirstFrame: false,
+            sheenParity: 0,
             isMobile: false,
             singleLayerFlex: false,
             isOpen: false,
-            animDur: DUR_MS,
-            startTime: 0,
+            animIsOpen: false,
+            isAnimating: false,
+            animStart: 0,
+            runId: 0,
+            pendingRaf: 0,
+            shellAnim: null,
+            childAnims: [],
+            preCapturedSnap: null,
             nx: -0.4,
             ny: 0.66,
             uxDir: 0.5,
@@ -50037,20 +50030,21 @@
             baseRx: 25,
             baseRy: 19,
             baseRz: 3.4,
+            baseAxis: { ax: 1, ay: 0, az: 0, deg: 0 },
             bouncePara: 0.198,
             bouncePerp: 0.145,
             isLarge: false,
             horizDominant: false,
             fromBottom: true,
             fromRight: false,
+            bandAng: 45,
             gradAng: 135,
+            beamW: 260,
+            beamH: 540,
+            travelPx: 420,
             allowSheen: true,
             waveChildren: [],
-            curPose: null,
             startPose: null,
-            curSheen: null,
-            startSheen: null,
-            childCur: new Map(),
             childStart: null,
             internalMutating: false,
           };
