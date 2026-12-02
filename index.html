@@ -11369,6 +11369,90 @@
     </style>
     <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+    <script>
+      /* BỘ CHỐNG CHỚP KHỞI ĐỘNG / LÀM MỚI MƯỢT CHUẨN IOS 27 */
+      (function () {
+        try {
+          var raw = sessionStorage.getItem("tng_smooth_boot_v1");
+          if (!raw) return;
+          var info = JSON.parse(raw);
+          sessionStorage.removeItem("tng_smooth_boot_v1");
+          if (!info || Date.now() - (info.ts || 0) > 8000) return;
+
+          var theme = localStorage.getItem("tng_theme") || info.theme || "dark";
+          var isLight = theme === "light";
+          var bg = isLight
+            ? "radial-gradient(circle at 50% 45%, #f4f7fb 0%, #e4e9f2 100%)"
+            : "radial-gradient(circle at 50% 45%, #161925 0%, #090a0f 100%)";
+
+          var st = document.createElement("style");
+          st.id = "tng-boot-veil-style";
+          st.textContent =
+            "html.tng-booting, html.tng-booting body { background: " +
+            (isLight ? "#e8edf5" : "#090a0f") +
+            " !important; }" +
+            "#tng-boot-veil { position: fixed; inset: 0; width: 100vw; height: 100dvh; z-index: 2147483647; background: " +
+            bg +
+            "; opacity: 1; pointer-events: auto; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; transition: opacity 0.52s cubic-bezier(0.22, 1, 0.36, 1), transform 0.52s cubic-bezier(0.22, 1, 0.36, 1); will-change: opacity, transform; }" +
+            "#tng-boot-veil.is-out { opacity: 0; transform: scale(1.03); pointer-events: none; }" +
+            "#tng-boot-veil .tng-bv-ring { width: 34px; height: 34px; border-radius: 50%; border: 2.5px solid " +
+            (isLight ? "rgba(0,91,181,0.16)" : "rgba(168,199,250,0.18)") +
+            "; border-top-color: " +
+            (isLight ? "#005bb5" : "#a8c7fa") +
+            "; animation: tngBvSpin 0.8s linear infinite; }" +
+            "#tng-boot-veil .tng-bv-title { font-family: 'Google Sans', -apple-system, sans-serif; font-size: 14.5px; font-weight: 500; color: " +
+            (isLight ? "#102a43" : "#e3e3e3") +
+            "; letter-spacing: -0.15px; opacity: 0.9; }" +
+            "@keyframes tngBvSpin { to { transform: rotate(360deg); } }";
+          document.head.appendChild(st);
+          document.documentElement.classList.add("tng-booting");
+
+          var veil = document.createElement("div");
+          veil.id = "tng-boot-veil";
+          veil.innerHTML = info.showSpinner
+            ? '<div class="tng-bv-ring"></div>' +
+              (info.afterTitle
+                ? '<div class="tng-bv-title">' + info.afterTitle + "</div>"
+                : "")
+            : "";
+
+          var mountVeil = function () {
+            if (!document.body) {
+              requestAnimationFrame(mountVeil);
+              return;
+            }
+            if (!document.getElementById("tng-boot-veil")) {
+              document.body.appendChild(veil);
+            }
+          };
+          mountVeil();
+
+          window.__tngBootVeilPending = true;
+          var released = false;
+          var releaseVeil = function () {
+            if (released) return;
+            released = true;
+            requestAnimationFrame(function () {
+              requestAnimationFrame(function () {
+                window.__tngBootVeilPending = false;
+                document.documentElement.classList.remove("tng-booting");
+                window.dispatchEvent(new CustomEvent("tng:boot-reveal"));
+                veil.classList.add("is-out");
+                setTimeout(function () {
+                  if (veil.parentNode) veil.remove();
+                  if (st.parentNode) st.remove();
+                }, 560);
+              });
+            });
+          };
+
+          window.addEventListener("load", function () {
+            setTimeout(releaseVeil, info.showSpinner ? 180 : 60);
+          });
+          setTimeout(releaseVeil, 1400);
+        } catch (_) {}
+      })();
+    </script>
   </head>
   <body data-theme="dark">
     <canvas
@@ -32063,7 +32147,7 @@
       // 2. CẢM BIẾN THEO DÕI NGÓN TAY (SWIPE TO HIGHLIGHT NHƯ APP NATIVE IOS)
       let activeTouchItem = null;
       const touchSelectors =
-        "button, .sb-item, .d-item, .m-item, .s-item, .sv-item, .qa-item, .am-item, .tng-priv-row, .chip, .avatar, .mc-item-wrap, .note-card, .act-card";
+        "button, .sb-item, .d-item, .m-item, .s-item, .sv-item, .qa-item, .am-item, .tng-priv-row, .tng-upd-ios-row, .chip, .avatar, .mc-item-wrap, .note-card, .act-card";
 
       // Chạm ngón tay xuống
       document.addEventListener(
@@ -40549,7 +40633,7 @@
           }
         });
 
-        // 3. Kích hoạt hiệu ứng mỗi khi tải lại trang (kể cả khi quay lại từ bộ nhớ đệm)
+        // 3. Kích hoạt hiệu ứng mỗi khi tải lại trang (đồng bộ đúng nhịp sau màn phủ khởi động lại)
         const triggerCurrentView = () => {
           VIEW_IDS.forEach((id) => {
             const view = document.getElementById(id);
@@ -40557,7 +40641,19 @@
           });
         };
 
-        requestAnimationFrame(() => triggerCurrentView());
+        if (
+          window.__tngBootVeilPending ||
+          document.documentElement.classList.contains("tng-booting")
+        ) {
+          window.addEventListener(
+            "tng:boot-reveal",
+            () => triggerCurrentView(),
+            { once: true },
+          );
+        } else {
+          requestAnimationFrame(() => triggerCurrentView());
+        }
+
         window.addEventListener("pageshow", (ev) => {
           if (ev.persisted) requestAnimationFrame(() => triggerCurrentView());
         });
@@ -42938,7 +43034,10 @@
             });
           }
 
-          new MutationObserver(() => holdSync(560, true)).observe(sidebar, {
+          new MutationObserver(() => {
+            if (window.innerWidth <= 768) return;
+            holdSync(560, true);
+          }).observe(sidebar, {
             attributes: true,
             attributeFilter: ["class"],
           });
@@ -49380,13 +49479,45 @@
 
     <style>
       /* ============================================================ */
-      /* BỘ GIAO DIỆN TIẾN ĐỘ & TỐC ĐỘ TẢI CẬP NHẬT CHUẨN IOS (KIỂU 1) */
+      /* BỘ GIAO DIỆN CẬP NHẬT CHUẨN IOS 27 (ĐẦU ÁNH SÁNG + MORPH)    */
       /* ============================================================ */
+      html body #sp-body .tng-update-actions {
+        position: relative;
+        box-sizing: border-box;
+      }
+
+      /* Hiệu ứng chuyển đổi trạng thái: Nút Tải -> Tiến trình -> Nút Khởi động lại */
+      html body #sp-body .tng-upd-stage-out {
+        opacity: 0 !important;
+        transform: translate3d(0, -8px, 0) scale(0.975) !important;
+        filter: blur(4px) !important;
+        pointer-events: none !important;
+        transition:
+          transform 0.22s cubic-bezier(0.32, 0, 0.2, 1),
+          opacity 0.2s ease,
+          filter 0.22s ease !important;
+      }
+      html body #sp-body .tng-upd-stage-in {
+        opacity: 0;
+        transform: translate3d(0, 12px, 0) scale(0.975);
+        filter: blur(5px);
+        will-change: transform, opacity, filter;
+        transition:
+          transform 0.46s cubic-bezier(0.16, 1, 0.3, 1),
+          opacity 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+          filter 0.4s cubic-bezier(0.22, 1, 0.36, 1) !important;
+      }
+      html body #sp-body .tng-upd-stage-in.tng-upd-stage-show {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+        filter: blur(0px);
+      }
+
       html body #sp-body .tng-upd-box {
         width: 100%;
         display: flex;
         flex-direction: column;
-        gap: 9px;
+        gap: 10px;
         padding: 6px 2px 4px;
         background: transparent !important;
         border: none !important;
@@ -49421,45 +49552,64 @@
         text-align: right;
       }
 
-      /* Thanh tiến trình mảnh 5px chuẩn iOS */
+      /* Thanh tiến trình mảnh 5px + Đầu ánh sáng tỏa sáng giống trình phát nhạc (.tng-mp-fill::after) */
       html body #sp-body .tng-upd-track {
         position: relative;
         width: 100%;
         height: 5px;
         border-radius: 999px;
-        background: rgba(255, 255, 255, 0.12);
-        overflow: hidden;
+        background: rgba(255, 255, 255, 0.14);
+        overflow: visible !important;
       }
       html body[data-theme="light"] #sp-body .tng-upd-track {
-        background: rgba(15, 23, 42, 0.1) !important;
+        background: rgba(15, 23, 42, 0.11) !important;
       }
 
       html body #sp-body .tng-upd-fill {
         position: relative;
         height: 100%;
         border-radius: 999px;
-        background: linear-gradient(90deg, #4285f4 0%, var(--btn-blue) 100%);
-        box-shadow: 0 0 10px rgba(168, 199, 250, 0.42);
+        background: linear-gradient(
+          90deg,
+          #3b82f6 0%,
+          #7eb2ff 76%,
+          #d2e4ff 100%
+        );
+        box-shadow: 0 0 8px rgba(126, 178, 255, 0.3);
         transition: width 0.26s linear;
-        overflow: hidden;
+        overflow: visible !important;
         will-change: width;
       }
       html body[data-theme="light"] #sp-body .tng-upd-fill {
-        background: linear-gradient(90deg, #1a73e8 0%, #4285f4 100%) !important;
-        box-shadow: 0 0 8px rgba(26, 115, 232, 0.3);
+        background: linear-gradient(
+          90deg,
+          #005bb5 0%,
+          #1a73e8 76%,
+          #74b4ff 100%
+        ) !important;
+        box-shadow: 0 0 6px rgba(26, 115, 232, 0.24);
       }
-      html body #sp-body .tng-upd-fill::after {
+
+      /* Dải lụa ánh sáng dịu chạy dọc thân thanh */
+      html body #sp-body .tng-upd-shimmer {
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        overflow: hidden;
+        pointer-events: none;
+      }
+      html body #sp-body .tng-upd-shimmer::after {
         content: "";
         position: absolute;
         inset: 0;
         background: linear-gradient(
           105deg,
           transparent 0%,
-          rgba(255, 255, 255, 0.4) 50%,
+          rgba(224, 240, 255, 0.32) 50%,
           transparent 100%
         );
         transform: translateX(-100%);
-        animation: tngUpdShimmer 1.8s ease-in-out infinite;
+        animation: tngUpdShimmer 2.2s ease-in-out infinite;
       }
       @keyframes tngUpdShimmer {
         0% {
@@ -49468,6 +49618,99 @@
         100% {
           transform: translateX(220%);
         }
+      }
+
+      /* Lớp sáng đầu thanh hòa màu tuyệt đối bên trong thân thanh (0% vết cắt viên thuốc) */
+      html body #sp-body .tng-upd-shimmer::before {
+        content: "";
+        position: absolute;
+        right: 0;
+        top: 0;
+        width: 16px;
+        height: 100%;
+        background: linear-gradient(
+          90deg,
+          rgba(168, 199, 250, 0) 0%,
+          rgba(202, 226, 255, 0.45) 55%,
+          rgba(238, 246, 255, 0.92) 100%
+        );
+        pointer-events: none;
+        opacity: var(--upd-glow-op, 1);
+        transition: opacity 0.28s ease;
+      }
+      html body #sp-body .tng-upd-fill.is-done .tng-upd-shimmer::before {
+        background: linear-gradient(
+          90deg,
+          rgba(110, 231, 183, 0) 0%,
+          rgba(158, 245, 208, 0.5) 55%,
+          rgba(236, 255, 247, 0.94) 100%
+        );
+      }
+      html body[data-theme="light"] #sp-body .tng-upd-shimmer::before {
+        background: linear-gradient(
+          90deg,
+          rgba(77, 148, 255, 0) 0%,
+          rgba(155, 202, 255, 0.45) 55%,
+          rgba(224, 240, 255, 0.9) 100%
+        );
+      }
+      html
+        body[data-theme="light"]
+        #sp-body
+        .tng-upd-fill.is-done
+        .tng-upd-shimmer::before {
+        background: linear-gradient(
+          90deg,
+          rgba(52, 199, 89, 0) 0%,
+          rgba(130, 235, 155, 0.45) 55%,
+          rgba(220, 252, 228, 0.9) 100%
+        );
+      }
+
+      /* Quầng ánh sáng tỏa mềm bằng radial-gradient thuần (không box-shadow nên không lộ khung hộp) */
+      html body #sp-body .tng-upd-fill::after {
+        content: "";
+        position: absolute;
+        right: -13px;
+        top: 50%;
+        width: 28px;
+        height: 22px;
+        border-radius: 50%;
+        background: radial-gradient(
+          ellipse 50% 50% at 50% 50%,
+          rgba(196, 224, 255, 0.6) 0%,
+          rgba(138, 180, 248, 0.28) 36%,
+          rgba(66, 133, 244, 0.08) 64%,
+          transparent 80%
+        );
+        transform: translateY(-50%);
+        pointer-events: none;
+        opacity: var(--upd-glow-op, 1);
+        transition: opacity 0.28s ease;
+      }
+      html body #sp-body .tng-upd-fill.is-done::after {
+        background: radial-gradient(
+          ellipse 50% 50% at 50% 50%,
+          rgba(158, 245, 208, 0.62) 0%,
+          rgba(52, 199, 89, 0.26) 38%,
+          transparent 78%
+        );
+      }
+      html body[data-theme="light"] #sp-body .tng-upd-fill::after {
+        background: radial-gradient(
+          ellipse 50% 50% at 50% 50%,
+          rgba(26, 115, 232, 0.42) 0%,
+          rgba(66, 133, 244, 0.16) 38%,
+          transparent 76%
+        );
+      }
+      html body[data-theme="light"] #sp-body .tng-upd-fill.is-done::after {
+        background: radial-gradient(
+          ellipse 50% 50% at 50% 50%,
+          rgba(52, 199, 89, 0.38) 0%,
+          rgba(52, 199, 89, 0.14) 38%,
+          transparent 76%
+        );
       }
 
       /* Hàng dưới: Dung lượng · % (trái) — Tốc độ tải chữ phẳng (phải) */
@@ -49524,6 +49767,84 @@
         color: var(--text-sub);
       }
 
+      /* Nút Khởi động lại kèm vệt ánh sáng lụa quét qua khi vừa tải xong */
+      html body #sp-body .tng-upd-restart-wrap {
+        display: flex;
+        flex-direction: column;
+        width: 100%;
+      }
+      html body #sp-body .tng-upd-restart-btn {
+        position: relative;
+        overflow: hidden;
+        width: 100%;
+        padding: 15px;
+        border-radius: 14px;
+        background: var(--btn-blue);
+        color: #000;
+        font-size: 16px;
+        font-weight: 600;
+        border: none;
+        cursor: pointer;
+        box-shadow: 0 4px 16px rgba(168, 199, 250, 0.32);
+      }
+      html body[data-theme="light"] #sp-body .tng-upd-restart-btn {
+        background: #1a73e8 !important;
+        color: #ffffff !important;
+        box-shadow: 0 4px 16px rgba(26, 115, 232, 0.28);
+      }
+      html body #sp-body .tng-upd-restart-btn::after {
+        content: "";
+        position: absolute;
+        top: -20%;
+        bottom: -20%;
+        left: -45%;
+        width: 40%;
+        background: linear-gradient(
+          105deg,
+          transparent 0%,
+          rgba(255, 255, 255, 0.45) 50%,
+          transparent 100%
+        );
+        transform: translateX(0) skewX(-18deg);
+        opacity: 0;
+        pointer-events: none;
+      }
+      @keyframes tngUpdBtnSheen {
+        0% {
+          opacity: 0;
+          transform: translateX(0) skewX(-18deg);
+        }
+        25% {
+          opacity: 0.95;
+        }
+        100% {
+          opacity: 0;
+          transform: translateX(420%) skewX(-18deg);
+        }
+      }
+      html body #sp-body .tng-upd-restart-btn.tng-upd-btn-sheen::after {
+        animation: tngUpdBtnSheen 0.78s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      }
+
+      /* Huy hiệu ĐÃ TẢI XONG nở lò xo từ mép phải */
+      @keyframes tngUpdBadgePop {
+        0% {
+          opacity: 0;
+          transform: translateY(-50%) translateX(12px) scale(0.62);
+        }
+        60% {
+          opacity: 1;
+          transform: translateY(-50%) translateX(-1px) scale(1.06);
+        }
+        100% {
+          opacity: 1;
+          transform: translateY(-50%) translateX(0) scale(1);
+        }
+      }
+      html body #sp-body .tng-upd-badge-pop {
+        animation: tngUpdBadgePop 0.48s cubic-bezier(0.22, 1.24, 0.36, 1) both;
+      }
+
       /* Đồng bộ Giao diện Sáng */
       html body[data-theme="light"] #sp-body .tng-upd-status,
       html body[data-theme="light"] #sp-body .tng-upd-speed {
@@ -49541,7 +49862,85 @@
         color: #137333 !important;
       }
 
-      /* Co chữ nhẹ trên điện thoại màn hình hẹp để luôn giữ trọn 2 hàng cân đối */
+      /* Màn phủ Khởi động lại / Làm mới toàn hệ thống (thuần GPU, không blur -> 0% lag trên mobile) */
+      html body .tng-reboot-veil {
+        position: fixed;
+        inset: 0;
+        width: 100vw;
+        height: 100dvh;
+        z-index: 2147483647;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: radial-gradient(
+          circle at 50% 45%,
+          #161925 0%,
+          #090a0f 100%
+        );
+        opacity: 0;
+        pointer-events: auto;
+        transition: opacity 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+        will-change: opacity;
+      }
+      html body[data-theme="light"] .tng-reboot-veil {
+        background: radial-gradient(
+          circle at 50% 45%,
+          #f4f7fb 0%,
+          #e4e9f2 100%
+        );
+      }
+      html body .tng-reboot-veil.show {
+        opacity: 1;
+      }
+      html body .tng-reboot-core {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        gap: 12px;
+        padding: 0 24px;
+        transform: scale(0.94) translate3d(0, 8px, 0);
+        opacity: 0;
+        transition:
+          transform 0.42s cubic-bezier(0.16, 1, 0.3, 1),
+          opacity 0.34s ease;
+        will-change: transform, opacity;
+      }
+      html body .tng-reboot-veil.show .tng-reboot-core {
+        transform: scale(1) translate3d(0, 0, 0);
+        opacity: 1;
+      }
+      html body .tng-reboot-ring {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        border: 2.5px solid rgba(168, 199, 250, 0.18);
+        border-top-color: var(--btn-blue);
+        box-shadow: 0 0 18px rgba(168, 199, 250, 0.24);
+        animation: tngRebootSpin 0.8s linear infinite;
+      }
+      html body[data-theme="light"] .tng-reboot-ring {
+        border-color: rgba(0, 91, 181, 0.16);
+        border-top-color: #005bb5;
+        box-shadow: 0 0 14px rgba(0, 91, 181, 0.18);
+      }
+      @keyframes tngRebootSpin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+      html body .tng-reboot-title {
+        font-size: 15.5px;
+        font-weight: 600;
+        color: var(--text-main);
+        letter-spacing: -0.2px;
+      }
+      html body .tng-reboot-sub {
+        font-size: 13px;
+        font-weight: 400;
+        color: var(--text-sub);
+      }
+
       @media (max-width: 480px) {
         html body #sp-body .tng-upd-status {
           font-size: 12.5px;
@@ -49558,13 +49957,152 @@
 
     <script>
       (function () {
-        if (window.__tngRealisticUpdateEngineV4) return;
-        window.__tngRealisticUpdateEngineV4 = true;
+        if (window.__tngRealisticUpdateEngineV5) return;
+        window.__tngRealisticUpdateEngineV5 = true;
 
         const HISTORY_KEY = "tng_update_dur_history_v2";
         const PROFILE_KEY = "tng_update_profile_v2";
+        const BOOT_KEY = "tng_smooth_boot_v1";
 
-        // Bộ sinh số ngẫu nhiên chất lượng cao (ưu tiên Web Crypto)
+        let isRebootingNow = false;
+
+        // ============================================================
+        // A. HỆ THỐNG KHỞI ĐỘNG LẠI / LÀM MỚI MƯỢT TOÀN HỆ THỐNG
+        // ============================================================
+        window.tngSmoothReboot = function (opts) {
+          if (isRebootingNow) return;
+          isRebootingNow = true;
+          const cfg = opts || {};
+          const title = cfg.title || "Đang khởi động lại hệ thống...";
+          const subtitle = cfg.subtitle || "";
+          const afterTitle = cfg.afterTitle || "";
+          const delayMs = typeof cfg.delayMs === "number" ? cfg.delayMs : 480;
+
+          const theme =
+            localStorage.getItem("tng_theme") ||
+            document.body.getAttribute("data-theme") ||
+            "dark";
+
+          let veil = document.getElementById("tng-reboot-veil");
+          if (veil) veil.remove();
+
+          veil = document.createElement("div");
+          veil.id = "tng-reboot-veil";
+          veil.className = "tng-reboot-veil";
+          veil.innerHTML = `
+            <div class="tng-reboot-core">
+              <div class="tng-reboot-ring"></div>
+              <div class="tng-reboot-title">${title}</div>
+              ${subtitle ? `<div class="tng-reboot-sub">${subtitle}</div>` : ""}
+            </div>`;
+          document.body.appendChild(veil);
+
+          void veil.offsetWidth;
+          requestAnimationFrame(() => {
+            veil.classList.add("show");
+          });
+
+          setTimeout(() => {
+            try {
+              if (typeof cfg.beforeReload === "function") {
+                cfg.beforeReload();
+              }
+            } catch (_) {}
+            try {
+              sessionStorage.setItem(
+                BOOT_KEY,
+                JSON.stringify({
+                  theme: localStorage.getItem("tng_theme") || theme || "dark",
+                  showSpinner: true,
+                  afterTitle: afterTitle || "",
+                  ts: Date.now(),
+                }),
+              );
+            } catch (_) {}
+            location.reload();
+          }, delayMs);
+        };
+
+        // Đón thao tác bấm F5 / làm mới trình duyệt để lúc mở lại mượt mà không chớp giao diện
+        window.addEventListener("beforeunload", () => {
+          if (isRebootingNow) return;
+          try {
+            if (!sessionStorage.getItem(BOOT_KEY)) {
+              sessionStorage.setItem(
+                BOOT_KEY,
+                JSON.stringify({
+                  theme:
+                    localStorage.getItem("tng_theme") ||
+                    document.body.getAttribute("data-theme") ||
+                    "dark",
+                  showSpinner: false,
+                  ts: Date.now(),
+                }),
+              );
+            }
+          } catch (_) {}
+        });
+
+        // Đồng bộ mượt cho TẤT CẢ điểm khởi động lại / làm mới trong hệ thống
+        window.finishUpdate = function () {
+          const pendingVer =
+            localStorage.getItem("tng_pending_update_version") || "";
+          window.tngSmoothReboot({
+            title: pendingVer
+              ? `Đang khởi động lại TNG AI ${pendingVer}...`
+              : "Đang khởi động lại hệ thống...",
+            subtitle: "Đang áp dụng các thay đổi mới",
+            afterTitle: pendingVer
+              ? `Đã cập nhật TNG AI ${pendingVer}`
+              : "TNG AI đã sẵn sàng",
+            delayMs: 520,
+            beforeReload: () => {
+              if (pendingVer) localStorage.setItem("tng_version", pendingVer);
+              localStorage.removeItem("tng_update_start_time");
+              localStorage.removeItem("tng_update_ready");
+              localStorage.removeItem("tng_pending_update_version");
+              localStorage.removeItem("tng_update_total_seconds");
+              localStorage.removeItem(PROFILE_KEY);
+            },
+          });
+        };
+
+        window.logoutAll = function () {
+          window.tngSmoothReboot({
+            title: "Đang làm mới hệ thống...",
+            subtitle: "Đang đăng xuất an toàn",
+            delayMs: 460,
+            beforeReload: () => {
+              localStorage.clear();
+            },
+          });
+        };
+
+        if (typeof window.initiatePlanPayment === "function") {
+          const _origInitiatePlan = window.initiatePlanPayment;
+          window.initiatePlanPayment = function (tierName, priceText) {
+            if (tierName === "Basic") {
+              if (typeof window.closeSettingPage === "function") {
+                window.closeSettingPage();
+              }
+              window.tngSmoothReboot({
+                title: "Đang cập nhật gói dịch vụ...",
+                subtitle: "Đang chuyển về gói Basic",
+                delayMs: 440,
+                beforeReload: () => {
+                  localStorage.setItem("tng_user_tier", "Basic");
+                  localStorage.setItem("tng_version_billing_tier", "Basic");
+                },
+              });
+              return;
+            }
+            return _origInitiatePlan.apply(this, arguments);
+          };
+        }
+
+        // ============================================================
+        // B. BỘ TẢI PHIÊN BẢN MỚI: RANDOM ±0-20% + TỐC ĐỘ THỰC + MORPH MƯỢT
+        // ============================================================
         const rand01 = () => {
           if (window.crypto && window.crypto.getRandomValues) {
             const buf = new Uint32Array(1);
@@ -49576,7 +50114,6 @@
         const randRange = (a, b) => a + (b - a) * rand01();
         const randInt = (a, b) => Math.floor(randRange(a, b + 1));
 
-        // 1. Lấy đúng phiên bản mục tiêu & dung lượng MB theo công thức gốc
         const resolveUpdateMeta = (fallbackSecs) => {
           const tl =
             typeof window.getTimeline === "function"
@@ -49620,12 +50157,10 @@
             sizeMB = parseFloat((base / 0.65).toFixed(1));
           }
 
-          // Công thức gốc: sizeMB * 0.65
           const baseSecs = sizeMB * 0.65;
           return { version, sizeMB, baseSecs };
         };
 
-        // 2. Random ±0% đến ±20% dựa trên công thức gốc & đảm bảo KHÔNG trùng lặp
         const pickUniqueDuration = (version, baseSecs) => {
           const minSecs = Math.max(8, Math.round(baseSecs * 0.8));
           const maxSecs = Math.max(minSecs + 2, Math.round(baseSecs * 1.2));
@@ -49684,7 +50219,6 @@
           return chosen;
         };
 
-        // 3. Sinh hồ sơ tốc độ tải bất quy luật, chuẩn hóa khớp 100% sizeMB
         const buildDownloadProfile = (
           version,
           sizeMB,
@@ -49839,39 +50373,116 @@
           return `${String(s).padStart(2, "0")} giây`;
         };
 
-        // Bố cục Kiểu 1: 4 góc không viền chuẩn iOS
+        const buildDownloadHtml = (profile) => `
+          <div id="tng-upd-real-box" class="tng-upd-box">
+            <div class="tng-upd-top">
+              <div id="update-status-text" class="tng-upd-status">Đang kết nối máy chủ...</div>
+              <div id="tng-upd-eta" class="tng-upd-eta">Đang ước tính...</div>
+            </div>
+            <div class="tng-upd-track">
+              <div id="update-progress-bar" class="tng-upd-fill" style="width: 0%; --upd-glow-op: 0;">
+                <span class="tng-upd-shimmer"></span>
+              </div>
+            </div>
+            <div class="tng-upd-meta">
+              <div class="tng-upd-left-meta">
+                <span id="tng-upd-mb" class="tng-upd-mb">0.0 / ${profile.sizeMB.toFixed(1)} MB</span>
+                <span class="tng-upd-dot">·</span>
+                <span id="tng-upd-pct" class="tng-upd-pct">0.0%</span>
+              </div>
+              <span id="tng-upd-speed" class="tng-upd-speed">-- KB/s</span>
+            </div>
+          </div>`;
+
+        const buildRestartHtml = () => `
+          <div class="tng-upd-restart-wrap">
+            <button type="button" class="tng-upd-restart-btn" onclick="finishUpdate()">Khởi động lại</button>
+          </div>`;
+
+        // Chuyển đổi chiều cao + mờ sương mượt mà cho vùng .tng-update-actions
+        let morphToken = 0;
+        const morphActionArea = (actionArea, nextHtml, onInserted) => {
+          if (!actionArea) return;
+          const myToken = ++morphToken;
+
+          const fromH = actionArea.getBoundingClientRect().height;
+          const prevChild = actionArea.firstElementChild;
+
+          actionArea.classList.add("tng-upd-morphing");
+          actionArea.style.height = fromH + "px";
+          actionArea.style.overflow = "hidden";
+
+          if (prevChild) {
+            prevChild.classList.add("tng-upd-stage-out");
+          }
+
+          setTimeout(
+            () => {
+              if (myToken !== morphToken || !actionArea.isConnected) return;
+
+              actionArea.innerHTML = nextHtml;
+              const nextChild = actionArea.firstElementChild;
+              if (nextChild) {
+                nextChild.classList.add("tng-upd-stage-in");
+              }
+
+              actionArea.style.transition = "none";
+              actionArea.style.height = "auto";
+              const toH = actionArea.getBoundingClientRect().height;
+              actionArea.style.height = fromH + "px";
+              void actionArea.offsetHeight;
+
+              actionArea.style.transition =
+                "height 0.46s cubic-bezier(0.22, 1, 0.36, 1)";
+              if (typeof onInserted === "function") onInserted();
+
+              requestAnimationFrame(() => {
+                if (myToken !== morphToken || !actionArea.isConnected) return;
+                actionArea.style.height = toH + "px";
+                if (nextChild) {
+                  nextChild.classList.add("tng-upd-stage-show");
+                }
+              });
+
+              setTimeout(() => {
+                if (myToken !== morphToken || !actionArea.isConnected) return;
+                actionArea.classList.remove("tng-upd-morphing");
+                actionArea.style.height = "";
+                actionArea.style.overflow = "";
+                actionArea.style.transition = "";
+                if (nextChild) {
+                  nextChild.classList.remove(
+                    "tng-upd-stage-in",
+                    "tng-upd-stage-show",
+                  );
+                }
+              }, 500);
+            },
+            prevChild ? 220 : 0,
+          );
+        };
+
         const ensureDownloadUI = (actionArea, profile) => {
           if (!actionArea) return false;
           if (actionArea.querySelector("#tng-upd-real-box")) return true;
-
-          actionArea.innerHTML = `
-            <div id="tng-upd-real-box" class="tng-upd-box">
-              <div class="tng-upd-top">
-                <div id="update-status-text" class="tng-upd-status">Đang kết nối máy chủ...</div>
-                <div id="tng-upd-eta" class="tng-upd-eta">Đang ước tính...</div>
-              </div>
-              <div class="tng-upd-track">
-                <div id="update-progress-bar" class="tng-upd-fill" style="width: 0%;"></div>
-              </div>
-              <div class="tng-upd-meta">
-                <div class="tng-upd-left-meta">
-                  <span id="tng-upd-mb" class="tng-upd-mb">0.0 / ${profile.sizeMB.toFixed(1)} MB</span>
-                  <span class="tng-upd-dot">·</span>
-                  <span id="tng-upd-pct" class="tng-upd-pct">0.0%</span>
-                </div>
-                <span id="tng-upd-speed" class="tng-upd-speed">-- KB/s</span>
-              </div>
-            </div>`;
+          if (actionArea.classList.contains("tng-upd-morphing")) return false;
+          actionArea.innerHTML = buildDownloadHtml(profile);
           return true;
         };
 
         const finishDownloadUI = () => {
           const actionArea = document.querySelector(".tng-update-actions");
           if (actionArea) {
-            actionArea.innerHTML = `
-              <div style="display: flex; flex-direction: column; width: 100%;">
-                <button onclick="finishUpdate()" style="width: 100%; padding: 15px; border-radius: 14px; background: var(--btn-blue); color: #000; font-size: 16px; font-weight: 600; border: none; cursor: pointer; box-shadow: 0 4px 15px rgba(168, 199, 250, 0.3);">Khởi động lại</button>
-              </div>`;
+            morphActionArea(actionArea, buildRestartHtml(), () => {
+              const btn = actionArea.querySelector(".tng-upd-restart-btn");
+              if (btn) {
+                setTimeout(() => btn.classList.add("tng-upd-btn-sheen"), 140);
+                setTimeout(
+                  () => btn.classList.remove("tng-upd-btn-sheen"),
+                  960,
+                );
+              }
+            });
           }
 
           const headerFlex = document.querySelector(".tng-update-header");
@@ -49879,10 +50490,14 @@
             const titleCol =
               headerFlex.firstElementChild &&
               headerFlex.firstElementChild.children[1];
-            if (titleCol) titleCol.style.paddingRight = "85px";
+            if (titleCol) {
+              titleCol.style.transition =
+                "padding-right 0.4s cubic-bezier(0.22, 1, 0.36, 1)";
+              titleCol.style.paddingRight = "85px";
+            }
             headerFlex.insertAdjacentHTML(
               "beforeend",
-              `<div id="update-badge-status" style="position: absolute; top: 50%; transform: translateY(-50%); right: 0; font-size: 10px; font-weight: 700; color: #fff; background: var(--btn-blue); padding: 5px 9px; border-radius: 10px; box-shadow: 0 4px 10px rgba(66, 133, 244, 0.4); white-space: nowrap; z-index: 10;">ĐÃ TẢI XONG</div>`,
+              `<div id="update-badge-status" class="tng-upd-badge-pop" style="position: absolute; top: 50%; right: 0; font-size: 10px; font-weight: 700; color: #fff; background: var(--btn-blue); padding: 5px 9px; border-radius: 10px; box-shadow: 0 4px 10px rgba(66, 133, 244, 0.4); white-space: nowrap; z-index: 10;">ĐÃ TẢI XONG</div>`,
             );
           }
         };
@@ -49914,8 +50529,13 @@
           saveProfile(profile);
 
           const actionArea = document.querySelector(".tng-update-actions");
-          ensureDownloadUI(actionArea, profile);
-          window.resumeSimulatedUpdate(randomizedSecs);
+          if (actionArea && !actionArea.querySelector("#tng-upd-real-box")) {
+            morphActionArea(actionArea, buildDownloadHtml(profile), () => {
+              window.resumeSimulatedUpdate(randomizedSecs);
+            });
+          } else {
+            window.resumeSimulatedUpdate(randomizedSecs);
+          }
         };
 
         window.resumeSimulatedUpdate = function (fallbackSecs) {
@@ -49966,7 +50586,11 @@
                 const mbEl = document.getElementById("tng-upd-mb");
                 const speedEl = document.getElementById("tng-upd-speed");
                 const etaEl = document.getElementById("tng-upd-eta");
-                if (bar) bar.style.width = "100%";
+                if (bar) {
+                  bar.style.width = "100%";
+                  bar.style.setProperty("--upd-glow-op", "1");
+                  bar.classList.add("is-done");
+                }
                 if (pctEl) pctEl.textContent = "100%";
                 if (mbEl)
                   mbEl.textContent = `${sizeMB.toFixed(1)} / ${sizeMB.toFixed(1)} MB`;
@@ -49978,13 +50602,13 @@
                   speedEl.classList.add("is-fast");
                   speedEl.textContent = "Hoàn tất";
                 }
-                setTimeout(finishDownloadUI, 620);
+                setTimeout(finishDownloadUI, 720);
               }
               return;
             }
 
             if (!actionArea) return;
-            ensureDownloadUI(actionArea, profile);
+            if (!ensureDownloadUI(actionArea, profile)) return;
 
             const idx = Math.min(N - 1, Math.floor(elapsedSec));
             const frac = elapsedSec - idx;
@@ -50027,7 +50651,10 @@
             const speedEl = document.getElementById("tng-upd-speed");
             const etaEl = document.getElementById("tng-upd-eta");
 
-            if (bar) bar.style.width = pct.toFixed(2) + "%";
+            if (bar) {
+              bar.style.width = pct.toFixed(2) + "%";
+              bar.style.setProperty("--upd-glow-op", pct > 0.6 ? "1" : "0");
+            }
             if (pctEl) pctEl.textContent = pct.toFixed(1) + "%";
             if (mbEl)
               mbEl.textContent = `${downloadedMB.toFixed(1)} / ${sizeMB.toFixed(1)} MB`;
@@ -50063,19 +50690,1725 @@
           window.updateInterval = setInterval(renderTick, 250);
         };
 
-        if (typeof window.finishUpdate === "function") {
-          const _origFinish = window.finishUpdate;
-          window.finishUpdate = function () {
-            localStorage.removeItem(PROFILE_KEY);
-            return _origFinish.apply(this, arguments);
-          };
-        }
-
         if (localStorage.getItem("tng_update_start_time")) {
           window.resumeSimulatedUpdate(
             localStorage.getItem("tng_update_total_seconds"),
           );
         }
+      })();
+    </script>
+
+    <style>
+      /* ============================================================ */
+      /* BỘ ỔN ĐỊNH ĐỒ HỌA ZERO-FLICKER TOÀN HỆ THỐNG (MOBILE & PC)   */
+      /* ============================================================ */
+
+      /* 1. Khóa transition-property sạch cho toàn bộ overlay & modal (bỏ transition: all gây trượt tâm & chớp nền) */
+      html body .settings-page-overlay,
+      html body .custom-modal-overlay,
+      html body .tng-modal-overlay,
+      html body .tng-mailbox-overlay,
+      html body .tng-saved-overlay,
+      html body .tng-routine-subpage,
+      html body .sb-overlay,
+      html body .tng-zf-overlay {
+        transition-property: opacity, visibility !important;
+      }
+
+      html body .anim-wrapper,
+      html body .tng-modal-box,
+      html body .tng-routine-box,
+      html body .tng-subpage-box,
+      html body .tng-tp-box,
+      html body .tng-del-box,
+      html body .tng-del-hd-box,
+      html body .tng-alert-box,
+      html body .tng-saved-card,
+      html body .tng-zf-box,
+      html body .drop-menu,
+      html body .set-menu,
+      html body .hist-options-menu,
+      html body .account-modal,
+      html body .ai-options-menu {
+        transition-property: transform, opacity, visibility !important;
+      }
+
+      /* Ẩn giọt nước bên trong #set-menu khi menu đang thu gọn/đóng để không lộ viền thừa lúc bung */
+      html body #set-menu:not(.show) > .tng-glow-pill {
+        opacity: 0 !important;
+        transition: none !important;
+      }
+
+      /* 2. Giải phóng trăm tầng GPU will-change thường trực trên các thẻ tĩnh/danh sách dài -> Diệt triệt để lỗi rớt tile trắng màn hình */
+      html body .qa-item,
+      html body .qa-item > *,
+      html body .sb-item > *,
+      html body .d-item > *,
+      html body .m-item > *,
+      html body .s-item > *,
+      html body .sv-item > *,
+      html body .am-item > *,
+      html body .acc-row-btn > *,
+      html body .ai-option-item > *,
+      html body .act-card,
+      html body .plan-card,
+      html body .holiday-letter-card,
+      html body .msg-row,
+      html body .chat-img,
+      html body .tng-priv-label,
+      html body .tng-priv-right,
+      html
+        body
+        .mc-item-wrap:not(.tng-evap-prep):not(.tng-flip-hold):not(
+          .tng-flip-play
+        ),
+      html
+        body
+        .note-card:not(.tng-evap-prep):not(.tng-flip-hold):not(.tng-flip-play),
+      html body div[style*="position: fixed"] button[style*="flex"] > span,
+      html body .custom-modal-overlay button[style*="flex"] > span {
+        will-change: auto !important;
+      }
+
+      /* 3. Sửa dứt điểm nhấp nháy & rớt danh sách trên thẻ Câu hỏi thường gặp (.qa-item) */
+      html body #sp-body div.qa-item {
+        transform: scale(1);
+        transition:
+          transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+          background-color 0.16s ease !important;
+        will-change: auto !important;
+      }
+      html body #sp-body div.qa-item:active,
+      html body #sp-body div.qa-item.tng-ios-active {
+        transform: scale(0.965) !important;
+        background-color: rgba(255, 255, 255, 0.08) !important;
+        transition-duration: 0.06s !important;
+      }
+      html body[data-theme="light"] #sp-body div.qa-item:active,
+      html body[data-theme="light"] #sp-body div.qa-item.tng-ios-active {
+        background-color: rgba(0, 0, 0, 0.06) !important;
+      }
+      html body #sp-body div.qa-item > b,
+      html body #sp-body div.qa-item > span {
+        transform: none !important;
+        transition: none !important;
+      }
+
+      /* ================== TỐI ƯU CHUYÊN BIỆT CHO ĐIỆN THOẠI (<= 768px) ================== */
+      @media (max-width: 768px) {
+        /* 4. Sidebar trượt thuần GPU bằng transform thay cho margin-left -> Hết mất chữ/icon giữa chừng khi đóng mở */
+        html body .sidebar {
+          margin-left: 0 !important;
+          transform: translate3d(-100%, 0, 0) !important;
+          transition: transform 0.42s cubic-bezier(0.32, 0.72, 0, 1) !important;
+          will-change: transform !important;
+          backface-visibility: hidden !important;
+          -webkit-backface-visibility: hidden !important;
+          backdrop-filter: none !important;
+          -webkit-backdrop-filter: none !important;
+          background: rgba(18, 20, 28, 0.97) !important;
+        }
+        html body[data-theme="light"] .sidebar {
+          background: rgba(255, 255, 255, 0.98) !important;
+        }
+        html body .sidebar.open {
+          margin-left: 0 !important;
+          transform: translate3d(0, 0, 0) !important;
+        }
+
+        /* 5. Gỡ xếp chồng backdrop-filter toàn màn hình trên điện thoại (thay bằng lớp nền bán trong mượt 0ms, GIỮ NGUYÊN #viewer-modal & #multi-action-bar) */
+        html body .settings-page-overlay,
+        html body .custom-modal-overlay:not(#viewer-modal),
+        html body .tng-modal-overlay,
+        html body .tng-mailbox-overlay,
+        html body .tng-saved-overlay,
+        html body .tng-routine-subpage,
+        html body .tng-zf-overlay,
+        html body #custom-gender-modal,
+        html body #custom-dob-modal,
+        html body #custom-child-manage-modal,
+        html body #custom-child-add-modal,
+        html body #custom-manage-modal,
+        html body #custom-add-modal,
+        html body #custom-detail-modal,
+        html body #liquid-color-modal,
+        html body #tng-alert-modal-v27,
+        html body #tng-copy-alert-modal,
+        html body #tng-media-alert {
+          backdrop-filter: none !important;
+          -webkit-backdrop-filter: none !important;
+          background-color: rgba(6, 8, 14, 0.64) !important;
+        }
+        html body[data-theme="light"] .settings-page-overlay,
+        html body[data-theme="light"] .custom-modal-overlay:not(#viewer-modal),
+        html body[data-theme="light"] .tng-modal-overlay,
+        html body[data-theme="light"] .tng-mailbox-overlay,
+        html body[data-theme="light"] .tng-saved-overlay,
+        html body[data-theme="light"] .tng-routine-subpage,
+        html body[data-theme="light"] .tng-zf-overlay,
+        html body[data-theme="light"] #custom-gender-modal,
+        html body[data-theme="light"] #custom-dob-modal,
+        html body[data-theme="light"] #custom-child-manage-modal,
+        html body[data-theme="light"] #custom-child-add-modal,
+        html body[data-theme="light"] #custom-manage-modal,
+        html body[data-theme="light"] #custom-add-modal,
+        html body[data-theme="light"] #custom-detail-modal,
+        html body[data-theme="light"] #liquid-color-modal,
+        html body[data-theme="light"] #tng-alert-modal-v27,
+        html body[data-theme="light"] #tng-copy-alert-modal,
+        html body[data-theme="light"] #tng-media-alert {
+          background-color: rgba(15, 23, 42, 0.36) !important;
+        }
+
+        /* Gỡ blur lồng bên trong thanh tiêu đề & hộp thoại đã có nền đậm trên điện thoại */
+        html body .header,
+        html body .input-box,
+        html body .sp-header,
+        html body #notebook-overlay .settings-page-content > div:first-child,
+        html body .drop-menu,
+        html body .sub-menu,
+        html body .set-menu,
+        html body .hist-options-menu,
+        html body .account-modal,
+        html body .ai-options-menu,
+        html body .tng-rp-list,
+        html body .tng-modal-box,
+        html body .tng-saved-card,
+        html body #custom-modal-overlay .custom-modal,
+        html body #crop-modal-overlay .custom-modal,
+        html body .tng-routine-box,
+        html body .tng-tp-box,
+        html body .tng-subpage-box,
+        html body .tng-del-box,
+        html body .tng-del-hd-box,
+        html body .tng-alert-box,
+        html body .tng-zf-box {
+          backdrop-filter: none !important;
+          -webkit-backdrop-filter: none !important;
+        }
+        html body .header {
+          background: rgba(18, 20, 28, 0.94) !important;
+        }
+        html body[data-theme="light"] .header {
+          background: rgba(255, 255, 255, 0.96) !important;
+        }
+        html body .input-box {
+          background: rgba(26, 28, 36, 0.97) !important;
+        }
+        html body[data-theme="light"] .input-box {
+          background: rgba(255, 255, 255, 0.98) !important;
+        }
+        html body .sp-header,
+        html body #notebook-overlay .settings-page-content > div:first-child {
+          background: rgba(24, 25, 32, 0.98) !important;
+        }
+        html body[data-theme="light"] .sp-header,
+        html
+          body[data-theme="light"]
+          #notebook-overlay
+          .settings-page-content
+          > div:first-child {
+          background: rgba(255, 255, 255, 0.98) !important;
+        }
+
+        /* Tắt 2 khối blur(55px) cực nặng GPU trong Slide bằng gradient mềm nhẹ */
+        html body .tng-deck-decor-1 {
+          filter: none !important;
+          background: radial-gradient(
+            circle at 50% 50%,
+            var(--deck-orb-1, rgba(66, 133, 244, 0.2)) 0%,
+            rgba(66, 133, 244, 0.06) 44%,
+            transparent 72%
+          ) !important;
+        }
+        html body .tng-deck-decor-2 {
+          filter: none !important;
+          background: radial-gradient(
+            circle at 50% 50%,
+            var(--deck-orb-2, rgba(155, 114, 203, 0.18)) 0%,
+            rgba(155, 114, 203, 0.05) 44%,
+            transparent 72%
+          ) !important;
+        }
+      }
+    </style>
+
+    <script>
+      (function () {
+        if (window.__tngZeroFlickerSystemV1) return;
+        window.__tngZeroFlickerSystemV1 = true;
+
+        // 1. Tự động chuẩn hóa transition-property & khóa xuyên thấu lúc đóng cho MỌI hộp thoại động
+        const stabilizeDynamicOverlay = (el) => {
+          if (!el || el.nodeType !== 1 || el.dataset.tngZfDone === "1") return;
+          const isFixedModal =
+            el.classList.contains("tng-routine-subpage") ||
+            el.classList.contains("tng-modal-overlay") ||
+            el.classList.contains("tng-saved-overlay") ||
+            el.classList.contains("tng-tp-overlay") ||
+            (el.style &&
+              el.style.position === "fixed" &&
+              el.id !== "viewer-modal" &&
+              el.id !== "multi-action-bar" &&
+              el.id !== "set-menu" &&
+              el.id !== "fw-canvas" &&
+              !el.classList.contains("tng-vapor-stage"));
+
+          if (!isFixedModal) return;
+          el.dataset.tngZfDone = "1";
+          el.classList.add("tng-zf-overlay");
+
+          el.style.setProperty(
+            "transition-property",
+            "opacity, visibility",
+            "important",
+          );
+
+          const box = el.firstElementChild;
+          if (box && box.nodeType === 1) {
+            box.classList.add("tng-zf-box");
+            box.style.setProperty(
+              "transition-property",
+              "transform, opacity",
+              "important",
+            );
+          }
+
+          new MutationObserver(() => {
+            if (el.style.opacity === "0") {
+              el.style.pointerEvents = "none";
+            }
+          }).observe(el, {
+            attributes: true,
+            attributeFilter: ["style"],
+          });
+        };
+
+        new MutationObserver((mutations) => {
+          for (let i = 0; i < mutations.length; i++) {
+            const added = mutations[i].addedNodes;
+            for (let j = 0; j < added.length; j++) {
+              stabilizeDynamicOverlay(added[j]);
+            }
+          }
+        }).observe(document.body, { childList: true });
+
+        // 2. Vá triệt để hộp thoại "Chọn Thời Gian" (Hành động mới):
+        // Đặt tâm transform-origin & cuộn đúng giờ/phút TRƯỚC khung hình đầu, đóng/mở mượt 2 chiều không chớp
+        window.tngOpenCustomTimePicker = function (e) {
+          const old = document.getElementById("tng-tp-overlay-v38");
+          if (old) old.remove();
+
+          const valEl = document.getElementById("hd-time-val");
+          const curTime = (valEl && valEl.innerText) || "07:00";
+          const parts = curTime.split(":");
+          const curH = Math.max(0, Math.min(23, parseInt(parts[0], 10) || 7));
+          const curM = Math.max(0, Math.min(59, parseInt(parts[1], 10) || 0));
+
+          const hoursHtml = Array.from(
+            { length: 24 },
+            (_, i) =>
+              `<div style="height:40px; line-height:40px; font-size:18px; scroll-snap-align: center;">${i.toString().padStart(2, "0")}</div>`,
+          ).join("");
+          const minsHtml = Array.from(
+            { length: 60 },
+            (_, i) =>
+              `<div style="height:40px; line-height:40px; font-size:18px; scroll-snap-align: center;">${i.toString().padStart(2, "0")}</div>`,
+          ).join("");
+
+          let cx = window.innerWidth / 2;
+          let cy = window.innerHeight / 2;
+          if (e && e.currentTarget && e.currentTarget.getBoundingClientRect) {
+            const btnRect = e.currentTarget.getBoundingClientRect();
+            cx = btnRect.left + btnRect.width / 2;
+            cy = btnRect.top + btnRect.height / 2;
+          }
+          const dx = cx - window.innerWidth / 2;
+          const dy = cy - window.innerHeight / 2;
+          const originStr = `calc(50% + ${dx.toFixed(1)}px) calc(50% + ${dy.toFixed(1)}px)`;
+
+          const isLight = document.body.getAttribute("data-theme") === "light";
+
+          const overlay = document.createElement("div");
+          overlay.id = "tng-tp-overlay-v38";
+          overlay.className = "tng-tp-overlay tng-zf-overlay";
+          overlay.style.cssText = `
+            position: fixed; inset: 0; width: 100vw; height: 100dvh;
+            background: ${isLight ? "rgba(15,23,42,0.34)" : "rgba(6,8,14,0.58)"};
+            z-index: 99999999; display: flex; justify-content: center; align-items: center;
+            opacity: 0; pointer-events: auto;
+            transition: opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+          `;
+
+          overlay.innerHTML = `
+            <div class="tng-tp-box tng-zf-box" style="
+              background: ${isLight ? "#ffffff" : "rgba(30,31,38,0.98)"};
+              border-radius: 24px; padding: 24px; width: 300px; max-width: 90%;
+              text-align: center; color: ${isLight ? "#102a43" : "#fff"};
+              font-family: 'Google Sans', sans-serif;
+              border: 1px solid ${isLight ? "rgba(15,23,42,0.1)" : "rgba(255,255,255,0.1)"};
+              transform-origin: ${originStr};
+              transform: scale(0.02); opacity: 0;
+              transition: transform 0.62s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.38s ease;
+              box-shadow: ${isLight ? "0 20px 50px rgba(15,23,42,0.18)" : "0 20px 60px rgba(0,0,0,0.65)"};
+              will-change: transform, opacity;
+            ">
+              <div style="font-size: 16px; font-weight: 600; margin-bottom: 18px;">Chọn Thời Gian</div>
+              <div style="position: relative; height: 120px; background: ${isLight ? "rgba(15,23,42,0.05)" : "rgba(0,0,0,0.28)"}; border-radius: 14px; display: flex; overflow: hidden; border: 1px solid ${isLight ? "rgba(15,23,42,0.08)" : "rgba(255,255,255,0.06)"};">
+                <div style="position: absolute; top: 40px; left: 0; right: 0; height: 40px; background: ${isLight ? "rgba(0,91,181,0.1)" : "rgba(255,255,255,0.1)"}; pointer-events: none;"></div>
+                <div id="tp-col-h" class="tp-col" style="flex: 1; overflow-y: auto; scroll-snap-type: y mandatory; height: 120px; position: relative; z-index: 1;">
+                  <div style="height: 40px;"></div>${hoursHtml}<div style="height: 40px;"></div>
+                </div>
+                <div style="display: flex; align-items: center; justify-content: center; width: 20px; font-weight: bold; font-size: 18px; z-index: 1;">:</div>
+                <div id="tp-col-m" class="tp-col" style="flex: 1; overflow-y: auto; scroll-snap-type: y mandatory; height: 120px; position: relative; z-index: 1;">
+                  <div style="height: 40px;"></div>${minsHtml}<div style="height: 40px;"></div>
+                </div>
+              </div>
+              <div style="display: flex; gap: 12px; margin-top: 22px;">
+                <button type="button" class="tng-ultimate-btn tng-tp-cancel" style="flex: 1; padding: 12px; border-radius: 14px; border: none; background: ${isLight ? "rgba(15,23,42,0.08)" : "rgba(255,255,255,0.1)"}; color: ${isLight ? "#102a43" : "#fff"}; font-size: 15px; font-weight: 500; cursor: pointer;">Hủy</button>
+                <button type="button" class="tng-ultimate-btn tng-tp-ok" style="flex: 1; padding: 12px; border-radius: 14px; border: none; background: ${isLight ? "#005bb5" : "#a8c7fa"}; color: ${isLight ? "#ffffff" : "#1e1f26"}; font-size: 15px; font-weight: 600; cursor: pointer;">Xong</button>
+              </div>
+            </div>
+          `;
+
+          document.body.appendChild(overlay);
+          const box = overlay.querySelector(".tng-tp-box");
+          const colH = overlay.querySelector("#tp-col-h");
+          const colM = overlay.querySelector("#tp-col-m");
+
+          if (colH) colH.scrollTop = curH * 40;
+          if (colM) colM.scrollTop = curM * 40;
+
+          void box.offsetWidth;
+          requestAnimationFrame(() => {
+            overlay.style.opacity = "1";
+            box.style.transform = "scale(1)";
+            box.style.opacity = "1";
+          });
+
+          let closing = false;
+          const closePicker = () => {
+            if (closing) return;
+            closing = true;
+            overlay.style.pointerEvents = "none";
+            overlay.style.transition =
+              "opacity 0.34s cubic-bezier(0.32, 0, 0.2, 1)";
+            box.style.transition =
+              "transform 0.44s cubic-bezier(0.32, 0, 0.2, 1), opacity 0.28s ease";
+            overlay.style.opacity = "0";
+            box.style.transform = "scale(0.02)";
+            box.style.opacity = "0";
+            setTimeout(() => overlay.remove(), 460);
+          };
+
+          overlay.addEventListener("click", (ev) => {
+            if (ev.target === overlay) closePicker();
+          });
+          overlay.querySelector(".tng-tp-cancel").onclick = closePicker;
+          overlay.querySelector(".tng-tp-ok").onclick = () => {
+            const h = colH
+              ? Math.max(0, Math.min(23, Math.round(colH.scrollTop / 40)))
+              : curH;
+            const m = colM
+              ? Math.max(0, Math.min(59, Math.round(colM.scrollTop / 40)))
+              : curM;
+            if (valEl) {
+              valEl.innerText =
+                h.toString().padStart(2, "0") +
+                ":" +
+                m.toString().padStart(2, "0");
+            }
+            closePicker();
+          };
+        };
+      })();
+    </script>
+
+    <style>
+      /* ============================================================ */
+      /* 1. ẨN TUYỆT ĐỐI HUY HIỆU SỐ 0 KHI KHÔNG CÓ BẢN CẬP NHẬT MỚI  */
+      /* ============================================================ */
+      html body #set-menu .d-item > span#menu-update-badge:not(.tng-has-upd),
+      html body #set-menu .d-item > span#menu-update-badge:empty,
+      html body #inside-update-badge:not(.tng-has-upd),
+      html body #inside-update-badge:empty {
+        display: none !important;
+        opacity: 0 !important;
+        visibility: hidden !important;
+      }
+      html body #set-menu .d-item > span#menu-update-badge.tng-has-upd {
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        min-width: 22px;
+        height: 22px;
+        padding: 0 7px !important;
+        border-radius: 999px !important;
+        line-height: 1 !important;
+      }
+
+      /* ============================================================ */
+      /* 2. GIAO DIỆN KIỂM TRA CẬP NHẬT CHUẨN IOS 27 LIQUID GLASS     */
+      /* ============================================================ */
+      html body #sp-body .tng-upd-ios-screen {
+        display: flex !important;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 20px;
+        padding: 24px 18px 20px !important;
+        width: 100%;
+        height: 100%;
+        overflow-y: auto !important;
+        overflow-x: hidden !important;
+        box-sizing: border-box;
+        scrollbar-width: none;
+      }
+      html body #sp-body .tng-upd-ios-screen::-webkit-scrollbar {
+        display: none;
+      }
+
+      /* Khối Hero: Icon Liquid + Sóng radar + Vòng quỹ đạo + Huy hiệu tích xanh */
+      html body #sp-body .tng-upd-ios-hero {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        width: 100%;
+      }
+      html body #sp-body .tng-upd-ios-stage {
+        position: relative;
+        width: 132px;
+        height: 132px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 12px;
+        flex-shrink: 0;
+      }
+
+      /* Hào quang nền mềm phía sau icon */
+      html body #sp-body .tng-upd-ios-aura {
+        position: absolute;
+        inset: 10px;
+        border-radius: 50%;
+        background: radial-gradient(
+          circle,
+          rgba(168, 199, 250, 0.28) 0%,
+          rgba(66, 133, 244, 0.1) 48%,
+          transparent 74%
+        );
+        opacity: 0.72;
+        transform: scale(0.96);
+        transition:
+          opacity 0.45s ease,
+          transform 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+          background 0.45s ease;
+        pointer-events: none;
+      }
+      html body #sp-body .tng-upd-ios-screen.is-scanning .tng-upd-ios-aura {
+        opacity: 1;
+        animation: tngUpdAuraBreath 1.8s ease-in-out infinite;
+      }
+      html body #sp-body .tng-upd-ios-screen.is-verified .tng-upd-ios-aura {
+        background: radial-gradient(
+          circle,
+          rgba(52, 199, 89, 0.34) 0%,
+          rgba(52, 199, 89, 0.1) 50%,
+          transparent 74%
+        );
+        opacity: 1;
+        transform: scale(1.1);
+      }
+      @keyframes tngUpdAuraBreath {
+        0%,
+        100% {
+          transform: scale(0.95);
+          opacity: 0.75;
+        }
+        50% {
+          transform: scale(1.16);
+          opacity: 1;
+        }
+      }
+
+      /* 2 vòng sóng radar lan tỏa khi đang kiểm tra */
+      html body #sp-body .tng-upd-radar {
+        position: absolute;
+        inset: 18px;
+        border-radius: 28px;
+        border: 1.5px solid rgba(168, 199, 250, 0.55);
+        opacity: 0;
+        pointer-events: none;
+      }
+      html body[data-theme="light"] #sp-body .tng-upd-radar {
+        border-color: rgba(0, 91, 181, 0.45);
+      }
+      html body #sp-body .tng-upd-ios-screen.is-scanning .tng-upd-radar-1 {
+        animation: tngUpdRadarWave 1.9s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+      }
+      html body #sp-body .tng-upd-ios-screen.is-scanning .tng-upd-radar-2 {
+        animation: tngUpdRadarWave 1.9s cubic-bezier(0.16, 1, 0.3, 1) 0.95s
+          infinite;
+      }
+      html body #sp-body .tng-upd-ios-screen.is-verified .tng-upd-radar-1 {
+        border-color: rgba(52, 199, 89, 0.72);
+        animation: tngUpdVerifiedPulse 0.85s cubic-bezier(0.16, 1, 0.3, 1)
+          forwards;
+      }
+      @keyframes tngUpdRadarWave {
+        0% {
+          opacity: 0;
+          transform: scale(0.92);
+        }
+        20% {
+          opacity: 0.8;
+        }
+        100% {
+          opacity: 0;
+          transform: scale(1.52);
+        }
+      }
+      @keyframes tngUpdVerifiedPulse {
+        0% {
+          opacity: 0.85;
+          transform: scale(0.95);
+        }
+        100% {
+          opacity: 0;
+          transform: scale(1.48);
+        }
+      }
+
+      /* Vòng sáng quỹ đạo xoay quanh icon khi đang kiểm tra */
+      html body #sp-body .tng-upd-orbit {
+        position: absolute;
+        inset: 14px;
+        border-radius: 50%;
+        padding: 2px;
+        background: conic-gradient(
+          from 0deg,
+          transparent 0deg,
+          transparent 215deg,
+          rgba(168, 199, 250, 0.9) 325deg,
+          #ffffff 355deg,
+          transparent 360deg
+        );
+        -webkit-mask:
+          linear-gradient(#fff 0 0) content-box,
+          linear-gradient(#fff 0 0);
+        -webkit-mask-composite: xor;
+        mask:
+          linear-gradient(#fff 0 0) content-box,
+          linear-gradient(#fff 0 0);
+        mask-composite: exclude;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.3s ease;
+      }
+      html body[data-theme="light"] #sp-body .tng-upd-orbit {
+        background: conic-gradient(
+          from 0deg,
+          transparent 0deg,
+          transparent 215deg,
+          rgba(26, 115, 232, 0.85) 330deg,
+          #005bb5 355deg,
+          transparent 360deg
+        );
+      }
+      html body #sp-body .tng-upd-ios-screen.is-scanning .tng-upd-orbit {
+        opacity: 1;
+        animation: tngUpdOrbitSpin 1.15s linear infinite;
+      }
+      @keyframes tngUpdOrbitSpin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      /* Vỏ bọc icon + dải tia sáng quét chéo mặt kính */
+      html body #sp-body .tng-upd-icon-shell {
+        position: relative;
+        display: inline-flex;
+        border-radius: 23px;
+        overflow: hidden;
+        box-shadow:
+          0 16px 36px rgba(0, 0, 0, 0.42),
+          0 0 0 1px rgba(255, 255, 255, 0.14);
+        transition: transform 0.45s cubic-bezier(0.22, 1.25, 0.36, 1);
+        z-index: 2;
+      }
+      html body[data-theme="light"] #sp-body .tng-upd-icon-shell {
+        box-shadow:
+          0 14px 30px rgba(15, 23, 42, 0.18),
+          0 0 0 1px rgba(15, 23, 42, 0.08);
+      }
+      html body #sp-body .tng-upd-ios-screen.is-scanning .tng-upd-icon-shell {
+        transform: scale(0.95);
+      }
+      html body #sp-body .tng-upd-ios-screen.is-verified .tng-upd-icon-shell {
+        animation: tngUpdIconPop 0.55s cubic-bezier(0.22, 1.32, 0.36, 1);
+      }
+      @keyframes tngUpdIconPop {
+        0% {
+          transform: scale(0.95);
+        }
+        45% {
+          transform: scale(1.06);
+        }
+        100% {
+          transform: scale(1);
+        }
+      }
+
+      html body #sp-body .tng-upd-scan-beam {
+        position: absolute;
+        inset: -20%;
+        background: linear-gradient(
+          115deg,
+          transparent 30%,
+          rgba(255, 255, 255, 0.48) 50%,
+          transparent 70%
+        );
+        transform: translateX(-140%);
+        opacity: 0;
+        pointer-events: none;
+        z-index: 15;
+      }
+      html body #sp-body .tng-upd-ios-screen.is-scanning .tng-upd-scan-beam {
+        opacity: 1;
+        animation: tngUpdBeamSweep 1.35s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+      }
+      @keyframes tngUpdBeamSweep {
+        0% {
+          transform: translateX(-140%);
+        }
+        100% {
+          transform: translateX(140%);
+        }
+      }
+
+      /* Huy hiệu góc dưới phải icon (Tích xanh xác thực <-> Vòng xoay xanh) */
+      html body #sp-body .tng-upd-corner-badge {
+        position: absolute;
+        right: 16px;
+        bottom: 16px;
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(145deg, #34d399, #16a34a);
+        color: #ffffff;
+        border: 2.5px solid var(--modal-bg);
+        box-shadow: 0 4px 12px rgba(22, 163, 74, 0.42);
+        z-index: 6;
+        transition:
+          transform 0.42s cubic-bezier(0.34, 1.56, 0.64, 1),
+          background 0.3s ease,
+          box-shadow 0.3s ease;
+      }
+      html body #sp-body .tng-upd-corner-badge .tng-upd-chk-svg {
+        width: 13px;
+        height: 13px;
+        display: block;
+      }
+      html body #sp-body .tng-upd-corner-badge .tng-upd-mini-spin {
+        display: none;
+        width: 13px;
+        height: 13px;
+        border-radius: 50%;
+        border: 2px solid rgba(255, 255, 255, 0.35);
+        border-top-color: #ffffff;
+        animation: tngUpdOrbitSpin 0.75s linear infinite;
+      }
+      html body #sp-body .tng-upd-ios-screen.is-scanning .tng-upd-corner-badge {
+        background: linear-gradient(145deg, #60a5fa, #2563eb);
+        box-shadow: 0 4px 14px rgba(37, 99, 235, 0.48);
+        transform: scale(1.06);
+      }
+      html
+        body
+        #sp-body
+        .tng-upd-ios-screen.is-scanning
+        .tng-upd-corner-badge
+        .tng-upd-chk-svg {
+        display: none;
+      }
+      html
+        body
+        #sp-body
+        .tng-upd-ios-screen.is-scanning
+        .tng-upd-corner-badge
+        .tng-upd-mini-spin {
+        display: block;
+      }
+      html body #sp-body .tng-upd-ios-screen.is-verified .tng-upd-corner-badge {
+        animation: tngUpdBadgeBounce 0.52s cubic-bezier(0.34, 1.56, 0.64, 1);
+      }
+      @keyframes tngUpdBadgeBounce {
+        0% {
+          transform: scale(0.65);
+        }
+        60% {
+          transform: scale(1.18);
+        }
+        100% {
+          transform: scale(1);
+        }
+      }
+
+      /* Tiêu đề & dòng trạng thái chuyển chữ mượt */
+      html body #sp-body .tng-upd-ios-title {
+        font-size: 25px !important;
+        font-weight: 700 !important;
+        letter-spacing: -0.45px;
+        color: var(--text-main) !important;
+        line-height: 1.25;
+        margin-bottom: 6px;
+      }
+      html body #sp-body .tng-upd-ios-sub-wrap {
+        min-height: 22px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0 8px;
+      }
+      html body #sp-body .tng-upd-ios-sub {
+        font-size: 14px !important;
+        font-weight: 400 !important;
+        color: var(--text-sub) !important;
+        line-height: 1.45;
+        transition:
+          opacity 0.2s ease,
+          transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+          filter 0.2s ease;
+      }
+      html body #sp-body .tng-upd-ios-sub.is-fading,
+      html body #sp-body .tng-upd-ios-v.is-fading,
+      html body #sp-body #tng-upd-state-txt.is-fading {
+        opacity: 0;
+        transform: translateY(-4px);
+        filter: blur(2px);
+      }
+
+      /* Thẻ thông số hệ thống chuẩn iOS Settings Grouped Card */
+      html body #sp-body .tng-upd-ios-card {
+        width: 100%;
+        max-width: 392px;
+        border-radius: 18px;
+        background: rgba(255, 255, 255, 0.045) !important;
+        border: 1px solid rgba(255, 255, 255, 0.09) !important;
+        overflow: hidden;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+        flex-shrink: 0;
+      }
+      html body[data-theme="light"] #sp-body .tng-upd-ios-card {
+        background: #f8f9fa !important;
+        border-color: rgba(15, 23, 42, 0.09) !important;
+        box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04) !important;
+      }
+
+      html body #sp-body .tng-upd-ios-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 12px 16px;
+        position: relative;
+      }
+      html body #sp-body .tng-upd-ios-row + .tng-upd-ios-row::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 16px;
+        right: 16px;
+        height: 1px;
+        background: var(--glass-border);
+      }
+      html
+        body[data-theme="light"]
+        #sp-body
+        .tng-upd-ios-row
+        + .tng-upd-ios-row::before {
+        background: rgba(15, 23, 42, 0.07);
+      }
+
+      html body #sp-body .tng-upd-ios-k {
+        font-size: 13.5px !important;
+        font-weight: 400 !important;
+        color: var(--text-sub) !important;
+        white-space: nowrap;
+      }
+      html body #sp-body .tng-upd-ios-v {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        font-size: 13.5px !important;
+        font-weight: 500 !important;
+        color: var(--text-main) !important;
+        text-align: right;
+        white-space: nowrap;
+        transition:
+          opacity 0.2s ease,
+          transform 0.24s ease,
+          filter 0.2s ease;
+      }
+      html body #sp-body .tng-upd-mono {
+        font-variant-numeric: tabular-nums;
+        letter-spacing: 0.3px;
+      }
+
+      /* Chấm trạng thái phát sáng trong hàng Trạng thái */
+      html body #sp-body .tng-upd-dot-live {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        flex-shrink: 0;
+        transition:
+          background-color 0.28s ease,
+          box-shadow 0.28s ease;
+      }
+      html body #sp-body .tng-upd-dot-live.is-ok {
+        background: #34c759;
+        box-shadow: 0 0 8px rgba(52, 199, 89, 0.65);
+      }
+      html body #sp-body .tng-upd-dot-live.is-scan {
+        background: var(--btn-blue);
+        box-shadow: 0 0 8px rgba(168, 199, 250, 0.75);
+        animation: tngUpdDotBlink 0.9s ease-in-out infinite;
+      }
+      html body #sp-body .tng-upd-dot-live.is-new {
+        background: #f59e0b;
+        box-shadow: 0 0 8px rgba(245, 158, 11, 0.75);
+      }
+      @keyframes tngUpdDotBlink {
+        0%,
+        100% {
+          opacity: 0.35;
+          transform: scale(0.85);
+        }
+        50% {
+          opacity: 1;
+          transform: scale(1.18);
+        }
+      }
+
+      /* Nút Kiểm tra bản cập nhật Liquid Glass tinh tế */
+      html body #sp-body .tng-upd-ios-foot {
+        width: 100%;
+        max-width: 392px;
+        flex-shrink: 0;
+      }
+      html body #sp-body button.tng-upd-ios-btn {
+        position: relative;
+        overflow: hidden;
+        width: 100%;
+        height: 48px;
+        padding: 0 18px;
+        border-radius: 14px;
+        border: 1px solid rgba(168, 199, 250, 0.24) !important;
+        background: linear-gradient(
+          180deg,
+          rgba(168, 199, 250, 0.16) 0%,
+          rgba(168, 199, 250, 0.08) 100%
+        ) !important;
+        color: var(--btn-blue) !important;
+        font-size: 15px !important;
+        font-weight: 600 !important;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+        transition:
+          background 0.32s ease,
+          border-color 0.32s ease,
+          color 0.32s ease,
+          transform 0.38s cubic-bezier(0.34, 1.56, 0.64, 1) !important;
+      }
+      html body[data-theme="light"] #sp-body button.tng-upd-ios-btn {
+        background: linear-gradient(
+          180deg,
+          rgba(0, 91, 181, 0.12) 0%,
+          rgba(0, 91, 181, 0.07) 100%
+        ) !important;
+        border-color: rgba(0, 91, 181, 0.22) !important;
+        color: #005bb5 !important;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85);
+      }
+      html
+        body
+        #sp-body
+        .tng-upd-ios-screen.is-scanning
+        button.tng-upd-ios-btn {
+        opacity: 0.92;
+        cursor: default;
+      }
+      html
+        body
+        #sp-body
+        .tng-upd-ios-screen.is-verified
+        button.tng-upd-ios-btn {
+        background: linear-gradient(
+          180deg,
+          rgba(52, 199, 89, 0.2) 0%,
+          rgba(52, 199, 89, 0.1) 100%
+        ) !important;
+        border-color: rgba(52, 199, 89, 0.36) !important;
+        color: #6ee7b7 !important;
+      }
+      html
+        body[data-theme="light"]
+        #sp-body
+        .tng-upd-ios-screen.is-verified
+        button.tng-upd-ios-btn {
+        background: rgba(52, 199, 89, 0.14) !important;
+        border-color: rgba(52, 199, 89, 0.32) !important;
+        color: #137333 !important;
+      }
+
+      html body #sp-body .tng-upd-btn-inner {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 9px;
+        position: relative;
+        z-index: 2;
+      }
+      html body #sp-body .tng-upd-btn-ic {
+        width: 17px;
+        height: 17px;
+        flex-shrink: 0;
+        display: block;
+      }
+      html body #sp-body .tng-upd-btn-spin {
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        border: 2px solid rgba(168, 199, 250, 0.28);
+        border-top-color: currentColor;
+        animation: tngUpdOrbitSpin 0.78s linear infinite;
+        flex-shrink: 0;
+      }
+
+      /* Vệt ánh sáng tiến độ mảnh chạy dọc mép đáy nút khi đang kiểm tra */
+      html body #sp-body .tng-upd-btn-sweep {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 2.5px;
+        opacity: 0;
+        overflow: hidden;
+        pointer-events: none;
+        transition: opacity 0.25s ease;
+      }
+      html body #sp-body .tng-upd-btn-sweep::after {
+        content: "";
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: -40%;
+        width: 40%;
+        border-radius: 99px;
+        background: linear-gradient(
+          90deg,
+          transparent 0%,
+          var(--btn-blue) 50%,
+          #ffffff 75%,
+          transparent 100%
+        );
+      }
+      html body #sp-body .tng-upd-ios-screen.is-scanning .tng-upd-btn-sweep {
+        opacity: 1;
+      }
+      html
+        body
+        #sp-body
+        .tng-upd-ios-screen.is-scanning
+        .tng-upd-btn-sweep::after {
+        animation: tngUpdBtnProgress 1.25s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+      }
+      @keyframes tngUpdBtnProgress {
+        0% {
+          left: -42%;
+        }
+        100% {
+          left: 105%;
+        }
+      }
+
+      /* Mở rộng bố cục FULL BẢNG 100% (PC ngang chuẩn macOS/iPadOS — Mobile dọc gọn) */
+      html body #sp-body .tng-upd-ios-screen {
+        align-items: stretch;
+        justify-content: flex-start;
+        gap: 18px;
+        padding: 0 !important;
+        width: 100%;
+        height: 100%;
+      }
+
+      /* Khối Hero kính lỏng full chiều ngang */
+      html body #sp-body .tng-upd-ios-hero {
+        width: 100%;
+        padding: 20px 24px;
+        border-radius: 20px;
+        background: linear-gradient(
+          145deg,
+          rgba(255, 255, 255, 0.055) 0%,
+          rgba(255, 255, 255, 0.02) 100%
+        );
+        border: 1px solid rgba(255, 255, 255, 0.09);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07);
+        box-sizing: border-box;
+        flex-shrink: 0;
+      }
+      html body[data-theme="light"] #sp-body .tng-upd-ios-hero {
+        background: linear-gradient(
+          145deg,
+          #ffffff 0%,
+          #f8fafc 100%
+        ) !important;
+        border-color: rgba(15, 23, 42, 0.09) !important;
+        box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05) !important;
+      }
+
+      /* Bố cục Hero ngang tràn bảng trên màn hình rộng (>= 600px) */
+      @media (min-width: 600px) {
+        html body #sp-body .tng-upd-ios-hero {
+          display: grid;
+          grid-template-columns: auto 1fr;
+          grid-template-rows: auto auto;
+          column-gap: 22px;
+          row-gap: 4px;
+          align-items: center;
+          text-align: left;
+          padding: 22px 26px;
+        }
+        html body #sp-body .tng-upd-ios-stage {
+          grid-row: 1 / 3;
+          grid-column: 1;
+          width: 112px;
+          height: 112px;
+          margin: -8px 0 -8px -8px;
+        }
+        html body #sp-body .tng-upd-radar {
+          inset: 12px;
+        }
+        html body #sp-body .tng-upd-orbit {
+          inset: 5px;
+        }
+        html body #sp-body .tng-upd-corner-badge {
+          right: 8px;
+          bottom: 8px;
+        }
+        html body #sp-body .tng-upd-ios-title {
+          grid-row: 1;
+          grid-column: 2;
+          align-self: end;
+          margin-bottom: 0;
+          font-size: 24px !important;
+        }
+        html body #sp-body .tng-upd-ios-sub-wrap {
+          grid-row: 2;
+          grid-column: 2;
+          align-self: start;
+          justify-content: flex-start;
+          padding: 0;
+        }
+      }
+
+      /* Thẻ thông số hệ thống full 100% bề ngang bảng */
+      html body #sp-body .tng-upd-ios-card {
+        width: 100%;
+        max-width: none;
+        border-radius: 20px;
+      }
+      html body #sp-body .tng-upd-ios-row {
+        padding: 14px 20px;
+        gap: 0;
+        cursor: pointer;
+        user-select: none;
+        -webkit-user-select: none;
+        touch-action: manipulation;
+        transition: background-color 0.2s ease !important;
+      }
+      html body #sp-body .tng-upd-ios-row + .tng-upd-ios-row::before {
+        left: 20px;
+        right: 20px;
+      }
+      html body #sp-body .tng-upd-ios-k,
+      html body #sp-body .tng-upd-ios-v {
+        font-size: 14.5px !important;
+        transition:
+          transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1),
+          opacity 0.2s ease,
+          filter 0.2s ease !important;
+      }
+      html body #sp-body .tng-upd-ios-k {
+        display: inline-block;
+        flex-shrink: 0;
+        margin-right: clamp(16px, 4vw, 40px);
+        transform-origin: left center !important;
+      }
+      html body #sp-body .tng-upd-ios-v {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        flex: 1;
+        min-width: 0;
+        transform-origin: center center !important;
+      }
+
+      /* Di chuột trên PC: sáng nền + lún nảy chữ giống bảng Quản lý tài khoản */
+      @media (hover: hover) {
+        html body #sp-body .tng-upd-ios-row:hover {
+          background-color: var(--glass-hover) !important;
+        }
+        html body[data-theme="light"] #sp-body .tng-upd-ios-row:hover {
+          background-color: rgba(15, 23, 42, 0.04) !important;
+        }
+        html body #sp-body .tng-upd-ios-row:hover > .tng-upd-ios-k,
+        html body #sp-body .tng-upd-ios-row:hover > .tng-upd-ios-v {
+          transform: scale(0.965) !important;
+        }
+      }
+
+      /* Nhấn đè (PC & cảm ứng): lún sâu tức thì 0.05s, thả tay bung nảy lò xo */
+      html body #sp-body .tng-upd-ios-row:active,
+      html body #sp-body .tng-upd-ios-row.tng-ios-active {
+        background-color: rgba(255, 255, 255, 0.08) !important;
+        transition-duration: 0.05s !important;
+      }
+      html body[data-theme="light"] #sp-body .tng-upd-ios-row:active,
+      html body[data-theme="light"] #sp-body .tng-upd-ios-row.tng-ios-active {
+        background-color: rgba(0, 0, 0, 0.06) !important;
+      }
+      html body #sp-body .tng-upd-ios-row:active > .tng-upd-ios-k,
+      html body #sp-body .tng-upd-ios-row:active > .tng-upd-ios-v,
+      html body #sp-body .tng-upd-ios-row.tng-ios-active > .tng-upd-ios-k,
+      html body #sp-body .tng-upd-ios-row.tng-ios-active > .tng-upd-ios-v {
+        transition-duration: 0.05s !important;
+        transform: scale(0.88) !important;
+      }
+
+      /* Thanh hành động đáy full 100% bề ngang & chừa đủ viền đáy không cắt nút */
+      html body #sp-body .tng-upd-ios-foot {
+        width: 100%;
+        max-width: none;
+        margin-top: auto;
+        padding-top: 14px;
+        padding-bottom: 4px;
+        border-top: 1px solid var(--glass-border);
+      }
+      html body #sp-body button.tng-upd-ios-btn {
+        height: 50px;
+        border-radius: 15px;
+        font-size: 15.5px !important;
+      }
+
+      @media (max-width: 599px) {
+        html body #sp-body .tng-upd-ios-screen {
+          gap: 14px;
+          padding: 2px 0 0 !important;
+        }
+        html body #sp-body .tng-upd-ios-hero {
+          padding: 18px 16px;
+          border-radius: 18px;
+        }
+        html body #sp-body .tng-upd-ios-stage {
+          width: 114px;
+          height: 114px;
+          margin-bottom: 8px;
+        }
+        html body #sp-body .tng-upd-radar {
+          inset: 12px;
+        }
+        html body #sp-body .tng-upd-orbit {
+          inset: 6px;
+        }
+        html body #sp-body .tng-upd-corner-badge {
+          right: 9px;
+          bottom: 9px;
+        }
+        html body #sp-body .tng-upd-ios-title {
+          font-size: 22px !important;
+        }
+        html body #sp-body .tng-upd-ios-row {
+          padding: 12px 16px;
+        }
+        html body #sp-body .tng-upd-ios-row + .tng-upd-ios-row::before {
+          left: 16px;
+          right: 16px;
+        }
+        html body #sp-body .tng-upd-ios-k,
+        html body #sp-body .tng-upd-ios-v {
+          font-size: 13.5px !important;
+        }
+        html body #sp-body .tng-upd-ios-foot {
+          padding-top: 14px;
+        }
+        html body #sp-body button.tng-upd-ios-btn {
+          height: 48px;
+          font-size: 15px !important;
+        }
+      }
+    </style>
+
+    <script>
+      (function () {
+        if (window.__tngIosUpdateCenterV6) return;
+        window.__tngIosUpdateCenterV6 = true;
+
+        const LAST_CHECK_KEY = "tng_last_update_check_ts";
+
+        // ============================================================
+        // 1. SỬA TRIỆT ĐỂ HUY HIỆU SỐ 0 KHI KHÔNG CÓ BẢN CẬP NHẬT MỚI
+        // ============================================================
+        const computePendingUpdateCount = () => {
+          try {
+            const tl =
+              typeof window.getTimeline === "function"
+                ? window.getTimeline()
+                : [];
+            const currentVer = localStorage.getItem("tng_version") || "1.0";
+            const uIdx = tl.findIndex((t) => t.version === currentVer);
+
+            let futureUpdates = [];
+            if (uIdx === -1 && currentVer === "1.0") {
+              futureUpdates = tl;
+            } else if (uIdx !== -1 && uIdx < tl.length - 1) {
+              futureUpdates = tl.slice(uIdx + 1);
+            }
+
+            let pendingCount = 0;
+            if (futureUpdates.length > 0) {
+              let tempFuture = [...futureUpdates];
+              while (tempFuture.length > 0) {
+                const nextMajIdx = tempFuture.findIndex(
+                  (u) => u.type === "major",
+                );
+                if (nextMajIdx !== -1) {
+                  pendingCount++;
+                  tempFuture = tempFuture.slice(nextMajIdx + 1);
+                } else {
+                  pendingCount += tempFuture.length;
+                  break;
+                }
+              }
+            }
+            return pendingCount;
+          } catch (_) {
+            return 0;
+          }
+        };
+
+        const syncUpdateBadges = () => {
+          const count = computePendingUpdateCount();
+          const label = count > 99 ? "99+" : String(count);
+
+          const menuBadge = document.getElementById("menu-update-badge");
+          if (menuBadge) {
+            if (count > 0) {
+              menuBadge.classList.add("tng-has-upd");
+              if (menuBadge.textContent !== label)
+                menuBadge.textContent = label;
+              menuBadge.style.setProperty(
+                "display",
+                "inline-flex",
+                "important",
+              );
+            } else {
+              menuBadge.classList.remove("tng-has-upd");
+              if (menuBadge.textContent !== "") menuBadge.textContent = "";
+              menuBadge.style.setProperty("display", "none", "important");
+            }
+          }
+
+          const insideBadge = document.getElementById("inside-update-badge");
+          if (insideBadge) {
+            if (count > 0) {
+              insideBadge.classList.add("tng-has-upd");
+              if (insideBadge.textContent !== label)
+                insideBadge.textContent = label;
+              insideBadge.style.setProperty("display", "flex", "important");
+            } else {
+              insideBadge.classList.remove("tng-has-upd");
+              if (insideBadge.textContent !== "") insideBadge.textContent = "";
+              insideBadge.style.setProperty("display", "none", "important");
+            }
+          }
+        };
+
+        if (typeof window.checkAndApplyUpdateState === "function") {
+          const _origCheckState = window.checkAndApplyUpdateState;
+          window.checkAndApplyUpdateState = function () {
+            const r = _origCheckState.apply(this, arguments);
+            syncUpdateBadges();
+            return r;
+          };
+        }
+        syncUpdateBadges();
+
+        // ============================================================
+        // 2. RENDER TRỰC TIẾP ICON LIQUID RIBBON (0% LỘ THIẾT KẾ CŨ)
+        // ============================================================
+        let iconUidCounter = 0;
+        const buildDirectLiquidIcon = (majorBase, sizePx, radiusPx, fontPx) => {
+          const v = (majorBase || "1.0").toString().trim();
+          if (typeof window.tngGetLiquidVersionIcon !== "function") {
+            return `<div class="tng-liquid-v-icon" style="width:${sizePx}px;height:${sizePx}px;border-radius:${radiusPx}px;background:linear-gradient(135deg,#38bdf8,#2563eb);display:flex;align-items:center;justify-content:center;color:#fff;font-size:${fontPx}px;font-weight:800;">${v}</div>`;
+          }
+
+          const rawHtml = window.tngGetLiquidVersionIcon(v);
+          const uid = "u" + ++iconUidCounter;
+          const temp = document.createElement("div");
+          temp.innerHTML = rawHtml.trim();
+          const iconEl = temp.firstElementChild;
+          if (!iconEl) return rawHtml;
+
+          iconEl.style.width = sizePx + "px";
+          iconEl.style.height = sizePx + "px";
+          iconEl.style.borderRadius = radiusPx + "px";
+
+          // Đổi các lớp div phủ bên trong sang span để bộ quét V48 không bao giờ đánh tráo nhầm
+          Array.from(iconEl.children).forEach((child) => {
+            if (child.tagName === "DIV") {
+              const sp = document.createElement("span");
+              sp.setAttribute("style", child.getAttribute("style") || "");
+              sp.style.display = child.style.display || "block";
+              sp.innerHTML = child.innerHTML;
+              sp.querySelectorAll("span").forEach((txt) => {
+                if (txt.style.fontSize) {
+                  txt.style.fontSize = fontPx + "px";
+                }
+              });
+              child.replaceWith(sp);
+            }
+          });
+
+          // Đổi ID gradient/filter SVG để không bị trùng ID
+          let html = iconEl.outerHTML;
+          ["g1-", "g2-", "g3-", "shadow-", "blur-"].forEach((prefix) => {
+            const oldId = prefix + v;
+            const newId = prefix + v.replace(/\./g, "_") + "_" + uid;
+            html = html
+              .split(`id="${oldId}"`)
+              .join(`id="${newId}"`)
+              .split(`url(#${oldId})`)
+              .join(`url(#${newId})`);
+          });
+          return html;
+        };
+
+        const getBuildCode = (verStr) => {
+          const clean = (verStr || "1.0").replace(/[^0-9]/g, "");
+          const h =
+            typeof window.hashVer === "function"
+              ? window.hashVer(verStr || "1.0")
+              : 156;
+          const letter = String.fromCharCode(65 + (h % 8));
+          const rev = String.fromCharCode(97 + ((h * 3) % 6));
+          return `26${letter}${clean.padStart(3, "0")}${rev}`;
+        };
+
+        const formatLastChecked = (ts) => {
+          const num = parseInt(ts || "0", 10);
+          if (!num || isNaN(num)) return "Chưa kiểm tra";
+          const diff = Date.now() - num;
+          if (diff < 45000) return "Vừa xong";
+          const d = new Date(num);
+          const now = new Date();
+          const hh = String(d.getHours()).padStart(2, "0");
+          const mm = String(d.getMinutes()).padStart(2, "0");
+          if (d.toDateString() === now.toDateString()) {
+            return `Hôm nay, ${hh}:${mm}`;
+          }
+          const yest = new Date(now);
+          yest.setDate(now.getDate() - 1);
+          if (d.toDateString() === yest.toDateString()) {
+            return `Hôm qua, ${hh}:${mm}`;
+          }
+          const dd = String(d.getDate()).padStart(2, "0");
+          const mo = String(d.getMonth() + 1).padStart(2, "0");
+          return `${dd}/${mo}, ${hh}:${mm}`;
+        };
+
+        // ============================================================
+        // 3. GIAO DIỆN KIỂM TRA BẢN CẬP NHẬT CHUẨN IOS 27 LIQUID GLASS
+        // ============================================================
+        const buildUpToDateIosHtml = (currentVer) => {
+          const majorBase =
+            currentVer === "1.0" ? "1.0" : currentVer.substring(0, 3);
+          const iconHtml = buildDirectLiquidIcon(majorBase, 86, 23, 44);
+          const buildCode = getBuildCode(currentVer);
+          const lastCheckStr = formatLastChecked(
+            localStorage.getItem(LAST_CHECK_KEY),
+          );
+          const autoMode =
+            localStorage.getItem("tng_update_tonight") === "true"
+              ? "Đêm nay (sau 00:00)"
+              : "Tự động kiểm tra";
+
+          return `
+            <div class="tng-update-container tng-upd-ios-screen" id="tng-upd-ios-screen">
+              <div class="tng-upd-ios-hero">
+                <div class="tng-upd-ios-stage">
+                  <span class="tng-upd-ios-aura"></span>
+                  <span class="tng-upd-radar tng-upd-radar-1"></span>
+                  <span class="tng-upd-radar tng-upd-radar-2"></span>
+                  <span class="tng-upd-orbit"></span>
+                  <span class="tng-upd-icon-shell">
+                    ${iconHtml}
+                    <span class="tng-upd-scan-beam"></span>
+                  </span>
+                  <span class="tng-upd-corner-badge" id="tng-upd-corner-badge" aria-hidden="true">
+                    <svg class="tng-upd-chk-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                    <span class="tng-upd-mini-spin"></span>
+                  </span>
+                </div>
+
+                <div class="tng-upd-ios-title">TNG AI ${currentVer}</div>
+                <div class="tng-upd-ios-sub-wrap">
+                  <span id="tng-upd-ios-status" class="tng-upd-ios-sub">TNG AI đã được cập nhật lên phiên bản mới nhất.</span>
+                </div>
+              </div>
+
+              <div class="tng-upd-ios-card">
+                <div class="tng-upd-ios-row">
+                  <span class="tng-upd-ios-k">Trạng thái</span>
+                  <span class="tng-upd-ios-v" id="tng-upd-row-state">
+                    <span class="tng-upd-dot-live is-ok" id="tng-upd-state-dot"></span>
+                    <span id="tng-upd-state-txt">Đã cập nhật</span>
+                  </span>
+                </div>
+                <div class="tng-upd-ios-row">
+                  <span class="tng-upd-ios-k">Kênh phát hành</span>
+                  <span class="tng-upd-ios-v">Chính thức (Stable)</span>
+                </div>
+                <div class="tng-upd-ios-row">
+                  <span class="tng-upd-ios-k">Mã bản dựng</span>
+                  <span class="tng-upd-ios-v tng-upd-mono">${buildCode}</span>
+                </div>
+                <div class="tng-upd-ios-row">
+                  <span class="tng-upd-ios-k">Kiểm tra gần nhất</span>
+                  <span class="tng-upd-ios-v" id="tng-upd-last-check">${lastCheckStr}</span>
+                </div>
+                <div class="tng-upd-ios-row">
+                  <span class="tng-upd-ios-k">Tự động cập nhật</span>
+                  <span class="tng-upd-ios-v">${autoMode}</span>
+                </div>
+              </div>
+
+              <div class="tng-upd-ios-foot">
+                <button type="button" id="check-update-btn" class="tng-upd-ios-btn" onclick="checkNewUpdate('${currentVer}')">
+                  <span class="tng-upd-btn-inner" id="tng-upd-btn-inner">
+                    <svg class="tng-upd-btn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
+                    <span id="tng-upd-btn-label">Kiểm tra bản cập nhật</span>
+                  </span>
+                  <span class="tng-upd-btn-sweep"></span>
+                </button>
+              </div>
+            </div>`;
+        };
+
+        // Đổi icon ở màn hình có bản cập nhật TRƯỚC khi đưa vào DOM -> triệt tiêu 100% lỗi lộ thiết kế cũ
+        const upgradeAvailableUpdateHtml = (rawHtml) => {
+          const wrap = document.createElement("div");
+          wrap.innerHTML = rawHtml;
+          const header = wrap.querySelector(".tng-update-header");
+          if (header) {
+            const leftGroup = header.firstElementChild;
+            const oldLogoBox = leftGroup && leftGroup.firstElementChild;
+            if (
+              oldLogoBox &&
+              !oldLogoBox.classList.contains("tng-liquid-v-icon")
+            ) {
+              const verText = (oldLogoBox.textContent || "").trim();
+              const match = verText.match(/\d+\.\d+/);
+              const majorBase = match ? match[0] : "1.5";
+              const tmp = document.createElement("div");
+              tmp.innerHTML = buildDirectLiquidIcon(majorBase, 68, 18, 36);
+              if (tmp.firstElementChild) {
+                oldLogoBox.replaceWith(tmp.firstElementChild);
+              }
+            }
+          }
+          return wrap.innerHTML;
+        };
+
+        if (typeof window.openSetting === "function") {
+          const _prevOpenSetting = window.openSetting;
+          window.openSetting = function (title, content, showConfirm) {
+            if (
+              title === "Bản cập nhật ứng dụng" &&
+              typeof content === "string"
+            ) {
+              if (content.includes('id="check-update-btn"')) {
+                const currentVer = localStorage.getItem("tng_version") || "1.0";
+                content = buildUpToDateIosHtml(currentVer);
+              } else if (content.includes("tng-update-header")) {
+                content = upgradeAvailableUpdateHtml(content);
+              }
+            }
+            return _prevOpenSetting.call(this, title, content, showConfirm);
+          };
+        }
+
+        // ============================================================
+        // 4. HIỆU ỨNG GIẢ LẬP KIỂM TRA BẢN CẬP NHẬT CHÂN THẬT CHUẨN IOS
+        // ============================================================
+        let checkRunToken = 0;
+        let checkTimers = [];
+
+        const clearCheckTimers = () => {
+          checkTimers.forEach((t) => clearTimeout(t));
+          checkTimers = [];
+        };
+
+        const swapTextSmooth = (el, nextText) => {
+          if (!el || el.textContent === nextText) return;
+          el.classList.add("is-fading");
+          const t = setTimeout(() => {
+            if (!el.isConnected) return;
+            el.textContent = nextText;
+            el.classList.remove("is-fading");
+          }, 170);
+          checkTimers.push(t);
+        };
+
+        window.checkNewUpdate = function (currentVerStr) {
+          const screen = document.getElementById("tng-upd-ios-screen");
+          const btn = document.getElementById("check-update-btn");
+          if (!screen || !btn) return;
+          if (screen.classList.contains("is-scanning")) return;
+
+          clearCheckTimers();
+          const myToken = ++checkRunToken;
+          const ver =
+            currentVerStr || localStorage.getItem("tng_version") || "1.0";
+
+          const statusEl = document.getElementById("tng-upd-ios-status");
+          const stateDot = document.getElementById("tng-upd-state-dot");
+          const stateTxt = document.getElementById("tng-upd-state-txt");
+          const lastCheckEl = document.getElementById("tng-upd-last-check");
+          const btnInner = document.getElementById("tng-upd-btn-inner");
+
+          screen.classList.remove("is-verified", "is-found");
+          screen.classList.add("is-scanning");
+          btn.disabled = true;
+
+          if (stateDot) {
+            stateDot.classList.remove("is-ok", "is-new");
+            stateDot.classList.add("is-scan");
+          }
+          if (btnInner) {
+            btnInner.innerHTML =
+              '<span class="tng-upd-btn-spin"></span><span>Đang kiểm tra bản cập nhật...</span>';
+          }
+
+          swapTextSmooth(statusEl, "Đang kết nối máy chủ cập nhật TNG...");
+          swapTextSmooth(stateTxt, "Đang kết nối...");
+
+          const t1 = 780 + Math.floor(Math.random() * 280);
+          const t2 = t1 + 820 + Math.floor(Math.random() * 320);
+          const t3 = t2 + 860 + Math.floor(Math.random() * 340);
+
+          checkTimers.push(
+            setTimeout(() => {
+              if (myToken !== checkRunToken || !screen.isConnected) return;
+              swapTextSmooth(
+                statusEl,
+                "Đang xác thực chứng chỉ & gói phát hành...",
+              );
+              swapTextSmooth(stateTxt, "Đang xác thực...");
+            }, t1),
+          );
+
+          checkTimers.push(
+            setTimeout(() => {
+              if (myToken !== checkRunToken || !screen.isConnected) return;
+              swapTextSmooth(
+                statusEl,
+                `Đang đối chiếu phiên bản TNG AI ${ver}...`,
+              );
+              swapTextSmooth(stateTxt, "Đang đối chiếu...");
+            }, t2),
+          );
+
+          checkTimers.push(
+            setTimeout(() => {
+              if (myToken !== checkRunToken || !screen.isConnected) return;
+
+              const nowTs = Date.now();
+              localStorage.setItem(LAST_CHECK_KEY, String(nowTs));
+              syncUpdateBadges();
+
+              const pendingNow = computePendingUpdateCount();
+              screen.classList.remove("is-scanning");
+
+              if (pendingNow > 0) {
+                screen.classList.add("is-found");
+                if (stateDot) {
+                  stateDot.classList.remove("is-scan", "is-ok");
+                  stateDot.classList.add("is-new");
+                }
+                swapTextSmooth(
+                  statusEl,
+                  "Đã tìm thấy bản cập nhật mới! Đang tải thông tin...",
+                );
+                swapTextSmooth(stateTxt, "Có bản cập nhật mới");
+                swapTextSmooth(lastCheckEl, "Vừa xong");
+                if (btnInner) {
+                  btnInner.innerHTML =
+                    '<span class="tng-upd-btn-spin"></span><span>Đang mở bản cập nhật...</span>';
+                }
+                checkTimers.push(
+                  setTimeout(() => {
+                    if (
+                      myToken === checkRunToken &&
+                      typeof window.openUpdateSetting === "function"
+                    ) {
+                      window.openUpdateSetting();
+                    }
+                  }, 780),
+                );
+                return;
+              }
+
+              screen.classList.add("is-verified");
+              if (stateDot) {
+                stateDot.classList.remove("is-scan", "is-new");
+                stateDot.classList.add("is-ok");
+              }
+              swapTextSmooth(
+                statusEl,
+                `TNG AI ${ver} hiện là phiên bản mới nhất.`,
+              );
+              swapTextSmooth(stateTxt, "Đã cập nhật");
+              swapTextSmooth(lastCheckEl, "Vừa xong");
+
+              if (btnInner) {
+                btnInner.innerHTML =
+                  '<svg class="tng-upd-btn-ic is-chk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg><span>Đã cập nhật mới nhất</span>';
+              }
+
+              checkTimers.push(
+                setTimeout(() => {
+                  if (myToken !== checkRunToken || !screen.isConnected) return;
+                  screen.classList.remove("is-verified");
+                  btn.disabled = false;
+                  if (btnInner) {
+                    btnInner.innerHTML =
+                      '<svg class="tng-upd-btn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg><span>Kiểm tra bản cập nhật</span>';
+                  }
+                }, 1850),
+              );
+            }, t3),
+          );
+        };
       })();
     </script>
   </body>
