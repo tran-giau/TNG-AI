@@ -31701,6 +31701,2660 @@
             `;
           };
 
+          // ============================================================
+          // ĐỘNG CƠ VẼ VẢI LỤA ĐIÊU KHẮC & KÍNH LỎNG CHUẨN IOS 27 (STUDIO SVG)
+          // ============================================================
+          let tngStudioIconSeq = 0;
+          window.tngGetLiquidVersionIcon = function (version) {
+            const raw = (version || "1.0").toString().replace(/v/i, "").trim();
+            const mVer = raw.match(/^\d+\.\d+/);
+            const vStr = mVer ? mVer[0] : raw || "1.0";
+            const num = parseFloat(vStr) || 1.0;
+            const uid = "v27_" + ++tngStudioIconSeq;
+
+            const THEMES = {
+              "1.0": {
+                layout: "sheets",
+                flip: false,
+                woven: false,
+                bg: ["#f5eee4", "#ddd4c8", "#a4b3be"],
+                shadow: "#364b5e",
+                textShadow: "#2b3e50",
+                rim: "#ffffff",
+                layers: [
+                  ["#fbf6ef", "#ece3d6", "#cbbda9"],
+                  ["#f6efe6", "#dfd4c6", "#b2a596"],
+                  ["#eee9e2", "#cfd4db", "#99a7b4"],
+                  ["#e3e8ee", "#b6c5d4", "#7e96ad"],
+                  ["#cfdbe6", "#93acc4", "#5c7894"],
+                  ["#b7c9d9", "#728fa9", "#44607b"],
+                ],
+                glassTint: "rgba(255,255,255,0.48)",
+                glassMid: "rgba(235,244,252,0.16)",
+                glassEdge: "#ffffff",
+              },
+              1.5: {
+                layout: "pastelDrape",
+                flip: false,
+                woven: false,
+                bg: ["#f6d0ca", "#d8b4d8", "#96aee6"],
+                shadow: "#5e5a94",
+                textShadow: "#554f85",
+                rim: "#fff6f9",
+                layers: [
+                  ["#fbe0db", "#f0bec4", "#d99eb4"],
+                  ["#f4cad2", "#dfb0d4", "#b99ad8"],
+                  ["#e8c4e4", "#c6aee8", "#97a6e4"],
+                  ["#d7ccf2", "#a8b8ee", "#7e9be0"],
+                  ["#f2c5d4", "#d9a2c4", "#b58bc2"],
+                  ["#f7d6cf", "#e5aab8", "#c48da8"],
+                ],
+                glassTint: "rgba(255,248,252,0.44)",
+                glassMid: "rgba(240,228,255,0.14)",
+                glassEdge: "#ffffff",
+              },
+              "2.0": {
+                layout: "wovenS",
+                flip: false,
+                woven: true,
+                bg: ["#353a60", "#26294b", "#181a36"],
+                shadow: "#101228",
+                textShadow: "#141633",
+                rim: "#f3ebff",
+                layers: [
+                  ["#595e8a", "#3d426b", "#242748"],
+                  ["#7d73a8", "#585286", "#32305a"],
+                  ["#b8a2d4", "#8a7bb4", "#534b80"],
+                  ["#d2c0e6", "#9f94c9", "#655f98"],
+                  ["#aebad8", "#7882b2", "#3e4674"],
+                  ["#747ca8", "#444a74", "#1d203e"],
+                ],
+                glassTint: "rgba(246,240,255,0.34)",
+                glassMid: "rgba(195,180,235,0.12)",
+                glassEdge: "#ffffff",
+              },
+              2.5: {
+                layout: "velvetPetal",
+                flip: false,
+                woven: false,
+                bg: ["#f2b89b", "#c28687", "#315b84"],
+                shadow: "#16304c",
+                textShadow: "#1b334f",
+                rim: "#fff0e6",
+                layers: [
+                  ["#fad0b6", "#e79f84", "#b86b58"],
+                  ["#f4ba9a", "#cf836d", "#925556"],
+                  ["#dfb2ad", "#a7839c", "#696d92"],
+                  ["#b4b8cf", "#7690b5", "#3b6591"],
+                  ["#84a8ca", "#4878a8", "#224a73"],
+                  ["#5d8cb8", "#2d5c8a", "#173759"],
+                ],
+                glassTint: "rgba(255,245,238,0.36)",
+                glassMid: "rgba(255,220,205,0.11)",
+                glassEdge: "#fff8f2",
+              },
+              "3.0": {
+                layout: "sheets",
+                flip: true,
+                woven: false,
+                bg: ["#dde8d4", "#84a491", "#132922"],
+                shadow: "#081713",
+                textShadow: "#0a1c17",
+                rim: "#eef8ec",
+                layers: [
+                  ["#edf4e7", "#c9dbc4", "#8da994"],
+                  ["#d3e4cf", "#9cb9a4", "#5d806d"],
+                  ["#9ebba7", "#638874", "#315244"],
+                  ["#6f9480", "#3d6453", "#1b382d"],
+                  ["#436b59", "#214336", "#0e231c"],
+                  ["#25483b", "#122b23", "#071411"],
+                ],
+                glassTint: "rgba(236,252,240,0.34)",
+                glassMid: "rgba(180,224,198,0.11)",
+                glassEdge: "#f2fff5",
+              },
+              3.5: {
+                layout: "wovenS",
+                flip: true,
+                woven: true,
+                bg: ["#355f6b", "#2a525e", "#1a3842"],
+                shadow: "#0d232a",
+                textShadow: "#0e262e",
+                rim: "#eafcff",
+                layers: [
+                  ["#4f808c", "#34606c", "#1d404b"],
+                  ["#76aeb7", "#48818e", "#26525e"],
+                  ["#bce0e4", "#7db8c1", "#417e8b"],
+                  ["#dff3f5", "#9ad0d7", "#5394a1"],
+                  ["#8ec5cd", "#4d8d9a", "#265966"],
+                  ["#548c99", "#2d5f6c", "#163742"],
+                ],
+                glassTint: "rgba(235,252,255,0.36)",
+                glassMid: "rgba(168,226,236,0.12)",
+                glassEdge: "#ffffff",
+              },
+              "4.0": {
+                layout: "velvetPetal",
+                flip: true,
+                woven: false,
+                bg: ["#2b0914", "#4d1124", "#22060f"],
+                shadow: "#120208",
+                textShadow: "#1a040c",
+                rim: "#ffd9cf",
+                layers: [
+                  ["#63182e", "#3d0c1b", "#1f050d"],
+                  ["#942843", "#64142b", "#330815"],
+                  ["#c96068", "#8f263c", "#4c0f21"],
+                  ["#f0beae", "#cb7c72", "#7a2335"],
+                  ["#b34556", "#74192e", "#380917"],
+                  ["#6d1a2e", "#3e0b19", "#1d040b"],
+                ],
+                glassTint: "rgba(255,232,228,0.34)",
+                glassMid: "rgba(255,175,168,0.10)",
+                glassEdge: "#ffe8e2",
+              },
+              "5.0": {
+                layout: "wovenS",
+                flip: false,
+                woven: true,
+                bg: ["#f5d5b8", "#d2b4c2", "#8e6474"],
+                shadow: "#5a3946",
+                textShadow: "#4d2f3c",
+                rim: "#fff6eb",
+                layers: [
+                  ["#fbe2c0", "#f2c18c", "#d6946c"],
+                  ["#f0d6e4", "#d1b8d4", "#a98fb4"],
+                  ["#e6eaf5", "#c0d2e8", "#8eaac6"],
+                  ["#fbd19c", "#ea9376", "#c45f5c"],
+                  ["#f4b282", "#dc7466", "#a24d58"],
+                  ["#d2a6b2", "#a47484", "#744c5d"],
+                ],
+                glassTint: "rgba(255,250,245,0.42)",
+                glassMid: "rgba(255,235,225,0.14)",
+                glassEdge: "#ffffff",
+              },
+              "10.0": {
+                layout: "sheets",
+                flip: false,
+                woven: false,
+                bg: ["#191a1f", "#272421", "#101114"],
+                shadow: "#070709",
+                textShadow: "#090807",
+                rim: "#fff5dc",
+                layers: [
+                  ["#3a3632", "#222120", "#111215"],
+                  ["#8d7452", "#554430", "#221c16"],
+                  ["#c9ae83", "#8d714b", "#3f3222"],
+                  ["#efe0c2", "#bfa174", "#6e5638"],
+                  ["#e6d6b8", "#a88b61", "#4d3e2b"],
+                  ["#2d2e34", "#1b1c20", "#0e0f12"],
+                ],
+                glassTint: "rgba(255,244,218,0.36)",
+                glassMid: "rgba(226,196,142,0.12)",
+                glassEdge: "#fff6df",
+              },
+              "20.0": {
+                layout: "ribbonSweep",
+                flip: false,
+                woven: false,
+                bg: ["#23262d", "#181a1f", "#111317"],
+                shadow: "#08090c",
+                textShadow: "#0a0c10",
+                rim: "#ffffff",
+                layers: [
+                  ["#9ca2ac", "#646b77", "#30353e"],
+                  ["#e8e5df", "#bbb6ac", "#6b6863"],
+                  ["#d4d6dc", "#90959f", "#454a54"],
+                  ["#f4f2ee", "#c8c4bc", "#7a7771"],
+                  ["#8a95a6", "#505a6b", "#262c36"],
+                  ["#4e5460", "#2a2e36", "#14171c"],
+                ],
+                glassTint: "rgba(255,255,255,0.40)",
+                glassMid: "rgba(218,226,238,0.14)",
+                glassEdge: "#ffffff",
+              },
+            };
+
+            let theme = THEMES[vStr];
+            if (!theme) {
+              const layouts = [
+                "sheets",
+                "pastelDrape",
+                "wovenS",
+                "velvetPetal",
+                "ribbonSweep",
+              ];
+              const h1 = Math.round((num * 67 + 20) % 360);
+              const h2 = (h1 + 32) % 360;
+              const h3 = (h1 + 64) % 360;
+              const layout = layouts[Math.floor(num * 3) % layouts.length];
+              theme = {
+                layout,
+                flip: Math.floor(num * 2) % 2 === 1,
+                woven: layout === "wovenS",
+                bg: [
+                  `hsl(${h1},38%,24%)`,
+                  `hsl(${h2},36%,18%)`,
+                  `hsl(${h3},42%,12%)`,
+                ],
+                shadow: `hsl(${h3},45%,8%)`,
+                textShadow: `hsl(${h3},45%,10%)`,
+                rim: `hsl(${h1},50%,96%)`,
+                layers: [
+                  [
+                    `hsl(${h1},52%,84%)`,
+                    `hsl(${h1},44%,62%)`,
+                    `hsl(${h1},42%,38%)`,
+                  ],
+                  [
+                    `hsl(${h1},48%,74%)`,
+                    `hsl(${h2},42%,52%)`,
+                    `hsl(${h2},42%,30%)`,
+                  ],
+                  [
+                    `hsl(${h2},50%,78%)`,
+                    `hsl(${h2},44%,56%)`,
+                    `hsl(${h3},44%,34%)`,
+                  ],
+                  [
+                    `hsl(${h2},46%,68%)`,
+                    `hsl(${h3},42%,48%)`,
+                    `hsl(${h3},46%,26%)`,
+                  ],
+                  [
+                    `hsl(${h3},48%,62%)`,
+                    `hsl(${h3},44%,40%)`,
+                    `hsl(${h3},48%,20%)`,
+                  ],
+                  [
+                    `hsl(${h3},42%,46%)`,
+                    `hsl(${h3},46%,28%)`,
+                    `hsl(${h3},50%,14%)`,
+                  ],
+                ],
+                glassTint: "rgba(255,255,255,0.38)",
+                glassMid: "rgba(255,255,255,0.12)",
+                glassEdge: "#ffffff",
+              };
+            }
+
+            const GEOS = {
+              sheets: [
+                {
+                  c: "M -20,108 C 48,86 112,48 128,-20",
+                  close: "L -20,-20 Z",
+                  g: [0, 0, 70, 55],
+                },
+                {
+                  c: "M -20,148 C 68,108 178,94 236,-18",
+                  close: "L 260,-20 L 260,260 L -20,260 Z",
+                  g: [15, 0, 95, 75],
+                },
+                {
+                  c: "M -20,152 C 52,118 148,148 258,96",
+                  close: "L 260,260 L -20,260 Z",
+                  g: [10, 35, 95, 85],
+                },
+                {
+                  c: "M -20,224 C 42,168 158,162 256,110",
+                  close: "L 260,260 L -20,260 Z",
+                  g: [5, 50, 95, 95],
+                },
+                {
+                  c: "M 4,262 C 58,196 176,184 256,124",
+                  close: "L 260,260 Z",
+                  g: [15, 58, 95, 100],
+                },
+                {
+                  c: "M 92,262 C 138,214 202,192 258,140",
+                  close: "L 260,260 Z",
+                  g: [35, 65, 100, 100],
+                },
+              ],
+              pastelDrape: [
+                {
+                  c: "M 76,-20 C 122,42 152,112 214,158",
+                  close: "L 260,158 L 260,-20 Z",
+                  g: [35, 0, 100, 65],
+                },
+                {
+                  c: "M 188,-20 C 220,44 204,116 146,162 C 188,166 226,154 260,132",
+                  close: "L 260,-20 Z",
+                  g: [55, 0, 100, 70],
+                },
+                {
+                  c: "M -20,46 C 54,84 110,146 260,126",
+                  close: "L 260,260 L -20,260 Z",
+                  g: [0, 25, 100, 90],
+                },
+                {
+                  c: "M -20,144 C 52,130 144,186 258,118",
+                  close: "L 260,260 L -20,260 Z",
+                  g: [0, 48, 100, 100],
+                },
+                {
+                  c: "M -20,118 C 36,154 114,174 176,260",
+                  close: "L -20,260 Z",
+                  g: [0, 45, 78, 100],
+                },
+                {
+                  c: "M -20,166 C 18,198 52,226 88,262",
+                  close: "L -20,262 Z",
+                  g: [0, 62, 42, 100],
+                },
+              ],
+              wovenS: [
+                {
+                  c: "M -20,96 C 54,126 112,72 156,-20",
+                  close: "L -20,-20 Z",
+                  g: [0, 0, 72, 48],
+                },
+                {
+                  c: "M -20,136 C 64,178 130,96 208,-20",
+                  close: "L 260,-20 L 260,260 L -20,260 Z",
+                  g: [5, 10, 95, 70],
+                },
+                {
+                  c: "M -20,164 C 56,214 134,124 256,10",
+                  close: "L 260,260 L -20,260 Z",
+                  g: [10, 25, 95, 85],
+                },
+                {
+                  c: "M -20,204 C 66,244 138,142 260,48",
+                  close: "L 260,260 L -20,260 Z",
+                  g: [12, 35, 98, 92],
+                },
+                {
+                  c: "M 48,262 C 118,194 176,144 260,96",
+                  close: "L 260,262 Z",
+                  g: [25, 50, 100, 98],
+                },
+                {
+                  c: "M 118,262 C 166,218 210,192 260,154",
+                  close: "L 260,262 Z",
+                  g: [48, 68, 100, 100],
+                },
+              ],
+              velvetPetal: [
+                {
+                  c: "M 192,-20 C 174,54 114,98 -20,118",
+                  close: "L -20,-20 Z",
+                  g: [0, 0, 82, 55],
+                },
+                {
+                  c: "M -20,94 C 52,74 104,104 92,158 C 148,118 202,62 240,-20",
+                  close: "L 260,-20 L 260,260 L -20,260 Z",
+                  g: [0, 10, 95, 78],
+                },
+                {
+                  c: "M 220,-20 C 150,48 92,118 112,178 C 134,234 206,232 260,224",
+                  close: "L 260,-20 Z",
+                  g: [38, 0, 100, 95],
+                },
+                {
+                  c: "M 258,28 C 194,76 168,142 192,190 C 210,222 238,226 260,222",
+                  close: "L 260,28 Z",
+                  g: [62, 12, 100, 95],
+                },
+                {
+                  c: "M -20,136 C 28,176 94,220 260,234",
+                  close: "L 260,262 L -20,262 Z",
+                  g: [0, 55, 100, 100],
+                },
+                {
+                  c: "M -20,188 C 44,218 124,242 260,248",
+                  close: "L 260,264 L -20,264 Z",
+                  g: [0, 74, 100, 100],
+                },
+              ],
+              ribbonSweep: [
+                {
+                  c: "M -20,76 C 42,60 96,26 126,-20",
+                  close: "L -20,-20 Z",
+                  g: [0, 0, 58, 38],
+                },
+                {
+                  c: "M -20,112 C 62,102 134,58 188,-20",
+                  close: "L 260,-20 L 260,260 L -20,260 Z",
+                  g: [0, 0, 92, 65],
+                },
+                {
+                  c: "M -20,148 C 76,124 166,76 238,-20",
+                  close: "L 260,-20 L 260,260 L -20,260 Z",
+                  g: [10, 10, 98, 78],
+                },
+                {
+                  c: "M -20,192 C 84,152 178,124 260,44",
+                  close: "L 260,260 L -20,260 Z",
+                  g: [12, 28, 100, 92],
+                },
+                {
+                  c: "M 18,262 C 102,194 188,164 260,96",
+                  close: "L 260,262 Z",
+                  g: [20, 48, 100, 100],
+                },
+                {
+                  c: "M 98,262 C 160,214 214,194 260,152",
+                  close: "L 260,262 Z",
+                  g: [42, 66, 100, 100],
+                },
+              ],
+            };
+
+            const shapes = GEOS[theme.layout] || GEOS.sheets;
+            let defsGrad = `
+              <linearGradient id="bg_${uid}" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="${theme.bg[0]}" />
+                <stop offset="52%" stop-color="${theme.bg[1]}" />
+                <stop offset="100%" stop-color="${theme.bg[2]}" />
+              </linearGradient>
+              <linearGradient id="rimH_${uid}" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="${theme.rim}" stop-opacity="0.12" />
+                <stop offset="38%" stop-color="${theme.rim}" stop-opacity="0.92" />
+                <stop offset="68%" stop-color="${theme.rim}" stop-opacity="0.72" />
+                <stop offset="100%" stop-color="${theme.rim}" stop-opacity="0.08" />
+              </linearGradient>
+              <linearGradient id="glBody_${uid}" x1="18%" y1="8%" x2="82%" y2="96%">
+                <stop offset="0%" stop-color="${theme.glassTint}" />
+                <stop offset="44%" stop-color="${theme.glassMid}" />
+                <stop offset="76%" stop-color="rgba(255,255,255,0.08)" />
+                <stop offset="100%" stop-color="${theme.glassTint}" />
+              </linearGradient>
+              <linearGradient id="glSheen_${uid}" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#ffffff" stop-opacity="0.52" />
+                <stop offset="32%" stop-color="#ffffff" stop-opacity="0.16" />
+                <stop offset="48%" stop-color="#ffffff" stop-opacity="0" />
+                <stop offset="78%" stop-color="#ffffff" stop-opacity="0.06" />
+                <stop offset="100%" stop-color="#ffffff" stop-opacity="0.34" />
+              </linearGradient>
+              <linearGradient id="glRim_${uid}" x1="12%" y1="6%" x2="88%" y2="94%">
+                <stop offset="0%" stop-color="${theme.glassEdge}" stop-opacity="0.98" />
+                <stop offset="34%" stop-color="${theme.glassEdge}" stop-opacity="0.48" />
+                <stop offset="54%" stop-color="${theme.glassEdge}" stop-opacity="0.22" />
+                <stop offset="82%" stop-color="${theme.glassEdge}" stop-opacity="0.72" />
+                <stop offset="100%" stop-color="${theme.glassEdge}" stop-opacity="0.95" />
+              </linearGradient>
+              <radialGradient id="softGlow_${uid}" cx="30%" cy="22%" r="72%">
+                <stop offset="0%" stop-color="#ffffff" stop-opacity="0.24" />
+                <stop offset="55%" stop-color="#ffffff" stop-opacity="0.03" />
+                <stop offset="100%" stop-color="#000000" stop-opacity="0.14" />
+              </radialGradient>
+              <filter id="fsh_${uid}" x="-25%" y="-25%" width="150%" height="150%">
+                <feDropShadow dx="0" dy="6" stdDeviation="7.5" flood-color="${theme.shadow}" flood-opacity="0.46" />
+              </filter>
+              <filter id="tsh_${uid}" x="-30%" y="-30%" width="160%" height="160%">
+                <feDropShadow dx="0" dy="6" stdDeviation="6.5" flood-color="${theme.textShadow}" flood-opacity="0.46" />
+              </filter>
+            `;
+
+            let fabMain = `<rect width="240" height="240" fill="url(#bg_${uid})" />`;
+            let fabCore = `<rect width="240" height="240" fill="url(#bg_${uid})" />`;
+
+            shapes.forEach((sh, i) => {
+              const cols =
+                theme.layers[i] || theme.layers[theme.layers.length - 1];
+              defsGrad += `
+                <linearGradient id="ly${i}_${uid}" x1="${sh.g[0]}%" y1="${sh.g[1]}%" x2="${sh.g[2]}%" y2="${sh.g[3]}%">
+                  <stop offset="0%" stop-color="${cols[0]}" />
+                  <stop offset="52%" stop-color="${cols[1]}" />
+                  <stop offset="100%" stop-color="${cols[2]}" />
+                </linearGradient>
+              `;
+              const sw = i % 2 === 0 ? "1.75" : "1.35";
+              const op1 = i < 4 ? "0.92" : "0.78";
+              const op2 = i < 3 ? "0.52" : "0.34";
+              fabMain += `
+                <g filter="url(#fsh_${uid})">
+                  <path d="${sh.c} ${sh.close}" fill="url(#ly${i}_${uid})" />
+                </g>
+                <path d="${sh.c}" fill="none" stroke="url(#rimH_${uid})" stroke-width="${sw}" stroke-linecap="round" opacity="${op1}" />
+                <path d="${sh.c}" fill="none" stroke="#ffffff" stroke-width="0.65" stroke-linecap="round" opacity="${op2}" />
+              `;
+              fabCore += `
+                <path d="${sh.c} ${sh.close}" fill="url(#ly${i}_${uid})" />
+                <path d="${sh.c}" fill="none" stroke="url(#rimH_${uid})" stroke-width="${sw}" stroke-linecap="round" opacity="${op1}" />
+              `;
+            });
+
+            if (theme.woven) {
+              let threads = "";
+              for (let k = -4; k <= 5; k++) {
+                const dy = k * 7.5;
+                threads += `<path d="M -20,${156 + dy} C 60,${206 + dy} 136,${126 + dy} 260,${26 + dy}" fill="none" stroke="${k % 2 === 0 ? "#ffffff" : theme.shadow}" stroke-width="0.6" opacity="${k % 2 === 0 ? "0.17" : "0.13"}" />`;
+              }
+              fabMain += `<g>${threads}</g>`;
+            }
+
+            fabMain += `<rect width="240" height="240" fill="url(#softGlow_${uid})" />`;
+
+            const len = vStr.length;
+            const fontSize = len <= 3 ? 116 : len === 4 ? 86 : 68;
+            const letterSpacing = len <= 3 ? -3.5 : len === 4 ? -3 : -2;
+            const textAttrs = `x="120" y="125" text-anchor="middle" dominant-baseline="central" font-family="'SF Pro Rounded', 'Google Sans', -apple-system, BlinkMacSystemFont, sans-serif" font-size="${fontSize}" font-weight="700" letter-spacing="${letterSpacing}"`;
+            const flipAttr = theme.flip
+              ? ` transform="translate(240,0) scale(-1,1)"`
+              : "";
+
+            const svgHtml = `
+              <svg viewBox="0 0 240 240" width="100%" height="100%" preserveAspectRatio="xMidYMid slice" style="position:absolute;inset:0;width:100%;height:100%;display:block;" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  ${defsGrad}
+                  <g id="fabCore_${uid}"${flipAttr}>${fabCore}</g>
+                  <clipPath id="tc_${uid}">
+                    <text ${textAttrs}>${vStr}</text>
+                  </clipPath>
+                </defs>
+                <g${flipAttr}>${fabMain}</g>
+                <text ${textAttrs} fill="${theme.textShadow}" fill-opacity="0.34" filter="url(#tsh_${uid})">${vStr}</text>
+                <g clip-path="url(#tc_${uid})">
+                  <use href="#fabCore_${uid}" transform="translate(120,120) scale(1.09) translate(-120,-120)" opacity="0.96" />
+                  <rect width="240" height="240" fill="url(#glBody_${uid})" />
+                  <rect width="240" height="240" fill="url(#glSheen_${uid})" />
+                  <text ${textAttrs} fill="none" stroke="rgba(0,0,0,0.22)" stroke-width="3.2" transform="translate(0,1.6)">${vStr}</text>
+                  <text ${textAttrs} fill="none" stroke="rgba(255,255,255,0.68)" stroke-width="2.4" transform="translate(-0.9,-1.1)">${vStr}</text>
+                </g>
+                <text ${textAttrs} fill="none" stroke="url(#glRim_${uid})" stroke-width="2.1" stroke-linejoin="round">${vStr}</text>
+              </svg>
+            `;
+
+            return `
+              <div class="tng-liquid-v-icon" data-version="${vStr}" style="
+                width: 64px; height: 64px; border-radius: 16px; position: relative;
+                box-shadow: 0 10px 24px rgba(0,0,0,0.34), inset 0 1px 1.5px rgba(255,255,255,0.52), inset 0 -1px 2px rgba(0,0,0,0.32);
+                overflow: hidden; flex-shrink: 0;
+              ">
+                ${svgHtml}
+                <span style="position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 1px 1.5px rgba(255,255,255,0.52), inset 0 -1px 2px rgba(0,0,0,0.3);pointer-events:none;z-index:5;"></span>
+              </div>
+            `;
+          };
+
+          // ============================================================
+          // ĐỘNG CƠ VẼ STUDIO 512x512 CHUẨN 1:1 IOS 27 LIQUID GLASS (V60)
+          // 10 TÁC PHẨM ĐIÊU KHẮC RIÊNG + CHỮ SỐ KÍNH LỎNG ĐÚNG ĐỘ MẬP 1:1
+          // ============================================================
+          (function initTngStudioIos27Engine() {
+            const ICON_CACHE = {};
+
+            const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+            // Vẽ 1 tấm vải cong có đổ bóng nhung sâu + phủ ánh sáng + viền sáng sắc mép cong
+            const drawSilkSheet = (
+              ctx,
+              curveFn,
+              closeFn,
+              gradCoords,
+              stops,
+              shadowCol,
+              shadowBlur,
+              rimCol,
+              rimWidth,
+              rimAlpha = 0.92,
+            ) => {
+              ctx.save();
+              ctx.beginPath();
+              curveFn(ctx);
+              closeFn(ctx);
+              const g = ctx.createLinearGradient(...gradCoords);
+              stops.forEach(([o, c]) => g.addColorStop(o, c));
+              ctx.shadowColor = shadowCol;
+              ctx.shadowBlur = shadowBlur;
+              ctx.shadowOffsetX = 0;
+              ctx.shadowOffsetY = 12;
+              ctx.fillStyle = g;
+              ctx.fill();
+              ctx.restore();
+
+              // Viền ánh sáng sắc dọc theo đúng đường mép cong của tấm vải
+              if (rimWidth > 0) {
+                ctx.save();
+                ctx.beginPath();
+                curveFn(ctx);
+                const rg = ctx.createLinearGradient(
+                  gradCoords[0],
+                  gradCoords[1],
+                  gradCoords[2],
+                  gradCoords[3],
+                );
+                rg.addColorStop(0, "rgba(255,255,255,0.12)");
+                rg.addColorStop(0.35, rimCol);
+                rg.addColorStop(0.72, rimCol);
+                rg.addColorStop(1, "rgba(255,255,255,0.08)");
+                ctx.strokeStyle = rg;
+                ctx.lineWidth = rimWidth;
+                ctx.lineCap = "round";
+                ctx.globalAlpha = rimAlpha;
+                ctx.stroke();
+
+                // Đường bắt sáng trắng lõi 1px tạo cảm giác sắc nét chuẩn Retina
+                ctx.strokeStyle = "rgba(255,255,255,0.72)";
+                ctx.lineWidth = Math.max(1, rimWidth * 0.4);
+                ctx.globalAlpha = rimAlpha * 0.72;
+                ctx.stroke();
+                ctx.restore();
+              }
+            };
+
+            // Phủ vầng sáng mềm mượt (airbrushed subsurface bloom)
+            const drawBloom = (
+              ctx,
+              x,
+              y,
+              r,
+              colorStops,
+              mode = "source-over",
+            ) => {
+              ctx.save();
+              ctx.globalCompositeOperation = mode;
+              const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+              colorStops.forEach(([o, c]) => g.addColorStop(o, c));
+              ctx.fillStyle = g;
+              ctx.fillRect(x - r, y - r, r * 2, r * 2);
+              ctx.restore();
+            };
+
+            // ============================================================
+            // 10 CẢNH QUANG HỌC ĐIÊU KHẮC RIÊNG BIỆT CHO TỪNG PHIÊN BẢN
+            // ============================================================
+
+            // 1.0 — Sương Mai Hoàng Kim (1:1 cảm hứng iOS 27 bản gốc)
+            const paintV10 = (ctx, S) => {
+              const bg = ctx.createLinearGradient(0, 0, S, S);
+              bg.addColorStop(0, "#7b5a34");
+              bg.addColorStop(0.32, "#c6a379");
+              bg.addColorStop(0.64, "#dfd7cd");
+              bg.addColorStop(1, "#5d647b");
+              ctx.fillStyle = bg;
+              ctx.fillRect(0, 0, S, S);
+
+              drawBloom(ctx, S * 0.14, S * 0.2, S * 0.55, [
+                [0, "rgba(222,170,104,0.75)"],
+                [0.55, "rgba(182,136,88,0.28)"],
+                [1, "rgba(0,0,0,0)"],
+              ]);
+
+              // Tấm 1 (góc trên trái cong sâu)
+              drawSilkSheet(
+                ctx,
+                (c) => {
+                  c.moveTo(-20, S * 0.56);
+                  c.bezierCurveTo(
+                    S * 0.12,
+                    S * 0.36,
+                    S * 0.44,
+                    S * 0.22,
+                    S * 0.52,
+                    -20,
+                  );
+                },
+                (c) => {
+                  c.lineTo(-20, -20);
+                  c.closePath();
+                },
+                [0, 0, S * 0.52, S * 0.48],
+                [
+                  [0, "#6d4e2d"],
+                  [0.42, "#bd9362"],
+                  [0.82, "#efe7dc"],
+                  [1, "#ffffff"],
+                ],
+                "rgba(42,28,16,0.58)",
+                42,
+                "#fffaf2",
+                3.4,
+                0.96,
+              );
+
+              // Tấm 2 (dải kem sáng rộng trên-phải uốn chéo xuống trái)
+              drawSilkSheet(
+                ctx,
+                (c) => {
+                  c.moveTo(-15, S * 0.72);
+                  c.bezierCurveTo(
+                    S * 0.16,
+                    S * 0.46,
+                    S * 0.78,
+                    S * 0.44,
+                    S * 0.96,
+                    -20,
+                  );
+                },
+                (c) => {
+                  c.lineTo(S + 20, -20);
+                  c.lineTo(S + 20, S + 20);
+                  c.lineTo(-20, S + 20);
+                  c.closePath();
+                },
+                [S * 0.12, S * 0.08, S * 0.96, S * 0.72],
+                [
+                  [0, "#5e4938"],
+                  [0.26, "#a68b74"],
+                  [0.64, "#e6dfd6"],
+                  [0.92, "#fbf8f3"],
+                  [1, "#e8e2da"],
+                ],
+                "rgba(36,24,18,0.62)",
+                46,
+                "#fffdf9",
+                3.6,
+                0.98,
+              );
+
+              // Tấm 3 (dải nâu-bạc giữa cuộn từ trái sang mép phải)
+              drawSilkSheet(
+                ctx,
+                (c) => {
+                  c.moveTo(-10, S * 0.72);
+                  c.bezierCurveTo(
+                    S * 0.24,
+                    S * 0.54,
+                    S * 0.62,
+                    S * 0.58,
+                    S + 18,
+                    S * 0.24,
+                  );
+                },
+                (c) => {
+                  c.lineTo(S + 20, S + 20);
+                  c.lineTo(-20, S + 20);
+                  c.closePath();
+                },
+                [0, S * 0.45, S, S * 0.85],
+                [
+                  [0, "#3a2e2a"],
+                  [0.36, "#7b6c67"],
+                  [0.72, "#c6c1be"],
+                  [1, "#edeae6"],
+                ],
+                "rgba(24,20,26,0.58)",
+                40,
+                "#f7f2ec",
+                3.0,
+                0.92,
+              );
+
+              // Tấm 4 (cung đá phiến xanh-tím mượt ở đáy chuẩn iOS 27)
+              drawSilkSheet(
+                ctx,
+                (c) => {
+                  c.moveTo(-16, S * 0.84);
+                  c.bezierCurveTo(
+                    S * 0.28,
+                    S * 0.64,
+                    S * 0.66,
+                    S * 0.94,
+                    S + 18,
+                    S * 0.64,
+                  );
+                },
+                (c) => {
+                  c.lineTo(S + 20, S + 20);
+                  c.lineTo(-20, S + 20);
+                  c.closePath();
+                },
+                [S * 0.1, S * 0.65, S * 0.9, S],
+                [
+                  [0, "#7f6a62"],
+                  [0.42, "#8f838b"],
+                  [0.78, "#6f7793"],
+                  [1, "#4e5673"],
+                ],
+                "rgba(20,22,36,0.52)",
+                36,
+                "#fff8f0",
+                3.2,
+                0.95,
+              );
+
+              // Lớp ánh sáng phản xạ góc trên-phải & góc dưới-phải
+              drawBloom(ctx, S * 0.88, S * 0.14, S * 0.42, [
+                [0, "rgba(255,252,246,0.52)"],
+                [0.6, "rgba(255,248,238,0.12)"],
+                [1, "rgba(255,255,255,0)"],
+              ]);
+              drawBloom(ctx, S * 0.84, S * 0.88, S * 0.4, [
+                [0, "rgba(182,196,228,0.42)"],
+                [1, "rgba(0,0,0,0)"],
+              ]);
+            };
+
+            // 1.5 — Lụa Mây Hồng Phấn, San Hô & Xanh Pastel (từ 2 mẫu hồng-tím-xanh bạn gửi)
+            const paintV15 = (ctx, S) => {
+              const bg = ctx.createLinearGradient(0, 0, S, S);
+              bg.addColorStop(0, "#ffd7df");
+              bg.addColorStop(0.35, "#f7a2c6");
+              bg.addColorStop(0.68, "#b799e8");
+              bg.addColorStop(1, "#6ea8f5");
+              ctx.fillStyle = bg;
+              ctx.fillRect(0, 0, S, S);
+
+              // Lớp 1: Mảng lụa hồng cánh sen trên-trái căng mịn
+              drawSilkSheet(
+                ctx,
+                (c) => {
+                  c.moveTo(-20, S * 0.42);
+                  c.bezierCurveTo(
+                    S * 0.22,
+                    S * 0.36,
+                    S * 0.44,
+                    S * 0.56,
+                    S * 0.58,
+                    S * 0.34,
+                  );
+                  c.bezierCurveTo(
+                    S * 0.66,
+                    S * 0.2,
+                    S * 0.68,
+                    S * 0.04,
+                    S * 0.66,
+                    -20,
+                  );
+                },
+                (c) => {
+                  c.lineTo(-20, -20);
+                  c.closePath();
+                },
+                [0, 0, S * 0.68, S * 0.5],
+                [
+                  [0, "#fff0f4"],
+                  [0.34, "#ffb7cd"],
+                  [0.72, "#f37db3"],
+                  [1, "#d967a6"],
+                ],
+                "rgba(148,54,116,0.42)",
+                44,
+                "#fff5f8",
+                2.8,
+                0.88,
+              );
+
+              // Lớp 2: Dải lụa xanh da trời pastel & tím oải hương uốn mềm ở giữa
+              drawSilkSheet(
+                ctx,
+                (c) => {
+                  c.moveTo(-20, S * 0.52);
+                  c.bezierCurveTo(
+                    S * 0.24,
+                    S * 0.44,
+                    S * 0.46,
+                    S * 0.72,
+                    S * 0.68,
+                    S * 0.56,
+                  );
+                  c.bezierCurveTo(
+                    S * 0.84,
+                    S * 0.44,
+                    S * 0.94,
+                    S * 0.32,
+                    S + 20,
+                    S * 0.26,
+                  );
+                },
+                (c) => {
+                  c.lineTo(S + 20, S + 20);
+                  c.lineTo(-20, S + 20);
+                  c.closePath();
+                },
+                [0, S * 0.48, S, S * 0.42],
+                [
+                  [0, "#bfe8ff"],
+                  [0.34, "#85c2ff"],
+                  [0.64, "#679cf7"],
+                  [1, "#7b84ee"],
+                ],
+                "rgba(78,68,158,0.45)",
+                42,
+                "#eaf6ff",
+                3.0,
+                0.9,
+              );
+
+              // Lớp 3: Đồi lụa hồng đào phấn góc dưới-trái mượt mà
+              drawSilkSheet(
+                ctx,
+                (c) => {
+                  c.moveTo(-20, S * 0.52);
+                  c.bezierCurveTo(
+                    S * 0.18,
+                    S * 0.46,
+                    S * 0.52,
+                    S * 0.66,
+                    S * 0.62,
+                    S + 20,
+                  );
+                },
+                (c) => {
+                  c.lineTo(-20, S + 20);
+                  c.closePath();
+                },
+                [0, S * 0.5, S * 0.58, S],
+                [
+                  [0, "#ffe4ec"],
+                  [0.35, "#ffaac9"],
+                  [0.72, "#ec78b6"],
+                  [1, "#a675d8"],
+                ],
+                "rgba(128,48,118,0.38)",
+                40,
+                "#fff4f8",
+                2.8,
+                0.85,
+              );
+
+              // Lớp 4: Đồi lụa hồng san hô sáng góc dưới-phải tạo đối trọng cực bắt mắt
+              drawSilkSheet(
+                ctx,
+                (c) => {
+                  c.moveTo(S * 0.24, S + 20);
+                  c.bezierCurveTo(
+                    S * 0.52,
+                    S * 0.72,
+                    S * 0.72,
+                    S * 0.44,
+                    S + 20,
+                    S * 0.42,
+                  );
+                },
+                (c) => {
+                  c.lineTo(S + 20, S + 20);
+                  c.closePath();
+                },
+                [S * 0.35, S * 0.55, S, S],
+                [
+                  [0, "#ffe0ea"],
+                  [0.32, "#ffa2c4"],
+                  [0.7, "#f06aa8"],
+                  [1, "#ca569d"],
+                ],
+                "rgba(122,40,98,0.44)",
+                44,
+                "#fff5f9",
+                3.2,
+                0.92,
+              );
+
+              // Hắt sáng mềm góc trên-trái & xanh ngọc giữa
+              drawBloom(ctx, S * 0.14, S * 0.16, S * 0.42, [
+                [0, "rgba(255,248,250,0.68)"],
+                [0.6, "rgba(255,210,226,0.16)"],
+                [1, "rgba(255,255,255,0)"],
+              ]);
+              drawBloom(ctx, S * 0.88, S * 0.24, S * 0.36, [
+                [0, "rgba(130,206,255,0.48)"],
+                [1, "rgba(0,0,0,0)"],
+              ]);
+            };
+
+            // 2.0 — Cánh Lụa Gấp Nếp Cầu Vồng Đứng (1:1 cảm hứng ảnh dải lụa gấp nếp pastel)
+            const paintV20 = (ctx, S) => {
+              const bg = ctx.createLinearGradient(0, 0, S, S);
+              bg.addColorStop(0, "#cfd8f4");
+              bg.addColorStop(0.5, "#dce2f8");
+              bg.addColorStop(1, "#c2cef2");
+              ctx.fillStyle = bg;
+              ctx.fillRect(0, 0, S, S);
+
+              // 7 vòng nếp lụa đứng xòe quạt 3D với đổ bóng hình trụ cực tinh tế
+              const loops = [
+                {
+                  x: 0.78,
+                  topY: 0.12,
+                  w: 0.36,
+                  tilt: 0.18,
+                  cols: ["#ffe2cf", "#f9b2c4", "#b7a9f5", "#e3ecff"],
+                },
+                {
+                  x: 0.62,
+                  topY: 0.04,
+                  w: 0.34,
+                  tilt: 0.08,
+                  cols: ["#ffd1f0", "#d498f8", "#8da9ff", "#e8f2ff"],
+                },
+                {
+                  x: 0.48,
+                  topY: 0.1,
+                  w: 0.36,
+                  tilt: -0.04,
+                  cols: ["#ffc0e3", "#b896fa", "#7da8ff", "#d9ecff"],
+                },
+                {
+                  x: 0.86,
+                  topY: 0.32,
+                  w: 0.32,
+                  tilt: 0.24,
+                  cols: ["#ffcaa8", "#f79bc4", "#8b92f5", "#dce8ff"],
+                },
+                {
+                  x: 0.56,
+                  topY: 0.34,
+                  w: 0.36,
+                  tilt: 0.05,
+                  cols: ["#ffbe9e", "#ec8be0", "#7c88ff", "#d4e6ff"],
+                },
+                {
+                  x: 0.38,
+                  topY: 0.28,
+                  w: 0.34,
+                  tilt: -0.1,
+                  cols: ["#ffe0cc", "#d8ecff", "#a5b8ff", "#f2f7ff"],
+                },
+                {
+                  x: 0.18,
+                  topY: 0.46,
+                  w: 0.32,
+                  tilt: -0.16,
+                  cols: ["#fff2e8", "#ffd4c2", "#d8f0ff", "#ffffff"],
+                },
+              ];
+
+              loops.forEach((lp) => {
+                ctx.save();
+                ctx.translate(S * lp.x, S * lp.topY);
+                ctx.rotate(lp.tilt);
+                const hw = S * lp.w * 0.5;
+                const hh = S * 0.95;
+
+                // Mặt trong vòng lụa (tạo hốc ánh màu đậm hơn)
+                ctx.beginPath();
+                ctx.moveTo(-hw * 0.72, hh);
+                ctx.bezierCurveTo(-hw * 0.95, hh * 0.35, -hw * 0.68, 0, 0, 0);
+                ctx.bezierCurveTo(
+                  hw * 0.78,
+                  0,
+                  hw * 0.92,
+                  hh * 0.42,
+                  hw * 0.78,
+                  hh,
+                );
+                ctx.closePath();
+
+                const g = ctx.createLinearGradient(-hw, 0, hw, hh * 0.82);
+                g.addColorStop(0, lp.cols[0]);
+                g.addColorStop(0.32, lp.cols[1]);
+                g.addColorStop(0.66, lp.cols[2]);
+                g.addColorStop(1, lp.cols[3]);
+
+                ctx.shadowColor = "rgba(86,92,164,0.34)";
+                ctx.shadowBlur = 34;
+                ctx.shadowOffsetX = -8;
+                ctx.shadowOffsetY = 14;
+                ctx.fillStyle = g;
+                ctx.fill();
+
+                // Đường viền sáng dọc sóng uốn của nếp lụa
+                ctx.shadowBlur = 0;
+                ctx.strokeStyle = "rgba(255,255,255,0.88)";
+                ctx.lineWidth = 2.6;
+                ctx.stroke();
+
+                // Ánh bóng hình trụ mềm chạy dọc thân nếp lụa
+                ctx.clip();
+                const cyl = ctx.createLinearGradient(-hw, 0, hw, 0);
+                cyl.addColorStop(0, "rgba(255,255,255,0.45)");
+                cyl.addColorStop(0.28, "rgba(255,255,255,0.06)");
+                cyl.addColorStop(0.56, "rgba(60,72,140,0.16)");
+                cyl.addColorStop(0.84, "rgba(255,255,255,0.35)");
+                cyl.addColorStop(1, "rgba(255,255,255,0.65)");
+                ctx.fillStyle = cyl;
+                ctx.fillRect(-hw * 1.2, -20, hw * 2.4, hh + 40);
+                ctx.restore();
+              });
+            };
+
+            // 2.5 — Sóng Xoáy Lam Ngọc (1:1 cảm hứng ảnh lụa xoáy xanh ngọc lam + hắt sáng cam đào)
+            const paintV25 = (ctx, S) => {
+              const bg = ctx.createLinearGradient(0, 0, S, S);
+              bg.addColorStop(0, "#7dd4e4");
+              bg.addColorStop(0.42, "#3db7cc");
+              bg.addColorStop(1, "#008eab");
+              ctx.fillStyle = bg;
+              ctx.fillRect(0, 0, S, S);
+
+              // Hắt sáng hồng phấn góc giữa-trái phía sau đường xoắn
+              drawBloom(ctx, S * 0.16, S * 0.44, S * 0.42, [
+                [0, "rgba(248,214,234,0.92)"],
+                [0.52, "rgba(218,212,240,0.46)"],
+                [1, "rgba(255,255,255,0)"],
+              ]);
+
+              // Vòng xoắn ngoài lớn xanh ngọc
+              drawSilkSheet(
+                ctx,
+                (c) => {
+                  c.moveTo(S * 0.08, S * 0.42);
+                  c.bezierCurveTo(
+                    S * 0.06,
+                    S * 0.16,
+                    S * 0.56,
+                    S * 0.14,
+                    S * 0.88,
+                    S * 0.44,
+                  );
+                  c.bezierCurveTo(
+                    S * 1.06,
+                    S * 0.62,
+                    S * 1.04,
+                    S * 0.86,
+                    S * 0.68,
+                    S + 20,
+                  );
+                },
+                (c) => {
+                  c.lineTo(-20, S + 20);
+                  c.lineTo(-20, S * 0.56);
+                  c.closePath();
+                },
+                [S * 0.1, S * 0.22, S * 0.92, S * 0.86],
+                [
+                  [0, "#a7e6f0"],
+                  [0.28, "#3cb8cf"],
+                  [0.62, "#0d8ca8"],
+                  [0.88, "#055b72"],
+                  [1, "#083c4e"],
+                ],
+                "rgba(4,42,58,0.52)",
+                46,
+                "#d8fbff",
+                2.8,
+                0.85,
+              );
+
+              // Lõi xoắn sâu ở trung tâm
+              drawBloom(ctx, S * 0.44, S * 0.56, S * 0.26, [
+                [0, "rgba(2,30,44,0.94)"],
+                [0.58, "rgba(6,68,88,0.55)"],
+                [1, "rgba(0,0,0,0)"],
+              ]);
+
+              // Cánh lụa cuộn trong uốn vào tâm xoáy
+              drawSilkSheet(
+                ctx,
+                (c) => {
+                  c.moveTo(-18, S * 0.58);
+                  c.bezierCurveTo(
+                    S * 0.16,
+                    S * 0.64,
+                    S * 0.36,
+                    S * 0.78,
+                    S * 0.54,
+                    S * 0.64,
+                  );
+                  c.bezierCurveTo(
+                    S * 0.66,
+                    S * 0.54,
+                    S * 0.52,
+                    S * 0.36,
+                    S * 0.26,
+                    S * 0.44,
+                  );
+                },
+                (c) => {
+                  c.bezierCurveTo(
+                    S * 0.42,
+                    S * 0.56,
+                    S * 0.36,
+                    S * 0.66,
+                    S * 0.16,
+                    S * 0.66,
+                  );
+                  c.lineTo(-18, S * 0.64);
+                  c.closePath();
+                },
+                [0, S * 0.42, S * 0.64, S * 0.74],
+                [
+                  [0, "#c8f4fa"],
+                  [0.36, "#4ec4d6"],
+                  [0.72, "#0d748d"],
+                  [1, "#043346"],
+                ],
+                "rgba(2,28,40,0.68)",
+                32,
+                "#e4fcff",
+                2.4,
+                0.88,
+              );
+
+              // Dải lụa mượt đáy mang vầng sáng cam đào – oải hương đặc trưng
+              drawSilkSheet(
+                ctx,
+                (c) => {
+                  c.moveTo(-20, S * 0.66);
+                  c.bezierCurveTo(
+                    S * 0.24,
+                    S * 0.82,
+                    S * 0.56,
+                    S * 0.68,
+                    S * 0.88,
+                    S * 0.76,
+                  );
+                  c.bezierCurveTo(
+                    S * 0.76,
+                    S * 0.88,
+                    S * 0.68,
+                    S * 0.96,
+                    S * 0.6,
+                    S + 20,
+                  );
+                },
+                (c) => {
+                  c.lineTo(-20, S + 20);
+                  c.closePath();
+                },
+                [0, S * 0.68, S * 0.85, S],
+                [
+                  [0, "#7fd3df"],
+                  [0.38, "#93b4c8"],
+                  [0.68, "#b7c3da"],
+                  [1, "#c8dce8"],
+                ],
+                "rgba(4,34,48,0.44)",
+                36,
+                "#e2fbff",
+                2.2,
+                0.76,
+              );
+
+              // Vầng sáng ấm cam mơ & hồng tím tỏa mềm ngay dưới nếp xoắn (điểm nhấn độc nhất!)
+              drawBloom(ctx, S * 0.52, S * 0.82, S * 0.34, [
+                [0, "rgba(255,196,158,0.86)"],
+                [0.45, "rgba(218,162,188,0.48)"],
+                [0.82, "rgba(130,196,220,0.18)"],
+                [1, "rgba(0,0,0,0)"],
+              ]);
+            };
+
+            // 3.0 — Quạt Lụa Dệt Hoàng Hôn (1:1 cảm hứng ảnh dải lụa dệt gân cam-tím-xanh)
+            const paintV30 = (ctx, S) => {
+              const bg = ctx.createLinearGradient(0, 0, S, S);
+              bg.addColorStop(0, "#fae0c8");
+              bg.addColorStop(0.5, "#dfc3d0");
+              bg.addColorStop(1, "#a27386");
+              ctx.fillStyle = bg;
+              ctx.fillRect(0, 0, S, S);
+
+              const drawWovenBand = (
+                p0,
+                cp1,
+                cp2,
+                p1,
+                closeFn,
+                gradCoords,
+                stops,
+                shCol,
+                rimCol,
+              ) => {
+                drawSilkSheet(
+                  ctx,
+                  (c) => {
+                    c.moveTo(p0[0], p0[1]);
+                    c.bezierCurveTo(
+                      cp1[0],
+                      cp1[1],
+                      cp2[0],
+                      cp2[1],
+                      p1[0],
+                      p1[1],
+                    );
+                  },
+                  closeFn,
+                  gradCoords,
+                  stops,
+                  shCol,
+                  36,
+                  rimCol,
+                  2.6,
+                  0.92,
+                );
+                // Sợi gân dệt song song siêu mảnh chạy theo độ cong dải lụa
+                ctx.save();
+                ctx.beginPath();
+                ctx.moveTo(p0[0], p0[1]);
+                ctx.bezierCurveTo(cp1[0], cp1[1], cp2[0], cp2[1], p1[0], p1[1]);
+                closeFn(ctx);
+                ctx.clip();
+                for (let i = 1; i <= 14; i++) {
+                  const dy = i * 9.5;
+                  ctx.beginPath();
+                  ctx.moveTo(p0[0], p0[1] + dy);
+                  ctx.bezierCurveTo(
+                    cp1[0],
+                    cp1[1] + dy,
+                    cp2[0],
+                    cp2[1] + dy,
+                    p1[0],
+                    p1[1] + dy,
+                  );
+                  ctx.strokeStyle =
+                    i % 2 === 0
+                      ? "rgba(255,255,255,0.2)"
+                      : "rgba(65,38,52,0.12)";
+                  ctx.lineWidth = 1.1;
+                  ctx.stroke();
+                }
+                ctx.restore();
+              };
+
+              // Lớp tím phấn bay uốn trên cùng
+              drawWovenBand(
+                [-20, S * 0.42],
+                [S * 0.2, S * 0.72],
+                [S * 0.42, S * 0.14],
+                [S * 0.78, -20],
+                (c) => {
+                  c.lineTo(S + 20, -20);
+                  c.lineTo(S + 20, S + 20);
+                  c.lineTo(-20, S + 20);
+                  c.closePath();
+                },
+                [S * 0.1, S * 0.2, S * 0.9, S * 0.6],
+                [
+                  [0, "#f2dce8"],
+                  [0.42, "#cbb0cc"],
+                  [0.78, "#d99b96"],
+                  [1, "#e8926e"],
+                ],
+                "rgba(102,64,86,0.34)",
+                "#fff4f8",
+              );
+
+              // Lớp trắng-tím khói uốn võng giữa
+              drawWovenBand(
+                [-20, S * 0.56],
+                [S * 0.24, S * 0.88],
+                [S * 0.54, S * 0.38],
+                [S + 20, S * 0.04],
+                (c) => {
+                  c.lineTo(S + 20, S + 20);
+                  c.lineTo(-20, S + 20);
+                  c.closePath();
+                },
+                [0, S * 0.5, S, S * 0.2],
+                [
+                  [0, "#f3e9f4"],
+                  [0.38, "#d6d4ea"],
+                  [0.72, "#c6b7d4"],
+                  [1, "#e5a38d"],
+                ],
+                "rgba(88,68,98,0.38)",
+                "#ffffff",
+              );
+
+              // Lớp xanh băng phấn mượt bên dưới-trái
+              drawWovenBand(
+                [-20, S * 0.72],
+                [S * 0.26, S * 0.96],
+                [S * 0.56, S * 0.52],
+                [S + 20, S * 0.22],
+                (c) => {
+                  c.lineTo(S + 20, S + 20);
+                  c.lineTo(-20, S + 20);
+                  c.closePath();
+                },
+                [0, S * 0.7, S * 0.85, S * 0.4],
+                [
+                  [0, "#e6f2fc"],
+                  [0.42, "#c8def4"],
+                  [0.78, "#d4b5c2"],
+                  [1, "#cf887c"],
+                ],
+                "rgba(90,62,78,0.35)",
+                "#f5faff",
+              );
+
+              // Cánh quạt lụa dệt cam nắng – san hô nổi bật bên phải
+              drawWovenBand(
+                [S * 0.32, S * 0.82],
+                [S * 0.54, S * 0.62],
+                [S * 0.62, S * 0.24],
+                [S + 20, S * 0.06],
+                (c) => {
+                  c.lineTo(S + 20, S * 0.84);
+                  c.bezierCurveTo(
+                    S * 0.8,
+                    S * 0.88,
+                    S * 0.56,
+                    S * 0.84,
+                    S * 0.32,
+                    S * 0.82,
+                  );
+                  c.closePath();
+                },
+                [S * 0.34, S * 0.78, S, S * 0.16],
+                [
+                  [0, "#d86452"],
+                  [0.35, "#f39b66"],
+                  [0.7, "#f9c676"],
+                  [1, "#ee8358"],
+                ],
+                "rgba(110,42,38,0.48)",
+                "#fff1d6",
+              );
+            };
+
+            // 3.5 — Ngọc Lục Bảo Xếp Tầng (Alpine Emerald & Mint)
+            const paintV35 = (ctx, S) => {
+              const bg = ctx.createLinearGradient(0, 0, S, S);
+              bg.addColorStop(0, "#e2eedb");
+              bg.addColorStop(0.45, "#6b9c84");
+              bg.addColorStop(1, "#0b241d");
+              ctx.fillStyle = bg;
+              ctx.fillRect(0, 0, S, S);
+
+              const sheets = [
+                {
+                  p: [
+                    [-20, 0.34],
+                    [0.38, 0.22],
+                    [0.58, 0.06],
+                    [0.64, -20],
+                  ],
+                  cl: "tl",
+                  cols: ["#f4faef", "#d1e5cb", "#91b69c"],
+                  rim: "#ffffff",
+                },
+                {
+                  p: [
+                    [-20, 0.56],
+                    [0.36, 0.32],
+                    [0.74, 0.3],
+                    [0.98, -20],
+                  ],
+                  cl: "br",
+                  cols: ["#e2f1dc", "#9bc0a8", "#4e7c66"],
+                  rim: "#f2fff4",
+                },
+                {
+                  p: [
+                    [-20, 0.62],
+                    [0.3, 0.44],
+                    [0.68, 0.52],
+                    [1.06, 0.24],
+                  ],
+                  cl: "br",
+                  cols: ["#9fc4ae", "#4f816a", "#1f4739"],
+                  rim: "#d8f5e2",
+                },
+                {
+                  p: [
+                    [-20, 0.84],
+                    [0.24, 0.62],
+                    [0.72, 0.66],
+                    [1.06, 0.44],
+                  ],
+                  cl: "br",
+                  cols: ["#5d8e77", "#24503f", "#0d2820"],
+                  rim: "#b7ebd0",
+                },
+                {
+                  p: [
+                    [0.06, 1.06],
+                    [0.36, 0.78],
+                    [0.78, 0.76],
+                    [1.06, 0.62],
+                  ],
+                  cl: "br",
+                  cols: ["#356653", "#14352a", "#071712"],
+                  rim: "#96dec0",
+                },
+              ];
+              sheets.forEach((sh) => {
+                drawSilkSheet(
+                  ctx,
+                  (c) => {
+                    c.moveTo(sh.p[0][0] * S, sh.p[0][1] * S);
+                    c.bezierCurveTo(
+                      sh.p[1][0] * S,
+                      sh.p[1][1] * S,
+                      sh.p[2][0] * S,
+                      sh.p[2][1] * S,
+                      sh.p[3][0] * S,
+                      sh.p[3][1] * S,
+                    );
+                  },
+                  (c) => {
+                    if (sh.cl === "tl") {
+                      c.lineTo(-20, -20);
+                    } else {
+                      c.lineTo(S + 20, S + 20);
+                      c.lineTo(-20, S + 20);
+                    }
+                    c.closePath();
+                  },
+                  [0, 0, S, S],
+                  [
+                    [0, sh.cols[0]],
+                    [0.5, sh.cols[1]],
+                    [1, sh.cols[2]],
+                  ],
+                  "rgba(4,24,18,0.58)",
+                  42,
+                  sh.rim,
+                  3.2,
+                  0.92,
+                );
+              });
+              drawBloom(ctx, S * 0.2, S * 0.16, S * 0.4, [
+                [0, "rgba(246,255,244,0.55)"],
+                [1, "rgba(255,255,255,0)"],
+              ]);
+            };
+
+            // 4.0 — Cầu Kính Hồng Ngọc & Vòng Xuyến 3D (1:1 cảm hứng ảnh cầu kính đỏ san hô)
+            const paintV40 = (ctx, S) => {
+              const bg = ctx.createLinearGradient(0, 0, S, S);
+              bg.addColorStop(0, "#f5d4d2");
+              bg.addColorStop(0.45, "#f0a496");
+              bg.addColorStop(1, "#e24066");
+              ctx.fillStyle = bg;
+              ctx.fillRect(0, 0, S, S);
+
+              // Quả cầu kính lớn góc trên-phải
+              const drawRubySphere = (
+                cx,
+                cy,
+                r,
+                topCol,
+                midCol,
+                deepCol,
+                bounceCol,
+              ) => {
+                ctx.save();
+                ctx.beginPath();
+                ctx.arc(cx, cy, r, 0, Math.PI * 2);
+                ctx.shadowColor = "rgba(130,12,42,0.44)";
+                ctx.shadowBlur = 46;
+                ctx.shadowOffsetY = 18;
+                const g = ctx.createRadialGradient(
+                  cx - r * 0.22,
+                  cy - r * 0.28,
+                  r * 0.06,
+                  cx,
+                  cy,
+                  r,
+                );
+                g.addColorStop(0, topCol);
+                g.addColorStop(0.46, midCol);
+                g.addColorStop(0.84, deepCol);
+                g.addColorStop(1, bounceCol);
+                ctx.fillStyle = g;
+                ctx.fill();
+                ctx.restore();
+
+                // Chi tiết quang học bên trong quả cầu kính
+                ctx.save();
+                ctx.beginPath();
+                ctx.arc(cx, cy, r, 0, Math.PI * 2);
+                ctx.clip();
+
+                // Đỉnh tán sắc đỏ ruby rực ở chỏm trên
+                drawBloom(ctx, cx + r * 0.12, cy - r * 0.78, r * 0.56, [
+                  [0, "rgba(218,10,66,0.92)"],
+                  [0.48, "rgba(236,42,88,0.45)"],
+                  [1, "rgba(255,255,255,0)"],
+                ]);
+
+                // Phản chiếu bóng sáng trắng hình lưỡi liềm (chuẩn cầu kính 3D)
+                ctx.beginPath();
+                ctx.arc(cx, cy, r * 0.92, -Math.PI * 0.86, -Math.PI * 0.18);
+                ctx.strokeStyle = "rgba(255,244,242,0.82)";
+                ctx.lineWidth = r * 0.055;
+                ctx.lineCap = "round";
+                ctx.filter = "blur(2.5px)";
+                ctx.stroke();
+                ctx.filter = "none";
+
+                // Phản chiếu sáng hồng sữa ấm ở cạnh dưới-trái
+                drawBloom(ctx, cx - r * 0.36, cy + r * 0.38, r * 0.72, [
+                  [0, "rgba(255,232,226,0.72)"],
+                  [0.55, "rgba(255,168,162,0.22)"],
+                  [1, "rgba(255,255,255,0)"],
+                ]);
+                ctx.restore();
+
+                // Viền bóng kính sắc 2px
+                ctx.save();
+                ctx.beginPath();
+                ctx.arc(cx, cy, r, 0, Math.PI * 2);
+                const rim = ctx.createLinearGradient(
+                  cx - r,
+                  cy - r,
+                  cx + r,
+                  cy + r,
+                );
+                rim.addColorStop(0, "rgba(255,245,242,0.92)");
+                rim.addColorStop(0.5, "rgba(255,180,185,0.28)");
+                rim.addColorStop(1, "rgba(255,220,224,0.75)");
+                ctx.strokeStyle = rim;
+                ctx.lineWidth = 2.6;
+                ctx.stroke();
+                ctx.restore();
+              };
+
+              // Quả cầu nền trên
+              drawRubySphere(
+                S * 0.52,
+                S * 0.1,
+                S * 0.54,
+                "#f9a082",
+                "#e86352",
+                "#c82644",
+                "#f88a9a",
+              );
+
+              // Vòng xuyến kính hồng bao quanh góc dưới-trái
+              ctx.save();
+              ctx.beginPath();
+              ctx.arc(S * 0.52, S * 0.82, S * 0.62, 0, Math.PI * 2);
+              const tg = ctx.createRadialGradient(
+                S * 0.25,
+                S * 0.72,
+                S * 0.15,
+                S * 0.52,
+                S * 0.82,
+                S * 0.65,
+              );
+              tg.addColorStop(0, "#ffd2ca");
+              tg.addColorStop(0.5, "#fa9a8c");
+              tg.addColorStop(0.84, "#eb4472");
+              tg.addColorStop(1, "#c8184d");
+              ctx.fillStyle = tg;
+              ctx.shadowColor = "rgba(140,14,48,0.4)";
+              ctx.shadowBlur = 32;
+              ctx.fill();
+              ctx.strokeStyle = "rgba(255,240,238,0.85)";
+              ctx.lineWidth = 3;
+              ctx.stroke();
+              ctx.restore();
+
+              // Quả cầu kính chủ đạo nằm nổi trung tâm-phải
+              drawRubySphere(
+                S * 0.64,
+                S * 0.64,
+                S * 0.42,
+                "#ffe5df",
+                "#fca294",
+                "#ef4e78",
+                "#ffd4d0",
+              );
+            };
+
+            // 5.0 — Hải Lưu Quang Phổ (1:1 cảm hứng iOS 26 gốc xanh lam phát sáng)
+            const paintV50 = (ctx, S) => {
+              const bg = ctx.createLinearGradient(0, 0, S, S);
+              bg.addColorStop(0, "#0b1a4d");
+              bg.addColorStop(0.45, "#153d96");
+              bg.addColorStop(1, "#091234");
+              ctx.fillStyle = bg;
+              ctx.fillRect(0, 0, S, S);
+
+              drawBloom(ctx, S * 0.24, S * 0.24, S * 0.56, [
+                [0, "rgba(116,242,255,0.88)"],
+                [0.45, "rgba(42,162,255,0.42)"],
+                [1, "rgba(0,0,0,0)"],
+              ]);
+
+              drawSilkSheet(
+                ctx,
+                (c) => {
+                  c.moveTo(-20, S * 0.34);
+                  c.bezierCurveTo(
+                    S * 0.28,
+                    S * 0.08,
+                    S * 0.62,
+                    S * 0.52,
+                    S + 20,
+                    S * 0.14,
+                  );
+                },
+                (c) => {
+                  c.lineTo(S + 20, -20);
+                  c.lineTo(-20, -20);
+                  c.closePath();
+                },
+                [0, 0, S, S * 0.4],
+                [
+                  [0, "#a8f8ff"],
+                  [0.38, "#38b6ff"],
+                  [0.76, "#2858e6"],
+                  [1, "#1c288c"],
+                ],
+                "rgba(4,12,48,0.62)",
+                44,
+                "#dcfbff",
+                3.2,
+                0.94,
+              );
+
+              drawSilkSheet(
+                ctx,
+                (c) => {
+                  c.moveTo(-20, S * 0.64);
+                  c.bezierCurveTo(
+                    S * 0.26,
+                    S * 0.32,
+                    S * 0.64,
+                    S * 0.82,
+                    S + 20,
+                    S * 0.44,
+                  );
+                },
+                (c) => {
+                  c.lineTo(S + 20, S + 20);
+                  c.lineTo(-20, S + 20);
+                  c.closePath();
+                },
+                [0, S * 0.4, S, S * 0.9],
+                [
+                  [0, "#5cf0e8"],
+                  [0.36, "#1f9ef5"],
+                  [0.72, "#4648dc"],
+                  [1, "#1e1a68"],
+                ],
+                "rgba(4,14,52,0.62)",
+                42,
+                "#b8fbff",
+                3.0,
+                0.92,
+              );
+
+              drawSilkSheet(
+                ctx,
+                (c) => {
+                  c.moveTo(-20, S * 0.86);
+                  c.bezierCurveTo(
+                    S * 0.3,
+                    S * 0.64,
+                    S * 0.66,
+                    S * 0.98,
+                    S + 20,
+                    S * 0.7,
+                  );
+                },
+                (c) => {
+                  c.lineTo(S + 20, S + 20);
+                  c.lineTo(-20, S + 20);
+                  c.closePath();
+                },
+                [0, S * 0.68, S, S],
+                [
+                  [0, "#b8fff8"],
+                  [0.42, "#54d0ff"],
+                  [0.8, "#3a7af0"],
+                  [1, "#1e3a9c"],
+                ],
+                "rgba(4,16,58,0.58)",
+                36,
+                "#ffffff",
+                3.4,
+                0.96,
+              );
+
+              drawBloom(
+                ctx,
+                S * 0.78,
+                S * 0.26,
+                S * 0.4,
+                [
+                  [0, "rgba(130,120,255,0.48)"],
+                  [1, "rgba(0,0,0,0)"],
+                ],
+                "screen",
+              );
+            };
+
+            // 10.0 — Hoàng Kim Obsidian (Kỷ niệm 10.0 sang trọng)
+            const paintV100 = (ctx, S) => {
+              const bg = ctx.createLinearGradient(0, 0, S, S);
+              bg.addColorStop(0, "#141418");
+              bg.addColorStop(0.5, "#1f1c18");
+              bg.addColorStop(1, "#0b0b0e");
+              ctx.fillStyle = bg;
+              ctx.fillRect(0, 0, S, S);
+
+              drawBloom(ctx, S * 0.72, S * 0.24, S * 0.54, [
+                [0, "rgba(246,210,140,0.42)"],
+                [0.55, "rgba(176,132,74,0.18)"],
+                [1, "rgba(0,0,0,0)"],
+              ]);
+
+              drawSilkSheet(
+                ctx,
+                (c) => {
+                  c.moveTo(-20, S * 0.5);
+                  c.bezierCurveTo(
+                    S * 0.26,
+                    S * 0.34,
+                    S * 0.52,
+                    S * 0.18,
+                    S * 0.56,
+                    -20,
+                  );
+                },
+                (c) => {
+                  c.lineTo(-20, -20);
+                  c.closePath();
+                },
+                [0, 0, S * 0.56, S * 0.45],
+                [
+                  [0, "#242220"],
+                  [0.48, "#6f593c"],
+                  [0.84, "#d2b482"],
+                  [1, "#f8e8c6"],
+                ],
+                "rgba(0,0,0,0.72)",
+                46,
+                "#fff3d1",
+                3.2,
+                0.95,
+              );
+
+              drawSilkSheet(
+                ctx,
+                (c) => {
+                  c.moveTo(-20, S * 0.76);
+                  c.bezierCurveTo(
+                    S * 0.24,
+                    S * 0.46,
+                    S * 0.78,
+                    S * 0.42,
+                    S * 0.96,
+                    -20,
+                  );
+                },
+                (c) => {
+                  c.lineTo(S + 20, -20);
+                  c.lineTo(S + 20, S + 20);
+                  c.lineTo(-20, S + 20);
+                  c.closePath();
+                },
+                [S * 0.1, S * 0.15, S, S * 0.85],
+                [
+                  [0, "#17171b"],
+                  [0.35, "#463928"],
+                  [0.68, "#b99969"],
+                  [0.92, "#f3e2be"],
+                  [1, "#d9c296"],
+                ],
+                "rgba(0,0,0,0.78)",
+                48,
+                "#fff5da",
+                3.6,
+                0.96,
+              );
+
+              drawSilkSheet(
+                ctx,
+                (c) => {
+                  c.moveTo(-18, S * 0.88);
+                  c.bezierCurveTo(
+                    S * 0.34,
+                    S * 0.62,
+                    S * 0.66,
+                    S * 0.92,
+                    S + 20,
+                    S * 0.56,
+                  );
+                },
+                (c) => {
+                  c.lineTo(S + 20, S + 20);
+                  c.lineTo(-20, S + 20);
+                  c.closePath();
+                },
+                [0, S * 0.6, S, S],
+                [
+                  [0, "#121317"],
+                  [0.42, "#2f2a24"],
+                  [0.78, "#947952"],
+                  [1, "#e7d3ad"],
+                ],
+                "rgba(0,0,0,0.75)",
+                40,
+                "#ffefc4",
+                3.0,
+                0.92,
+              );
+            };
+
+            // 20.0 — Bạch Kim Titan (Natural Titanium Chrome)
+            const paintV200 = (ctx, S) => {
+              const bg = ctx.createLinearGradient(0, 0, S, S);
+              bg.addColorStop(0, "#2c303a");
+              bg.addColorStop(0.5, "#191c23");
+              bg.addColorStop(1, "#0f1116");
+              ctx.fillStyle = bg;
+              ctx.fillRect(0, 0, S, S);
+
+              const bands = [
+                {
+                  p: [
+                    [-20, 0.36],
+                    [0.28, 0.28],
+                    [0.54, 0.12],
+                    [0.6, -20],
+                  ],
+                  cl: "tl",
+                  cols: ["#aeb4be", "#6d7480", "#2f343e"],
+                },
+                {
+                  p: [
+                    [-20, 0.56],
+                    [0.3, 0.44],
+                    [0.7, 0.26],
+                    [0.92, -20],
+                  ],
+                  cl: "br",
+                  cols: ["#f2f0ec", "#c4c1ba", "#52565e"],
+                },
+                {
+                  p: [
+                    [-20, 0.72],
+                    [0.36, 0.52],
+                    [0.76, 0.46],
+                    [1.06, 0.14],
+                  ],
+                  cl: "br",
+                  cols: ["#e4e7ee", "#9da4b2", "#313742"],
+                },
+                {
+                  p: [
+                    [0.02, 1.06],
+                    [0.38, 0.76],
+                    [0.78, 0.68],
+                    [1.06, 0.42],
+                  ],
+                  cl: "br",
+                  cols: ["#d6dce8", "#748196", "#232934"],
+                },
+                {
+                  p: [
+                    [0.34, 1.06],
+                    [0.64, 0.84],
+                    [0.88, 0.78],
+                    [1.06, 0.64],
+                  ],
+                  cl: "br",
+                  cols: ["#8f9db2", "#3f4858", "#161a22"],
+                },
+              ];
+              bands.forEach((b) => {
+                drawSilkSheet(
+                  ctx,
+                  (c) => {
+                    c.moveTo(b.p[0][0] * S, b.p[0][1] * S);
+                    c.bezierCurveTo(
+                      b.p[1][0] * S,
+                      b.p[1][1] * S,
+                      b.p[2][0] * S,
+                      b.p[2][1] * S,
+                      b.p[3][0] * S,
+                      b.p[3][1] * S,
+                    );
+                  },
+                  (c) => {
+                    if (b.cl === "tl") {
+                      c.lineTo(-20, -20);
+                    } else {
+                      c.lineTo(S + 20, S + 20);
+                      c.lineTo(-20, S + 20);
+                    }
+                    c.closePath();
+                  },
+                  [0, 0, S, S],
+                  [
+                    [0, b.cols[0]],
+                    [0.5, b.cols[1]],
+                    [1, b.cols[2]],
+                  ],
+                  "rgba(0,0,0,0.68)",
+                  44,
+                  "#ffffff",
+                  3.2,
+                  0.94,
+                );
+              });
+
+              // Ánh hologram xanh-tím siêu mảnh ở viền titan
+              drawBloom(
+                ctx,
+                S * 0.76,
+                S * 0.24,
+                S * 0.42,
+                [
+                  [0, "rgba(202,226,255,0.42)"],
+                  [0.5, "rgba(218,200,255,0.16)"],
+                  [1, "rgba(0,0,0,0)"],
+                ],
+                "screen",
+              );
+            };
+
+            // Bộ sinh tự động cho các bản lớn tương lai (2.5+, 6.0, 7.0...)
+            const paintFuture = (ctx, S, num) => {
+              const h1 = Math.round((num * 67 + 25) % 360);
+              const h2 = (h1 + 38) % 360;
+              const h3 = (h1 + 78) % 360;
+              const bg = ctx.createLinearGradient(0, 0, S, S);
+              bg.addColorStop(0, `hsl(${h1},58%,72%)`);
+              bg.addColorStop(0.5, `hsl(${h2},52%,48%)`);
+              bg.addColorStop(1, `hsl(${h3},56%,22%)`);
+              ctx.fillStyle = bg;
+              ctx.fillRect(0, 0, S, S);
+              for (let i = 0; i < 4; i++) {
+                const y0 = 0.28 + i * 0.2;
+                drawSilkSheet(
+                  ctx,
+                  (c) => {
+                    c.moveTo(-20, S * y0);
+                    c.bezierCurveTo(
+                      S * 0.3,
+                      S * (y0 - 0.14),
+                      S * 0.68,
+                      S * (y0 + 0.14),
+                      S + 20,
+                      S * (y0 - 0.24),
+                    );
+                  },
+                  (c) => {
+                    c.lineTo(S + 20, S + 20);
+                    c.lineTo(-20, S + 20);
+                    c.closePath();
+                  },
+                  [0, 0, S, S],
+                  [
+                    [0, `hsl(${(h1 + i * 24) % 360},72%,${84 - i * 10}%)`],
+                    [0.55, `hsl(${(h2 + i * 24) % 360},64%,${58 - i * 9}%)`],
+                    [1, `hsl(${(h3 + i * 24) % 360},62%,${30 - i * 4}%)`],
+                  ],
+                  `hsla(${h3},60%,10%,0.55)`,
+                  40,
+                  "#ffffff",
+                  3.0,
+                  0.9,
+                );
+              }
+            };
+
+            // ============================================================
+            // BỘ VẼ CHỮ SỐ KÍNH LỎNG 1:1 CHUẨN IOS 27 (ĐÚNG ĐỘ MẬP + KHÚC XẠ 3D)
+            // ============================================================
+            const renderLiquidGlassNumber = (mainCtx, bgCvs, vStr, S) => {
+              const chars = Array.from(vStr);
+              const isLong = chars.length >= 4;
+
+              // Bước 1: Đo chính xác từng ký tự ở cỡ lớn để chuẩn hóa tỉ lệ 1:1 với iOS 27
+              const measCvs = document.createElement("canvas");
+              measCvs.width = S;
+              measCvs.height = S;
+              const mCtx = measCvs.getContext("2d");
+              const baseFs = 260;
+              const fontStack = `-apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", "Helvetica Neue", Arial, sans-serif`;
+              const fontStr = `800 ${baseFs}px ${fontStack}`;
+              mCtx.font = fontStr;
+              mCtx.textBaseline = "alphabetic";
+
+              const refM = mCtx.measureText("0");
+              const rawCapH =
+                (refM.actualBoundingBoxAscent || baseFs * 0.72) +
+                (refM.actualBoundingBoxDescent || 0);
+              const dotDia = rawCapH * 0.21;
+
+              // Tính bố cục ngang và kerning tự nhiên quanh dấu chấm tròn
+              const items = [];
+              let cursorX = 0;
+              chars.forEach((ch, idx) => {
+                if (ch === ".") {
+                  const w = dotDia;
+                  items.push({ ch, x: cursorX, w, isDot: true });
+                  cursorX += w;
+                } else {
+                  const m = mCtx.measureText(ch);
+                  const left = m.actualBoundingBoxLeft || 0;
+                  const right = m.actualBoundingBoxRight || m.width;
+                  const w = right + left;
+                  items.push({ ch, x: cursorX, w, left, isDot: false });
+                  cursorX += w;
+                }
+                if (idx < chars.length - 1) {
+                  const nxt = chars[idx + 1];
+                  let kern = isLong ? rawCapH * 0.055 : rawCapH * 0.075;
+                  if (ch === "." || nxt === ".") kern = rawCapH * 0.048;
+                  if (ch === "1" && nxt === ".") kern = rawCapH * 0.036;
+                  cursorX += kern;
+                }
+              });
+
+              const totalRawW = cursorX;
+              // Tỉ lệ 1:1 chuẩn iOS 26 & 27: 3 ký tự chiếm 47-49% cao / tối đa 81% rộng; 4 ký tự tối đa 86% rộng
+              const targetMaxW = isLong ? S * 0.855 : S * 0.815;
+              const targetMaxH = isLong ? S * 0.39 : S * 0.485;
+              const scale = Math.min(
+                targetMaxW / totalRawW,
+                targetMaxH / rawCapH,
+              );
+
+              const finalW = totalRawW * scale;
+              const finalH = rawCapH * scale;
+              const startX = (S - finalW) / 2;
+              const topY = (S - finalH) / 2;
+              const baselineY =
+                topY + (refM.actualBoundingBoxAscent || baseFs * 0.72) * scale;
+              // Nở nét bo tròn để đạt đúng độ mập 7.5%-8.1% chuẩn iOS 27 bất kể font hệ thống
+              const plumpExpand = clamp(finalH * 0.048, 8, 13);
+
+              // Hàm vẽ hình khối chữ số lên bất kỳ context nào
+              const drawDigitsShape = (
+                c,
+                mode = "fill",
+                strokeW = plumpExpand,
+              ) => {
+                c.save();
+                c.font = `800 ${baseFs * scale}px ${fontStack}`;
+                c.textBaseline = "alphabetic";
+                c.lineJoin = "round";
+                c.lineCap = "round";
+                items.forEach((it) => {
+                  const px = startX + it.x * scale;
+                  if (it.isDot) {
+                    const r =
+                      (dotDia * scale) / 2 +
+                      (mode === "mask" ? plumpExpand * 0.42 : 0);
+                    const cx = px + (dotDia * scale) / 2;
+                    const cy = baselineY - (dotDia * scale) / 2;
+                    c.beginPath();
+                    c.arc(cx, cy, r, 0, Math.PI * 2);
+                    if (mode === "stroke") {
+                      c.lineWidth = strokeW;
+                      c.stroke();
+                    } else {
+                      c.fill();
+                    }
+                  } else {
+                    const tx = px + it.left * scale;
+                    if (mode === "mask") {
+                      c.fillText(it.ch, tx, baselineY);
+                      c.lineWidth = plumpExpand;
+                      c.strokeText(it.ch, tx, baselineY);
+                    } else if (mode === "stroke") {
+                      c.lineWidth = strokeW;
+                      c.strokeText(it.ch, tx, baselineY);
+                    } else {
+                      c.fillText(it.ch, tx, baselineY);
+                    }
+                  }
+                });
+                c.restore();
+              };
+
+              // Bước 2: Tạo mặt nạ chữ số siêu sắc nét (maskCvs)
+              const maskCvs = document.createElement("canvas");
+              maskCvs.width = S;
+              maskCvs.height = S;
+              const maskCtx = maskCvs.getContext("2d");
+              maskCtx.fillStyle = "#ffffff";
+              maskCtx.strokeStyle = "#ffffff";
+              drawDigitsShape(maskCtx, "mask");
+
+              // Bước 3: Đổ bóng nổi mềm xuống bề mặt vải phía dưới
+              mainCtx.save();
+              mainCtx.shadowColor = "rgba(18, 16, 28, 0.42)";
+              mainCtx.shadowBlur = 28;
+              mainCtx.shadowOffsetX = 0;
+              mainCtx.shadowOffsetY = 12;
+              mainCtx.globalAlpha = 0.72;
+              mainCtx.drawImage(maskCvs, 0, 0);
+              mainCtx.restore();
+
+              // Bước 4: Ruột chữ số kính lỏng có phóng đại khúc xạ 1.15x + tăng sáng quang học
+              const glassCvs = document.createElement("canvas");
+              glassCvs.width = S;
+              glassCvs.height = S;
+              const gCtx = glassCvs.getContext("2d");
+
+              // Phóng đại nền 1.15x từ tâm để mô phỏng thấu kính lồi iOS 27
+              gCtx.save();
+              try {
+                gCtx.filter =
+                  "blur(1.8px) brightness(1.24) saturate(1.16) contrast(1.06)";
+              } catch (_) {}
+              const zoom = 1.15;
+              const dz = (S * (zoom - 1)) / 2;
+              gCtx.drawImage(bgCvs, -dz, -dz, S * zoom, S * zoom);
+              gCtx.restore();
+
+              // Lớp phủ ánh sáng kính lỏng (chỗ nền sáng sẽ bừng sáng kem trắng như bản gốc iOS 27)
+              gCtx.save();
+              gCtx.globalCompositeOperation = "screen";
+              const sheen = gCtx.createLinearGradient(
+                S * 0.2,
+                topY,
+                S * 0.8,
+                topY + finalH,
+              );
+              sheen.addColorStop(0, "rgba(255,255,255,0.52)");
+              sheen.addColorStop(0.36, "rgba(255,255,255,0.20)");
+              sheen.addColorStop(0.68, "rgba(255,255,255,0.12)");
+              sheen.addColorStop(1, "rgba(255,255,255,0.34)");
+              gCtx.fillStyle = sheen;
+              gCtx.fillRect(0, 0, S, S);
+              gCtx.restore();
+
+              // Cắt gọn ruột kính theo mặt nạ chữ số
+              gCtx.save();
+              gCtx.globalCompositeOperation = "destination-in";
+              gCtx.drawImage(maskCvs, 0, 0);
+              gCtx.restore();
+
+              // Bước 5: Tạo hiệu ứng vát sáng nội khối 3D (Inner Bevel) chuẩn kính dày Apple
+              const invCvs = document.createElement("canvas");
+              invCvs.width = S;
+              invCvs.height = S;
+              const invCtx = invCvs.getContext("2d");
+              invCtx.fillStyle = "#000000";
+              invCtx.fillRect(0, 0, S, S);
+              invCtx.globalCompositeOperation = "destination-out";
+              invCtx.drawImage(maskCvs, 0, 0);
+
+              const bevelCvs = document.createElement("canvas");
+              bevelCvs.width = S;
+              bevelCvs.height = S;
+              const bCtx = bevelCvs.getContext("2d");
+
+              // Ánh sáng trắng tụ ở mép trong trên-trái
+              bCtx.save();
+              bCtx.shadowColor = "rgba(255,255,255,0.96)";
+              bCtx.shadowBlur = 11;
+              bCtx.shadowOffsetX = 4;
+              bCtx.shadowOffsetY = 5;
+              bCtx.drawImage(invCvs, 0, 0);
+              bCtx.restore();
+
+              // Ánh phản xạ mềm ở mép trong dưới-phải
+              bCtx.save();
+              bCtx.shadowColor = "rgba(255,255,255,0.62)";
+              bCtx.shadowBlur = 12;
+              bCtx.shadowOffsetX = -3;
+              bCtx.shadowOffsetY = -4;
+              bCtx.drawImage(invCvs, 0, 0);
+              bCtx.restore();
+
+              // Giữ lại đúng phần ánh vát bên trong chữ số
+              bCtx.save();
+              bCtx.globalCompositeOperation = "destination-in";
+              bCtx.drawImage(maskCvs, 0, 0);
+              bCtx.restore();
+
+              // Ghép ruột kính + vát sáng nội khối lên nền chính
+              mainCtx.drawImage(glassCvs, 0, 0);
+              mainCtx.save();
+              mainCtx.globalCompositeOperation = "screen";
+              mainCtx.globalAlpha = 0.85;
+              mainCtx.drawImage(bevelCvs, 0, 0);
+              mainCtx.restore();
+
+              // Bước 6: Viền kính khúc xạ sắc nét 1px-2.6px bọc quanh đúng biên chữ đã nở
+              const rimCvs = document.createElement("canvas");
+              rimCvs.width = S;
+              rimCvs.height = S;
+              const rCtx = rimCvs.getContext("2d");
+              const rimGrad = rCtx.createLinearGradient(
+                startX,
+                topY,
+                startX + finalW,
+                topY + finalH,
+              );
+              rimGrad.addColorStop(0, "rgba(255,255,255,0.98)");
+              rimGrad.addColorStop(0.32, "rgba(255,255,255,0.62)");
+              rimGrad.addColorStop(0.55, "rgba(255,255,255,0.34)");
+              rimGrad.addColorStop(0.82, "rgba(255,255,255,0.78)");
+              rimGrad.addColorStop(1, "rgba(255,255,255,0.96)");
+              rCtx.strokeStyle = rimGrad;
+              drawDigitsShape(rCtx, "stroke", plumpExpand + 3.2);
+              rCtx.globalCompositeOperation = "destination-out";
+              rCtx.drawImage(maskCvs, 0, 0);
+
+              mainCtx.save();
+              mainCtx.globalAlpha = 0.96;
+              mainCtx.drawImage(rimCvs, 0, 0);
+              mainCtx.restore();
+            };
+
+            const renderStudioIconDataUrl = (vStr) => {
+              if (ICON_CACHE[vStr]) return ICON_CACHE[vStr];
+              const S = 512;
+              const bgCvs = document.createElement("canvas");
+              bgCvs.width = S;
+              bgCvs.height = S;
+              const bgCtx = bgCvs.getContext("2d");
+
+              switch (vStr) {
+                case "1.0":
+                  paintV10(bgCtx, S);
+                  break;
+                case "1.5":
+                  paintV15(bgCtx, S);
+                  break;
+                case "2.0":
+                  paintV20(bgCtx, S);
+                  break;
+                case "2.5":
+                  paintV25(bgCtx, S);
+                  break;
+                case "3.0":
+                  paintV30(bgCtx, S);
+                  break;
+                case "3.5":
+                  paintV35(bgCtx, S);
+                  break;
+                case "4.0":
+                  paintV40(bgCtx, S);
+                  break;
+                case "5.0":
+                  paintV50(bgCtx, S);
+                  break;
+                case "10.0":
+                  paintV100(bgCtx, S);
+                  break;
+                case "20.0":
+                  paintV200(bgCtx, S);
+                  break;
+                default:
+                  paintFuture(bgCtx, S, parseFloat(vStr) || 1.0);
+              }
+
+              const renderIos27GlassNumber = (
+                mainCtx,
+                bgSource,
+                textStr,
+                sz,
+              ) => {
+                const chars = Array.from(textStr);
+                const isLong = chars.length >= 4;
+
+                // Dùng SF Pro Display (Apple) / Google Sans Semibold 600 (Windows/Android) đúng độ thanh 1:1 iOS 27
+                const fontStack =
+                  '"SF Pro Display", -apple-system, BlinkMacSystemFont, "Google Sans", "Segoe UI", sans-serif';
+                const baseFs = 260;
+
+                const measCvs = document.createElement("canvas");
+                measCvs.width = sz;
+                measCvs.height = sz;
+                const mCtx = measCvs.getContext("2d");
+                mCtx.font = `600 ${baseFs}px ${fontStack}`;
+                mCtx.textBaseline = "alphabetic";
+
+                const refM = mCtx.measureText("0");
+                const rawAscent = refM.actualBoundingBoxAscent || baseFs * 0.72;
+                const rawDescent = refM.actualBoundingBoxDescent || 0;
+                const rawCapH = rawAscent + rawDescent;
+                const dotDia = rawCapH * 0.162;
+
+                // Căn khoảng cách thoáng chuẩn quang học để dấu chấm tròn không bao giờ dính chữ
+                const items = [];
+                let cursorX = 0;
+                chars.forEach((ch, idx) => {
+                  if (ch === ".") {
+                    items.push({ ch, x: cursorX, w: dotDia, isDot: true });
+                    cursorX += dotDia;
+                  } else {
+                    const m = mCtx.measureText(ch);
+                    const left = m.actualBoundingBoxLeft || 0;
+                    const right = m.actualBoundingBoxRight || m.width;
+                    const w = right + left;
+                    items.push({ ch, x: cursorX, w, left, isDot: false });
+                    cursorX += w;
+                  }
+                  if (idx < chars.length - 1) {
+                    const nxt = chars[idx + 1];
+                    let kern = isLong ? rawCapH * 0.052 : rawCapH * 0.068;
+                    if (ch === "." || nxt === ".") kern = rawCapH * 0.088;
+                    if (ch === "1" && nxt === ".") kern = rawCapH * 0.078;
+                    cursorX += kern;
+                  }
+                });
+
+                // Tỉ lệ 1:1 chuẩn bản gốc iOS 27: chiều cao 45.5% khung, độ mảnh nét ~15% chiều cao chữ
+                const targetMaxW = isLong ? sz * 0.84 : sz * 0.78;
+                const targetMaxH = isLong ? sz * 0.365 : sz * 0.455;
+                const scale = Math.min(
+                  targetMaxW / cursorX,
+                  targetMaxH / rawCapH,
+                );
+
+                const finalW = cursorX * scale;
+                const finalH = rawCapH * scale;
+                const startX = (sz - finalW) / 2;
+                const topY = (sz - finalH) / 2;
+                const baselineY = topY + rawAscent * scale;
+                const finalFs = baseFs * scale;
+
+                const drawGlyphs = (c, mode = "fill", strokeW = 2) => {
+                  c.save();
+                  c.font = `600 ${finalFs}px ${fontStack}`;
+                  c.textBaseline = "alphabetic";
+                  c.lineJoin = "round";
+                  c.lineCap = "round";
+                  items.forEach((it) => {
+                    const px = startX + it.x * scale;
+                    if (it.isDot) {
+                      const r = (dotDia * scale) / 2;
+                      const cx = px + r;
+                      const cy = baselineY - r;
+                      c.beginPath();
+                      c.arc(cx, cy, r, 0, Math.PI * 2);
+                      if (mode === "stroke") {
+                        c.lineWidth = strokeW;
+                        c.stroke();
+                      } else {
+                        c.fill();
+                      }
+                    } else {
+                      const tx = px + it.left * scale;
+                      if (mode === "stroke") {
+                        c.lineWidth = strokeW;
+                        c.strokeText(it.ch, tx, baselineY);
+                      } else {
+                        c.fillText(it.ch, tx, baselineY);
+                      }
+                    }
+                  });
+                  c.restore();
+                };
+
+                // 1. Mặt nạ sắc nét nguyên bản (không bơm phồng nét)
+                const maskCvs = document.createElement("canvas");
+                maskCvs.width = sz;
+                maskCvs.height = sz;
+                const maskCtx = maskCvs.getContext("2d");
+                maskCtx.fillStyle = "#ffffff";
+                drawGlyphs(maskCtx, "fill");
+
+                // 2. Bóng đổ 2 tầng (bóng nâng chiều sâu + bóng tiếp xúc sát mép tách chữ khỏi nền sáng)
+                const shCvs = document.createElement("canvas");
+                shCvs.width = sz;
+                shCvs.height = sz;
+                const shCtx = shCvs.getContext("2d");
+
+                shCtx.shadowColor = "rgba(18, 12, 36, 0.34)";
+                shCtx.shadowBlur = 28;
+                shCtx.shadowOffsetX = 0;
+                shCtx.shadowOffsetY = 14 + sz * 2;
+                shCtx.drawImage(maskCvs, 0, -sz * 2);
+                mainCtx.drawImage(shCvs, 0, 0);
+
+                shCtx.clearRect(0, 0, sz, sz);
+                shCtx.shadowColor = "rgba(20, 12, 42, 0.42)";
+                shCtx.shadowBlur = 10;
+                shCtx.shadowOffsetX = 0;
+                shCtx.shadowOffsetY = 5 + sz * 2;
+                shCtx.drawImage(maskCvs, 0, -sz * 2);
+                mainCtx.drawImage(shCvs, 0, 0);
+
+                // 3. Ruột kính lỏng phóng đại khúc xạ 1.12x + tăng độ sáng bề mặt để dễ đọc hơn
+                const glassCvs = document.createElement("canvas");
+                glassCvs.width = sz;
+                glassCvs.height = sz;
+                const gCtx = glassCvs.getContext("2d");
+
+                gCtx.save();
+                try {
+                  gCtx.filter =
+                    "blur(0.9px) brightness(1.13) saturate(1.16) contrast(1.05)";
+                } catch (_) {}
+                const zoom = 1.12;
+                const dz = (sz * (zoom - 1)) / 2;
+                gCtx.drawImage(
+                  bgSource,
+                  -dz + 4,
+                  -dz - 3,
+                  sz * zoom,
+                  sz * zoom,
+                );
+                gCtx.restore();
+
+                gCtx.save();
+                const topSheen = gCtx.createLinearGradient(
+                  0,
+                  topY,
+                  0,
+                  topY + finalH,
+                );
+                topSheen.addColorStop(0.0, "rgba(255, 255, 255, 0.58)");
+                topSheen.addColorStop(0.26, "rgba(255, 255, 255, 0.28)");
+                topSheen.addColorStop(0.54, "rgba(255, 255, 255, 0.10)");
+                topSheen.addColorStop(0.82, "rgba(255, 255, 255, 0.16)");
+                topSheen.addColorStop(1.0, "rgba(255, 255, 255, 0.30)");
+                gCtx.fillStyle = topSheen;
+                gCtx.fillRect(0, 0, sz, sz);
+                gCtx.restore();
+
+                gCtx.save();
+                gCtx.globalCompositeOperation = "destination-in";
+                gCtx.drawImage(maskCvs, 0, 0);
+                gCtx.restore();
+                mainCtx.drawImage(glassCvs, 0, 0);
+
+                // 4. Vát cạnh nội khối 3D rõ chiều dày kính (trên-trái bắt sáng mạnh, dưới-phải tạo độ dày)
+                const invCvs = document.createElement("canvas");
+                invCvs.width = sz;
+                invCvs.height = sz;
+                const invCtx = invCvs.getContext("2d");
+                invCtx.fillStyle = "#000000";
+                invCtx.fillRect(0, 0, sz, sz);
+                invCtx.globalCompositeOperation = "destination-out";
+                invCtx.drawImage(maskCvs, 0, 0);
+
+                const hiBevel = document.createElement("canvas");
+                hiBevel.width = sz;
+                hiBevel.height = sz;
+                const hbCtx = hiBevel.getContext("2d");
+                hbCtx.shadowColor = "rgba(255, 255, 255, 0.98)";
+                hbCtx.shadowBlur = 6.5;
+                hbCtx.shadowOffsetX = 3.2;
+                hbCtx.shadowOffsetY = 3.8;
+                hbCtx.drawImage(invCvs, 0, 0);
+                hbCtx.globalCompositeOperation = "destination-in";
+                hbCtx.drawImage(maskCvs, 0, 0);
+
+                const loBevel = document.createElement("canvas");
+                loBevel.width = sz;
+                loBevel.height = sz;
+                const lbCtx = loBevel.getContext("2d");
+                lbCtx.shadowColor = "rgba(20, 14, 42, 0.44)";
+                lbCtx.shadowBlur = 7.5;
+                lbCtx.shadowOffsetX = -3.4;
+                lbCtx.shadowOffsetY = -4.0;
+                lbCtx.drawImage(invCvs, 0, 0);
+                lbCtx.globalCompositeOperation = "destination-in";
+                lbCtx.drawImage(maskCvs, 0, 0);
+
+                mainCtx.save();
+                mainCtx.globalAlpha = 0.9;
+                mainCtx.drawImage(loBevel, 0, 0);
+                mainCtx.globalCompositeOperation = "screen";
+                mainCtx.globalAlpha = 0.92;
+                mainCtx.drawImage(hiBevel, 0, 0);
+                mainCtx.restore();
+
+                // 5. Viền khúc xạ kép: viền tách nền mỏng bên ngoài + viền sáng trắng sắc nét 3px
+                const edgeCvs = document.createElement("canvas");
+                edgeCvs.width = sz;
+                edgeCvs.height = sz;
+                const eCtx = edgeCvs.getContext("2d");
+                eCtx.strokeStyle = "rgba(22, 14, 44, 0.28)";
+                drawGlyphs(eCtx, "stroke", 4.6);
+                eCtx.globalCompositeOperation = "destination-out";
+                eCtx.drawImage(maskCvs, 0, 0);
+                mainCtx.drawImage(edgeCvs, 0, 0);
+
+                const rimCvs = document.createElement("canvas");
+                rimCvs.width = sz;
+                rimCvs.height = sz;
+                const rCtx = rimCvs.getContext("2d");
+                const rimGrad = rCtx.createLinearGradient(
+                  startX,
+                  topY,
+                  startX + finalW,
+                  topY + finalH,
+                );
+                rimGrad.addColorStop(0.0, "rgba(255, 255, 255, 1)");
+                rimGrad.addColorStop(0.3, "rgba(255, 255, 255, 0.76)");
+                rimGrad.addColorStop(0.56, "rgba(255, 255, 255, 0.54)");
+                rimGrad.addColorStop(0.84, "rgba(255, 255, 255, 0.92)");
+                rimGrad.addColorStop(1.0, "rgba(255, 255, 255, 1)");
+                rCtx.strokeStyle = rimGrad;
+                drawGlyphs(rCtx, "stroke", 3.0);
+
+                mainCtx.save();
+                mainCtx.globalAlpha = 0.98;
+                mainCtx.drawImage(rimCvs, 0, 0);
+                mainCtx.restore();
+              };
+
+              if (
+                document.fonts &&
+                document.fonts.ready &&
+                !window.__tngIconFontCleared
+              ) {
+                window.__tngIconFontCleared = true;
+                document.fonts.ready.then(() => {
+                  Object.keys(ICON_CACHE).forEach((k) => delete ICON_CACHE[k]);
+                });
+              }
+
+              const outCvs = document.createElement("canvas");
+              outCvs.width = S;
+              outCvs.height = S;
+              const outCtx = outCvs.getContext("2d");
+              outCtx.drawImage(bgCvs, 0, 0);
+              renderIos27GlassNumber(outCtx, bgCvs, vStr, S);
+
+              const url = outCvs.toDataURL("image/png");
+              ICON_CACHE[vStr] = url;
+              return url;
+            };
+
+            window.tngGetLiquidVersionIcon = function (version) {
+              const raw = (version || "1.0")
+                .toString()
+                .replace(/v/i, "")
+                .trim();
+              const mVer = raw.match(/^\d+\.\d+/);
+              const vStr = mVer ? mVer[0] : raw || "1.0";
+              const dataUrl = renderStudioIconDataUrl(vStr);
+
+              return `
+                <div class="tng-liquid-v-icon" data-version="${vStr}" style="
+                  width: 64px; height: 64px; border-radius: 16px; position: relative;
+                  box-shadow: 0 10px 26px rgba(0,0,0,0.36);
+                  overflow: hidden; flex-shrink: 0; background: #14161f;
+                ">
+                  <span style="position:absolute;inset:0;display:block;border-radius:inherit;background:url('${dataUrl}') center/cover no-repeat;"></span>
+                  <span style="position:absolute;inset:0;display:block;border-radius:inherit;box-shadow:inset 0 1.2px 1.8px rgba(255,255,255,0.52), inset 0 -1.2px 2px rgba(0,0,0,0.28);pointer-events:none;z-index:2;"></span>
+                </div>
+              `;
+            };
+          })();
+
           // Kỹ sư tự động Đánh tráo (Interceptor)
           if (
             typeof window.openSetting === "function" &&
@@ -32146,6 +34800,7 @@
 
       // 2. CẢM BIẾN THEO DÕI NGÓN TAY (SWIPE TO HIGHLIGHT NHƯ APP NATIVE IOS)
       let activeTouchItem = null;
+      let isTouchTracking = false;
       const touchSelectors =
         "button, .sb-item, .d-item, .m-item, .s-item, .sv-item, .qa-item, .am-item, .tng-priv-row, .tng-upd-ios-row, .chip, .avatar, .mc-item-wrap, .note-card, .act-card";
 
@@ -32154,6 +34809,7 @@
         "touchstart",
         (e) => {
           let el = e.target.closest(touchSelectors);
+          isTouchTracking = !!el;
           if (el) {
             el.classList.add("tng-ios-active");
             activeTouchItem = el;
@@ -32162,11 +34818,11 @@
         { passive: true },
       );
 
-      // Trượt ngón tay trên màn hình (Hệ thống tính toán tọa độ tia X)
+      // Trượt ngón tay trên màn hình (vẫn bám tiếp kể cả khi lướt qua đường kẻ hoặc khe nhóm)
       document.addEventListener(
         "touchmove",
         (e) => {
-          if (!activeTouchItem) return;
+          if (!isTouchTracking) return;
           let touch = e.touches[0];
           let elemUnderFinger = document.elementFromPoint(
             touch.clientX,
@@ -32176,7 +34832,6 @@
             ? elemUnderFinger.closest(touchSelectors)
             : null;
 
-          // Nếu ngón tay lướt sang phần tử mới -> Bật sáng phần tử mới, tắt cái cũ
           if (activeTouchItem !== validTarget) {
             if (activeTouchItem)
               activeTouchItem.classList.remove("tng-ios-active");
@@ -32189,6 +34844,7 @@
 
       // Nhấc ngón tay lên -> Tắt hiệu ứng
       const clearTouch = () => {
+        isTouchTracking = false;
         if (activeTouchItem) {
           activeTouchItem.classList.remove("tng-ios-active");
           activeTouchItem = null;
@@ -41326,6 +43982,94 @@
             moveTo(item, { instant: false, isTap: true });
           });
 
+          // Cho phép trượt ngón tay trên điện thoại để kéo giọt nước đi theo mượt như di chuột trên PC
+          let touchTracking = false;
+          let touchLastItem = null;
+          let touchMoved = false;
+
+          container.addEventListener(
+            "touchstart",
+            (ev) => {
+              const item = resolveItem(ev.target, false);
+              if (!item) return;
+              if (
+                container.id === "set-menu" &&
+                window.innerWidth <= 768 &&
+                item.querySelector(":scope > .sub-menu")
+              ) {
+                return;
+              }
+              touchTracking = true;
+              touchMoved = false;
+              touchLastItem = item;
+              clearTimeout(state.leaveTimer);
+              moveTo(item, { instant: false, isTap: true });
+            },
+            { passive: true },
+          );
+
+          container.addEventListener(
+            "touchmove",
+            (ev) => {
+              if (!touchTracking || !ev.touches || !ev.touches.length) return;
+              const t = ev.touches[0];
+              const under = document.elementFromPoint(t.clientX, t.clientY);
+              if (!under || !container.contains(under)) return;
+              const item = resolveItem(under, false);
+              if (!item) return;
+              if (
+                container.id === "set-menu" &&
+                window.innerWidth <= 768 &&
+                item.querySelector(":scope > .sub-menu")
+              ) {
+                hidePill();
+                touchLastItem = null;
+                return;
+              }
+              if (item !== touchLastItem) {
+                touchMoved = true;
+                touchLastItem = item;
+                clearTimeout(state.leaveTimer);
+                moveTo(item, { instant: false, isTap: false });
+              }
+            },
+            { passive: true },
+          );
+
+          const endTouchGlow = () => {
+            if (!touchTracking) return;
+            const didMove = touchMoved;
+            touchTracking = false;
+            touchLastItem = null;
+            touchMoved = false;
+            if (!didMove) return;
+            clearTimeout(state.leaveTimer);
+            state.leaveTimer = setTimeout(() => {
+              const locked = getLockedTarget();
+              if (locked && isElVisible(locked)) {
+                moveTo(locked, { instant: false, isReturn: true });
+                return;
+              }
+              if (config.persistent) {
+                const sel = config.getSelected(state) || state.selectedTarget;
+                if (sel && isElVisible(sel)) {
+                  moveTo(sel, { instant: false, isReturn: true });
+                } else {
+                  hidePill();
+                }
+              } else {
+                hidePill();
+              }
+            }, 80);
+          };
+
+          container.addEventListener("touchend", endTouchGlow, {
+            passive: true,
+          });
+          container.addEventListener("touchcancel", endTouchGlow, {
+            passive: true,
+          });
+
           container.addEventListener("click", (ev) => {
             const item = resolveItem(ev.target, false);
             if (!item) return;
@@ -50057,7 +52801,19 @@
               : "TNG AI đã sẵn sàng",
             delayMs: 520,
             beforeReload: () => {
-              if (pendingVer) localStorage.setItem("tng_version", pendingVer);
+              if (pendingVer) {
+                localStorage.setItem("tng_version", pendingVer);
+                try {
+                  const map = JSON.parse(
+                    localStorage.getItem("tng_version_updated_at") || "{}",
+                  );
+                  map[pendingVer] = Date.now();
+                  localStorage.setItem(
+                    "tng_version_updated_at",
+                    JSON.stringify(map),
+                  );
+                } catch (_) {}
+              }
               localStorage.removeItem("tng_update_start_time");
               localStorage.removeItem("tng_update_ready");
               localStorage.removeItem("tng_pending_update_version");
@@ -51894,6 +54650,19 @@
         transform: scale(0.88) !important;
       }
 
+      /* Đồng bộ hiệu ứng lướt tay nảy chữ trên điện thoại cho Quản lý tài khoản (.am-item) */
+      html body #sp-body .am-item.tng-ios-active {
+        background-color: rgba(255, 255, 255, 0.08) !important;
+        transition-duration: 0.05s !important;
+      }
+      html body[data-theme="light"] #sp-body .am-item.tng-ios-active {
+        background-color: rgba(0, 0, 0, 0.06) !important;
+      }
+      html body #sp-body .am-item.tng-ios-active > *:not(.sub-menu) {
+        transition-duration: 0.05s !important;
+        transform: scale(0.88) !important;
+      }
+
       /* Thanh hành động đáy full 100% bề ngang & chừa đủ viền đáy không cắt nút */
       html body #sp-body .tng-upd-ios-foot {
         width: 100%;
@@ -52140,17 +54909,36 @@
         // 3. GIAO DIỆN KIỂM TRA BẢN CẬP NHẬT CHUẨN IOS 27 LIQUID GLASS
         // ============================================================
         const buildUpToDateIosHtml = (currentVer) => {
-          const majorBase =
-            currentVer === "1.0" ? "1.0" : currentVer.substring(0, 3);
+          const majorBase = (String(currentVer || "1.0").match(/^\d+\.\d+/) || [
+            "1.0",
+          ])[0];
           const iconHtml = buildDirectLiquidIcon(majorBase, 86, 23, 44);
           const buildCode = getBuildCode(currentVer);
           const lastCheckStr = formatLastChecked(
             localStorage.getItem(LAST_CHECK_KEY),
           );
-          const autoMode =
-            localStorage.getItem("tng_update_tonight") === "true"
-              ? "Đêm nay (sau 00:00)"
-              : "Tự động kiểm tra";
+          const updatedDateStr = (() => {
+            const verKey = String(currentVer || "1.0");
+            let ts = 0;
+            try {
+              const map = JSON.parse(
+                localStorage.getItem("tng_version_updated_at") || "{}",
+              );
+              ts = parseInt(map[verKey] || "0", 10);
+              if (!ts || isNaN(ts)) {
+                ts = Date.now();
+                map[verKey] = ts;
+                localStorage.setItem(
+                  "tng_version_updated_at",
+                  JSON.stringify(map),
+                );
+              }
+            } catch (_) {
+              ts = Date.now();
+            }
+            const d = new Date(ts);
+            return `${d.getDate()} tháng ${d.getMonth() + 1}, ${d.getFullYear()}`;
+          })();
 
           return `
             <div class="tng-update-container tng-upd-ios-screen" id="tng-upd-ios-screen">
@@ -52197,8 +54985,8 @@
                   <span class="tng-upd-ios-v" id="tng-upd-last-check">${lastCheckStr}</span>
                 </div>
                 <div class="tng-upd-ios-row">
-                  <span class="tng-upd-ios-k">Tự động cập nhật</span>
-                  <span class="tng-upd-ios-v">${autoMode}</span>
+                  <span class="tng-upd-ios-k">Thời gian cập nhật</span>
+                  <span class="tng-upd-ios-v">${updatedDateStr}</span>
                 </div>
               </div>
 
@@ -52409,6 +55197,94 @@
             }, t3),
           );
         };
+      })();
+
+      // ============================================================
+      // ĐỒNG BỘ TRƯỢT NGÓN TAY KÉO GIỌT NƯỚC CHO DROPDOWN & THANH TAB
+      // ============================================================
+      (function initTngTouchLiquidFollow() {
+        if (window.__tngTouchLiquidFollowV1) return;
+        window.__tngTouchLiquidFollowV1 = true;
+
+        const GROUP_SEL = ".tng-rp-list, .tng-sub-tabs, #crop-tabs-bar";
+        const ITEM_SEL = ".tng-rp-opt, .tng-sub-tab, .crop-tab-btn";
+        let activeGroup = null;
+        let lastEl = null;
+        let moved = false;
+
+        document.addEventListener(
+          "touchstart",
+          (e) => {
+            const g =
+              e.target && e.target.closest ? e.target.closest(GROUP_SEL) : null;
+            if (!g) return;
+            activeGroup = g;
+            moved = false;
+            lastEl = e.target.closest(ITEM_SEL);
+          },
+          { passive: true },
+        );
+
+        document.addEventListener(
+          "touchmove",
+          (e) => {
+            if (!e.touches || !e.touches.length) return;
+            const t = e.touches[0];
+            // Cập nhật vệt ánh sáng khúc xạ trên bề mặt giọt nước theo ngón tay
+            document.dispatchEvent(
+              new PointerEvent("pointermove", {
+                bubbles: false,
+                clientX: t.clientX,
+                clientY: t.clientY,
+                pointerType: "touch",
+              }),
+            );
+
+            if (!activeGroup) return;
+            const under = document.elementFromPoint(t.clientX, t.clientY);
+            const item =
+              under && under.closest ? under.closest(ITEM_SEL) : null;
+            if (item && activeGroup.contains(item) && item !== lastEl) {
+              moved = true;
+              lastEl = item;
+              item.dispatchEvent(
+                new PointerEvent("pointermove", {
+                  bubbles: true,
+                  clientX: t.clientX,
+                  clientY: t.clientY,
+                  pointerType: "mouse",
+                }),
+              );
+            }
+          },
+          { passive: true },
+        );
+
+        const finishGroupTouch = () => {
+          if (!activeGroup) return;
+          const g = activeGroup;
+          const didMove = moved;
+          activeGroup = null;
+          lastEl = null;
+          moved = false;
+          if (didMove) {
+            setTimeout(() => {
+              g.dispatchEvent(
+                new PointerEvent("pointerleave", {
+                  bubbles: false,
+                  pointerType: "mouse",
+                }),
+              );
+            }, 90);
+          }
+        };
+
+        document.addEventListener("touchend", finishGroupTouch, {
+          passive: true,
+        });
+        document.addEventListener("touchcancel", finishGroupTouch, {
+          passive: true,
+        });
       })();
     </script>
   </body>
