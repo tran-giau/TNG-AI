@@ -56554,9 +56554,9 @@
         window.__tngIos18MorphEngineV3 = true;
 
         const TRIGGER_SEL =
-          "button, .avatar, .avt-wrapper, .acc-manage-btn, .acc-collapse-header, .acc-wrap-box, .icon-btn, .upgrade-btn, .tool-chip, .tool-select-btn, .sb-item, .d-item, .note-card, .mc-item-wrap, .chat-img, .holiday-letter-card, .hist-dots, .am-item, .act-card, .plan-card, .sub-btn, .tng-priv-row, .tng-ultimate-btn, [onclick], [onmouseup], [ontouchend]";
+          "button, .avatar, .avt-wrapper, .acc-manage-btn, .icon-btn, .upgrade-btn, .tool-chip, .sb-item, .d-item, .note-card, .mc-item-wrap, .chat-img, .holiday-letter-card, .hist-dots, .am-item, .act-card, .plan-card, .sub-btn, .tng-ultimate-btn, [onclick], [onmouseup], [ontouchend]";
         const CLASS_SEL =
-          ".drop-menu, #set-menu, .hist-options-menu, .account-modal, .ai-options-menu, .sub-menu, .settings-page-overlay, .custom-modal-overlay, .tng-modal-overlay, .tng-mailbox-overlay, .tng-routine-box, .tng-rp-list, .acc-expanded-list, .acc-action-btns";
+          ".drop-menu, #set-menu, .hist-options-menu, .account-modal, .ai-options-menu, .sub-menu, .settings-page-overlay, .custom-modal-overlay, .tng-modal-overlay, .tng-mailbox-overlay, .tng-routine-box";
         const INLINE_SEL =
           ".tng-zf-box:not(.tng-routine-box), .tng-saved-card, .tng-del-box, .tng-del-hd-box, .tng-alert-box, .tng-tp-box, .tng-subpage-box, #tng-hd-menu-overlay-v37 > .tng-rp-menu, #custom-gender-modal > div, #custom-dob-modal > div, #custom-child-manage-modal > div, #custom-child-add-modal > div, #custom-manage-modal > div, #custom-add-modal > div, #custom-detail-modal > div, #liquid-color-modal > div, #tng-alert-modal-v27 > div";
         const LARGE_SEL =
@@ -56765,7 +56765,7 @@
           return null;
         };
 
-        // Nhịp nhún hứng lực quán tính có nhịp hồi lò xo tắt dần mượt (tăng nhẹ độ nảy)
+        // Nhịp nhún hứng lực quán tính dịu hơn một chút, hồi êm về 1.0
         const runWaapiScale = (node, dip, peak) => {
           if (!node || typeof node.animate !== "function") return;
           const prev = activeCatchAnims.get(node);
@@ -56774,32 +56774,32 @@
               prev.cancel();
             } catch (_) {}
           }
-          const settle = (1 - (1 - dip) * 0.075).toFixed(4);
+          const settle = (1 - (1 - dip) * 0.05).toFixed(4);
           const anim = node.animate(
             [
               {
                 scale: "1",
                 offset: 0,
-                easing: "cubic-bezier(0.22, 0.42, 0.3, 1)",
+                easing: "cubic-bezier(0.24, 0.36, 0.32, 1)",
               },
               {
                 scale: String(dip),
-                offset: 0.25,
-                easing: "cubic-bezier(0.36, 0, 0.24, 1)",
+                offset: 0.26,
+                easing: "cubic-bezier(0.36, 0, 0.26, 1)",
               },
               {
                 scale: String(peak),
-                offset: 0.58,
-                easing: "cubic-bezier(0.34, 0, 0.3, 1)",
+                offset: 0.6,
+                easing: "cubic-bezier(0.34, 0, 0.32, 1)",
               },
               {
                 scale: settle,
-                offset: 0.83,
+                offset: 0.84,
                 easing: "cubic-bezier(0.3, 0, 0.4, 1)",
               },
               { scale: "1", offset: 1 },
             ],
-            { duration: 460 },
+            { duration: 430 },
           );
           activeCatchAnims.set(node, anim);
           anim.onfinish = () => {
@@ -56818,8 +56818,8 @@
           const r = btn.getBoundingClientRect();
           const maxDim = Math.max(r.width, r.height);
 
-          // Dòng danh sách ngang kín viền: nhún lõi bên trong đủ lực để không hở viền
-          if (btn.matches(".d-item, .am-item, .tng-priv-row")) {
+          // Dòng danh sách ngang kín viền: nhún nhẹ lõi bên trong để không hở viền
+          if (btn.matches(".d-item, .am-item")) {
             const kids = Array.from(btn.children).filter(
               (c) =>
                 !c.classList.contains("sub-menu") &&
@@ -56830,22 +56830,22 @@
               (n) => n.nodeType === 3 && n.textContent.trim() !== "",
             );
             if (kids.length > 0 && !hasLooseText) {
-              kids.forEach((k) => runWaapiScale(k, 0.885, 1.048));
+              kids.forEach((k) => runWaapiScale(k, 0.908, 1.034));
               return;
             }
-            runWaapiScale(btn, 0.945, 1.025);
+            runWaapiScale(btn, 0.955, 1.018);
             return;
           }
 
-          // Tăng nhẹ lực nảy theo gia tốc thu về, cân đều theo kích thước nút/thẻ
-          let dip = 0.865;
-          let peak = 1.058;
+          // Giảm nhẹ biên độ nảy cho êm mắt, vẫn giữ đủ cảm giác gia tốc thu về
+          let dip = 0.892;
+          let peak = 1.04;
           if (maxDim > 210) {
-            dip = 0.935;
-            peak = 1.03;
+            dip = 0.948;
+            peak = 1.02;
           } else if (maxDim > 95) {
-            dip = 0.9;
-            peak = 1.044;
+            dip = 0.92;
+            peak = 1.03;
           }
           runWaapiScale(btn, dip, peak);
         };
@@ -56976,21 +56976,12 @@
 
         const watchEl = (el) => {
           if (!el || el.nodeType !== 1 || observed.has(el)) return;
-          const isDrop = el.id === "custom-dropdown-menu";
-          const isClass = !isDrop && el.matches(CLASS_SEL);
-          const isInline = !isDrop && !isClass && el.matches(INLINE_SEL);
-          if (!isDrop && !isClass && !isInline) return;
+          const isClass = el.matches(CLASS_SEL);
+          const isInline = !isClass && el.matches(INLINE_SEL);
+          if (!isClass && !isInline) return;
           observed.add(el);
 
-          if (isDrop) {
-            const open = isDropdownMenuOpen(el);
-            wasOpen.set(el, open);
-            if (open) markOpen(el, el);
-            attrObs.observe(el, {
-              attributes: true,
-              attributeFilter: ["class", "style"],
-            });
-          } else if (isClass) {
+          if (isClass) {
             const open = el.classList.contains("show");
             wasOpen.set(el, open);
             if (open) markOpen(el, el);
@@ -57013,11 +57004,7 @@
         const scanNode = (root) => {
           if (!root || root.nodeType !== 1) return;
           watchEl(root);
-          root
-            .querySelectorAll(
-              CLASS_SEL + ", " + INLINE_SEL + ", #custom-dropdown-menu",
-            )
-            .forEach(watchEl);
+          root.querySelectorAll(CLASS_SEL + ", " + INLINE_SEL).forEach(watchEl);
         };
 
         scanNode(document.body);
