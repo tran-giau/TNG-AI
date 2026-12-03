@@ -44513,15 +44513,18 @@
               const under = document.elementFromPoint(t.clientX, t.clientY);
               if (!under || !container.contains(under)) return;
 
-              if (
-                container.id === "set-menu" &&
-                window.innerWidth <= 768 &&
-                under.closest(".sub-menu")
-              ) {
+              const isMobileSet =
+                container.id === "set-menu" && window.innerWidth <= 768;
+
+              if (isMobileSet && under.closest(".sub-menu")) {
                 container.classList.remove("tng-touch-gliding");
                 hidePill();
                 touchLastItem = null;
                 return;
+              }
+
+              if (isMobileSet && ev.cancelable) {
+                ev.preventDefault();
               }
 
               const item = resolveItem(under, false);
@@ -44534,10 +44537,21 @@
                 return;
               }
 
-              if (item !== touchLastItem) {
+              try {
+                item.dispatchEvent(
+                  new PointerEvent("pointermove", {
+                    bubbles: true,
+                    clientX: t.clientX,
+                    clientY: t.clientY,
+                    pointerType: "touch",
+                  }),
+                );
+              } catch (_) {}
+
+              if (item !== touchLastItem || !state.visible) {
                 touchMoved = true;
                 touchLastItem = item;
-                if (container.id === "set-menu" && window.innerWidth <= 768) {
+                if (isMobileSet) {
                   container.classList.add("tng-touch-gliding");
                 }
                 clearTimeout(state.leaveTimer);
@@ -44545,7 +44559,7 @@
                 moveTo(item, { instant: false, isTap: false });
               }
             },
-            { passive: true },
+            { passive: false },
           );
 
           const endTouchGlow = () => {
@@ -44778,6 +44792,10 @@
               });
             }
 
+            let prevIsOpen =
+              container.classList.contains("show") ||
+              container.style.display === "block";
+
             const menuObs = new MutationObserver(() => {
               if (
                 window.innerWidth <= 768 &&
@@ -44788,6 +44806,9 @@
               const isOpen =
                 container.classList.contains("show") ||
                 container.style.display === "block";
+              if (isOpen === prevIsOpen) return;
+              prevIsOpen = isOpen;
+
               const isMobileAccordionSub =
                 container.classList.contains("sub-menu") &&
                 window.getComputedStyle(container).position === "relative";
@@ -54187,10 +54208,18 @@
           -webkit-backdrop-filter: none !important;
         }
 
-        /* Giữ trọn hiệu ứng nước 3D + tránh trình duyệt cướp cử chỉ vuốt dọc khi kéo giọt nước trong #set-menu */
+        /* Giữ trọn hiệu ứng nước 3D + khóa Chrome không cướp cử chỉ vuốt dọc trong #set-menu */
         html body #set-menu.set-menu {
           contain: none !important;
-          touch-action: none;
+          touch-action: none !important;
+        }
+        html body #set-menu.set-menu > .d-item {
+          touch-action: none !important;
+        }
+        html body #set-menu.show > .tng-glow-pill {
+          display: block !important;
+          visibility: visible !important;
+          z-index: 0 !important;
         }
         html body #set-menu.set-menu > .d-divider,
         html body #set-menu.set-menu > #u-loc {
