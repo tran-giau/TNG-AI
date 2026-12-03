@@ -44063,11 +44063,25 @@
             sheenY = 0,
             sheenOp = 0.42,
           ) => {
-            pill.style.transform = `translate3d(${state.x.toFixed(2)}px, ${state.y.toFixed(2)}px, 0) scale(${stretchX.toFixed(4)}, ${stretchY.toFixed(4)})`;
-            pill.style.width = Math.max(0, state.w).toFixed(2) + "px";
-            pill.style.height = Math.max(0, state.h).toFixed(2) + "px";
-            pill.style.setProperty("--sheen-y", sheenY.toFixed(2) + "px");
-            pill.style.setProperty("--sheen-op", sheenOp.toFixed(3));
+            const isMobSet =
+              container.id === "set-menu" && window.innerWidth <= 768;
+            pill.style.transform = isMobSet
+              ? `translate3d(${state.x.toFixed(1)}px, ${state.y.toFixed(1)}px, 0)`
+              : `translate3d(${state.x.toFixed(2)}px, ${state.y.toFixed(2)}px, 0) scale(${stretchX.toFixed(4)}, ${stretchY.toFixed(4)})`;
+            const wStr = Math.max(0, state.w).toFixed(1) + "px";
+            const hStr = Math.max(0, state.h).toFixed(1) + "px";
+            if (state._lastW !== wStr) {
+              state._lastW = wStr;
+              pill.style.width = wStr;
+            }
+            if (state._lastH !== hStr) {
+              state._lastH = hStr;
+              pill.style.height = hStr;
+            }
+            if (!pill.classList.contains("tng-lg-mounted")) {
+              pill.style.setProperty("--sheen-y", sheenY.toFixed(2) + "px");
+              pill.style.setProperty("--sheen-op", sheenOp.toFixed(3));
+            }
           };
 
           const stepPhysics = (ts) => {
@@ -44477,6 +44491,18 @@
           let touchLastItem = null;
           let touchMoved = false;
 
+          let touchStartOpenItem = null;
+          let openHandoffTimer = 0;
+
+          const setPillSquareBottom = (square) => {
+            const r = square
+              ? "11.5px 11.5px 0.0px 0.0px"
+              : "11.5px 11.5px 11.5px 11.5px";
+            pill.dataset.tngLastR = r;
+            pill.setAttribute("data-tng-r", "1");
+            pill.style.setProperty("--tng-pill-r", r);
+          };
+
           container.addEventListener(
             "touchstart",
             (ev) => {
@@ -44484,13 +44510,18 @@
               const t = ev.touches[0];
               touchTracking = true;
               touchMoved = false;
+              touchStartOpenItem = null;
+              clearTimeout(openHandoffTimer);
               const item = resolveItem(ev.target, false);
-              if (!item || isOpenMobileAccordion(item)) {
+              if (!item) {
                 touchLastItem = null;
-                if (item && isOpenMobileAccordion(item)) {
-                  container.classList.remove("tng-touch-gliding");
-                  hidePill();
-                }
+                return;
+              }
+              if (isOpenMobileAccordion(item)) {
+                touchLastItem = item;
+                touchStartOpenItem = item;
+                container.classList.remove("tng-touch-gliding");
+                hidePill();
                 return;
               }
               touchLastItem = item;
@@ -44517,9 +44548,11 @@
                 container.id === "set-menu" && window.innerWidth <= 768;
 
               if (isMobileSet && under.closest(".sub-menu")) {
+                clearTimeout(openHandoffTimer);
                 container.classList.remove("tng-touch-gliding");
                 hidePill();
                 touchLastItem = null;
+                touchStartOpenItem = null;
                 return;
               }
 
@@ -44531,32 +44564,55 @@
               if (!item) return;
 
               if (isOpenMobileAccordion(item)) {
-                container.classList.remove("tng-touch-gliding");
-                hidePill();
-                touchLastItem = null;
+                if (item !== touchLastItem && state.visible) {
+                  touchMoved = true;
+                  touchLastItem = item;
+                  touchStartOpenItem = item;
+                  clearTimeout(state.leaveTimer);
+                  clearTimeout(openHandoffTimer);
+                  container.classList.add("tng-touch-gliding");
+                  setPillSquareBottom(true);
+                  moveTo(item, { instant: false, isTap: false });
+                  openHandoffTimer = setTimeout(() => {
+                    if (touchLastItem === item) {
+                      container.classList.remove("tng-touch-gliding");
+                      hidePill();
+                    }
+                  }, 190);
+                }
                 return;
               }
 
-              try {
-                item.dispatchEvent(
-                  new PointerEvent("pointermove", {
-                    bubbles: true,
-                    clientX: t.clientX,
-                    clientY: t.clientY,
-                    pointerType: "touch",
-                  }),
-                );
-              } catch (_) {}
-
               if (item !== touchLastItem || !state.visible) {
+                clearTimeout(openHandoffTimer);
                 touchMoved = true;
-                touchLastItem = item;
+                const dropEl = pill.querySelector(":scope > .tng-lg-drop");
+                if (dropEl) dropEl.classList.remove("tng-lg-pressing");
+
                 if (isMobileSet) {
                   container.classList.add("tng-touch-gliding");
                 }
                 clearTimeout(state.leaveTimer);
-                fireTouchEnter(item, t.clientX, t.clientY);
-                moveTo(item, { instant: false, isTap: false });
+
+                if (touchStartOpenItem && !state.visible) {
+                  setPillSquareBottom(true);
+                  moveTo(touchStartOpenItem, { instant: true });
+                  touchStartOpenItem = null;
+                  requestAnimationFrame(() => {
+                    if (!touchTracking || touchLastItem !== item) return;
+                    setPillSquareBottom(false);
+                    moveTo(item, { instant: false, isTap: false });
+                  });
+                } else {
+                  touchStartOpenItem = null;
+                  if (isMobileSet) setPillSquareBottom(false);
+                  moveTo(item, { instant: false, isTap: false });
+                }
+
+                touchLastItem = item;
+                if (!isMobileSet) {
+                  fireTouchEnter(item, t.clientX, t.clientY);
+                }
               }
             },
             { passive: false },
@@ -45462,6 +45518,13 @@
               st.lastPx = roundedH;
               sub.style.setProperty("height", roundedH + "px", "important");
             }
+            if (st.parent) {
+              const br = Math.max(
+                0,
+                Math.min(11.5, 11.5 * (1 - clampedH / 18)),
+              );
+              st.parent.style.setProperty("--sub-br", br.toFixed(2) + "px");
+            }
 
             const settled =
               Math.abs(st.target - st.h) < 0.6 && Math.abs(st.v) < 2.2;
@@ -45477,13 +45540,17 @@
                 sub.style.setProperty("height", finalH + "px", "important");
                 sub.style.setProperty("opacity", "1", "important");
                 sub.classList.remove("tng-sub-animating");
-                if (st.parent) st.parent.classList.remove("tng-sub-animating");
+                if (st.parent) {
+                  st.parent.style.setProperty("--sub-br", "0px");
+                  st.parent.classList.remove("tng-sub-animating");
+                }
               } else {
                 st.lastPx = 0;
                 sub.style.setProperty("height", "0px", "important");
                 sub.style.setProperty("opacity", "0", "important");
                 sub.classList.remove("tng-sub-animating");
                 if (st.parent) {
+                  st.parent.style.setProperty("--sub-br", "11.5px");
                   st.parent.classList.remove("tng-sub-animating");
                   st.parent.classList.remove("tng-sub-open");
                 }
@@ -45634,6 +45701,11 @@
 
               sub.classList.add("tng-sub-animating");
               if (parent) {
+                const initBr = Math.max(
+                  0,
+                  Math.min(11.5, 11.5 * (1 - startH / 18)),
+                );
+                parent.style.setProperty("--sub-br", initBr.toFixed(2) + "px");
                 parent.classList.add("tng-sub-open", "tng-sub-animating");
               }
               sub.style.setProperty("opacity", "1", "important");
@@ -54208,9 +54280,10 @@
           -webkit-backdrop-filter: none !important;
         }
 
-        /* Giữ trọn hiệu ứng nước 3D + khóa Chrome không cướp cử chỉ vuốt dọc trong #set-menu */
+        /* Cô lập lớp vẽ #set-menu trên điện thoại để hết giật chớp + biến hình mượt 2 góc dưới */
         html body #set-menu.set-menu {
-          contain: none !important;
+          contain: layout paint !important;
+          isolation: isolate !important;
           touch-action: none !important;
         }
         html body #set-menu.set-menu > .d-item {
@@ -54220,6 +54293,33 @@
           display: block !important;
           visibility: visible !important;
           z-index: 0 !important;
+          will-change: transform, opacity !important;
+        }
+        html body #set-menu > .tng-glow-pill > .tng-lg-drop,
+        html body #set-menu > .tng-glow-pill .tng-lg-flow,
+        html body #set-menu .tng-sub-water-pill > .tng-lg-drop,
+        html body #set-menu .tng-sub-water-pill .tng-lg-flow {
+          animation: none !important;
+          will-change: auto !important;
+        }
+        html
+          body
+          #set-menu.set-menu
+          .d-item.flex-between:has(> .sub-menu)
+          > span.tng-sub-water-pill.tng-lg-mounted,
+        html
+          body
+          #set-menu.set-menu
+          .d-item.flex-between:has(> .sub-menu):active
+          > span.tng-sub-water-pill.tng-lg-mounted,
+        html
+          body
+          #set-menu.set-menu
+          .d-item.flex-between:has(> .sub-menu):hover
+          > span.tng-sub-water-pill.tng-lg-mounted,
+        html body #set-menu .tng-sub-water-pill > .tng-lg-drop {
+          border-radius: 11.5px 11.5px var(--sub-br, 11.5px)
+            var(--sub-br, 11.5px) !important;
         }
         html body #set-menu.set-menu > .d-divider,
         html body #set-menu.set-menu > #u-loc {
@@ -54228,10 +54328,6 @@
         }
         html body #set-menu .d-item.flex-between:has(> .sub-menu) {
           border-radius: 11.5px !important;
-        }
-        html body #set-menu.show .tng-sub-water-pill > .tng-lg-drop,
-        html body #set-menu.show .tng-sub-water-pill .tng-lg-flow {
-          animation-play-state: running !important;
         }
         html body #set-menu .d-item.flex-between > .sub-menu > .d-item {
           will-change: auto !important;
