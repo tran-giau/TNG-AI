@@ -45519,11 +45519,14 @@
               sub.style.setProperty("height", roundedH + "px", "important");
             }
             if (st.parent) {
-              const br = Math.max(
+              const brVal = Math.max(
                 0,
                 Math.min(11.5, 11.5 * (1 - clampedH / 18)),
-              );
-              st.parent.style.setProperty("--sub-br", br.toFixed(2) + "px");
+              ).toFixed(1);
+              if (st.lastBr !== brVal) {
+                st.lastBr = brVal;
+                st.parent.style.setProperty("--sub-br", brVal + "px");
+              }
             }
 
             const settled =
@@ -46359,6 +46362,7 @@
           if (!item) return;
           const menu = item.closest(".tng-glow-menu");
           if (!menu || menu.classList.contains("tng-rp-list")) return;
+          if (menu.id === "set-menu" && window.innerWidth <= 768) return;
           applyConcentricRadius(menu, item);
         };
 
@@ -46474,6 +46478,10 @@
           new MutationObserver(() => {
             const isShown =
               menu.classList.contains("show") || menu.style.display === "block";
+            if (menu.id === "set-menu" && window.innerWidth <= 768) {
+              wasShown = isShown;
+              return;
+            }
             if (isShown && !wasShown) {
               triggerSync(950);
             } else if (!isShown && wasShown && isTextDropdown) {
@@ -46486,6 +46494,7 @@
           });
 
           new MutationObserver(() => {
+            if (menu.id === "set-menu" && window.innerWidth <= 768) return;
             const focused = findMenuTarget(menu, false);
             if (focused) applyConcentricRadius(menu, focused);
           }).observe(menu, {
@@ -47254,6 +47263,7 @@
             setLitPill(null);
             return;
           }
+          if (menu.id === "set-menu" && window.innerWidth <= 768) return;
           const pill = pickVisiblePill(menu);
           if (pill) updateLightAt(pill, e.clientX, e.clientY);
         };
@@ -49056,6 +49066,9 @@
             .map((rm) => rm.closest(".st-item"))
             .filter(Boolean);
 
+          const isLastPending =
+            typeof pendingFiles !== "undefined" && pendingFiles.length <= 1;
+
           window.tngEvaporateRemove(
             targets,
             () => {
@@ -49063,10 +49076,10 @@
               renderStaging();
             },
             {
-              dissolveAt: 260,
+              dissolveAt: isLastPending ? 70 : 260,
               startDelay: 0,
               density: 0.7,
-              flipScopes: ["staging"],
+              flipScopes: isLastPending ? [] : ["staging"],
             },
           );
         };
@@ -54280,20 +54293,36 @@
           -webkit-backdrop-filter: none !important;
         }
 
-        /* Cô lập lớp vẽ #set-menu trên điện thoại để hết giật chớp + biến hình mượt 2 góc dưới */
+        /* Tạm dừng hoạt ảnh hắt sáng nền sau khi mở Cài đặt để lớp mờ .sb-overlay không bị vẽ lại 60fps gây chớp màn hình */
+        html body:has(#set-menu.show) .greeting h1,
+        html body:has(#set-menu.show) #live-btn-home,
+        html body:has(#set-menu.show) #live-btn-chat,
+        html body:has(#set-menu.show) #send-btn-home,
+        html body:has(#set-menu.show) #send-btn-chat,
+        html body:has(#set-menu.show) .header-right .upgrade-btn,
+        html body:has(#set-menu.show) .header-right .upgrade-btn svg {
+          animation-play-state: paused !important;
+        }
+
+        /* Ổn định bề mặt vẽ #set-menu trên điện thoại: không rớt tile khi trượt nước hay xổ/thu Giao diện & Trợ giúp */
         html body #set-menu.set-menu {
-          contain: layout paint !important;
-          isolation: isolate !important;
+          contain: layout style !important;
+          isolation: auto !important;
           touch-action: none !important;
         }
         html body #set-menu.set-menu > .d-item {
           touch-action: none !important;
+        }
+        html body #set-menu .ios27-art svg {
+          filter: none !important;
         }
         html body #set-menu.show > .tng-glow-pill {
           display: block !important;
           visibility: visible !important;
           z-index: 0 !important;
           will-change: transform, opacity !important;
+          backface-visibility: hidden !important;
+          -webkit-backface-visibility: hidden !important;
         }
         html body #set-menu > .tng-glow-pill > .tng-lg-drop,
         html body #set-menu > .tng-glow-pill .tng-lg-flow,
@@ -54301,6 +54330,27 @@
         html body #set-menu .tng-sub-water-pill .tng-lg-flow {
           animation: none !important;
           will-change: auto !important;
+          contain: none !important;
+          isolation: auto !important;
+        }
+        /* Thay mặt nạ mask-composite:exclude (gây chớp tile trên Chrome Android) bằng viền kính phẳng sắc nét trong #set-menu */
+        html body #set-menu .tng-lg-rim {
+          -webkit-mask: none !important;
+          mask: none !important;
+          -webkit-mask-composite: initial !important;
+          mask-composite: initial !important;
+          background: none !important;
+          padding: 0 !important;
+          border: 1px solid rgba(255, 255, 255, 0.2) !important;
+        }
+        html body[data-theme="light"] #set-menu .tng-lg-rim {
+          border-color: rgba(15, 23, 42, 0.12) !important;
+        }
+        html body #set-menu .tng-lg-r1,
+        html body #set-menu .tng-lg-r2,
+        html body #set-menu .tng-lg-in,
+        html body #set-menu .tng-lg-flow {
+          display: none !important;
         }
         html
           body
@@ -56408,11 +56458,6 @@
         body
         .ai-options-menu:not([style*="transition: none"]):not(
           [style*="transition:none"]
-        ),
-      html
-        body
-        .active-tool-indicator:not([style*="transition: none"]):not(
-          [style*="transition:none"]
         ) {
         transition:
           transform 0.46s var(--tng-ios18-close),
@@ -56443,11 +56488,6 @@
       html
         body
         .ai-options-menu.show:not([style*="transition: none"]):not(
-          [style*="transition:none"]
-        ),
-      html
-        body
-        .active-tool-indicator.show:not([style*="transition: none"]):not(
           [style*="transition:none"]
         ) {
         transition:
@@ -57228,6 +57268,18 @@
       /* + TRƯỢT CHỮ GỢI Ý ("Hỏi TNG AI") ĐỒNG BỘ 1:1                */
       /* ============================================================ */
 
+      html body .input-box {
+        transition:
+          border-color 0.25s ease,
+          box-shadow 0.25s ease !important;
+      }
+
+      @media (max-width: 768px) {
+        html body .input-top .tng-ph-ghost {
+          filter: none !important;
+        }
+      }
+
       html body .input-top {
         position: relative !important;
       }
@@ -57335,9 +57387,10 @@
         window.__tngChatbarElasticV2 = true;
 
         const OPEN_EASE = "cubic-bezier(0.22, 1.08, 0.36, 1)";
-        const CLOSE_EASE = "cubic-bezier(0.22, 1, 0.36, 1)";
+        const CLOSE_EASE = "cubic-bezier(0.32, 0.08, 0.24, 1)";
         const OPEN_DUR = 440;
-        const CLOSE_DUR = 360;
+        const CLOSE_DUR = 320;
+        const easeClose = (t) => 1 - (1 - t) * (1 - t) * (1 + 0.7 * t);
 
         const isVisibleBox = (el) => {
           if (!el || !el.isConnected) return false;
@@ -57762,89 +57815,126 @@
             }
           };
 
-          // Khởi chạy thu thẻ công cụ & trượt chữ gợi ý trong CÙNG 1 khung hình rAF
-          requestAnimationFrame(() => {
-            if (m.token !== tok) return;
-            if (preSnap && preSnap.top && preSnap.inp) {
-              const topCS = getComputedStyle(preSnap.top);
-              const endLeft = parseFloat(topCS.paddingLeft) || 5;
-              const endTop = parseFloat(topCS.paddingTop) || 0;
-              runPlaceholderSlide(
-                preSnap.top,
-                preSnap.inp,
-                preSnap.oldPh,
-                preSnap.inp.placeholder,
-                preSnap.startLeft,
-                preSnap.startTop,
-                endLeft,
-                endTop,
-                preSnap.inpH,
-                CLOSE_DUR,
-                CLOSE_EASE,
-              );
-            }
+          // Chuẩn bị trượt chữ gợi ý TRƯỚC rAF để chạy đồng pha 1:1 với thanh chat
+          if (preSnap && preSnap.top && preSnap.inp) {
+            const topCS = getComputedStyle(preSnap.top);
+            const endLeft = parseFloat(topCS.paddingLeft) || 5;
+            const endTop = parseFloat(topCS.paddingTop) || 0;
+            runPlaceholderSlide(
+              preSnap.top,
+              preSnap.inp,
+              preSnap.oldPh,
+              preSnap.inp.placeholder,
+              preSnap.startLeft,
+              preSnap.startTop,
+              endLeft,
+              endTop,
+              preSnap.inpH,
+              CLOSE_DUR,
+              CLOSE_EASE,
+            );
+          }
 
-            if (mobile) {
-              pill.style.setProperty(
-                "transition",
-                `height ${CLOSE_DUR}ms ${CLOSE_EASE}, ` +
-                  `padding-top ${CLOSE_DUR}ms ${CLOSE_EASE}, ` +
-                  `padding-bottom ${CLOSE_DUR}ms ${CLOSE_EASE}, ` +
-                  `margin-bottom ${CLOSE_DUR}ms ${CLOSE_EASE}, ` +
-                  `border-width ${CLOSE_DUR}ms ${CLOSE_EASE}, ` +
-                  `transform ${CLOSE_DUR}ms ${CLOSE_EASE}, ` +
-                  `opacity 200ms cubic-bezier(0.32, 0, 0.2, 1)`,
-                "important",
-              );
-              pill.style.setProperty("height", "0px", "important");
-              pill.style.setProperty("padding-top", "0px", "important");
-              pill.style.setProperty("padding-bottom", "0px", "important");
-              pill.style.setProperty(
-                "margin-bottom",
-                `-${rowGap.toFixed(2)}px`,
-                "important",
-              );
-            } else {
-              pill.style.setProperty(
-                "transition",
-                `width ${CLOSE_DUR}ms ${CLOSE_EASE}, ` +
-                  `height ${CLOSE_DUR}ms ${CLOSE_EASE}, ` +
-                  `padding-left ${CLOSE_DUR}ms ${CLOSE_EASE}, ` +
-                  `padding-right ${CLOSE_DUR}ms ${CLOSE_EASE}, ` +
-                  `margin-right ${CLOSE_DUR}ms ${CLOSE_EASE}, ` +
-                  `border-width ${CLOSE_DUR}ms ${CLOSE_EASE}, ` +
-                  `transform ${CLOSE_DUR}ms ${CLOSE_EASE}, ` +
-                  `opacity 200ms cubic-bezier(0.32, 0, 0.2, 1)`,
-                "important",
-              );
-              pill.style.setProperty("width", "0px", "important");
+          if (mobile) {
+            const padParts = String(curPad || "6px 14px 6px 14px").split(/\s+/);
+            const bwPx = parseFloat(curBW) || 0;
+            const startPT = (parseFloat(padParts[0]) || 0) + bwPx;
+            const startPB =
+              (parseFloat(padParts[2] || padParts[0]) || 0) + bwPx;
+            const startMB = parseFloat(curMB) || 0;
+            const startOp = parseFloat(curOp);
+            const baseOp = Number.isFinite(startOp) ? startOp : 1;
+
+            // Gộp độ dày viền vào padding ngay từ frame 0 để bỏ bậc nhảy 1px -> 0px giữa đường
+            pill.style.setProperty("border-width", "0px", "important");
+            pill.style.setProperty(
+              "padding-top",
+              `${startPT.toFixed(2)}px`,
+              "important",
+            );
+            pill.style.setProperty(
+              "padding-bottom",
+              `${startPB.toFixed(2)}px`,
+              "important",
+            );
+
+            let startTs = 0;
+            const stepMobileClose = (now) => {
+              if (m.token !== tok) return;
+              if (!startTs) startTs = now;
+              const t = Math.min(1, (now - startTs) / CLOSE_DUR);
+              const p = easeClose(t);
+              const k = 1 - p;
+
               pill.style.setProperty(
                 "height",
-                `${inputH.toFixed(2)}px`,
+                `${(curH * k).toFixed(2)}px`,
                 "important",
               );
-              pill.style.setProperty("padding-left", "0px", "important");
-              pill.style.setProperty("padding-right", "0px", "important");
-              pill.style.setProperty("margin-right", "0px", "important");
-            }
+              pill.style.setProperty(
+                "padding-top",
+                `${(startPT * k).toFixed(2)}px`,
+                "important",
+              );
+              pill.style.setProperty(
+                "padding-bottom",
+                `${(startPB * k).toFixed(2)}px`,
+                "important",
+              );
+              pill.style.setProperty(
+                "margin-bottom",
+                `${(startMB + (-rowGap - startMB) * p).toFixed(2)}px`,
+                "important",
+              );
+              pill.style.setProperty(
+                "opacity",
+                `${Math.max(0, baseOp * (1 - p * 1.6)).toFixed(3)}`,
+                "important",
+              );
+              pill.style.setProperty(
+                "transform",
+                `scale(${(1 - 0.14 * p).toFixed(4)})`,
+                "important",
+              );
+
+              if (t >= 1) {
+                finishClose();
+              } else {
+                requestAnimationFrame(stepMobileClose);
+              }
+            };
+            requestAnimationFrame(stepMobileClose);
+            return;
+          }
+
+          requestAnimationFrame(() => {
+            if (m.token !== tok) return;
+            pill.style.setProperty(
+              "transition",
+              `width ${CLOSE_DUR}ms ${CLOSE_EASE}, ` +
+                `height ${CLOSE_DUR}ms ${CLOSE_EASE}, ` +
+                `padding-left ${CLOSE_DUR}ms ${CLOSE_EASE}, ` +
+                `padding-right ${CLOSE_DUR}ms ${CLOSE_EASE}, ` +
+                `margin-right ${CLOSE_DUR}ms ${CLOSE_EASE}, ` +
+                `border-width ${CLOSE_DUR}ms ${CLOSE_EASE}, ` +
+                `transform ${CLOSE_DUR}ms ${CLOSE_EASE}, ` +
+                `opacity 200ms cubic-bezier(0.32, 0, 0.2, 1)`,
+              "important",
+            );
+            pill.style.setProperty("width", "0px", "important");
+            pill.style.setProperty(
+              "height",
+              `${inputH.toFixed(2)}px`,
+              "important",
+            );
+            pill.style.setProperty("padding-left", "0px", "important");
+            pill.style.setProperty("padding-right", "0px", "important");
+            pill.style.setProperty("margin-right", "0px", "important");
             pill.style.setProperty("border-width", "0px", "important");
             pill.style.setProperty("opacity", "0", "important");
             pill.style.setProperty("transform", "scale(0.84)", "important");
 
-            const onEnd = (ev) => {
-              if (
-                ev.target === pill &&
-                ev.propertyName === (mobile ? "height" : "width")
-              ) {
-                pill.removeEventListener("transitionend", onEnd);
-                finishClose();
-              }
-            };
-            pill.addEventListener("transitionend", onEnd);
-            m.timer = setTimeout(() => {
-              pill.removeEventListener("transitionend", onEnd);
-              finishClose();
-            }, CLOSE_DUR + 60);
+            m.timer = setTimeout(finishClose, CLOSE_DUR + 35);
           });
         };
 
@@ -58331,58 +58421,78 @@
                   }
                 };
 
-                requestAnimationFrame(() => {
+                const bwPx = parseFloat(b.liveBW) || 0;
+                const startPT = parseFloat(b.livePT) || 0;
+                const startPB = (parseFloat(b.livePB) || 0) + bwPx;
+                const startMT = parseFloat(b.liveMT) || 0;
+                const startMB = parseFloat(b.liveMB) || 0;
+                const parsedOp = parseFloat(b.liveOp);
+                const startOp = Number.isFinite(parsedOp) ? parsedOp : 1;
+
+                el.style.setProperty("border-bottom-width", "0px", "important");
+                el.style.setProperty(
+                  "border-bottom-color",
+                  "transparent",
+                  "important",
+                );
+                el.style.setProperty(
+                  "padding-bottom",
+                  `${startPB.toFixed(2)}px`,
+                  "important",
+                );
+
+                if (b.hasLivingItems) {
+                  el.querySelectorAll(".st-item").forEach((it) =>
+                    it.classList.add("tng-st-leaving"),
+                  );
+                }
+
+                let startTs = 0;
+                const stepStageClose = (now) => {
                   if (m.token !== tok) return;
-                  if (b.hasLivingItems) {
-                    el.querySelectorAll(".st-item").forEach((it) =>
-                      it.classList.add("tng-st-leaving"),
-                    );
-                  }
+                  if (!startTs) startTs = now;
+                  const t = Math.min(1, (now - startTs) / CLOSE_DUR);
+                  const p = easeClose(t);
+                  const k = 1 - p;
+
                   el.style.setProperty(
-                    "transition",
-                    `height ${CLOSE_DUR}ms ${CLOSE_EASE}, ` +
-                      `padding-top ${CLOSE_DUR}ms ${CLOSE_EASE}, ` +
-                      `padding-bottom ${CLOSE_DUR}ms ${CLOSE_EASE}, ` +
-                      `margin-top ${CLOSE_DUR}ms ${CLOSE_EASE}, ` +
-                      `margin-bottom ${CLOSE_DUR}ms ${CLOSE_EASE}, ` +
-                      `border-bottom-width ${CLOSE_DUR}ms ${CLOSE_EASE}, ` +
-                      `border-bottom-color 220ms ease, ` +
-                      `opacity 220ms ease`,
+                    "height",
+                    `${(b.liveH * k).toFixed(2)}px`,
                     "important",
                   );
-                  el.style.setProperty("height", "0px", "important");
-                  el.style.setProperty("padding-top", "0px", "important");
-                  el.style.setProperty("padding-bottom", "0px", "important");
-                  el.style.setProperty("margin-top", "0px", "important");
+                  el.style.setProperty(
+                    "padding-top",
+                    `${(startPT * k).toFixed(2)}px`,
+                    "important",
+                  );
+                  el.style.setProperty(
+                    "padding-bottom",
+                    `${(startPB * k).toFixed(2)}px`,
+                    "important",
+                  );
+                  el.style.setProperty(
+                    "margin-top",
+                    `${(startMT * k).toFixed(2)}px`,
+                    "important",
+                  );
                   el.style.setProperty(
                     "margin-bottom",
-                    `-${boxGap.toFixed(2)}px`,
+                    `${(startMB + (-boxGap - startMB) * p).toFixed(2)}px`,
                     "important",
                   );
                   el.style.setProperty(
-                    "border-bottom-width",
-                    "0px",
+                    "opacity",
+                    `${Math.max(0, startOp * (1 - p * 1.55)).toFixed(3)}`,
                     "important",
                   );
-                  el.style.setProperty(
-                    "border-bottom-color",
-                    "transparent",
-                    "important",
-                  );
-                  el.style.setProperty("opacity", "0", "important");
 
-                  const onEnd = (ev) => {
-                    if (ev.target === el && ev.propertyName === "height") {
-                      el.removeEventListener("transitionend", onEnd);
-                      finishStageClose();
-                    }
-                  };
-                  el.addEventListener("transitionend", onEnd);
-                  m.timer = setTimeout(() => {
-                    el.removeEventListener("transitionend", onEnd);
+                  if (t >= 1) {
                     finishStageClose();
-                  }, CLOSE_DUR + 60);
-                });
+                  } else {
+                    requestAnimationFrame(stepStageClose);
+                  }
+                };
+                requestAnimationFrame(stepStageClose);
               } else {
                 el.classList.remove("tng-fs-anim", "tng-fs-closing");
                 clearStageInline(el);
