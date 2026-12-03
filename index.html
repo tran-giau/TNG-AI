@@ -7,7 +7,356 @@
       name="viewport"
       content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no"
     />
+    <meta name="screen-orientation" content="portrait" />
+    <meta name="x5-orientation" content="portrait" />
     <title>TNG AI 1.0 - SIÊU TRỢ LÝ ẢO</title>
+    <style id="tng-mobile-lock-core">
+      /* Khóa hoàn toàn transition lúc tải trang để menu trái không bao giờ bị đẩy/chớp khi mở web */
+      html:not(.tng-sb-ready) body .sidebar,
+      html:not(.tng-sb-ready) body .main {
+        transition: none !important;
+      }
+
+      /* Ép cứng điện thoại giữ nguyên hiển thị dọc khi người dùng xoay ngang máy */
+      html.tng-portrait-lock {
+        position: fixed !important;
+        inset: 0 !important;
+        width: 100% !important;
+        height: 100% !important;
+        overflow: hidden !important;
+        background: #090a0f !important;
+      }
+      html.tng-portrait-lock:has(body[data-theme="light"]) {
+        background: #e4e9f2 !important;
+      }
+      html.tng-portrait-lock body {
+        position: fixed !important;
+        top: 50% !important;
+        left: 50% !important;
+        width: var(--tng-pw, 100vh) !important;
+        height: var(--tng-ph, 100vw) !important;
+        margin: 0 !important;
+        overflow: hidden !important;
+        transform-origin: center center !important;
+        transform: translate(-50%, -50%) rotate(var(--tng-pl-deg, -90deg)) !important;
+      }
+
+      /* Quy đổi toàn bộ khung fixed (100vw / 100dvh) theo đúng kích thước dọc đã khóa */
+      html.tng-portrait-lock body .sidebar {
+        height: 100% !important;
+      }
+      html.tng-portrait-lock body .sb-overlay,
+      html.tng-portrait-lock body .settings-page-overlay,
+      html.tng-portrait-lock body .custom-modal-overlay,
+      html.tng-portrait-lock body .live-overlay,
+      html.tng-portrait-lock body .tng-modal-overlay,
+      html.tng-portrait-lock body .tng-mailbox-overlay,
+      html.tng-portrait-lock body .tng-saved-overlay,
+      html.tng-portrait-lock body .tng-routine-subpage,
+      html.tng-portrait-lock body .tng-tp-overlay,
+      html.tng-portrait-lock body .tng-zf-overlay,
+      html.tng-portrait-lock body #tng-boot-veil,
+      html.tng-portrait-lock body #tng-reboot-veil,
+      html.tng-portrait-lock body > div[style*="100vw"] {
+        width: 100% !important;
+        height: 100% !important;
+        max-width: 100% !important;
+        max-height: 100% !important;
+      }
+      html.tng-portrait-lock body .home-view {
+        padding-top: calc(var(--tng-ph, 100vw) * 0.1) !important;
+      }
+      html.tng-portrait-lock body .set-menu {
+        width: calc(var(--tng-pw, 100vh) - 40px) !important;
+        max-width: 340px !important;
+      }
+      html.tng-portrait-lock body .settings-page-content {
+        max-height: calc(var(--tng-ph, 100vw) * 0.85) !important;
+      }
+      html.tng-portrait-lock
+        body
+        #settings-page-overlay
+        .settings-page-content:has(.tng-priv-wrap) {
+        height: calc(var(--tng-ph, 100vw) * 0.85) !important;
+        max-height: calc(var(--tng-ph, 100vw) * 0.85) !important;
+      }
+      html.tng-portrait-lock body .media-viewer-content {
+        max-width: calc(var(--tng-pw, 100vh) * 0.95) !important;
+        max-height: calc(var(--tng-ph, 100vw) * 0.9) !important;
+      }
+      html.tng-portrait-lock body .tng-ios-music-card {
+        max-width: calc(var(--tng-pw, 100vh) * 0.9) !important;
+      }
+      html.tng-portrait-lock body .tng-saved-card {
+        max-width: calc(var(--tng-pw, 100vh) * 0.84) !important;
+      }
+      html.tng-portrait-lock body #custom-modal-overlay .custom-modal,
+      html.tng-portrait-lock body .tng-modal-box,
+      html.tng-portrait-lock body .tng-del-box,
+      html.tng-portrait-lock body .tng-del-hd-box,
+      html.tng-portrait-lock body .tng-alert-box,
+      html.tng-portrait-lock body #tng-alert-modal-v27 > div,
+      html.tng-portrait-lock
+        body
+        #tng-mailbox-confirm-modal
+        .holiday-letter-reader {
+        max-width: calc(var(--tng-pw, 100vh) - 36px) !important;
+      }
+      html.tng-portrait-lock
+        body
+        #crop-modal-overlay
+        .custom-modal.crop-studio-modal {
+        width: min(410px, calc(var(--tng-pw, 100vh) - 24px)) !important;
+        max-width: calc(var(--tng-pw, 100vh) - 24px) !important;
+        max-height: calc(var(--tng-ph, 100vw) * 0.92) !important;
+      }
+    </style>
+    <script id="tng-mobile-lock-engine">
+      (function () {
+        if (window.__tngMobileLockV1) return;
+        window.__tngMobileLockV1 = true;
+
+        const docEl = document.documentElement;
+        const ua = navigator.userAgent || "";
+        const shortScreen = Math.min(
+          window.screen.width || 9999,
+          window.screen.height || 9999,
+        );
+        const isCoarse =
+          window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
+        const isPhone =
+          (/iPhone|iPod|Android.*Mobile|Windows Phone|Mobile Safari/i.test(
+            ua,
+          ) &&
+            !/iPad/i.test(ua)) ||
+          (isCoarse && shortScreen <= 560);
+
+        window.__tngIsPhone = isPhone;
+
+        // Mở khóa hiệu ứng trượt Sidebar sau khi trang đã vẽ xong trạng thái đóng ban đầu
+        const enableSidebarTransition = () => {
+          if (isPhone) {
+            const sbEl = document.getElementById("sidebar");
+            const ovEl = document.getElementById("ovl-sb");
+            if (sbEl) sbEl.classList.remove("open");
+            if (ovEl) ovEl.classList.remove("show");
+          }
+          requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+              docEl.classList.add("tng-sb-ready");
+            });
+          });
+        };
+
+        if (document.readyState === "loading") {
+          document.addEventListener(
+            "DOMContentLoaded",
+            enableSidebarTransition,
+            {
+              once: true,
+            },
+          );
+        } else {
+          enableSidebarTransition();
+        }
+
+        if (!isPhone) return;
+
+        // 1. Thử khóa hướng dọc cấp hệ thống (Android PWA / Fullscreen)
+        const tryNativeLock = () => {
+          try {
+            if (
+              screen.orientation &&
+              typeof screen.orientation.lock === "function"
+            ) {
+              const p = screen.orientation.lock("portrait-primary");
+              if (p && typeof p.catch === "function") p.catch(() => {});
+            }
+          } catch (_) {}
+        };
+        tryNativeLock();
+        window.addEventListener("pointerdown", tryNativeLock, {
+          once: true,
+          passive: true,
+        });
+
+        // 2. Giữ nguyên getter kích thước gốc & đồng bộ window.innerWidth/Height theo trục dọc khi xoay ngang
+        const descW = Object.getOwnPropertyDescriptor(window, "innerWidth");
+        const descH = Object.getOwnPropertyDescriptor(window, "innerHeight");
+        const getRawW = () =>
+          descW && descW.get ? descW.get.call(window) : docEl.clientWidth;
+        const getRawH = () =>
+          descH && descH.get ? descH.get.call(window) : docEl.clientHeight;
+
+        let isLocked = false;
+        let lockedW = 0;
+        let lockedH = 0;
+
+        try {
+          if (descW && descW.configurable && descW.get) {
+            Object.defineProperty(window, "innerWidth", {
+              configurable: true,
+              enumerable: true,
+              get() {
+                return isLocked ? lockedW : descW.get.call(window);
+              },
+            });
+          }
+          if (descH && descH.configurable && descH.get) {
+            Object.defineProperty(window, "innerHeight", {
+              configurable: true,
+              enumerable: true,
+              get() {
+                return isLocked ? lockedH : descH.get.call(window);
+              },
+            });
+          }
+        } catch (_) {}
+
+        // 3. Mở rộng các @media (max-width / min-width) trên điện thoại để không nhảy sang bố cục PC khi xoay ngang
+        const patchedSheets = new WeakSet();
+        const patchPhoneMediaRules = () => {
+          const sheets = document.styleSheets;
+          for (let i = 0; i < sheets.length; i++) {
+            const sheet = sheets[i];
+            if (!sheet || patchedSheets.has(sheet)) continue;
+            let rules;
+            try {
+              rules = sheet.cssRules;
+            } catch (_) {
+              patchedSheets.add(sheet);
+              continue;
+            }
+            if (!rules) continue;
+            patchedSheets.add(sheet);
+            for (let j = 0; j < rules.length; j++) {
+              const rule = rules[j];
+              if (!rule || rule.type !== 4 || !rule.media) continue;
+              const mt = rule.media.mediaText || "";
+              const maxM = mt.match(/max-width\s*:\s*(\d+)px/i);
+              if (maxM && !/max-height/i.test(mt)) {
+                try {
+                  rule.media.appendMedium(
+                    `(orientation: landscape) and (max-height: ${maxM[1]}px)`,
+                  );
+                } catch (_) {}
+                continue;
+              }
+              const minM = mt.match(/min-width\s*:\s*(\d+)px/i);
+              if (minM && !/min-height/i.test(mt)) {
+                try {
+                  rule.media.mediaText = `${mt} and (min-height: ${minM[1]}px)`;
+                } catch (_) {}
+              }
+            }
+          }
+        };
+
+        // 4. Kiểm tra góc xoay vật lý thật (không bị xoay nhầm khi bàn phím ảo bật lên ở chế độ dọc)
+        const getPhysicalAngle = () => {
+          if (
+            screen.orientation &&
+            typeof screen.orientation.angle === "number"
+          ) {
+            return screen.orientation.angle;
+          }
+          if (typeof window.orientation === "number") {
+            return window.orientation;
+          }
+          return null;
+        };
+
+        const isPhysicalLandscape = (rw, rh) => {
+          if (
+            screen.orientation &&
+            typeof screen.orientation.type === "string"
+          ) {
+            if (screen.orientation.type.startsWith("landscape")) return true;
+            if (screen.orientation.type.startsWith("portrait")) return false;
+          }
+          const ang = getPhysicalAngle();
+          if (ang !== null) {
+            const norm = ((ang % 360) + 360) % 360;
+            return norm === 90 || norm === 270;
+          }
+          return rw > rh && window.screen.width > window.screen.height;
+        };
+
+        const syncPortraitLock = () => {
+          const rw =
+            (window.visualViewport && window.visualViewport.width) || getRawW();
+          const rh =
+            (window.visualViewport && window.visualViewport.height) ||
+            getRawH();
+
+          if (isPhysicalLandscape(rw, rh) && rw > rh) {
+            const ang = getPhysicalAngle();
+            const norm = ang !== null ? ((ang % 360) + 360) % 360 : 90;
+            const deg = norm === 270 ? "90deg" : "-90deg";
+            lockedW = Math.round(rh);
+            lockedH = Math.round(rw);
+            isLocked = true;
+            docEl.style.setProperty("--tng-pw", `${rh}px`);
+            docEl.style.setProperty("--tng-ph", `${rw}px`);
+            docEl.style.setProperty("--tng-pl-deg", deg);
+            docEl.classList.add("tng-portrait-lock");
+          } else {
+            isLocked = false;
+            docEl.classList.remove("tng-portrait-lock");
+            docEl.style.removeProperty("--tng-pw");
+            docEl.style.removeProperty("--tng-ph");
+            docEl.style.removeProperty("--tng-pl-deg");
+          }
+        };
+
+        syncPortraitLock();
+        window.addEventListener("resize", syncPortraitLock, { passive: true });
+        window.addEventListener("orientationchange", () => {
+          syncPortraitLock();
+          setTimeout(syncPortraitLock, 120);
+          setTimeout(syncPortraitLock, 320);
+        });
+        if (screen.orientation && screen.orientation.addEventListener) {
+          screen.orientation.addEventListener("change", syncPortraitLock);
+        }
+        if (window.visualViewport) {
+          window.visualViewport.addEventListener("resize", syncPortraitLock);
+        }
+
+        const bootMediaPatch = () => {
+          patchPhoneMediaRules();
+          syncPortraitLock();
+          new MutationObserver((mutations) => {
+            let needPatch = false;
+            for (let i = 0; i < mutations.length; i++) {
+              const nodes = mutations[i].addedNodes;
+              for (let j = 0; j < nodes.length; j++) {
+                const n = nodes[j];
+                if (
+                  n &&
+                  n.nodeType === 1 &&
+                  (n.tagName === "STYLE" ||
+                    (n.querySelector && n.querySelector("style")))
+                ) {
+                  needPatch = true;
+                  break;
+                }
+              }
+              if (needPatch) break;
+            }
+            if (needPatch) patchPhoneMediaRules();
+          }).observe(docEl, { childList: true, subtree: true });
+        };
+
+        if (document.readyState === "loading") {
+          document.addEventListener("DOMContentLoaded", bootMediaPatch, {
+            once: true,
+          });
+        } else {
+          bootMediaPatch();
+        }
+      })();
+    </script>
     <style>
       @import url("https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600&display=swap");
       :root {
@@ -2902,14 +3251,18 @@
       @media (max-width: 768px) {
         .sidebar {
           position: fixed;
+          top: 0;
           left: 0;
-          margin-left: -280px;
+          margin-left: 0 !important;
+          transform: translate3d(-100%, 0, 0);
+          box-shadow: none;
           height: 100dvh;
           width: 280px;
           z-index: 100;
         }
         .sidebar.open {
-          margin-left: 0;
+          margin-left: 0 !important;
+          transform: translate3d(0, 0, 0);
           box-shadow: 15px 0 40px rgba(0, 0, 0, 0.8);
         }
         .btn-in {
@@ -26904,9 +27257,11 @@
       }
 
       window.onload = () => {
-        if (window.innerWidth > 768) {
+        if (window.innerWidth > 768 && !window.__tngIsPhone) {
           sb.classList.remove("collapsed");
           sb.classList.add("open");
+        } else {
+          sb.classList.remove("open");
         }
         initData();
         refreshUI();
@@ -55842,35 +56197,7 @@
         transition: opacity 0.1s cubic-bezier(0.4, 0, 0.7, 1) 0.09s !important;
       }
 
-      @keyframes tngIosBtnCatch {
-        0% {
-          scale: 1;
-        }
-        34% {
-          scale: 0.89;
-        }
-        72% {
-          scale: 1.035;
-        }
-        100% {
-          scale: 1;
-        }
-      }
-
-      html body .tng-ios-catch {
-        animation: tngIosBtnCatch 0.36s cubic-bezier(0.22, 1, 0.36, 1) !important;
-      }
-
-      /* Giữ cố định vỏ các dòng danh sách ngang (Sidebar/Cài đặt), chỉ nhún nhẹ lõi chữ & icon bên trong */
-      html body :is(.sb-item, .d-item, .am-item, .tng-priv-row).tng-ios-catch {
-        animation: none !important;
-      }
-      html
-        body
-        :is(.sb-item, .d-item, .am-item, .tng-priv-row).tng-ios-catch
-        > :not(.sub-menu):not(.tng-sub-water-pill) {
-        animation: tngIosBtnCatch 0.36s cubic-bezier(0.22, 1, 0.36, 1) !important;
-      }
+      /* Nhịp nhún hứng lực thu về được điều khiển đồng bộ qua WAAPI ở #tng-ios18-morph-engine */
 
       /* ------------------------------------------------------------ */
       /* 1. CÁC MENU NỔI & POPOVER (ĐÓNG -> MỞ THEO CLASS .show)      */
@@ -56223,43 +56550,43 @@
     </style>
     <script id="tng-ios18-morph-engine">
       (function () {
-        if (window.__tngIos18MorphEngine) return;
-        window.__tngIos18MorphEngine = true;
+        if (window.__tngIos18MorphEngineV3) return;
+        window.__tngIos18MorphEngineV3 = true;
 
         const TRIGGER_SEL =
-          "button, .avatar, .icon-btn, .upgrade-btn, .tool-chip, .sb-item, .d-item, .note-card, .mc-item-wrap, .hist-dots, .am-item, .tng-ultimate-btn, [onclick]";
+          "button, .avatar, .avt-wrapper, .acc-manage-btn, .acc-collapse-header, .acc-wrap-box, .icon-btn, .upgrade-btn, .tool-chip, .tool-select-btn, .sb-item, .d-item, .note-card, .mc-item-wrap, .chat-img, .holiday-letter-card, .hist-dots, .am-item, .act-card, .plan-card, .sub-btn, .tng-priv-row, .tng-ultimate-btn, [onclick], [onmouseup], [ontouchend]";
         const CLASS_SEL =
-          ".drop-menu, #set-menu, .hist-options-menu, .account-modal, .ai-options-menu, .sub-menu, .settings-page-overlay, .custom-modal-overlay, .tng-modal-overlay, .tng-mailbox-overlay, .tng-routine-box";
+          ".drop-menu, #set-menu, .hist-options-menu, .account-modal, .ai-options-menu, .sub-menu, .settings-page-overlay, .custom-modal-overlay, .tng-modal-overlay, .tng-mailbox-overlay, .tng-routine-box, .tng-rp-list, .acc-expanded-list, .acc-action-btns";
         const INLINE_SEL =
-          ".tng-zf-box:not(.tng-routine-box), .tng-saved-card, .tng-del-box, .tng-del-hd-box, .tng-alert-box, .tng-tp-box, .tng-subpage-box, #tng-hd-menu-overlay-v37 > .tng-rp-menu";
+          ".tng-zf-box:not(.tng-routine-box), .tng-saved-card, .tng-del-box, .tng-del-hd-box, .tng-alert-box, .tng-tp-box, .tng-subpage-box, #tng-hd-menu-overlay-v37 > .tng-rp-menu, #custom-gender-modal > div, #custom-dob-modal > div, #custom-child-manage-modal > div, #custom-child-add-modal > div, #custom-manage-modal > div, #custom-add-modal > div, #custom-detail-modal > div, #liquid-color-modal > div, #tng-alert-modal-v27 > div";
         const LARGE_SEL =
           ".settings-page-overlay, .tng-mailbox-overlay, .tng-routine-box, .tng-subpage-box, #notebook-overlay, #crop-modal-overlay, #viewer-modal";
+        const SILK_SEL =
+          ".tng-rp-list, .acc-expanded-list, .acc-action-btns, #custom-dropdown-menu";
+        const HOST_SEL =
+          ".drop-menu, #set-menu, .hist-options-menu, .account-modal, .ai-options-menu, .sub-menu, #tng-hd-menu-overlay-v37 > .tng-rp-menu, #custom-manage-modal > div, #custom-child-manage-modal > div, #custom-detail-modal > div";
 
-        let lastTriggerEl = null;
+        let lastTriggerSnap = null;
         let lastTriggerTs = 0;
 
         const observed = new WeakSet();
         const wasOpen = new WeakMap();
         const triggerMap = new WeakMap();
         const closeTimers = new WeakMap();
-
-        document.addEventListener(
-          "pointerdown",
-          (e) => {
-            if (!e.target || !e.target.closest) return;
-            const t = e.target.closest(TRIGGER_SEL);
-            if (t) {
-              lastTriggerEl = t;
-              lastTriggerTs = performance.now();
-            }
-          },
-          true,
-        );
+        const activeCatchAnims = new WeakMap();
 
         const isTriggerVisible = (btn) => {
           if (!btn || !btn.isConnected) return false;
           const r = btn.getBoundingClientRect();
           if (r.width <= 0 || r.height <= 0) return false;
+          if (
+            r.right <= 0 ||
+            r.left >= window.innerWidth ||
+            r.bottom <= 0 ||
+            r.top >= window.innerHeight
+          ) {
+            return false;
+          }
           let cur = btn;
           while (cur && cur !== document.body) {
             const cs = getComputedStyle(cur);
@@ -56275,22 +56602,266 @@
           return true;
         };
 
-        const fireCatch = (btn, delayMs) => {
-          if (!btn) return;
+        const captureTriggerSnap = (btn) => {
+          if (!btn || btn.nodeType !== 1) return null;
+          let fallbackEl = null;
+          let parentRec = null;
+
+          const hostMenu = btn.closest(HOST_SEL);
+          if (hostMenu) {
+            parentRec = triggerMap.get(hostMenu) || null;
+          }
+
+          if (btn.closest("#set-menu")) {
+            fallbackEl = document.querySelector(
+              '.sb-item[onclick*="toggleSet"]',
+            );
+          } else if (btn.closest("#acc-modal")) {
+            fallbackEl = document.getElementById("avt");
+          } else if (btn.classList.contains("hist-dots")) {
+            fallbackEl = btn.closest(".sb-item");
+          } else if (
+            btn.classList.contains("icon-btn") &&
+            btn.closest(".mc-item-wrap, .note-card")
+          ) {
+            fallbackEl = btn.closest(".mc-item-wrap, .note-card");
+          }
+
+          return {
+            el: btn,
+            id: btn.id || "",
+            dataId: btn.getAttribute("data-id") || "",
+            onclick: btn.getAttribute("onclick") || "",
+            isNoteCard: btn.classList.contains("note-card"),
+            isMcCard: btn.classList.contains("mc-item-wrap"),
+            fallbackEl,
+            parentRec,
+          };
+        };
+
+        document.addEventListener(
+          "pointerdown",
+          (e) => {
+            if (!e.target || !e.target.closest) return;
+            const t = e.target.closest(TRIGGER_SEL);
+            if (t) {
+              lastTriggerSnap = captureTriggerSnap(t);
+              lastTriggerTs = performance.now();
+            }
+          },
+          true,
+        );
+
+        const buildTriggerRecord = (el, snap) => {
+          // Chỉnh sửa ảnh đại diện mở sau hộp thoại chọn tệp (> 1s) -> gắn thẳng về Avatar
+          if (el && el.id === "crop-modal-overlay") {
+            const avtWrap = document.querySelector("#acc-modal .avt-wrapper");
+            const avtMain = document.getElementById("avt");
+            return {
+              el: avtWrap || avtMain,
+              id: "",
+              dataId: "",
+              onclick: "",
+              fallbackEl: avtMain,
+              parentRec: null,
+            };
+          }
+
+          // Menu Văn bản trong Sổ ghi chú -> luôn gắn về nút chọn kiểu chữ
+          if (el && el.id === "custom-dropdown-menu") {
+            const btn = document.querySelector(
+              "#notebook-overlay .tool-select-btn",
+            );
+            return btn ? captureTriggerSnap(btn) : snap;
+          }
+
+          // Menu xổ Lặp lại & Quyền riêng tư
+          if (el && el.classList.contains("tng-rp-list")) {
+            const privRow = document.querySelector(
+              "#sp-body .tng-priv-row.tng-priv-open",
+            );
+            if (privRow) return captureTriggerSnap(privRow);
+            const rpBtn = document.querySelector(
+              '[onclick*="tngOpenRepeatDropdown"]',
+            );
+            if (rpBtn) return captureTriggerSnap(rpBtn);
+          }
+
+          // Danh sách tài khoản mở rộng & nút đăng nhập/xóa tài khoản
+          if (el && el.classList.contains("acc-expanded-list")) {
+            const hdr = el
+              .closest(".acc-wrap-container")
+              ?.querySelector(".acc-collapse-header");
+            if (hdr) return captureTriggerSnap(hdr);
+          }
+          if (el && el.classList.contains("acc-action-btns")) {
+            const box = el.closest(".acc-wrap-box");
+            if (box) return captureTriggerSnap(box);
+          }
+
+          // Menu con trên PC có thể mở bằng rê chuột -> gắn về mục cha .d-item
+          if (el && el.classList.contains("sub-menu")) {
+            const parentItem = el.closest(".d-item");
+            return {
+              el: parentItem || (snap && snap.el) || null,
+              id: "",
+              dataId: "",
+              onclick: "",
+              fallbackEl: document.querySelector(
+                '.sb-item[onclick*="toggleSet"]',
+              ),
+              parentRec: null,
+            };
+          }
+
+          return snap || null;
+        };
+
+        const resolveLiveTrigger = (rec, depth = 0) => {
+          if (!rec || depth > 5) return null;
+
+          // 1. Nút gốc vẫn còn trong DOM và đang hiển thị trong khung nhìn
+          if (rec.el && isTriggerVisible(rec.el)) return rec.el;
+
+          // 2. Nút gốc vừa bị vẽ lại DOM (Sổ ghi chú Sidebar, Tất cả sổ, Thư viện, Hòm thư...) -> tìm lại đúng nút mới
+          if (rec.el && !rec.el.isConnected) {
+            if (rec.id) {
+              const byId = document.getElementById(rec.id);
+              if (isTriggerVisible(byId)) return byId;
+            }
+            if (rec.dataId) {
+              const escId =
+                typeof CSS !== "undefined" && CSS.escape
+                  ? CSS.escape(rec.dataId)
+                  : rec.dataId.replace(/["\\]/g, "\\$&");
+              const sel = rec.isNoteCard
+                ? `.note-card[data-id="${escId}"]`
+                : rec.isMcCard
+                  ? `.mc-item-wrap[data-id="${escId}"]`
+                  : `[data-id="${escId}"]`;
+              const byData = document.querySelector(sel);
+              if (isTriggerVisible(byData)) return byData;
+            }
+            if (rec.onclick) {
+              const escaped =
+                typeof CSS !== "undefined" && CSS.escape
+                  ? CSS.escape(rec.onclick)
+                  : rec.onclick.replace(/["\\]/g, "\\$&");
+              const byOc = document.querySelector(`[onclick="${escaped}"]`);
+              if (isTriggerVisible(byOc)) return byOc;
+            }
+          }
+
+          // 3. Nút gốc nằm trong menu đã đóng -> chuyển mượt về nút cha trực tiếp
+          if (rec.fallbackEl && isTriggerVisible(rec.fallbackEl)) {
+            return rec.fallbackEl;
+          }
+
+          // 4. Hộp thoại cấp 2 mở từ menu 3 chấm / popup cấp 1 -> lần ngược về nút gốc ban đầu
+          if (rec.parentRec) {
+            return resolveLiveTrigger(rec.parentRec, depth + 1);
+          }
+
+          return null;
+        };
+
+        // Nhịp nhún hứng lực quán tính có nhịp hồi lò xo tắt dần mượt (tăng nhẹ độ nảy)
+        const runWaapiScale = (node, dip, peak) => {
+          if (!node || typeof node.animate !== "function") return;
+          const prev = activeCatchAnims.get(node);
+          if (prev) {
+            try {
+              prev.cancel();
+            } catch (_) {}
+          }
+          const settle = (1 - (1 - dip) * 0.075).toFixed(4);
+          const anim = node.animate(
+            [
+              {
+                scale: "1",
+                offset: 0,
+                easing: "cubic-bezier(0.22, 0.42, 0.3, 1)",
+              },
+              {
+                scale: String(dip),
+                offset: 0.25,
+                easing: "cubic-bezier(0.36, 0, 0.24, 1)",
+              },
+              {
+                scale: String(peak),
+                offset: 0.58,
+                easing: "cubic-bezier(0.34, 0, 0.3, 1)",
+              },
+              {
+                scale: settle,
+                offset: 0.83,
+                easing: "cubic-bezier(0.3, 0, 0.4, 1)",
+              },
+              { scale: "1", offset: 1 },
+            ],
+            { duration: 460 },
+          );
+          activeCatchAnims.set(node, anim);
+          anim.onfinish = () => {
+            if (activeCatchAnims.get(node) === anim) {
+              activeCatchAnims.delete(node);
+            }
+          };
+          anim.oncancel = () => {
+            if (activeCatchAnims.get(node) === anim) {
+              activeCatchAnims.delete(node);
+            }
+          };
+        };
+
+        const playCatchBounce = (btn) => {
+          const r = btn.getBoundingClientRect();
+          const maxDim = Math.max(r.width, r.height);
+
+          // Dòng danh sách ngang kín viền: nhún lõi bên trong đủ lực để không hở viền
+          if (btn.matches(".d-item, .am-item, .tng-priv-row")) {
+            const kids = Array.from(btn.children).filter(
+              (c) =>
+                !c.classList.contains("sub-menu") &&
+                !c.classList.contains("tng-sub-water-pill") &&
+                getComputedStyle(c).display !== "inline",
+            );
+            const hasLooseText = Array.from(btn.childNodes).some(
+              (n) => n.nodeType === 3 && n.textContent.trim() !== "",
+            );
+            if (kids.length > 0 && !hasLooseText) {
+              kids.forEach((k) => runWaapiScale(k, 0.885, 1.048));
+              return;
+            }
+            runWaapiScale(btn, 0.945, 1.025);
+            return;
+          }
+
+          // Tăng nhẹ lực nảy theo gia tốc thu về, cân đều theo kích thước nút/thẻ
+          let dip = 0.865;
+          let peak = 1.058;
+          if (maxDim > 210) {
+            dip = 0.935;
+            peak = 1.03;
+          } else if (maxDim > 95) {
+            dip = 0.9;
+            peak = 1.044;
+          }
+          runWaapiScale(btn, dip, peak);
+        };
+
+        const fireCatch = (rec, delayMs) => {
+          if (!rec) return;
           setTimeout(() => {
-            if (!isTriggerVisible(btn)) return;
-            btn.classList.remove("tng-ios-catch");
-            void btn.offsetWidth;
-            btn.classList.add("tng-ios-catch");
-            clearTimeout(btn._tngCatchTimer);
-            btn._tngCatchTimer = setTimeout(() => {
-              btn.classList.remove("tng-ios-catch");
-            }, 380);
+            const btn = resolveLiveTrigger(rec);
+            if (!btn) return;
+            playCatchBounce(btn);
           }, delayMs);
         };
 
         const resolveShell = (el) => {
           if (el.id === "viewer-modal") return null;
+          if (el.matches && el.matches(SILK_SEL)) return null;
           if (el.classList.contains("settings-page-overlay")) {
             return el.querySelector(".settings-page-content");
           }
@@ -56312,17 +56883,28 @@
             clearTimeout(closeTimers.get(shell));
             shell.classList.remove("tng-ios-closing");
           }
-          if (
-            lastTriggerEl &&
-            performance.now() - lastTriggerTs < 900 &&
-            lastTriggerEl.isConnected &&
-            !(rootScope || el).contains(lastTriggerEl)
-          ) {
-            triggerMap.set(el, lastTriggerEl);
+
+          const scope = rootScope || el;
+          const isValidRecent =
+            lastTriggerSnap &&
+            performance.now() - lastTriggerTs < 1500 &&
+            !(
+              lastTriggerSnap.el &&
+              lastTriggerSnap.el.isConnected &&
+              scope.contains(lastTriggerSnap.el)
+            );
+
+          const rec = buildTriggerRecord(
+            el,
+            isValidRecent ? lastTriggerSnap : null,
+          );
+          if (rec) {
+            triggerMap.set(el, rec);
           }
         };
 
         const markClose = (el) => {
+          const isSilk = el.matches && el.matches(SILK_SEL);
           const isLarge = el.matches && el.matches(LARGE_SEL);
           const shell = resolveShell(el);
           if (shell) {
@@ -56335,9 +56917,13 @@
               }, 420),
             );
           }
-          const btn = triggerMap.get(el);
-          if (btn) fireCatch(btn, isLarge ? 230 : 215);
+          const rec = triggerMap.get(el);
+          const delayMs = isSilk ? 310 : isLarge ? 235 : 210;
+          if (rec) fireCatch(rec, delayMs);
         };
+
+        const isDropdownMenuOpen = (el) =>
+          el.classList.contains("show") || el.style.display === "block";
 
         const attrObs = new MutationObserver((mutations) => {
           const seen = new Set();
@@ -56346,7 +56932,17 @@
             if (seen.has(el)) continue;
             seen.add(el);
 
-            if (el.matches(CLASS_SEL)) {
+            if (el.id === "custom-dropdown-menu") {
+              const open = isDropdownMenuOpen(el);
+              const prev = !!wasOpen.get(el);
+              if (open && !prev) {
+                wasOpen.set(el, true);
+                markOpen(el, el);
+              } else if (!open && prev) {
+                wasOpen.set(el, false);
+                markClose(el);
+              }
+            } else if (el.matches(CLASS_SEL)) {
               if (
                 el.classList.contains("sub-menu") &&
                 window.innerWidth <= 768
@@ -56380,12 +56976,21 @@
 
         const watchEl = (el) => {
           if (!el || el.nodeType !== 1 || observed.has(el)) return;
-          const isClass = el.matches(CLASS_SEL);
-          const isInline = !isClass && el.matches(INLINE_SEL);
-          if (!isClass && !isInline) return;
+          const isDrop = el.id === "custom-dropdown-menu";
+          const isClass = !isDrop && el.matches(CLASS_SEL);
+          const isInline = !isDrop && !isClass && el.matches(INLINE_SEL);
+          if (!isDrop && !isClass && !isInline) return;
           observed.add(el);
 
-          if (isClass) {
+          if (isDrop) {
+            const open = isDropdownMenuOpen(el);
+            wasOpen.set(el, open);
+            if (open) markOpen(el, el);
+            attrObs.observe(el, {
+              attributes: true,
+              attributeFilter: ["class", "style"],
+            });
+          } else if (isClass) {
             const open = el.classList.contains("show");
             wasOpen.set(el, open);
             if (open) markOpen(el, el);
@@ -56408,7 +57013,11 @@
         const scanNode = (root) => {
           if (!root || root.nodeType !== 1) return;
           watchEl(root);
-          root.querySelectorAll(CLASS_SEL + ", " + INLINE_SEL).forEach(watchEl);
+          root
+            .querySelectorAll(
+              CLASS_SEL + ", " + INLINE_SEL + ", #custom-dropdown-menu",
+            )
+            .forEach(watchEl);
         };
 
         scanNode(document.body);
@@ -56417,13 +57026,21 @@
           for (let i = 0; i < mutations.length; i++) {
             const nodes = mutations[i].addedNodes;
             for (let j = 0; j < nodes.length; j++) {
-              scanNode(nodes[j]);
+              const n = nodes[j];
+              scanNode(n);
+              if (n && n.nodeType === 1) {
+                queueMicrotask(() => {
+                  if (n.isConnected) scanNode(n);
+                });
+              }
             }
           }
         }).observe(document.body, { childList: true });
 
-        const chatView = document.getElementById("chat-view");
-        if (chatView) {
+        // Quét cả các menu/danh sách vẽ động bên trong chat, cài đặt và bảng tài khoản
+        ["chat", "sp-body", "acc-dynamic-area"].forEach((boxId) => {
+          const box = document.getElementById(boxId);
+          if (!box) return;
           new MutationObserver((mutations) => {
             for (let i = 0; i < mutations.length; i++) {
               const nodes = mutations[i].addedNodes;
@@ -56431,8 +57048,8 @@
                 scanNode(nodes[j]);
               }
             }
-          }).observe(chatView, { childList: true, subtree: true });
-        }
+          }).observe(box, { childList: true, subtree: true });
+        });
       })();
     </script>
 
@@ -57554,6 +58171,565 @@
             return res;
           };
         }
+      })();
+    </script>
+
+    <style id="tng-missing-fx-only">
+      /* ============================================================ */
+      /* CHỈ BỔ SUNG ĐÚNG 5 CHỖ CHƯA CÓ HIỆU ỨNG (KHÔNG TRÙNG LẶP)    */
+      /* ============================================================ */
+
+      /* 1. Đổi tên mô hình AI (.model-name) & dấu tích (.m-check) */
+      @keyframes tngModelLabelSwap {
+        0% {
+          opacity: 0;
+          transform: translate3d(0, 7px, 0) scale(0.94);
+          filter: blur(2.5px);
+        }
+        100% {
+          opacity: 1;
+          transform: translate3d(0, 0, 0) scale(1);
+          filter: blur(0px);
+        }
+      }
+
+      @keyframes tngModelCheckPop {
+        0% {
+          opacity: 0;
+          transform: scale(0.35);
+        }
+        68% {
+          opacity: 1;
+          transform: scale(1.16);
+        }
+        100% {
+          opacity: 1;
+          transform: scale(1);
+        }
+      }
+
+      html body .model-name.tng-model-swap {
+        display: inline-block;
+        animation: tngModelLabelSwap 0.34s cubic-bezier(0.22, 1.08, 0.36, 1);
+      }
+
+      html body .model-menu .m-check {
+        animation: tngModelCheckPop 0.36s cubic-bezier(0.22, 1.12, 0.36, 1);
+      }
+
+      /* 2. Chấm radio trong hộp thoại Báo cáo vấn đề bật nảy êm */
+      html body .tng-report-option {
+        transition:
+          background-color 0.24s ease,
+          border-color 0.24s ease,
+          transform 0.34s cubic-bezier(0.34, 1.56, 0.64, 1) !important;
+      }
+
+      html body .tng-report-radio {
+        transition: border-color 0.24s ease !important;
+      }
+
+      html body .tng-report-radio::after {
+        content: "";
+        position: absolute;
+        top: 3px;
+        left: 3px;
+        right: 3px;
+        bottom: 3px;
+        background: var(--btn-blue, #1a73e8);
+        border-radius: 50%;
+        opacity: 0;
+        transform: scale(0.2);
+        transition:
+          transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1),
+          opacity 0.2s ease !important;
+      }
+
+      html body .tng-report-option.selected .tng-report-radio::after {
+        opacity: 1;
+        transform: scale(1);
+      }
+
+      /* 3. Đồng bộ chuyển màu Sáng <-> Tối cho toàn bộ khung/thẻ */
+      html.tng-theme-morphing body,
+      html.tng-theme-morphing .sidebar,
+      html.tng-theme-morphing .header,
+      html.tng-theme-morphing .input-box,
+      html.tng-theme-morphing .chip,
+      html.tng-theme-morphing .upgrade-btn,
+      html.tng-theme-morphing .user-msg,
+      html.tng-theme-morphing .sv-input-wrapper,
+      html.tng-theme-morphing .sv-item,
+      html.tng-theme-morphing .note-card,
+      html.tng-theme-morphing .mc-empty-card,
+      html.tng-theme-morphing .mc-img-card,
+      html.tng-theme-morphing .mc-file-square,
+      html.tng-theme-morphing .mc-learned-row,
+      html.tng-theme-morphing .drop-menu,
+      html.tng-theme-morphing .sub-menu,
+      html.tng-theme-morphing .set-menu,
+      html.tng-theme-morphing .account-modal,
+      html.tng-theme-morphing .settings-page-content,
+      html.tng-theme-morphing .sp-header,
+      html.tng-theme-morphing .sp-footer,
+      html.tng-theme-morphing .custom-modal,
+      html.tng-theme-morphing .tng-modal-box {
+        transition:
+          background 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+          background-color 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+          color 0.38s ease,
+          border-color 0.42s ease,
+          box-shadow 0.42s ease !important;
+      }
+
+      /* 4. Chuyển số liệu trong thẻ Thời tiết (.wx-tab) */
+      @keyframes tngWxValIn {
+        0% {
+          opacity: 0;
+          transform: translate3d(0, 6px, 0) scale(0.95);
+        }
+        100% {
+          opacity: 1;
+          transform: translate3d(0, 0, 0) scale(1);
+        }
+      }
+
+      html body .wx-item .tng-wx-in {
+        animation: tngWxValIn 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+      }
+    </style>
+
+    <script id="tng-missing-fx-engine">
+      (function () {
+        if (window.__tngMissingFxOnlyV1) return;
+        window.__tngMissingFxOnlyV1 = true;
+
+        /* 1. Ô nhập "Khác" trong Báo cáo vấn đề: co giãn chiều cao thay vì nhảy display */
+        if (typeof window.tngSelectReport === "function") {
+          const _prevSelectReport = window.tngSelectReport;
+          window.tngSelectReport = function (el, isOther) {
+            const box = el && el.parentElement;
+            const otherInput = box
+              ? box.querySelector("#tng-report-other-input")
+              : null;
+            const wasShown =
+              otherInput && getComputedStyle(otherInput).display !== "none";
+
+            const res = _prevSelectReport.apply(this, arguments);
+            if (!otherInput) return res;
+
+            clearTimeout(otherInput._tngRepTimer);
+
+            if (isOther) {
+              otherInput.style.display = "block";
+              if (!wasShown) {
+                otherInput.style.overflow = "hidden";
+                otherInput.style.transition = "none";
+                otherInput.style.height = "0px";
+                otherInput.style.paddingTop = "0px";
+                otherInput.style.paddingBottom = "0px";
+                otherInput.style.marginTop = "0px";
+                otherInput.style.opacity = "0";
+                otherInput.style.borderWidth = "0px";
+                void otherInput.offsetHeight;
+                requestAnimationFrame(() => {
+                  otherInput.style.transition =
+                    "height 0.38s cubic-bezier(0.22, 1.08, 0.36, 1), " +
+                    "padding 0.38s cubic-bezier(0.22, 1.08, 0.36, 1), " +
+                    "margin-top 0.38s cubic-bezier(0.22, 1.08, 0.36, 1), " +
+                    "opacity 0.24s ease, border-color 0.2s ease";
+                  otherInput.style.height = "84px";
+                  otherInput.style.paddingTop = "12px";
+                  otherInput.style.paddingBottom = "12px";
+                  otherInput.style.marginTop = "6px";
+                  otherInput.style.opacity = "1";
+                  otherInput.style.borderWidth = "1px";
+                });
+              }
+            } else if (wasShown) {
+              otherInput.style.display = "block";
+              otherInput.style.overflow = "hidden";
+              const curH = otherInput.getBoundingClientRect().height || 84;
+              otherInput.style.transition = "none";
+              otherInput.style.height = `${curH}px`;
+              otherInput.style.opacity = "1";
+              void otherInput.offsetHeight;
+              requestAnimationFrame(() => {
+                otherInput.style.transition =
+                  "height 0.28s cubic-bezier(0.28, 0.06, 0.2, 1), " +
+                  "padding 0.28s cubic-bezier(0.28, 0.06, 0.2, 1), " +
+                  "margin-top 0.28s cubic-bezier(0.28, 0.06, 0.2, 1), " +
+                  "opacity 0.18s ease";
+                otherInput.style.height = "0px";
+                otherInput.style.paddingTop = "0px";
+                otherInput.style.paddingBottom = "0px";
+                otherInput.style.marginTop = "0px";
+                otherInput.style.opacity = "0";
+                otherInput.style.borderWidth = "0px";
+                otherInput._tngRepTimer = setTimeout(() => {
+                  otherInput.style.display = "none";
+                  otherInput.style.height = "80px";
+                  otherInput.style.paddingTop = "12px";
+                  otherInput.style.paddingBottom = "12px";
+                  otherInput.style.marginTop = "5px";
+                  otherInput.style.borderWidth = "1px";
+                  otherInput.style.opacity = "";
+                  otherInput.style.transition = "";
+                }, 290);
+              });
+            }
+            return res;
+          };
+        }
+
+        /* 2. Đổi tên mô hình AI ở thanh chat (Nhanh / Tư duy / Pro) */
+        if (typeof window.selM === "function") {
+          const _prevSelM = window.selM;
+          window.selM = function (modelName) {
+            const cur = document.querySelector(".model-name");
+            const prevTxt = cur ? cur.textContent.trim() : "";
+            const res = _prevSelM.apply(this, arguments);
+            if (modelName && modelName !== prevTxt) {
+              document.querySelectorAll(".model-name").forEach((el) => {
+                el.classList.remove("tng-model-swap");
+                void el.offsetWidth;
+                el.classList.add("tng-model-swap");
+              });
+            }
+            return res;
+          };
+        }
+
+        /* 3. Lọc kết quả khi đang gõ ở màn hình Tìm kiếm (chỉ chạy sau khi Silk 3D mở xong) */
+        let searchViewOpenedAt = 0;
+        if (typeof window.showSearch === "function") {
+          const _prevShowSearch = window.showSearch;
+          window.showSearch = function () {
+            searchViewOpenedAt = performance.now();
+            return _prevShowSearch.apply(this, arguments);
+          };
+        }
+
+        if (typeof window.handleSearchChat === "function") {
+          const _prevSearch = window.handleSearchChat;
+          window.handleSearchChat = function () {
+            const res = _prevSearch.apply(this, arguments);
+            if (performance.now() - searchViewOpenedAt < 650) return res;
+            const list = document.getElementById("sv-list");
+            if (!list) return res;
+            Array.from(list.children)
+              .slice(0, 12)
+              .forEach((item, idx) => {
+                if (typeof item.animate !== "function") return;
+                item.animate(
+                  [
+                    {
+                      opacity: 0,
+                      transform: "translate3d(0, 9px, 0) scale(0.985)",
+                    },
+                    { opacity: 1, transform: "translate3d(0, 0, 0) scale(1)" },
+                  ],
+                  {
+                    duration: 280,
+                    delay: idx * 20,
+                    easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+                    fill: "backwards",
+                  },
+                );
+              });
+            return res;
+          };
+        }
+
+        /* 4. Chuyển màu Sáng <-> Tối êm đồng bộ toàn bộ thẻ */
+        let themeMorphTimer = 0;
+        if (typeof window.setTheme === "function") {
+          const _prevSetTheme = window.setTheme;
+          window.setTheme = function (t, save) {
+            if (save !== false) {
+              clearTimeout(themeMorphTimer);
+              document.documentElement.classList.add("tng-theme-morphing");
+              themeMorphTimer = setTimeout(() => {
+                document.documentElement.classList.remove("tng-theme-morphing");
+              }, 460);
+            }
+            return _prevSetTheme.apply(this, arguments);
+          };
+        }
+
+        /* 5. Chuyển tab thẻ Thời tiết + khử xung đột display:none của toggleSendButton */
+        if (typeof window.updateButtonState === "function") {
+          window.toggleSendButton = function (inputId, liveBtnId, sendBtnId) {
+            return window.updateButtonState(inputId, liveBtnId, sendBtnId);
+          };
+        }
+
+        document.addEventListener(
+          "click",
+          (e) => {
+            const tab =
+              e.target && e.target.closest && e.target.closest(".wx-tab");
+            if (!tab) return;
+            const card = tab.closest(".wx-container");
+            if (!card) return;
+            requestAnimationFrame(() => {
+              card
+                .querySelectorAll(".wx-val-temp, .wx-val-rain, .wx-val-wind")
+                .forEach((v) => {
+                  if (v.style.display !== "none") {
+                    v.classList.remove("tng-wx-in");
+                    void v.offsetWidth;
+                    v.classList.add("tng-wx-in");
+                  }
+                });
+            });
+          },
+          true,
+        );
+      })();
+    </script>
+
+    <style id="tng-chip-fill-fx-style">
+      /* ============================================================ */
+      /* HIỆU ỨNG LÀN SÓNG CHỮ TRỰC TIẾP TRÊN <INPUT> (0% CHỚP GIẬT)  */
+      /* ============================================================ */
+      html body .input-top input {
+        transform: translate3d(0, 0, 0);
+        backface-visibility: hidden;
+        -webkit-backface-visibility: hidden;
+      }
+
+      html body .input-top input.tng-chip-wave-running {
+        caret-color: transparent !important;
+      }
+
+      html body .tng-chip-old-inp {
+        position: absolute !important;
+        margin: 0 !important;
+        border: none !important;
+        outline: none !important;
+        background: transparent !important;
+        box-shadow: none !important;
+        box-sizing: border-box !important;
+        pointer-events: none !important;
+        user-select: none !important;
+        -webkit-user-select: none !important;
+        caret-color: transparent !important;
+        overflow: hidden !important;
+        text-overflow: ellipsis !important;
+        backface-visibility: hidden;
+        -webkit-backface-visibility: hidden;
+        z-index: 3;
+      }
+    </style>
+
+    <script id="tng-chip-fill-fx-engine">
+      (function () {
+        if (window.__tngChipFillFxV3) return;
+        window.__tngChipFillFxV3 = true;
+
+        if (typeof window.fillInput !== "function") return;
+        const _origFillInput = window.fillInput;
+
+        let measureCtx = null;
+        const measureWidth = (text, cs) => {
+          try {
+            if (!measureCtx) {
+              measureCtx = document.createElement("canvas").getContext("2d");
+            }
+            measureCtx.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+            return measureCtx.measureText(text).width;
+          } catch (_) {
+            return text.length * 9;
+          }
+        };
+
+        const spawnOldGhost = (inp, host, cs, val, colorVal, scrollL) => {
+          const ir = inp.getBoundingClientRect();
+          const hr = host.getBoundingClientRect();
+          const ghost = document.createElement("input");
+          ghost.type = "text";
+          ghost.readOnly = true;
+          ghost.tabIndex = -1;
+          ghost.setAttribute("aria-hidden", "true");
+          ghost.className = "tng-chip-old-inp";
+          ghost.value = val;
+
+          ghost.style.left = `${ir.left - hr.left}px`;
+          ghost.style.top = `${ir.top - hr.top}px`;
+          ghost.style.width = `${ir.width}px`;
+          ghost.style.height = `${ir.height}px`;
+          ghost.style.paddingTop = cs.paddingTop;
+          ghost.style.paddingRight = cs.paddingRight;
+          ghost.style.paddingBottom = cs.paddingBottom;
+          ghost.style.paddingLeft = cs.paddingLeft;
+          ghost.style.fontFamily = cs.fontFamily;
+          ghost.style.fontSize = cs.fontSize;
+          ghost.style.fontWeight = cs.fontWeight;
+          ghost.style.letterSpacing = cs.letterSpacing;
+          ghost.style.lineHeight = cs.lineHeight;
+          ghost.style.textAlign = cs.textAlign;
+          ghost.style.color = colorVal;
+
+          host.appendChild(ghost);
+          ghost.scrollLeft = scrollL || 0;
+          ghost.animate(
+            [
+              { opacity: 1, transform: "translate3d(0, 0, 0)" },
+              { opacity: 0, transform: "translate3d(0, -8px, 0)" },
+            ],
+            {
+              duration: 240,
+              easing: "cubic-bezier(0.32, 0, 0.2, 1)",
+              fill: "forwards",
+            },
+          );
+          return ghost;
+        };
+
+        const clearChipFx = (inp) => {
+          if (!inp) return;
+          clearTimeout(inp._tngChipTimer);
+          clearTimeout(inp._tngChipGhostTimer);
+          inp._tngChipTimer = 0;
+          inp._tngChipGhostTimer = 0;
+
+          if (inp._tngChipAbort) {
+            inp.removeEventListener("input", inp._tngChipAbort);
+            inp.removeEventListener("keydown", inp._tngChipAbort);
+            inp.removeEventListener("pointerdown", inp._tngChipAbort);
+            inp._tngChipAbort = null;
+          }
+
+          inp.classList.remove("tng-chip-wave-running");
+          inp.style.transition = "";
+          inp.style.maskImage = "";
+          inp.style.webkitMaskImage = "";
+          inp.style.maskRepeat = "";
+          inp.style.webkitMaskRepeat = "";
+          inp.style.maskSize = "";
+          inp.style.webkitMaskSize = "";
+          inp.style.maskPosition = "";
+          inp.style.webkitMaskPosition = "";
+          inp.style.transform = "";
+          inp.style.color = "";
+
+          const host = inp.offsetParent || inp.closest(".input-top");
+          if (host) {
+            host
+              .querySelectorAll(".tng-chip-old-inp")
+              .forEach((n) => n.remove());
+          }
+        };
+
+        window.fillInput = function (t) {
+          const isMobile = window.innerWidth <= 768;
+          const homeEl = document.getElementById("home");
+          let inp = document.getElementById(isMobile ? "ui-home" : "ui-chat");
+          if (!inp || (homeEl && getComputedStyle(homeEl).display !== "none")) {
+            inp = document.getElementById("ui-home");
+          }
+          if (!inp) return _origFillInput.apply(this, arguments);
+
+          const prevVal = inp.value || "";
+          const prevPh = inp.placeholder || "";
+          const prevScrollLeft = inp.scrollLeft || 0;
+          clearChipFx(inp);
+
+          const res = _origFillInput.apply(this, arguments);
+          const nextText = String(t || "");
+          if (!nextText) return res;
+
+          try {
+            const len = inp.value.length;
+            inp.setSelectionRange(len, len);
+            inp.scrollLeft = inp.scrollWidth;
+          } catch (_) {}
+
+          if (typeof window.updateButtonState === "function") {
+            const isHomeInp = inp.id === "ui-home";
+            window.updateButtonState(
+              inp.id,
+              isHomeInp ? "live-btn-home" : "live-btn-chat",
+              isHomeInp ? "send-btn-home" : "send-btn-chat",
+            );
+          }
+
+          const host = inp.offsetParent || inp.closest(".input-top");
+          if (!host || inp.offsetWidth <= 0) return res;
+
+          const cs = getComputedStyle(inp);
+          const padL = parseFloat(cs.paddingLeft) || 0;
+
+          // 1. Chữ cũ (hoặc "Hỏi TNG AI") tan mờ lùi lên trên
+          const outText = prevVal || prevPh;
+          if (outText) {
+            const ghost = spawnOldGhost(
+              inp,
+              host,
+              cs,
+              outText,
+              prevVal ? "var(--text-main)" : "var(--text-sub)",
+              prevVal ? prevScrollLeft : 0,
+            );
+            inp._tngChipGhostTimer = setTimeout(() => {
+              if (ghost.isConnected) ghost.remove();
+            }, 260);
+          }
+
+          // 2. Chạy làn sóng quét trực tiếp trên chính <input> thật (chậm êm, dễ cảm nhận)
+          const inpW = Math.ceil(inp.offsetWidth);
+          const rawW = measureWidth(nextText, cs);
+          const textEnd = Math.min(inpW, Math.ceil(padL + rawW + 64));
+          const feather = 165;
+          const totalW = inpW + feather;
+          const startX = -totalW;
+          const endX = Math.min(0, textEnd - inpW);
+          const maskGrad = `linear-gradient(90deg, #000 0px, #000 ${inpW}px, transparent ${totalW}px)`;
+
+          // Thời lượng thong thả rõ nhịp theo chiều dài câu (1080ms -> 1420ms)
+          const dur = Math.round(
+            Math.min(1420, Math.max(1080, 820 + Math.min(inpW, rawW) * 1.65)),
+          );
+          const liftDur = Math.round(dur * 0.68);
+          const colorDur = Math.round(dur * 0.86);
+
+          inp.classList.add("tng-chip-wave-running");
+          inp.style.transition = "none";
+          inp.style.webkitMaskImage = maskGrad;
+          inp.style.maskImage = maskGrad;
+          inp.style.webkitMaskRepeat = "no-repeat";
+          inp.style.maskRepeat = "no-repeat";
+          inp.style.webkitMaskSize = `${totalW}px 100%`;
+          inp.style.maskSize = `${totalW}px 100%`;
+          inp.style.webkitMaskPosition = `${startX}px 0px`;
+          inp.style.maskPosition = `${startX}px 0px`;
+          inp.style.transform = "translate3d(0, 6px, 0)";
+          inp.style.color = "var(--btn-blue)";
+          void inp.offsetWidth;
+
+          inp.style.transition =
+            `mask-position ${dur}ms cubic-bezier(0.22, 0.12, 0.28, 1), ` +
+            `-webkit-mask-position ${dur}ms cubic-bezier(0.22, 0.12, 0.28, 1), ` +
+            `transform ${liftDur}ms cubic-bezier(0.22, 1, 0.36, 1), ` +
+            `color ${colorDur}ms ease 240ms`;
+          inp.style.webkitMaskPosition = `${endX}px 0px`;
+          inp.style.maskPosition = `${endX}px 0px`;
+          inp.style.transform = "translate3d(0, 0, 0)";
+          inp.style.color = "var(--text-main)";
+
+          const abortNow = () => clearChipFx(inp);
+          inp._tngChipAbort = abortNow;
+          inp.addEventListener("input", abortNow, { once: true });
+          inp.addEventListener("keydown", abortNow, { once: true });
+          inp.addEventListener("pointerdown", abortNow, { once: true });
+
+          inp._tngChipTimer = setTimeout(() => {
+            clearChipFx(inp);
+          }, dur + 50);
+
+          return res;
+        };
       })();
     </script>
   </body>
