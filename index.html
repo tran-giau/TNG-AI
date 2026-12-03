@@ -56435,5 +56435,1126 @@
         }
       })();
     </script>
+
+    <style id="tng-chatbar-elastic-fx">
+      /* ============================================================ */
+      /* HIỆU ỨNG CO GIÃN ĐÀN HỒI THANH CHAT (CÔNG CỤ + ẢNH & TỆP)   */
+      /* + TRƯỢT CHỮ GỢI Ý ("Hỏi TNG AI") ĐỒNG BỘ 1:1                */
+      /* ============================================================ */
+
+      html body .input-top {
+        position: relative !important;
+      }
+
+      /* 1. Khóa bố cục thẻ công cụ & cho phép chạy hiệu ứng đóng riêng */
+      html body .input-top .active-tool-indicator {
+        flex-shrink: 0 !important;
+        white-space: nowrap !important;
+        transform-origin: left center !important;
+        box-sizing: border-box !important;
+        transition: none !important;
+      }
+
+      html body .input-top .active-tool-indicator.show,
+      html body .input-top .active-tool-indicator.tng-tool-closing {
+        display: flex !important;
+      }
+
+      html body .input-top .active-tool-indicator.tng-tool-closing {
+        pointer-events: none !important;
+        overflow: hidden !important;
+      }
+
+      html body .input-top .active-tool-indicator.tng-tool-anim {
+        overflow: hidden !important;
+        will-change: width, height, padding, margin, transform, opacity, filter;
+      }
+
+      @keyframes tngToolSwapPop {
+        0% {
+          opacity: 0.45;
+          transform: scale(0.92);
+          filter: blur(2px);
+        }
+        100% {
+          opacity: 1;
+          transform: scale(1);
+          filter: blur(0px);
+        }
+      }
+
+      html body .input-top .active-tool-indicator .tng-tool-swap-pop {
+        animation: tngToolSwapPop 0.34s cubic-bezier(0.22, 1.15, 0.36, 1);
+      }
+
+      /* Tạm ẩn placeholder gốc trong lúc lớp chữ trượt đang chạy */
+      html body .input-top input.tng-ph-hiding::placeholder {
+        color: transparent !important;
+        opacity: 0 !important;
+      }
+
+      html body .input-top .tng-ph-ghost {
+        position: absolute;
+        display: flex;
+        align-items: center;
+        font-size: 16px;
+        font-family: inherit;
+        font-weight: 400;
+        color: var(--text-sub);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        max-width: calc(100% - 10px);
+        pointer-events: none;
+        user-select: none;
+        -webkit-user-select: none;
+        z-index: 2;
+        will-change: transform, opacity, filter;
+      }
+
+      /* 2. Khay đính kèm ảnh/tệp: chừa đệm đỉnh 7px để nút ✕ đỏ không bị cắt khi co giãn */
+      html body .input-box > .file-staging {
+        box-sizing: border-box !important;
+        align-content: flex-start !important;
+        padding: 7px 5px 10px 5px;
+        margin-top: -5px;
+        margin-bottom: 5px;
+      }
+
+      html body .input-box > .file-staging.tng-fs-anim {
+        overflow: hidden !important;
+        will-change: height, padding, margin, opacity;
+      }
+
+      html body .input-box > .file-staging.tng-fs-closing {
+        pointer-events: none !important;
+      }
+
+      html body .input-box > .file-staging .st-item.tng-st-leaving {
+        opacity: 0 !important;
+        transform: scale(0.58) translateY(-4px) !important;
+        filter: blur(5px) !important;
+        pointer-events: none !important;
+        transition:
+          transform 0.24s cubic-bezier(0.32, 0, 0.2, 1),
+          opacity 0.2s ease,
+          filter 0.24s ease !important;
+      }
+    </style>
+
+    <script id="tng-chatbar-elastic-engine">
+      (function () {
+        if (window.__tngChatbarElasticV2) return;
+        window.__tngChatbarElasticV2 = true;
+
+        const OPEN_EASE = "cubic-bezier(0.22, 1.08, 0.36, 1)";
+        const CLOSE_EASE = "cubic-bezier(0.22, 1, 0.36, 1)";
+        const OPEN_DUR = 440;
+        const CLOSE_DUR = 360;
+
+        const isVisibleBox = (el) => {
+          if (!el || !el.isConnected) return false;
+          const box = el.closest(".input-box") || el;
+          const r = box.getBoundingClientRect();
+          return r.width > 0 && r.height > 0;
+        };
+
+        const isMobileLayout = () => window.innerWidth <= 768;
+
+        /* ========================================================== */
+        /* 0. HIỆU ỨNG TRƯỢT CHỮ GỢI Ý (PLACEHOLDER) ĐỒNG BỘ          */
+        /* ========================================================== */
+        const phTimers = new WeakMap();
+
+        const cancelPlaceholderAnim = (top, inp) => {
+          if (top) {
+            clearTimeout(phTimers.get(top));
+            top.querySelectorAll(".tng-ph-ghost").forEach((g) => g.remove());
+          }
+          if (inp) inp.classList.remove("tng-ph-hiding");
+        };
+
+        const runPlaceholderSlide = (
+          top,
+          inp,
+          oldText,
+          newText,
+          fromX,
+          fromY,
+          toX,
+          toY,
+          inpH,
+          dur,
+          ease,
+        ) => {
+          if (!top || !inp || inp.value) return;
+          if (!oldText && !newText) return;
+          if (oldText === newText && Math.hypot(fromX - toX, fromY - toY) < 1) {
+            return;
+          }
+
+          cancelPlaceholderAnim(top, inp);
+          inp.classList.add("tng-ph-hiding");
+
+          const dx = fromX - toX;
+          const dy = fromY - toY;
+          const cs = getComputedStyle(inp);
+
+          const makeGhost = (text) => {
+            const sp = document.createElement("span");
+            sp.className = "tng-ph-ghost";
+            sp.textContent = text;
+            sp.style.left = `${toX.toFixed(2)}px`;
+            sp.style.top = `${toY.toFixed(2)}px`;
+            sp.style.height = `${inpH.toFixed(2)}px`;
+            sp.style.fontSize = cs.fontSize || "16px";
+            return sp;
+          };
+
+          const gOld = oldText ? makeGhost(oldText) : null;
+          const gNew = newText ? makeGhost(newText) : null;
+
+          if (gOld) {
+            gOld.style.transform = `translate3d(${dx.toFixed(2)}px, ${dy.toFixed(2)}px, 0)`;
+            gOld.style.opacity = "1";
+            gOld.style.filter = "blur(0px)";
+            top.appendChild(gOld);
+          }
+
+          if (gNew) {
+            const startNx = Math.abs(dx) > 1 ? dx : Math.abs(dy) > 1 ? 0 : 12;
+            const startNy = Math.abs(dy) > 1 ? dy : 0;
+            gNew.style.transform = `translate3d(${startNx.toFixed(2)}px, ${startNy.toFixed(2)}px, 0)`;
+            gNew.style.opacity = "0";
+            gNew.style.filter = "blur(3px)";
+            top.appendChild(gNew);
+          }
+
+          void top.offsetWidth;
+
+          requestAnimationFrame(() => {
+            if (!inp.classList.contains("tng-ph-hiding")) return;
+            if (gOld) {
+              gOld.style.transition =
+                `transform ${Math.round(dur * 0.65)}ms ${ease}, ` +
+                `opacity 160ms cubic-bezier(0.32, 0, 0.2, 1), ` +
+                `filter 180ms ease`;
+              gOld.style.transform = `translate3d(${(dx * 0.42).toFixed(2)}px, ${(dy * 0.42).toFixed(2)}px, 0)`;
+              gOld.style.opacity = "0";
+              gOld.style.filter = "blur(3px)";
+            }
+            if (gNew) {
+              gNew.style.transition =
+                `transform ${dur}ms ${ease}, ` +
+                `opacity ${Math.round(dur * 0.72)}ms cubic-bezier(0.22, 1, 0.36, 1) 40ms, ` +
+                `filter ${Math.round(dur * 0.78)}ms cubic-bezier(0.22, 1, 0.36, 1) 30ms`;
+              gNew.style.transform = "translate3d(0, 0, 0)";
+              gNew.style.opacity = "1";
+              gNew.style.filter = "blur(0px)";
+            }
+          });
+
+          const cleanup = () => cancelPlaceholderAnim(top, inp);
+          inp.addEventListener("input", cleanup, { once: true });
+          phTimers.set(
+            top,
+            setTimeout(() => {
+              inp.removeEventListener("input", cleanup);
+              cleanup();
+            }, dur + 45),
+          );
+        };
+
+        /* ========================================================== */
+        /* A. CO GIÃN ĐÀN HỒI CHO THẺ CÔNG CỤ (.active-tool-indicator) */
+        /* ========================================================== */
+        const toolMeta = new WeakMap();
+        const getToolMeta = (pill) => {
+          let m = toolMeta.get(pill);
+          if (!m) {
+            m = {
+              shown: pill.classList.contains("show"),
+              timer: 0,
+              token: 0,
+              phase: pill.classList.contains("show") ? "open" : "closed",
+              cachedHtml: "",
+            };
+            toolMeta.set(pill, m);
+          }
+          return m;
+        };
+
+        const getToolTextEl = (pill) =>
+          pill.id === "active-tool-home"
+            ? document.getElementById("active-tool-text-home")
+            : document.getElementById("active-tool-text-chat");
+
+        const getToolInputEl = (pill) =>
+          pill.id === "active-tool-home"
+            ? document.getElementById("ui-home")
+            : document.getElementById("ui-chat");
+
+        const clearToolInline = (pill) => {
+          [
+            "display",
+            "transition",
+            "width",
+            "height",
+            "padding",
+            "padding-top",
+            "padding-bottom",
+            "padding-left",
+            "padding-right",
+            "margin-right",
+            "margin-bottom",
+            "border-width",
+            "border-color",
+            "opacity",
+            "transform",
+            "filter",
+          ].forEach((prop) => pill.style.removeProperty(prop));
+        };
+
+        const getInputHeight = (pill) => {
+          const inp = getToolInputEl(pill);
+          const h = inp ? inp.offsetHeight : 0;
+          return h > 16 ? h : 29;
+        };
+
+        const measureToolNatural = (pill) => {
+          const hadClosing = pill.classList.contains("tng-tool-closing");
+          clearToolInline(pill);
+          pill.style.setProperty("transition", "none", "important");
+          pill.style.setProperty("transform", "none", "important");
+          pill.style.setProperty("display", "flex", "important");
+          pill.style.setProperty("padding", "6px 14px", "important");
+          pill.style.setProperty("border-width", "1px", "important");
+          pill.style.setProperty("width", "auto", "important");
+          pill.style.setProperty("height", "auto", "important");
+          void pill.offsetWidth;
+          const r = pill.getBoundingClientRect();
+          clearToolInline(pill);
+          if (hadClosing) pill.classList.add("tng-tool-closing");
+          return { width: r.width, height: r.height };
+        };
+
+        const animateToolOpen = (pill, phCtx) => {
+          const m = getToolMeta(pill);
+          const tok = ++m.token;
+          clearTimeout(m.timer);
+          const txtEl = getToolTextEl(pill);
+          if (txtEl && txtEl.innerHTML.trim()) {
+            m.cachedHtml = txtEl.innerHTML;
+          }
+
+          if (!isVisibleBox(pill)) {
+            pill.classList.remove("tng-tool-closing", "tng-tool-anim");
+            clearToolInline(pill);
+            m.phase = "open";
+            return;
+          }
+
+          const mobile = isMobileLayout();
+          const inputH = getInputHeight(pill);
+          const wasAnimating = m.phase === "closing" || m.phase === "opening";
+
+          let startW = 0;
+          let startH = mobile ? 0 : inputH;
+          let startPad = mobile ? "0px 0px" : "3px 0px";
+          let startMR = "0px";
+          let startMB = mobile ? "-8px" : "0px";
+          let startBW = "0px";
+          let startOp = "0";
+          let startTf = "scale(0.68)";
+          let startBlur = "blur(4px)";
+
+          if (wasAnimating) {
+            const cs = getComputedStyle(pill);
+            startW = parseFloat(cs.width) || 0;
+            startH = parseFloat(cs.height) || (mobile ? 0 : inputH);
+            startPad = `${cs.paddingTop} ${cs.paddingRight} ${cs.paddingBottom} ${cs.paddingLeft}`;
+            startMR = cs.marginRight;
+            startMB = cs.marginBottom;
+            startBW = cs.borderTopWidth;
+            startOp = cs.opacity;
+            startTf = cs.transform === "none" ? "scale(1)" : cs.transform;
+            startBlur = cs.filter === "none" ? "blur(0px)" : cs.filter;
+          }
+
+          pill.classList.remove("tng-tool-closing");
+          const target = measureToolNatural(pill);
+
+          pill.classList.add("tng-tool-anim");
+          pill.style.setProperty("transition", "none", "important");
+          pill.style.setProperty(
+            "width",
+            `${startW.toFixed(2)}px`,
+            "important",
+          );
+          pill.style.setProperty(
+            "height",
+            `${startH.toFixed(2)}px`,
+            "important",
+          );
+          pill.style.setProperty("padding", startPad, "important");
+          pill.style.setProperty("margin-right", startMR, "important");
+          pill.style.setProperty("margin-bottom", startMB, "important");
+          pill.style.setProperty("border-width", startBW, "important");
+          pill.style.setProperty("opacity", startOp, "important");
+          pill.style.setProperty("transform", startTf, "important");
+          pill.style.setProperty("filter", startBlur, "important");
+
+          void pill.offsetWidth;
+          m.phase = "opening";
+
+          if (phCtx && phCtx.top && phCtx.inp) {
+            const topCS = getComputedStyle(phCtx.top);
+            const padL = parseFloat(topCS.paddingLeft) || 5;
+            const padT = parseFloat(topCS.paddingTop) || 0;
+            const toX = mobile ? padL : padL + target.width + 10;
+            const toY = mobile
+              ? padT + target.height + 8
+              : padT + Math.max(0, (target.height - phCtx.inpH) / 2);
+            runPlaceholderSlide(
+              phCtx.top,
+              phCtx.inp,
+              phCtx.oldPh,
+              phCtx.inp.placeholder,
+              phCtx.startLeft,
+              phCtx.startTop,
+              toX,
+              toY,
+              phCtx.inpH,
+              OPEN_DUR,
+              OPEN_EASE,
+            );
+          }
+
+          requestAnimationFrame(() => {
+            if (m.token !== tok) return;
+            pill.style.setProperty(
+              "transition",
+              `width ${OPEN_DUR}ms ${OPEN_EASE}, ` +
+                `height ${OPEN_DUR}ms ${OPEN_EASE}, ` +
+                `padding ${OPEN_DUR}ms ${OPEN_EASE}, ` +
+                `margin-right ${OPEN_DUR}ms ${OPEN_EASE}, ` +
+                `margin-bottom ${OPEN_DUR}ms ${OPEN_EASE}, ` +
+                `border-width 220ms ease, ` +
+                `transform ${OPEN_DUR}ms ${OPEN_EASE}, ` +
+                `opacity 240ms cubic-bezier(0.22, 1, 0.36, 1), ` +
+                `filter 300ms cubic-bezier(0.22, 1, 0.36, 1)`,
+              "important",
+            );
+            pill.style.setProperty(
+              "width",
+              `${target.width.toFixed(2)}px`,
+              "important",
+            );
+            pill.style.setProperty(
+              "height",
+              `${target.height.toFixed(2)}px`,
+              "important",
+            );
+            pill.style.setProperty("padding", "6px 14px", "important");
+            pill.style.setProperty("margin-right", "10px", "important");
+            pill.style.setProperty("margin-bottom", "0px", "important");
+            pill.style.setProperty("border-width", "1px", "important");
+            pill.style.setProperty("opacity", "1", "important");
+            pill.style.setProperty("transform", "scale(1)", "important");
+            pill.style.setProperty("filter", "blur(0px)", "important");
+
+            m.timer = setTimeout(() => {
+              if (m.token !== tok) return;
+              m.phase = "open";
+              pill.classList.remove("tng-tool-anim");
+              clearToolInline(pill);
+            }, OPEN_DUR + 40);
+          });
+        };
+
+        const animateToolClose = (pill, preSnap) => {
+          const m = getToolMeta(pill);
+          const tok = ++m.token;
+          clearTimeout(m.timer);
+
+          const txtEl = getToolTextEl(pill);
+          const wasEmptied = txtEl && !txtEl.innerHTML.trim();
+          if (wasEmptied && m.cachedHtml) {
+            txtEl.innerHTML = m.cachedHtml;
+          } else if (txtEl && txtEl.innerHTML.trim()) {
+            m.cachedHtml = txtEl.innerHTML;
+          }
+
+          if (!isVisibleBox(pill)) {
+            pill.classList.remove("tng-tool-closing", "tng-tool-anim");
+            clearToolInline(pill);
+            if (wasEmptied && txtEl) txtEl.textContent = "";
+            m.phase = "closed";
+            return;
+          }
+
+          let curW, curH, curPad, curMR, curMB, curBW, curOp, curTf, curBlur;
+
+          if (preSnap) {
+            curW = preSnap.curW;
+            curH = preSnap.curH;
+            curPad = preSnap.curPad;
+            curMR = preSnap.curMR;
+            curMB = preSnap.curMB;
+            curBW = preSnap.curBW;
+            curOp = preSnap.curOp;
+            curTf = preSnap.curTf;
+            curBlur = preSnap.curBlur;
+          } else {
+            const wasMidAnim = m.phase === "opening" || m.phase === "closing";
+            const nat = wasMidAnim ? null : measureToolNatural(pill);
+            pill.classList.add("tng-tool-closing", "tng-tool-anim");
+            const cs = wasMidAnim
+              ? getComputedStyle(pill)
+              : {
+                  paddingTop: "6px",
+                  paddingRight: "14px",
+                  paddingBottom: "6px",
+                  paddingLeft: "14px",
+                  marginRight: "10px",
+                  marginBottom: "0px",
+                  borderTopWidth: "1px",
+                  opacity: "1",
+                  transform: "scale(1)",
+                  filter: "blur(0px)",
+                };
+            curW = wasMidAnim ? parseFloat(cs.width) || 0 : nat.width;
+            curH = wasMidAnim ? parseFloat(cs.height) || 0 : nat.height;
+            curPad = `${cs.paddingTop} ${cs.paddingRight} ${cs.paddingBottom} ${cs.paddingLeft}`;
+            curMR = cs.marginRight;
+            curMB = cs.marginBottom;
+            curBW = cs.borderTopWidth;
+            curOp = cs.opacity;
+            curTf = cs.transform === "none" ? "scale(1)" : cs.transform;
+            curBlur = cs.filter === "none" ? "blur(0px)" : cs.filter;
+          }
+
+          if (curW < 1 && curH < 1) {
+            pill.classList.remove("tng-tool-closing", "tng-tool-anim");
+            clearToolInline(pill);
+            if (wasEmptied && txtEl) txtEl.textContent = "";
+            m.phase = "closed";
+            return;
+          }
+
+          const mobile = isMobileLayout();
+          const inputH = getInputHeight(pill);
+
+          pill.classList.add("tng-tool-closing", "tng-tool-anim");
+          pill.style.setProperty("transition", "none", "important");
+          pill.style.setProperty("width", `${curW.toFixed(2)}px`, "important");
+          pill.style.setProperty("height", `${curH.toFixed(2)}px`, "important");
+          pill.style.setProperty("padding", curPad, "important");
+          pill.style.setProperty("margin-right", curMR, "important");
+          pill.style.setProperty("margin-bottom", curMB, "important");
+          pill.style.setProperty("border-width", curBW, "important");
+          pill.style.setProperty("opacity", curOp, "important");
+          pill.style.setProperty("transform", curTf, "important");
+          pill.style.setProperty("filter", curBlur, "important");
+
+          void pill.offsetWidth;
+          m.phase = "closing";
+
+          // Trượt mượt chữ "Hỏi TNG AI" về sát mép trái đồng bộ cùng nhịp thu thẻ công cụ
+          if (preSnap && preSnap.top && preSnap.inp) {
+            const topCS = getComputedStyle(preSnap.top);
+            const endLeft = parseFloat(topCS.paddingLeft) || 5;
+            const endTop = parseFloat(topCS.paddingTop) || 0;
+            runPlaceholderSlide(
+              preSnap.top,
+              preSnap.inp,
+              preSnap.oldPh,
+              preSnap.inp.placeholder,
+              preSnap.startLeft,
+              preSnap.startTop,
+              endLeft,
+              endTop,
+              preSnap.inpH,
+              CLOSE_DUR,
+              CLOSE_EASE,
+            );
+          }
+
+          requestAnimationFrame(() => {
+            if (m.token !== tok) return;
+            pill.style.setProperty(
+              "transition",
+              `width ${CLOSE_DUR}ms ${CLOSE_EASE}, ` +
+                `height ${CLOSE_DUR}ms ${CLOSE_EASE}, ` +
+                `padding ${CLOSE_DUR}ms ${CLOSE_EASE}, ` +
+                `margin-right ${CLOSE_DUR}ms ${CLOSE_EASE}, ` +
+                `margin-bottom ${CLOSE_DUR}ms ${CLOSE_EASE}, ` +
+                `border-width 180ms ease, ` +
+                `transform ${CLOSE_DUR}ms ${CLOSE_EASE}, ` +
+                `opacity 200ms cubic-bezier(0.32, 0, 0.2, 1), ` +
+                `filter 220ms ease`,
+              "important",
+            );
+            pill.style.setProperty("width", "0px", "important");
+            pill.style.setProperty(
+              "height",
+              mobile ? "0px" : `${inputH.toFixed(2)}px`,
+              "important",
+            );
+            pill.style.setProperty(
+              "padding",
+              mobile ? "0px 0px" : "3px 0px",
+              "important",
+            );
+            pill.style.setProperty("margin-right", "0px", "important");
+            pill.style.setProperty(
+              "margin-bottom",
+              mobile ? "-8px" : "0px",
+              "important",
+            );
+            pill.style.setProperty("border-width", "0px", "important");
+            pill.style.setProperty("opacity", "0", "important");
+            pill.style.setProperty("transform", "scale(0.68)", "important");
+            pill.style.setProperty("filter", "blur(4px)", "important");
+
+            m.timer = setTimeout(() => {
+              if (m.token !== tok) return;
+              m.phase = "closed";
+              pill.classList.remove("tng-tool-closing", "tng-tool-anim");
+              clearToolInline(pill);
+              if (wasEmptied && txtEl && !pill.classList.contains("show")) {
+                txtEl.textContent = "";
+              }
+            }, CLOSE_DUR + 35);
+          });
+        };
+
+        const animateToolMorph = (pill, oldW, oldH, phCtx) => {
+          if (!isVisibleBox(pill)) return;
+          const m = getToolMeta(pill);
+          const tok = ++m.token;
+          clearTimeout(m.timer);
+          const target = measureToolNatural(pill);
+          const txtEl = getToolTextEl(pill);
+          if (txtEl && txtEl.innerHTML.trim()) {
+            m.cachedHtml = txtEl.innerHTML;
+            txtEl.classList.remove("tng-tool-swap-pop");
+            void txtEl.offsetWidth;
+            txtEl.classList.add("tng-tool-swap-pop");
+          }
+
+          const mobile = isMobileLayout();
+          if (phCtx && phCtx.top && phCtx.inp) {
+            const topCS = getComputedStyle(phCtx.top);
+            const padL = parseFloat(topCS.paddingLeft) || 5;
+            const padT = parseFloat(topCS.paddingTop) || 0;
+            const toX = mobile ? padL : padL + target.width + 10;
+            const toY = mobile
+              ? padT + target.height + 8
+              : padT + Math.max(0, (target.height - phCtx.inpH) / 2);
+            runPlaceholderSlide(
+              phCtx.top,
+              phCtx.inp,
+              phCtx.oldPh,
+              phCtx.inp.placeholder,
+              phCtx.startLeft,
+              phCtx.startTop,
+              toX,
+              toY,
+              phCtx.inpH,
+              400,
+              OPEN_EASE,
+            );
+          }
+
+          if (
+            Math.abs(target.width - oldW) < 1 &&
+            Math.abs(target.height - oldH) < 1
+          ) {
+            return;
+          }
+
+          pill.classList.add("tng-tool-anim");
+          pill.style.setProperty("transition", "none", "important");
+          pill.style.setProperty("width", `${oldW.toFixed(2)}px`, "important");
+          pill.style.setProperty("height", `${oldH.toFixed(2)}px`, "important");
+
+          void pill.offsetWidth;
+          m.phase = "opening";
+
+          requestAnimationFrame(() => {
+            if (m.token !== tok) return;
+            pill.style.setProperty(
+              "transition",
+              `width 400ms ${OPEN_EASE}, height 400ms ${OPEN_EASE}`,
+              "important",
+            );
+            pill.style.setProperty(
+              "width",
+              `${target.width.toFixed(2)}px`,
+              "important",
+            );
+            pill.style.setProperty(
+              "height",
+              `${target.height.toFixed(2)}px`,
+              "important",
+            );
+
+            m.timer = setTimeout(() => {
+              if (m.token !== tok) return;
+              m.phase = "open";
+              pill.classList.remove("tng-tool-anim");
+              clearToolInline(pill);
+            }, 430);
+          });
+        };
+
+        // Bọc trực tiếp clearTool để khóa khung TRƯỚC khi gỡ .show (trượt 100% không nhảy)
+        if (typeof window.clearTool === "function") {
+          const _prevClearTool = window.clearTool;
+          window.clearTool = function () {
+            const snaps = ["active-tool-home", "active-tool-chat"].map((id) => {
+              const pill = document.getElementById(id);
+              if (!pill) return null;
+              const m = getToolMeta(pill);
+              const wasShown = pill.classList.contains("show");
+              if (!wasShown) return null;
+              m.shown = false;
+
+              if (!isVisibleBox(pill)) return { pill, visible: false };
+
+              const top = pill.closest(".input-top");
+              const inp = getToolInputEl(pill);
+              const r = pill.getBoundingClientRect();
+              const cs = getComputedStyle(pill);
+              const snap = {
+                pill,
+                visible: true,
+                top,
+                inp,
+                oldPh: inp ? inp.placeholder : "",
+                startLeft: inp ? inp.offsetLeft : 0,
+                startTop: inp ? inp.offsetTop : 0,
+                inpH: inp ? inp.offsetHeight : 29,
+                curW: parseFloat(cs.width) || r.width,
+                curH: parseFloat(cs.height) || r.height,
+                curPad: `${cs.paddingTop} ${cs.paddingRight} ${cs.paddingBottom} ${cs.paddingLeft}`,
+                curMR: cs.marginRight,
+                curMB: cs.marginBottom,
+                curBW: cs.borderTopWidth,
+                curOp: cs.opacity,
+                curTf: cs.transform === "none" ? "scale(1)" : cs.transform,
+                curBlur: cs.filter === "none" ? "blur(0px)" : cs.filter,
+              };
+
+              // Giữ nguyên hiển thị trước khi _prevClearTool gỡ class .show
+              pill.classList.add("tng-tool-closing", "tng-tool-anim");
+              return snap;
+            });
+
+            const res = _prevClearTool.apply(this, arguments);
+
+            snaps.forEach((s) => {
+              if (!s) return;
+              animateToolClose(s.pill, s.visible ? s : null);
+            });
+            return res;
+          };
+        }
+
+        // Bọc trực tiếp selectTool để trượt mượt cả mở mới lẫn đổi công cụ
+        if (typeof window.selectTool === "function") {
+          const _prevSelectTool = window.selectTool;
+          window.selectTool = function () {
+            const snaps = ["active-tool-home", "active-tool-chat"].map((id) => {
+              const pill = document.getElementById(id);
+              if (!pill) return null;
+              const top = pill.closest(".input-top");
+              const inp = getToolInputEl(pill);
+              const visible = isVisibleBox(pill);
+              const alreadyOpen = pill.classList.contains("show") && visible;
+              const cs = alreadyOpen ? getComputedStyle(pill) : null;
+              const r = alreadyOpen ? pill.getBoundingClientRect() : null;
+              return {
+                pill,
+                top,
+                inp,
+                visible,
+                alreadyOpen,
+                oldW: alreadyOpen ? parseFloat(cs.width) || r.width : 0,
+                oldH: alreadyOpen ? parseFloat(cs.height) || r.height : 0,
+                oldPh: inp ? inp.placeholder : "",
+                startLeft: inp ? inp.offsetLeft : 0,
+                startTop: inp ? inp.offsetTop : 0,
+                inpH: inp ? inp.offsetHeight : 29,
+              };
+            });
+
+            const res = _prevSelectTool.apply(this, arguments);
+
+            snaps.forEach((s) => {
+              if (!s || !s.pill) return;
+              const m = getToolMeta(s.pill);
+              m.shown = s.pill.classList.contains("show");
+              if (!m.shown) return;
+              if (s.alreadyOpen) {
+                animateToolMorph(s.pill, s.oldW, s.oldH, s.visible ? s : null);
+              } else {
+                animateToolOpen(s.pill, s.visible ? s : null);
+              }
+            });
+            return res;
+          };
+        }
+
+        // Dự phòng cho các nơi tự bật/tắt class .show không đi qua selectTool/clearTool
+        ["active-tool-home", "active-tool-chat"].forEach((id) => {
+          const pill = document.getElementById(id);
+          if (!pill) return;
+          getToolMeta(pill);
+
+          new MutationObserver(() => {
+            const m = getToolMeta(pill);
+            const nowShown = pill.classList.contains("show");
+            if (nowShown === m.shown) return;
+            m.shown = nowShown;
+            if (nowShown) animateToolOpen(pill, null);
+            else animateToolClose(pill, null);
+          }).observe(pill, { attributes: true, attributeFilter: ["class"] });
+        });
+
+        /* ========================================================== */
+        /* B. CO GIÃN ĐÀN HỒI CHO KHAY ẢNH & TỆP (.file-staging)     */
+        /* ========================================================== */
+        const stageMeta = new WeakMap();
+        const getStageMeta = (el) => {
+          let m = stageMeta.get(el);
+          if (!m) {
+            m = { timer: 0, token: 0, phase: "closed" };
+            stageMeta.set(el, m);
+          }
+          return m;
+        };
+
+        const clearStageInline = (el) => {
+          [
+            "transition",
+            "height",
+            "padding",
+            "padding-top",
+            "padding-bottom",
+            "margin-top",
+            "margin-bottom",
+            "border-bottom-width",
+            "border-bottom-color",
+            "opacity",
+          ].forEach((prop) => el.style.removeProperty(prop));
+        };
+
+        const measureStageNaturalH = (el) => {
+          const prevTransition = el.style.transition;
+          const prevH = el.style.height;
+          const prevPT = el.style.paddingTop;
+          const prevPB = el.style.paddingBottom;
+          const prevBW = el.style.borderBottomWidth;
+          el.style.setProperty("transition", "none", "important");
+          el.style.setProperty("display", "flex", "important");
+          el.style.setProperty("height", "auto", "important");
+          el.style.setProperty("padding-top", "7px", "important");
+          el.style.setProperty("padding-bottom", "10px", "important");
+          el.style.setProperty("border-bottom-width", "1px", "important");
+          void el.offsetHeight;
+          const h = el.getBoundingClientRect().height;
+          el.style.transition = prevTransition;
+          el.style.height = prevH;
+          el.style.paddingTop = prevPT;
+          el.style.paddingBottom = prevPB;
+          el.style.borderBottomWidth = prevBW;
+          return h;
+        };
+
+        if (typeof window.renderStaging === "function") {
+          const _prevRenderStaging = window.renderStaging;
+          window.renderStaging = function () {
+            const ids = ["file-staging-home", "file-staging-chat"];
+            const before = ids.map((id) => {
+              const el = document.getElementById(id);
+              if (!el) return null;
+              const m = getStageMeta(el);
+              const visible = isVisibleBox(el);
+              const displayed = getComputedStyle(el).display !== "none";
+              const r =
+                visible && displayed ? el.getBoundingClientRect() : null;
+              const cs = visible && displayed ? getComputedStyle(el) : null;
+              const items = Array.from(el.querySelectorAll(".st-item"));
+              const hasLivingItems = items.some(
+                (it) =>
+                  !it.classList.contains("tng-evap-go") &&
+                  !it.classList.contains("tng-evap-prep") &&
+                  !it.classList.contains("tng-st-leaving"),
+              );
+              return {
+                el,
+                m,
+                visible,
+                wasDisplayed: displayed && r && r.height > 0.5,
+                liveH: r ? r.height : 0,
+                livePT: cs ? cs.paddingTop : "0px",
+                livePB: cs ? cs.paddingBottom : "0px",
+                liveMT: cs ? cs.marginTop : "0px",
+                liveMB: cs ? cs.marginBottom : "-12px",
+                liveBW: cs ? cs.borderBottomWidth : "0px",
+                liveBC: cs ? cs.borderBottomColor : "transparent",
+                liveOp: cs ? cs.opacity : "0",
+                prevHtml: el.innerHTML,
+                hasLivingItems,
+              };
+            });
+
+            const res = _prevRenderStaging.apply(this, arguments);
+            const hasFiles =
+              typeof pendingFiles !== "undefined" &&
+              Array.isArray(pendingFiles) &&
+              pendingFiles.length > 0;
+
+            before.forEach((b) => {
+              if (!b) return;
+              const { el, m } = b;
+              const tok = ++m.token;
+              clearTimeout(m.timer);
+
+              if (!b.visible) {
+                el.classList.remove("tng-fs-anim", "tng-fs-closing");
+                clearStageInline(el);
+                el.style.display = hasFiles ? "flex" : "none";
+                m.phase = hasFiles ? "open" : "closed";
+                return;
+              }
+
+              // TRƯỜNG HỢP 1: CÓ ẢNH/TỆP (Mở mới từ 0 hoặc đổi số hàng)
+              if (hasFiles) {
+                el.classList.remove("tng-fs-closing");
+                el.style.display = "flex";
+                const targetH = measureStageNaturalH(el);
+
+                const isOpeningFromClosed =
+                  !b.wasDisplayed ||
+                  m.phase === "closing" ||
+                  m.phase === "closed";
+
+                if (isOpeningFromClosed) {
+                  const startH = b.wasDisplayed ? b.liveH : 0;
+                  const startPT = b.wasDisplayed ? b.livePT : "0px";
+                  const startPB = b.wasDisplayed ? b.livePB : "0px";
+                  const startMT = b.wasDisplayed ? b.liveMT : "0px";
+                  const startMB = b.wasDisplayed ? b.liveMB : "-12px";
+                  const startBW = b.wasDisplayed ? b.liveBW : "0px";
+                  const startBC = b.wasDisplayed ? b.liveBC : "transparent";
+                  const startOp = b.wasDisplayed ? b.liveOp : "0";
+
+                  el.classList.add("tng-fs-anim");
+                  el.style.setProperty("transition", "none", "important");
+                  el.style.setProperty(
+                    "height",
+                    `${startH.toFixed(2)}px`,
+                    "important",
+                  );
+                  el.style.setProperty("padding-top", startPT, "important");
+                  el.style.setProperty("padding-bottom", startPB, "important");
+                  el.style.setProperty("margin-top", startMT, "important");
+                  el.style.setProperty("margin-bottom", startMB, "important");
+                  el.style.setProperty(
+                    "border-bottom-width",
+                    startBW,
+                    "important",
+                  );
+                  el.style.setProperty(
+                    "border-bottom-color",
+                    startBC,
+                    "important",
+                  );
+                  el.style.setProperty("opacity", startOp, "important");
+
+                  void el.offsetHeight;
+                  m.phase = "opening";
+
+                  requestAnimationFrame(() => {
+                    if (m.token !== tok) return;
+                    el.style.setProperty(
+                      "transition",
+                      `height ${OPEN_DUR}ms ${OPEN_EASE}, ` +
+                        `padding-top ${OPEN_DUR}ms ${OPEN_EASE}, ` +
+                        `padding-bottom ${OPEN_DUR}ms ${OPEN_EASE}, ` +
+                        `margin-top ${OPEN_DUR}ms ${OPEN_EASE}, ` +
+                        `margin-bottom ${OPEN_DUR}ms ${OPEN_EASE}, ` +
+                        `border-bottom-color 280ms ease, ` +
+                        `opacity 240ms cubic-bezier(0.22, 1, 0.36, 1)`,
+                      "important",
+                    );
+                    el.style.setProperty(
+                      "height",
+                      `${targetH.toFixed(2)}px`,
+                      "important",
+                    );
+                    el.style.setProperty("padding-top", "7px", "important");
+                    el.style.setProperty("padding-bottom", "10px", "important");
+                    el.style.setProperty("margin-top", "-5px", "important");
+                    el.style.setProperty("margin-bottom", "5px", "important");
+                    el.style.setProperty(
+                      "border-bottom-width",
+                      "1px",
+                      "important",
+                    );
+                    el.style.setProperty(
+                      "border-bottom-color",
+                      "var(--glass-border)",
+                      "important",
+                    );
+                    el.style.setProperty("opacity", "1", "important");
+
+                    m.timer = setTimeout(() => {
+                      if (m.token !== tok) return;
+                      m.phase = "open";
+                      el.classList.remove("tng-fs-anim");
+                      clearStageInline(el);
+                    }, OPEN_DUR + 40);
+                  });
+                } else if (Math.abs(targetH - b.liveH) > 1.5) {
+                  const growing = targetH > b.liveH;
+                  const dur = growing ? 400 : 340;
+                  const ease = growing ? OPEN_EASE : CLOSE_EASE;
+
+                  el.classList.add("tng-fs-anim");
+                  el.style.setProperty("transition", "none", "important");
+                  el.style.setProperty(
+                    "height",
+                    `${b.liveH.toFixed(2)}px`,
+                    "important",
+                  );
+
+                  void el.offsetHeight;
+                  m.phase = "opening";
+
+                  requestAnimationFrame(() => {
+                    if (m.token !== tok) return;
+                    el.style.setProperty(
+                      "transition",
+                      `height ${dur}ms ${ease}`,
+                      "important",
+                    );
+                    el.style.setProperty(
+                      "height",
+                      `${targetH.toFixed(2)}px`,
+                      "important",
+                    );
+
+                    m.timer = setTimeout(() => {
+                      if (m.token !== tok) return;
+                      m.phase = "open";
+                      el.classList.remove("tng-fs-anim");
+                      clearStageInline(el);
+                    }, dur + 35);
+                  });
+                } else {
+                  m.phase = "open";
+                }
+                return;
+              }
+
+              // TRƯỜNG HỢP 2: HẾT ẢNH/TỆP -> CO GIÃN GẬP KHAY ÊM VỀ 0
+              if (b.wasDisplayed && b.liveH > 0.5) {
+                el.style.display = "flex";
+                if (b.hasLivingItems && b.prevHtml) {
+                  el.innerHTML = b.prevHtml;
+                }
+                el.classList.add("tng-fs-anim", "tng-fs-closing");
+
+                el.style.setProperty("transition", "none", "important");
+                el.style.setProperty(
+                  "height",
+                  `${b.liveH.toFixed(2)}px`,
+                  "important",
+                );
+                el.style.setProperty("padding-top", b.livePT, "important");
+                el.style.setProperty("padding-bottom", b.livePB, "important");
+                el.style.setProperty("margin-top", b.liveMT, "important");
+                el.style.setProperty("margin-bottom", b.liveMB, "important");
+                el.style.setProperty(
+                  "border-bottom-width",
+                  b.liveBW,
+                  "important",
+                );
+                el.style.setProperty(
+                  "border-bottom-color",
+                  b.liveBC,
+                  "important",
+                );
+                el.style.setProperty("opacity", b.liveOp, "important");
+
+                void el.offsetHeight;
+                m.phase = "closing";
+
+                requestAnimationFrame(() => {
+                  if (m.token !== tok) return;
+                  if (b.hasLivingItems) {
+                    el.querySelectorAll(".st-item").forEach((it) =>
+                      it.classList.add("tng-st-leaving"),
+                    );
+                  }
+                  el.style.setProperty(
+                    "transition",
+                    `height ${CLOSE_DUR}ms ${CLOSE_EASE}, ` +
+                      `padding-top ${CLOSE_DUR}ms ${CLOSE_EASE}, ` +
+                      `padding-bottom ${CLOSE_DUR}ms ${CLOSE_EASE}, ` +
+                      `margin-top ${CLOSE_DUR}ms ${CLOSE_EASE}, ` +
+                      `margin-bottom ${CLOSE_DUR}ms ${CLOSE_EASE}, ` +
+                      `border-bottom-color 220ms ease, ` +
+                      `opacity 240ms ease`,
+                    "important",
+                  );
+                  el.style.setProperty("height", "0px", "important");
+                  el.style.setProperty("padding-top", "0px", "important");
+                  el.style.setProperty("padding-bottom", "0px", "important");
+                  el.style.setProperty("margin-top", "0px", "important");
+                  el.style.setProperty("margin-bottom", "-12px", "important");
+                  el.style.setProperty(
+                    "border-bottom-width",
+                    "0px",
+                    "important",
+                  );
+                  el.style.setProperty(
+                    "border-bottom-color",
+                    "transparent",
+                    "important",
+                  );
+                  el.style.setProperty("opacity", "0", "important");
+
+                  m.timer = setTimeout(() => {
+                    if (m.token !== tok) return;
+                    m.phase = "closed";
+                    el.classList.remove("tng-fs-anim", "tng-fs-closing");
+                    clearStageInline(el);
+                    const stillEmpty =
+                      typeof pendingFiles === "undefined" ||
+                      !pendingFiles.length;
+                    if (stillEmpty) {
+                      el.innerHTML = "";
+                      el.style.display = "none";
+                    }
+                  }, CLOSE_DUR + 45);
+                });
+              } else {
+                el.classList.remove("tng-fs-anim", "tng-fs-closing");
+                clearStageInline(el);
+                el.style.display = "none";
+                m.phase = "closed";
+              }
+            });
+
+            return res;
+          };
+        }
+      })();
+    </script>
   </body>
 </html>
