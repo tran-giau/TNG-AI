@@ -42201,14 +42201,21 @@
                 fnStr = fn.toString();
               } catch (e) {}
               let sendCtx = window._tngPendingSendCtx;
-              let isResponseTimer =
-                (sendCtx && delay >= 350 && delay <= 12000) ||
+              let isRealAiOrToolFn =
+                fnStr.indexOf("genAns(") !== -1 ||
+                fnStr.indexOf("uiMsgBox") !== -1 ||
+                fnStr.indexOf("nscSongs") !== -1 ||
+                fnStr.indexOf("Bản nhạc của bạn đã sẵn sàng") !== -1 ||
+                fnStr.indexOf("Video của bạn đã sẵn sàng") !== -1 ||
+                fnStr.indexOf("Hình ảnh của bạn đã sẵn sàng") !== -1 ||
                 fnStr.indexOf("Báo cáo nghiên cứu của bạn đã sẵn sàng") !==
                   -1 ||
                 fnStr.indexOf("Đây là lộ trình tôi gợi ý") !== -1 ||
                 fnStr.indexOf("Bản trình bày tự động bởi TNG AI") !== -1 ||
                 fnStr.indexOf("Mở Slide") !== -1 ||
-                fnStr.indexOf("Bắt đầu nghiên cứu") !== -1;
+                fnStr.indexOf("Bắt đầu nghiên cứu") !== -1 ||
+                fnStr.indexOf("readyMessage") !== -1;
+              let isResponseTimer = Boolean(sendCtx && isRealAiOrToolFn);
 
               if (isResponseTimer && sendCtx) {
                 const boundCtx = sendCtx;
@@ -42292,7 +42299,24 @@
                       window._tngWaitingToolTimer =
                         window._tngActiveTimerCount > 0;
                       restoreInputToolUIState(userPreselectedState);
-                      window.tngFinishGeneratingState(false);
+                      if (window._tngActiveTimerCount === 0) {
+                        let cbCheck = document.getElementById("cb");
+                        let activeMsg = boundCtx.targetMsgEl;
+                        if (
+                          (!activeMsg || !document.body.contains(activeMsg)) &&
+                          cbCheck
+                        ) {
+                          let rows =
+                            cbCheck.querySelectorAll(".msg-row.ai-row");
+                          if (rows.length > 0) {
+                            activeMsg =
+                              rows[rows.length - 1].querySelector(".ai-msg");
+                          }
+                        }
+                        if (!activeMsg || !isAiMessageStillLoading(activeMsg)) {
+                          window.tngFinishGeneratingState(false);
+                        }
+                      }
                     }
 
                     syncAiCopyButtonsToUserIcon(document);
