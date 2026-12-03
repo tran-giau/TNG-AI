@@ -5715,8 +5715,11 @@
           border-radius: 11.5px !important;
         }
 
-        /* Tạm ẩn giọt kính ngoài khi đang mở khối gộp để không chồng 2 lớp viền */
-        html body #set-menu.tng-has-sub-open > .tng-glow-pill {
+        /* Tạm ẩn giọt kính ngoài khi đang mở khối gộp (vẫn cho trượt mượt sang các mục đóng khác) */
+        html
+          body
+          #set-menu.tng-has-sub-open:not(.tng-touch-gliding)
+          > .tng-glow-pill {
           opacity: 0 !important;
           transition: opacity 0.16s ease !important;
         }
@@ -19667,17 +19670,23 @@
             anim._tngOriginRaf = 0;
           }
           anim.style.transition = "none";
+          anim.style.opacity = "0";
           anim.style.transformOrigin = `${lastClickX}px ${lastClickY}px`;
           anim.style.transform = "scale(0.02)";
           void anim.offsetWidth;
-          anim.style.transition = "";
           const token = (anim._tngOriginToken || 0) + 1;
           anim._tngOriginToken = token;
+          // Đợi đủ 2 khung hình để nội dung mới vẽ xong trước khi bung -> hết chớp lóe trên điện thoại
           anim._tngOriginRaf = requestAnimationFrame(() => {
-            anim._tngOriginRaf = 0;
             if (anim._tngOriginToken !== token || !anim.isConnected) return;
-            anim.style.transform = "";
-            if (ov) ov.classList.add("show");
+            anim._tngOriginRaf = requestAnimationFrame(() => {
+              anim._tngOriginRaf = 0;
+              if (anim._tngOriginToken !== token || !anim.isConnected) return;
+              anim.style.transition = "";
+              anim.style.transform = "";
+              anim.style.opacity = "";
+              if (ov) ov.classList.add("show");
+            });
           });
         } else if (ov) {
           ov.classList.add("show");
@@ -26476,7 +26485,7 @@
                 : "Trống";
 
               return `
-                                                <div class="note-card" data-id="${n.id}" style="${animStyle}" onmousedown="startPress(event, '${n.id}')" onmouseup="cancelPress()" onmouseleave="cancelPress()" ontouchstart="startPress(event, '${n.id}')" ontouchend="cancelPress()" ontouchmove="cancelPress()" onclick="handleClick(event, ${n.id}, 'note')">
+                                                <div class="note-card" data-id="${n.id}" style="${animStyle}" onmousedown="startPress(event, '${n.id}')" onmouseup="cancelPress()" onmouseleave="cancelPress()" ontouchstart="startPress(event, '${n.id}')" ontouchend="cancelPress()" ontouchmove="cancelPress()" onclick="handleClick(event, '${n.id}', 'note')">
                                                    <div class="mc-checkbox"></div>
                                                    <div style="display:flex; justify-content:space-between;">
                                                       <div style="font-size:20px;">📓</div>
@@ -34798,60 +34807,144 @@
         subtree: true,
       });
 
-      // 2. CẢM BIẾN THEO DÕI NGÓN TAY (SWIPE TO HIGHLIGHT NHƯ APP NATIVE IOS)
+      // 2. CẢM BIẾN LƯỚT NGÓN TAY TOÀN HỆ THỐNG (NHƯ DI CHUỘT TRÊN PC)
       let activeTouchItem = null;
       let isTouchTracking = false;
-      const touchSelectors =
-        "button, .sb-item, .d-item, .m-item, .s-item, .sv-item, .qa-item, .am-item, .tng-priv-row, .tng-upd-ios-row, .chip, .avatar, .mc-item-wrap, .note-card, .act-card";
+      let touchHoverRaf = 0;
+      let lastTouchX = 0;
+      let lastTouchY = 0;
 
-      // Chạm ngón tay xuống
+      const touchIgnoreSel =
+        'input[type="range"], #crop-stage-wrap, .tng-mp-bar-area, .tng-mp-vol-area, textarea, input[type="text"], input[type="number"], [contenteditable="true"]';
+
+      const touchSelectors = [
+        "button:not([disabled])",
+        ".icon-btn:not([disabled])",
+        ".upgrade-btn",
+        ".avatar",
+        ".chip",
+        ".tool-chip",
+        ".active-tool-close",
+        ".sb-item",
+        ".hist-dots",
+        ".d-item",
+        ".m-item",
+        ".s-item",
+        ".dropdown-opt",
+        ".ai-option-item",
+        ".tng-hd-opt",
+        ".tng-rp-opt",
+        ".tng-sub-tab",
+        ".crop-tab-btn",
+        ".sv-item",
+        ".qa-item",
+        ".am-item",
+        ".tng-priv-row",
+        ".tng-upd-ios-row",
+        ".act-card",
+        ".plan-card",
+        ".sub-btn",
+        ".holiday-letter-card",
+        ".letter-detail-btn",
+        ".swipe-delete-btn",
+        ".mc-item-wrap",
+        ".mc-btn",
+        ".note-card",
+        ".acc-close",
+        ".avt-wrapper",
+        ".acc-manage-btn",
+        ".acc-collapse-header",
+        ".acc-wrap-box",
+        ".acc-row-btn",
+        ".acc-btn-login",
+        ".acc-btn-del",
+        ".ai-action-btn",
+        ".tng-u-act-btn",
+        ".tng-report-option",
+        ".cm-btn",
+        ".tng-btn",
+        ".tng-saved-btn",
+        ".confirm-modal-btn",
+        ".crop-mini-btn",
+        ".crop-step-btn",
+        ".crop-tool-btn",
+        ".crop-filter-item",
+        ".crop-action-btn",
+        ".viewer-close",
+        ".tng-slide-nav-btn",
+        ".sp-back-btn",
+        ".btn",
+      ].join(", ");
+
+      const resolveTouchHoverEl = (rawEl) => {
+        if (!rawEl || !rawEl.closest) return null;
+        let el = rawEl.closest(touchSelectors);
+        while (el) {
+          const pe =
+            el.style.pointerEvents || window.getComputedStyle(el).pointerEvents;
+          if (pe !== "none" && !el.disabled) return el;
+          el = el.parentElement
+            ? el.parentElement.closest(touchSelectors)
+            : null;
+        }
+        return null;
+      };
+
+      const setActiveTouchHover = (nextEl) => {
+        if (activeTouchItem === nextEl) return;
+        if (activeTouchItem) activeTouchItem.classList.remove("tng-ios-active");
+        if (nextEl) nextEl.classList.add("tng-ios-active");
+        activeTouchItem = nextEl;
+      };
+
       document.addEventListener(
         "touchstart",
         (e) => {
-          let el = e.target.closest(touchSelectors);
-          isTouchTracking = !!el;
-          if (el) {
-            el.classList.add("tng-ios-active");
-            activeTouchItem = el;
+          if (!e.touches || e.touches.length !== 1) return;
+          if (
+            e.target &&
+            e.target.closest &&
+            e.target.closest(touchIgnoreSel)
+          ) {
+            isTouchTracking = false;
+            return;
           }
+          isTouchTracking = true;
+          lastTouchX = e.touches[0].clientX;
+          lastTouchY = e.touches[0].clientY;
+          setActiveTouchHover(resolveTouchHoverEl(e.target));
         },
         { passive: true },
       );
 
-      // Trượt ngón tay trên màn hình (vẫn bám tiếp kể cả khi lướt qua đường kẻ hoặc khe nhóm)
       document.addEventListener(
         "touchmove",
         (e) => {
-          if (!isTouchTracking) return;
-          let touch = e.touches[0];
-          let elemUnderFinger = document.elementFromPoint(
-            touch.clientX,
-            touch.clientY,
-          );
-          let validTarget = elemUnderFinger
-            ? elemUnderFinger.closest(touchSelectors)
-            : null;
-
-          if (activeTouchItem !== validTarget) {
-            if (activeTouchItem)
-              activeTouchItem.classList.remove("tng-ios-active");
-            if (validTarget) validTarget.classList.add("tng-ios-active");
-            activeTouchItem = validTarget;
-          }
+          if (!isTouchTracking || !e.touches || e.touches.length !== 1) return;
+          lastTouchX = e.touches[0].clientX;
+          lastTouchY = e.touches[0].clientY;
+          if (touchHoverRaf) return;
+          touchHoverRaf = requestAnimationFrame(() => {
+            touchHoverRaf = 0;
+            if (!isTouchTracking) return;
+            const under = document.elementFromPoint(lastTouchX, lastTouchY);
+            setActiveTouchHover(resolveTouchHoverEl(under));
+          });
         },
         { passive: true },
       );
 
-      // Nhấc ngón tay lên -> Tắt hiệu ứng
       const clearTouch = () => {
         isTouchTracking = false;
-        if (activeTouchItem) {
-          activeTouchItem.classList.remove("tng-ios-active");
-          activeTouchItem = null;
+        if (touchHoverRaf) {
+          cancelAnimationFrame(touchHoverRaf);
+          touchHoverRaf = 0;
         }
+        setActiveTouchHover(null);
       };
-      document.addEventListener("touchend", clearTouch);
-      document.addEventListener("touchcancel", clearTouch);
+      document.addEventListener("touchend", clearTouch, { passive: true });
+      document.addEventListener("touchcancel", clearTouch, { passive: true });
+      window.addEventListener("blur", clearTouch);
     </script>
     <!-- BỘ TỐI ƯU LÕI LÚN BẰNG JAVASCRIPT (Rep 1:1 iOS 27) -->
     <script>
@@ -43439,8 +43532,8 @@
           if (sub && window.getComputedStyle(sub).position === "relative") {
             const cs = window.getComputedStyle(el);
             const pt = parseFloat(cs.paddingTop) || 9;
-            const head = el.firstElementChild;
-            const headH = head && head !== sub ? head.offsetHeight : 26;
+            const head = el.querySelector(":scope > div:not(.sub-menu)");
+            const headH = head ? head.offsetHeight : 26;
             height = Math.max(36, Math.round(headH + pt * 2));
           }
           return { top, left, width: el.offsetWidth, height };
@@ -43967,22 +44060,40 @@
             });
           }
 
+          const isOpenMobileAccordion = (item) =>
+            container.id === "set-menu" &&
+            window.innerWidth <= 768 &&
+            !!item &&
+            item.classList.contains("tng-sub-open");
+
+          const fireTouchEnter = (item, x, y) => {
+            try {
+              item.dispatchEvent(
+                new PointerEvent("pointerover", {
+                  bubbles: true,
+                  clientX: x,
+                  clientY: y,
+                  pointerType: "touch",
+                }),
+              );
+            } catch (_) {}
+          };
+
           container.addEventListener("pointerdown", (ev) => {
             const item = resolveItem(ev.target, false);
             if (!item) return;
-            if (
-              container.id === "set-menu" &&
-              window.innerWidth <= 768 &&
-              item.querySelector(":scope > .sub-menu")
-            ) {
+            if (isOpenMobileAccordion(item)) {
               hidePill();
               return;
+            }
+            if (container.id === "set-menu" && window.innerWidth <= 768) {
+              container.classList.add("tng-touch-gliding");
             }
             clearTimeout(state.leaveTimer);
             moveTo(item, { instant: false, isTap: true });
           });
 
-          // Cho phép trượt ngón tay trên điện thoại để kéo giọt nước đi theo mượt như di chuột trên PC
+          // Lướt tay kéo giọt nước xuyên suốt mọi mục (kể cả Giao diện & Trợ giúp khi đang đóng)
           let touchTracking = false;
           let touchLastItem = null;
           let touchMoved = false;
@@ -43990,19 +44101,25 @@
           container.addEventListener(
             "touchstart",
             (ev) => {
-              const item = resolveItem(ev.target, false);
-              if (!item) return;
-              if (
-                container.id === "set-menu" &&
-                window.innerWidth <= 768 &&
-                item.querySelector(":scope > .sub-menu")
-              ) {
-                return;
-              }
+              if (!ev.touches || ev.touches.length !== 1) return;
+              const t = ev.touches[0];
               touchTracking = true;
               touchMoved = false;
+              const item = resolveItem(ev.target, false);
+              if (!item || isOpenMobileAccordion(item)) {
+                touchLastItem = null;
+                if (item && isOpenMobileAccordion(item)) {
+                  container.classList.remove("tng-touch-gliding");
+                  hidePill();
+                }
+                return;
+              }
               touchLastItem = item;
+              if (container.id === "set-menu" && window.innerWidth <= 768) {
+                container.classList.add("tng-touch-gliding");
+              }
               clearTimeout(state.leaveTimer);
+              fireTouchEnter(item, t.clientX, t.clientY);
               moveTo(item, { instant: false, isTap: true });
             },
             { passive: true },
@@ -44011,25 +44128,41 @@
           container.addEventListener(
             "touchmove",
             (ev) => {
-              if (!touchTracking || !ev.touches || !ev.touches.length) return;
+              if (!touchTracking || !ev.touches || ev.touches.length !== 1)
+                return;
               const t = ev.touches[0];
               const under = document.elementFromPoint(t.clientX, t.clientY);
               if (!under || !container.contains(under)) return;
-              const item = resolveItem(under, false);
-              if (!item) return;
+
               if (
                 container.id === "set-menu" &&
                 window.innerWidth <= 768 &&
-                item.querySelector(":scope > .sub-menu")
+                under.closest(".sub-menu")
               ) {
+                container.classList.remove("tng-touch-gliding");
                 hidePill();
                 touchLastItem = null;
                 return;
               }
+
+              const item = resolveItem(under, false);
+              if (!item) return;
+
+              if (isOpenMobileAccordion(item)) {
+                container.classList.remove("tng-touch-gliding");
+                hidePill();
+                touchLastItem = null;
+                return;
+              }
+
               if (item !== touchLastItem) {
                 touchMoved = true;
                 touchLastItem = item;
+                if (container.id === "set-menu" && window.innerWidth <= 768) {
+                  container.classList.add("tng-touch-gliding");
+                }
                 clearTimeout(state.leaveTimer);
+                fireTouchEnter(item, t.clientX, t.clientY);
                 moveTo(item, { instant: false, isTap: false });
               }
             },
@@ -44042,9 +44175,25 @@
             touchTracking = false;
             touchLastItem = null;
             touchMoved = false;
-            if (!didMove) return;
+            container.classList.remove("tng-touch-gliding");
+            if (!didMove) {
+              if (
+                container.id === "set-menu" &&
+                container.classList.contains("tng-has-sub-open")
+              ) {
+                hidePill();
+              }
+              return;
+            }
             clearTimeout(state.leaveTimer);
             state.leaveTimer = setTimeout(() => {
+              if (
+                container.id === "set-menu" &&
+                container.classList.contains("tng-has-sub-open")
+              ) {
+                hidePill();
+                return;
+              }
               const locked = getLockedTarget();
               if (locked && isElVisible(locked)) {
                 moveTo(locked, { instant: false, isReturn: true });
@@ -44988,18 +45137,18 @@
 
         let activePressedParent = null;
         let activePressedLg = null;
+        let releaseTimer = 0;
 
         const releaseSubWater = () => {
           if (!activePressedParent || !activePressedLg) return;
           const p = activePressedParent;
-          const lg = activePressedLg;
           activePressedParent = null;
           activePressedLg = null;
-          p.classList.remove("tng-sub-pressed");
-          lg.drop.classList.remove("tng-lg-pressing", "tng-lg-release");
-          requestAnimationFrame(() => {
-            if (lg.drop.isConnected) lg.drop.classList.add("tng-lg-release");
-          });
+          clearTimeout(releaseTimer);
+          // Giữ trạng thái sáng thêm 80ms để click kịp gắn .tng-sub-open -> không chớp 1 -> 0 -> 1
+          releaseTimer = setTimeout(() => {
+            p.classList.remove("tng-sub-pressed");
+          }, 80);
         };
 
         document.addEventListener("pointerup", releaseSubWater, true);
@@ -45024,24 +45173,15 @@
                   return;
                 }
                 measureHeaderHeight(parent, sub);
+                // Khi đang đóng, nhường hoàn toàn cho giọt nước chính #set-menu trượt qua không bị chồng viền
+                if (!parent.classList.contains("tng-sub-open")) return;
                 if (activePressedParent && activePressedParent !== parent) {
-                  releaseSubWater();
+                  activePressedParent.classList.remove("tng-sub-pressed");
                 }
                 activePressedParent = parent;
                 activePressedLg = lg;
                 parent.classList.add("tng-sub-pressed");
-                lg.drop.classList.remove("tng-lg-release");
-                lg.drop.classList.add("tng-lg-pressing");
-                const pos = updateWaterLight(lg, e.clientX, e.clientY);
-                if (pos) {
-                  lg.ripEl.classList.remove("tng-rip-go");
-                  lg.ripEl.style.left = pos.hx + "px";
-                  lg.ripEl.style.top = pos.hy + "px";
-                  requestAnimationFrame(() => {
-                    if (lg.ripEl.isConnected)
-                      lg.ripEl.classList.add("tng-rip-go");
-                  });
-                }
+                updateWaterLight(lg, e.clientX, e.clientY);
               },
               true,
             );
@@ -45063,6 +45203,12 @@
             const isOpen = sub.classList.contains("show");
             if (!isMobile()) {
               if (parent) parent.classList.toggle("tng-sub-open", isOpen);
+              st.wasOpen = isOpen;
+              return;
+            }
+
+            // Khi bảng #set-menu đã đóng: dừng ngay không chạy lò xo chiều cao gây giật lúc bảng đang thu nhỏ
+            if (!setMenu.classList.contains("show")) {
               st.wasOpen = isOpen;
               return;
             }
@@ -45106,7 +45252,6 @@
               if (st.running) {
                 sub.classList.add("tng-sub-animating");
                 if (parent) {
-                  parent.classList.remove("tng-sub-open");
                   parent.classList.add("tng-sub-animating");
                 }
                 sub.style.setProperty("opacity", "1", "important");
@@ -45132,9 +45277,21 @@
           });
         });
 
+        let closeResetTimer = 0;
         new MutationObserver(() => {
-          if (!setMenu.classList.contains("show") && isMobile()) {
-            subs.forEach((sub) => sub.classList.remove("show"));
+          if (!isMobile()) return;
+          clearTimeout(closeResetTimer);
+          if (!setMenu.classList.contains("show")) {
+            // Đợi #set-menu thu gọn xong mới reset chiều cao menu con để không giật lúc đóng
+            closeResetTimer = setTimeout(() => {
+              if (!setMenu.classList.contains("show")) {
+                subs.forEach((sub) => sub.classList.remove("show"));
+                clearMobileInlineStyles();
+                states.forEach((st) => {
+                  st.wasOpen = false;
+                });
+              }
+            }, 320);
           }
         }).observe(setMenu, {
           attributes: true,
@@ -51708,12 +51865,14 @@
         if (window.__tngIos27MultiSelectFXV2) return;
         window.__tngIos27MultiSelectFXV2 = true;
 
+        const CARD_SEL =
+          "#my-content-view .mc-item-wrap, #all-notes-view .note-card";
         let holdCard = null;
+        let holdPointerId = null;
         let holdStartX = 0;
         let holdStartY = 0;
         let holdingNow = false;
         let exitTimer = 0;
-        let lastTouchTs = 0;
         let lastCount = 0;
         let exitingFromDelete = false;
         let countSwapTimer = 0;
@@ -51739,16 +51898,16 @@
             : [];
 
         const detachPressTrackers = () => {
-          window.removeEventListener("touchmove", onPressMove, true);
-          window.removeEventListener("mousemove", onPressMove, true);
-          window.removeEventListener("touchend", onPressEnd, true);
-          window.removeEventListener("mouseup", onPressEnd, true);
-          window.removeEventListener("touchcancel", onPressEnd, true);
+          window.removeEventListener("pointermove", onPressMove, true);
+          window.removeEventListener("pointerup", onPressEnd, true);
+          window.removeEventListener("pointercancel", onPressEnd, true);
           window.removeEventListener("scroll", onPressScroll, true);
+          window.removeEventListener("blur", cancelHoldNow);
         };
 
         const clearHoldState = () => {
           holdingNow = false;
+          holdPointerId = null;
           detachPressTrackers();
           if (holdCard) {
             holdCard.classList.remove("tng-ms-holding");
@@ -51767,27 +51926,34 @@
         // Chỉ hủy nhấn giữ khi ngón tay/chuột thực sự kéo > 18px (bỏ qua rung tay nhẹ)
         function onPressMove(ev) {
           if (!holdingNow) return;
-          let cx, cy;
-          if (ev.touches && ev.touches.length > 0) {
-            cx = ev.touches[0].clientX;
-            cy = ev.touches[0].clientY;
-          } else if (typeof ev.clientX === "number") {
-            cx = ev.clientX;
-            cy = ev.clientY;
-          } else {
-            return;
-          }
-          if (Math.hypot(cx - holdStartX, cy - holdStartY) > 18) {
+          if (holdPointerId !== null && ev.pointerId !== holdPointerId) return;
+          if (
+            Math.hypot(ev.clientX - holdStartX, ev.clientY - holdStartY) > 18
+          ) {
             cancelHoldNow();
           }
         }
 
-        function onPressScroll() {
-          if (holdingNow) cancelHoldNow();
+        // Chỉ hủy nếu chính khung chứa thẻ đang cuộn
+        function onPressScroll(ev) {
+          if (!holdingNow || !holdCard) return;
+          const t = ev.target;
+          if (t === document || (t && t.contains && t.contains(holdCard))) {
+            cancelHoldNow();
+          }
         }
 
-        function onPressEnd() {
-          if (holdingNow) cancelHoldNow();
+        function onPressEnd(ev) {
+          if (!holdingNow) return;
+          if (
+            ev &&
+            holdPointerId !== null &&
+            ev.pointerId !== undefined &&
+            ev.pointerId !== holdPointerId
+          ) {
+            return;
+          }
+          cancelHoldNow();
         }
 
         // Phân bổ độ trễ làn sóng xuyên tâm (radial stagger) từ thẻ đang giữ
@@ -51869,17 +52035,11 @@
           return bar;
         };
 
-        // Chặn menu chuột phải/nhấn giữ & kéo thả ảnh mặc định trên thẻ
+        // Chặn menu chuột phải/nhấn giữ & kéo thả mặc định trên thẻ
         document.addEventListener(
           "contextmenu",
           (e) => {
-            if (
-              e.target &&
-              e.target.closest &&
-              e.target.closest(
-                "#my-content-view .mc-item-wrap, #all-notes-view .note-card",
-              )
-            ) {
+            if (e.target && e.target.closest && e.target.closest(CARD_SEL)) {
               e.preventDefault();
             }
           },
@@ -51888,14 +52048,33 @@
         document.addEventListener(
           "dragstart",
           (e) => {
-            if (
-              e.target &&
-              e.target.closest &&
-              e.target.closest(
-                "#my-content-view .mc-item-wrap, #all-notes-view .note-card",
-              )
-            ) {
+            if (e.target && e.target.closest && e.target.closest(CARD_SEL)) {
               e.preventDefault();
+            }
+          },
+          true,
+        );
+
+        // Chặn cú click ảo sinh ra ngay khi thả tay/chuột sau lúc vừa kích hoạt nhấn giữ
+        document.addEventListener(
+          "click",
+          (e) => {
+            if (
+              ignoreNextClickId !== null &&
+              performance.now() <= ignoreNextClickUntil
+            ) {
+              const hit =
+                e.target && e.target.closest && e.target.closest(CARD_SEL);
+              if (
+                hit &&
+                String(hit.getAttribute("data-id")) === ignoreNextClickId
+              ) {
+                e.preventDefault();
+                e.stopPropagation();
+                e.stopImmediatePropagation();
+                ignoreNextClickId = null;
+                ignoreNextClickUntil = 0;
+              }
             }
           },
           true,
@@ -51908,145 +52087,113 @@
           }
         });
 
-        window.startPress = function (e, id) {
-          if (isSelectMode) return;
-          if (e && e.type === "touchstart") {
-            lastTouchTs = Date.now();
-          } else if (e && e.type === "mousedown") {
-            if (e.button !== 0) return;
-            if (Date.now() - lastTouchTs < 700) return;
-          }
-          if (
-            e &&
-            e.target &&
-            e.target.closest &&
-            e.target.closest(".icon-btn")
-          ) {
-            return;
+        const activateSelectModeOnCard = (card, sId) => {
+          clearTimeout(exitTimer);
+          clearHoldState();
+
+          isSelectMode = true;
+          justEnteredSelectMode = false;
+          lastCount = 0;
+
+          // Khóa cú click ảo trên chính thẻ vừa nhấn giữ (đếm 480ms SAU khi thả chuột/ngón tay)
+          ignoreNextClickId = sId;
+          ignoreNextClickUntil = Infinity;
+          const armClickUnlock = () => {
+            ignoreNextClickUntil = performance.now() + 480;
+          };
+          window.addEventListener("pointerup", armClickUnlock, {
+            once: true,
+            capture: true,
+            passive: true,
+          });
+          window.addEventListener("pointercancel", armClickUnlock, {
+            once: true,
+            capture: true,
+            passive: true,
+          });
+
+          const activeView = getActiveView();
+          getViews().forEach((v) => {
+            if (v) v.classList.remove("select-mode-exiting");
+          });
+
+          if (activeView) {
+            applyRadialStagger(activeView, card, 135, false);
           }
 
-          cancelHoldNow();
+          getViews().forEach((v) => {
+            if (v) v.classList.add("select-mode");
+          });
 
-          if (e && e.touches && e.touches.length > 0) {
-            holdStartX = e.touches[0].clientX;
-            holdStartY = e.touches[0].clientY;
-          } else if (e && typeof e.clientX === "number") {
+          selectedItems.add(sId);
+          if (card) {
+            card.style.animation = "none";
+            card.style.setProperty("--ms-delay", "0ms");
+            card.classList.remove("tng-ios-active");
+            card.classList.add("selected", "tng-ms-anchor-pop");
+            setTimeout(() => card.classList.remove("tng-ms-anchor-pop"), 520);
+          }
+
+          window.updateMultiBar();
+          if (navigator.vibrate) navigator.vibrate(25);
+        };
+
+        // Bộ cảm biến Pointer Events thống nhất toàn hệ thống (chuột PC, trackpad, bút & cảm ứng)
+        document.addEventListener(
+          "pointerdown",
+          (e) => {
+            if (isSelectMode) return;
+            if (e.pointerType === "mouse" && e.button !== 0) return;
+            if (!e.isPrimary) return;
+            if (!e.target || !e.target.closest) return;
+            if (e.target.closest(".icon-btn")) return;
+
+            const card = e.target.closest(CARD_SEL);
+            if (!card) return;
+            const rawId = card.getAttribute("data-id");
+            if (!rawId) return;
+
+            cancelHoldNow();
+            holdingNow = true;
+            holdCard = card;
+            holdPointerId = e.pointerId;
             holdStartX = e.clientX;
             holdStartY = e.clientY;
-          } else {
-            holdStartX = 0;
-            holdStartY = 0;
-          }
 
-          const sId = String(id);
-          const card =
-            (e &&
-              e.target &&
-              e.target.closest &&
-              e.target.closest(".mc-item-wrap, .note-card")) ||
-            (e &&
-            e.currentTarget &&
-            e.currentTarget.matches &&
-            e.currentTarget.matches(".mc-item-wrap, .note-card")
-              ? e.currentTarget
-              : null) ||
-            Array.from(
-              document.querySelectorAll(
-                "#my-content-view .mc-item-wrap, #all-notes-view .note-card",
-              ),
-            ).find((el) => el.getAttribute("data-id") === sId) ||
-            null;
-
-          holdingNow = true;
-          if (card) {
-            holdCard = card;
+            // Gỡ animation fill-mode cũ để hiệu ứng nén giữ phản hồi ngay tức thì
+            card.style.animation = "none";
             card.classList.add("tng-ms-holding");
-          }
 
-          window.addEventListener("touchmove", onPressMove, {
-            capture: true,
-            passive: true,
-          });
-          window.addEventListener("mousemove", onPressMove, {
-            capture: true,
-            passive: true,
-          });
-          window.addEventListener("touchend", onPressEnd, {
-            capture: true,
-            passive: true,
-          });
-          window.addEventListener("mouseup", onPressEnd, {
-            capture: true,
-            passive: true,
-          });
-          window.addEventListener("touchcancel", onPressEnd, {
-            capture: true,
-            passive: true,
-          });
-          window.addEventListener("scroll", onPressScroll, {
-            capture: true,
-            passive: true,
-          });
-
-          pressTimer = setTimeout(() => {
-            clearTimeout(exitTimer);
-            clearHoldState();
-
-            isSelectMode = true;
-            justEnteredSelectMode = false;
-            lastCount = 0;
-
-            // Khóa click ảo ngay trên thẻ vừa nhấn giữ (chỉ đếm 450ms SAU KHI thả tay)
-            ignoreNextClickId = sId;
-            ignoreNextClickUntil = Infinity;
-            const armClickUnlock = () => {
-              ignoreNextClickUntil = performance.now() + 450;
-            };
-            window.addEventListener("touchend", armClickUnlock, {
-              once: true,
+            window.addEventListener("pointermove", onPressMove, {
               capture: true,
               passive: true,
             });
-            window.addEventListener("mouseup", armClickUnlock, {
-              once: true,
+            window.addEventListener("pointerup", onPressEnd, {
               capture: true,
               passive: true,
             });
-
-            const activeView = getActiveView();
-            getViews().forEach((v) => {
-              if (!v) return;
-              v.classList.remove("select-mode-exiting");
+            window.addEventListener("pointercancel", onPressEnd, {
+              capture: true,
+              passive: true,
             });
-
-            if (activeView) {
-              applyRadialStagger(activeView, card, 135, false);
-            }
-
-            getViews().forEach((v) => {
-              if (v) v.classList.add("select-mode");
+            window.addEventListener("scroll", onPressScroll, {
+              capture: true,
+              passive: true,
             });
+            window.addEventListener("blur", cancelHoldNow);
 
-            selectedItems.add(sId);
-            if (card) {
-              card.style.setProperty("--ms-delay", "0ms");
-              card.classList.add("selected", "tng-ms-anchor-pop");
-              setTimeout(() => card.classList.remove("tng-ms-anchor-pop"), 520);
-            }
+            const sId = String(rawId);
+            pressTimer = setTimeout(() => {
+              if (!holdingNow || !card.isConnected) return;
+              activateSelectModeOnCard(card, sId);
+            }, 420);
+          },
+          true,
+        );
 
-            window.updateMultiBar();
-            if (navigator.vibrate) navigator.vibrate(25);
-          }, 480);
-        };
-
-        // Bỏ qua lệnh hủy quá nhạy từ inline ontouchmove / onmouseleave; để ngưỡng 18px ở trên quyết định
-        window.cancelPress = function () {
-          const ev = window.event;
-          if (ev && (ev.type === "touchmove" || ev.type === "mouseleave")) {
-            return;
-          }
-          cancelHoldNow();
-        };
+        // Vô hiệu hóa các gọi inline cũ để onmouseleave / ontouchmove không bao giờ hủy nhầm bộ đếm Pointer
+        window.startPress = function () {};
+        window.cancelPress = function () {};
 
         window.handleClick = function (e, id, type) {
           const sId = String(id);
@@ -53572,14 +53719,15 @@
           transform: translate3d(0, 0, 0) !important;
         }
 
-        /* 5. Gỡ xếp chồng backdrop-filter toàn màn hình trên điện thoại (thay bằng lớp nền bán trong mượt 0ms, GIỮ NGUYÊN #viewer-modal & #multi-action-bar) */
+        /* 5. Khôi phục làm mờ 1 tầng nhẹ & chuẩn ở đúng các lớp phủ modal/sidebar (KHÔNG đè nền đen lên dropdown trong suốt) */
+        html body .sb-overlay,
         html body .settings-page-overlay,
         html body .custom-modal-overlay:not(#viewer-modal),
         html body .tng-modal-overlay,
         html body .tng-mailbox-overlay,
         html body .tng-saved-overlay,
         html body .tng-routine-subpage,
-        html body .tng-zf-overlay,
+        html body .tng-tp-overlay,
         html body #custom-gender-modal,
         html body #custom-dob-modal,
         html body #custom-child-manage-modal,
@@ -53591,17 +53739,18 @@
         html body #tng-alert-modal-v27,
         html body #tng-copy-alert-modal,
         html body #tng-media-alert {
-          backdrop-filter: none !important;
-          -webkit-backdrop-filter: none !important;
-          background-color: rgba(6, 8, 14, 0.64) !important;
+          backdrop-filter: blur(10px) !important;
+          -webkit-backdrop-filter: blur(10px) !important;
+          background-color: rgba(6, 8, 14, 0.48) !important;
         }
+        html body[data-theme="light"] .sb-overlay,
         html body[data-theme="light"] .settings-page-overlay,
         html body[data-theme="light"] .custom-modal-overlay:not(#viewer-modal),
         html body[data-theme="light"] .tng-modal-overlay,
         html body[data-theme="light"] .tng-mailbox-overlay,
         html body[data-theme="light"] .tng-saved-overlay,
         html body[data-theme="light"] .tng-routine-subpage,
-        html body[data-theme="light"] .tng-zf-overlay,
+        html body[data-theme="light"] .tng-tp-overlay,
         html body[data-theme="light"] #custom-gender-modal,
         html body[data-theme="light"] #custom-dob-modal,
         html body[data-theme="light"] #custom-child-manage-modal,
@@ -53613,10 +53762,41 @@
         html body[data-theme="light"] #tng-alert-modal-v27,
         html body[data-theme="light"] #tng-copy-alert-modal,
         html body[data-theme="light"] #tng-media-alert {
-          background-color: rgba(15, 23, 42, 0.36) !important;
+          background-color: rgba(15, 23, 42, 0.28) !important;
         }
 
-        /* Gỡ blur lồng bên trong thanh tiêu đề & hộp thoại đã có nền đậm trên điện thoại */
+        /* Bảo vệ tuyệt đối các lớp bắt chạm trong suốt của menu xổ xuống (Lặp lại, Quyền riêng tư, 3 chấm Hành động) */
+        html body #tng-rp-overlay-v37,
+        html body #tng-priv-dd-overlay,
+        html body #tng-hd-menu-overlay-v37 {
+          background: transparent !important;
+          background-color: transparent !important;
+          backdrop-filter: none !important;
+          -webkit-backdrop-filter: none !important;
+        }
+
+        /* Khóa 1 tầng vẽ thống nhất cho #set-menu trên điện thoại -> diệt triệt để chớp giật khi xổ/tắt Giao diện & Trợ giúp */
+        html body #set-menu.set-menu {
+          contain: layout paint !important;
+        }
+        html body #set-menu.set-menu > .d-divider,
+        html body #set-menu.set-menu > #u-loc {
+          transform: none !important;
+          will-change: auto !important;
+        }
+        html body #set-menu .d-item.flex-between:has(> .sub-menu) {
+          border-radius: 11.5px !important;
+        }
+        html body #set-menu .tng-sub-water-pill > .tng-lg-drop,
+        html body #set-menu .tng-sub-water-pill .tng-lg-flow {
+          animation: none !important;
+          will-change: auto !important;
+        }
+        html body #set-menu .d-item.flex-between > .sub-menu > .d-item {
+          will-change: auto !important;
+        }
+
+        /* Gỡ blur lồng bên trong hộp thoại & menu đã có nền đậm (tránh xếp chồng 2 lớp blur gây giật GPU) */
         html body .header,
         html body .input-box,
         html body .sp-header,
@@ -53694,21 +53874,46 @@
         if (window.__tngZeroFlickerSystemV1) return;
         window.__tngZeroFlickerSystemV1 = true;
 
-        // 1. Tự động chuẩn hóa transition-property & khóa xuyên thấu lúc đóng cho MỌI hộp thoại động
+        // 1. Chỉ chuẩn hóa các hộp thoại thật, tuyệt đối bỏ qua lớp bắt chạm trong suốt của dropdown/menu
         const stabilizeDynamicOverlay = (el) => {
           if (!el || el.nodeType !== 1 || el.dataset.tngZfDone === "1") return;
+
+          const skipIds = new Set([
+            "viewer-modal",
+            "multi-action-bar",
+            "set-menu",
+            "fw-canvas",
+            "tng-rp-overlay-v37",
+            "tng-priv-dd-overlay",
+            "tng-hd-menu-overlay-v37",
+            "tng-boot-veil",
+            "tng-reboot-veil",
+          ]);
+          if (
+            skipIds.has(el.id) ||
+            el.classList.contains("tng-vapor-stage") ||
+            el.classList.contains("tng-reboot-veil")
+          ) {
+            return;
+          }
+
+          const rawBg = (
+            (el.style && (el.style.background || el.style.backgroundColor)) ||
+            ""
+          )
+            .toLowerCase()
+            .trim();
+          const isTransparentMenuCatcher =
+            rawBg === "transparent" ||
+            !!el.querySelector(":scope > .tng-rp-list, :scope > .tng-rp-menu");
+          if (isTransparentMenuCatcher) return;
+
           const isFixedModal =
             el.classList.contains("tng-routine-subpage") ||
             el.classList.contains("tng-modal-overlay") ||
             el.classList.contains("tng-saved-overlay") ||
             el.classList.contains("tng-tp-overlay") ||
-            (el.style &&
-              el.style.position === "fixed" &&
-              el.id !== "viewer-modal" &&
-              el.id !== "multi-action-bar" &&
-              el.id !== "set-menu" &&
-              el.id !== "fw-canvas" &&
-              !el.classList.contains("tng-vapor-stage"));
+            (el.style && el.style.position === "fixed");
 
           if (!isFixedModal) return;
           el.dataset.tngZfDone = "1";
@@ -53721,11 +53926,16 @@
           );
 
           const box = el.firstElementChild;
-          if (box && box.nodeType === 1) {
+          if (
+            box &&
+            box.nodeType === 1 &&
+            !box.classList.contains("tng-rp-list") &&
+            !box.classList.contains("tng-rp-menu")
+          ) {
             box.classList.add("tng-zf-box");
             box.style.setProperty(
               "transition-property",
-              "transform, opacity",
+              "transform, opacity, filter",
               "important",
             );
           }
@@ -53790,7 +54000,8 @@
           overlay.className = "tng-tp-overlay tng-zf-overlay";
           overlay.style.cssText = `
             position: fixed; inset: 0; width: 100vw; height: 100dvh;
-            background: ${isLight ? "rgba(15,23,42,0.34)" : "rgba(6,8,14,0.58)"};
+            background: ${isLight ? "rgba(15,23,42,0.28)" : "rgba(6,8,14,0.52)"};
+            backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px);
             z-index: 99999999; display: flex; justify-content: center; align-items: center;
             opacity: 0; pointer-events: auto;
             transition: opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1);
@@ -55211,16 +55422,46 @@
         let activeGroup = null;
         let lastEl = null;
         let moved = false;
+        let moveRaf = 0;
+        let tx = 0;
+        let ty = 0;
+
+        const fireGroupMove = (item, x, y) => {
+          try {
+            item.dispatchEvent(
+              new PointerEvent("pointerover", {
+                bubbles: true,
+                clientX: x,
+                clientY: y,
+                pointerType: "mouse",
+              }),
+            );
+            item.dispatchEvent(
+              new PointerEvent("pointermove", {
+                bubbles: true,
+                clientX: x,
+                clientY: y,
+                pointerType: "mouse",
+              }),
+            );
+          } catch (_) {}
+        };
 
         document.addEventListener(
           "touchstart",
           (e) => {
+            if (!e.touches || e.touches.length !== 1) return;
             const g =
               e.target && e.target.closest ? e.target.closest(GROUP_SEL) : null;
             if (!g) return;
             activeGroup = g;
             moved = false;
-            lastEl = e.target.closest(ITEM_SEL);
+            const t = e.touches[0];
+            const item = e.target.closest(ITEM_SEL);
+            lastEl = item;
+            if (item && g.contains(item)) {
+              fireGroupMove(item, t.clientX, t.clientY);
+            }
           },
           { passive: true },
         );
@@ -55228,39 +55469,49 @@
         document.addEventListener(
           "touchmove",
           (e) => {
-            if (!e.touches || !e.touches.length) return;
-            const t = e.touches[0];
-            // Cập nhật vệt ánh sáng khúc xạ trên bề mặt giọt nước theo ngón tay
-            document.dispatchEvent(
-              new PointerEvent("pointermove", {
-                bubbles: false,
-                clientX: t.clientX,
-                clientY: t.clientY,
-                pointerType: "touch",
-              }),
-            );
+            if (!e.touches || e.touches.length !== 1) return;
+            tx = e.touches[0].clientX;
+            ty = e.touches[0].clientY;
+            if (moveRaf) return;
+            moveRaf = requestAnimationFrame(() => {
+              moveRaf = 0;
+              // Cập nhật vệt ánh sáng khúc xạ trên bề mặt giọt nước theo ngón tay
+              try {
+                document.dispatchEvent(
+                  new PointerEvent("pointermove", {
+                    bubbles: false,
+                    clientX: tx,
+                    clientY: ty,
+                    pointerType: "touch",
+                  }),
+                );
+              } catch (_) {}
 
-            if (!activeGroup) return;
-            const under = document.elementFromPoint(t.clientX, t.clientY);
-            const item =
-              under && under.closest ? under.closest(ITEM_SEL) : null;
-            if (item && activeGroup.contains(item) && item !== lastEl) {
-              moved = true;
-              lastEl = item;
-              item.dispatchEvent(
-                new PointerEvent("pointermove", {
-                  bubbles: true,
-                  clientX: t.clientX,
-                  clientY: t.clientY,
-                  pointerType: "mouse",
-                }),
-              );
-            }
+              const under = document.elementFromPoint(tx, ty);
+              const g =
+                under && under.closest ? under.closest(GROUP_SEL) : null;
+              if (!activeGroup && g) {
+                activeGroup = g;
+                moved = true;
+              }
+              if (!activeGroup) return;
+              const item =
+                under && under.closest ? under.closest(ITEM_SEL) : null;
+              if (item && activeGroup.contains(item) && item !== lastEl) {
+                moved = true;
+                lastEl = item;
+                fireGroupMove(item, tx, ty);
+              }
+            });
           },
           { passive: true },
         );
 
         const finishGroupTouch = () => {
+          if (moveRaf) {
+            cancelAnimationFrame(moveRaf);
+            moveRaf = 0;
+          }
           if (!activeGroup) return;
           const g = activeGroup;
           const didMove = moved;
@@ -55285,6 +55536,903 @@
         document.addEventListener("touchcancel", finishGroupTouch, {
           passive: true,
         });
+      })();
+    </script>
+
+    <style id="tng-mobile-touch-hover-all">
+      /* ============================================================ */
+      /* ĐỒNG BỘ LƯỚT NGÓN TAY TRÊN ĐIỆN THOẠI GIỐNG DI CHUỘT TRÊN PC */
+      /* Áp dụng cho toàn bộ nút, thẻ, danh sách & menu toàn hệ thống */
+      /* ============================================================ */
+      @media (hover: none), (pointer: coarse) {
+        /* 1. Các mục trong menu giọt nước: giữ nền trong suốt, chỉ lún nảy lõi chữ & icon */
+        html
+          body
+          .tng-glow-menu
+          :is(
+            .sb-item,
+            .d-item,
+            .m-item,
+            .dropdown-opt,
+            .ai-option-item,
+            .tng-hd-opt
+          ).tng-ios-active {
+          background: transparent !important;
+          background-color: transparent !important;
+        }
+        html
+          body
+          .tng-glow-menu
+          :is(.sb-item, .d-item, .m-item, .dropdown-opt).tng-ios-active
+          > *:not(.sub-menu):not(.tng-sub-water-pill) {
+          transform: scale(0.955) !important;
+          transition-duration: 0.08s !important;
+        }
+        html body #set-menu .d-item.tng-ios-active .ios27-art {
+          transform: scale(1.06) !important;
+        }
+
+        /* 2. Tùy chọn con trong Giao diện & Trợ giúp (#set-menu .sub-menu): sáng nền + lún chữ khi lướt */
+        html
+          body
+          #set-menu
+          .d-item.flex-between
+          > .sub-menu
+          > .d-item.tng-ios-active {
+          background-color: rgba(255, 255, 255, 0.13) !important;
+          transition-duration: 0.06s !important;
+        }
+        html
+          body[data-theme="light"]
+          #set-menu
+          .d-item.flex-between
+          > .sub-menu
+          > .d-item.tng-ios-active {
+          background-color: rgba(0, 0, 0, 0.08) !important;
+        }
+        html
+          body
+          #set-menu
+          .d-item.flex-between
+          > .sub-menu
+          > .d-item.tng-ios-active
+          > * {
+          transform: scale(0.95) !important;
+          transition-duration: 0.06s !important;
+        }
+
+        /* 3. Thanh Tab & Dropdown trượt nước (Quản lý gói, Studio ảnh, Lặp lại, Quyền riêng tư) */
+        html
+          body
+          #sp-body
+          .tng-sub-tabs
+          > .tng-sub-tab.tng-ios-active
+          > .tng-sub-tab-lbl,
+        html
+          body
+          #crop-modal-overlay
+          #crop-tabs-bar
+          > .crop-tab-btn.tng-ios-active
+          > .tng-sub-tab-lbl {
+          transform: scale(0.94) !important;
+          transition-duration: 0.08s !important;
+        }
+        html body .tng-rp-list .tng-rp-opt.tng-ios-active {
+          transform: scale(0.96) !important;
+          transition-duration: 0.08s !important;
+        }
+
+        /* 4. Danh sách hàng ngang ngoài menu giọt nước (Tìm kiếm, Tài khoản popup, Báo cáo...) */
+        html
+          body
+          :is(
+            .sv-item,
+            .s-item,
+            .acc-row-btn,
+            .acc-collapse-header
+          ).tng-ios-active {
+          background-color: rgba(255, 255, 255, 0.09) !important;
+          transition-duration: 0.06s !important;
+        }
+        html
+          body[data-theme="light"]
+          :is(
+            .sv-item,
+            .s-item,
+            .acc-row-btn,
+            .acc-collapse-header
+          ).tng-ios-active {
+          background-color: rgba(0, 0, 0, 0.065) !important;
+        }
+        html
+          body
+          :is(.sv-item, .s-item, .acc-row-btn).tng-ios-active
+          > *:not(.sub-menu) {
+          transform: scale(0.93) !important;
+          transition-duration: 0.06s !important;
+        }
+        html body .acc-wrap-box.tng-ios-active {
+          background: var(--glass-hover) !important;
+        }
+        html body .tng-report-option.tng-ios-active {
+          background: rgba(255, 255, 255, 0.08) !important;
+          transform: scale(0.975) !important;
+          transition-duration: 0.06s !important;
+        }
+        html body[data-theme="light"] .tng-report-option.tng-ios-active {
+          background: rgba(15, 23, 42, 0.065) !important;
+        }
+
+        /* 5. Thẻ lưới & Thẻ thông tin (Thư viện, Sổ ghi chú, Hòm thư, Gói thuê bao, Bộ lọc ảnh) */
+        html
+          body
+          :is(.mc-item-wrap, .note-card):not(.select-mode).tng-ios-active {
+          background: var(--glass-hover) !important;
+          transform: scale(0.955) translateY(1px) !important;
+          box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35) !important;
+          transition-duration: 0.08s !important;
+        }
+        html body .holiday-letter-card:not(.is-swiping).tng-ios-active {
+          transform: scale(0.97) !important;
+          border-color: rgba(168, 199, 250, 0.38) !important;
+          transition-duration: 0.08s !important;
+        }
+        html body .plan-card.tng-ios-active {
+          transform: scale(0.98) !important;
+          transition-duration: 0.08s !important;
+        }
+        html body .crop-filter-item.tng-ios-active {
+          background: rgba(255, 255, 255, 0.11) !important;
+          color: var(--text-main) !important;
+          transform: scale(0.94) !important;
+          transition-duration: 0.06s !important;
+        }
+        html body[data-theme="light"] .crop-filter-item.tng-ios-active {
+          background: rgba(15, 23, 42, 0.08) !important;
+        }
+
+        /* 6. Toàn bộ nút bấm, Chip gợi ý, Avatar, Nút thanh công cụ, Nút hộp thoại & Studio ảnh */
+        html
+          body
+          :is(
+            button:not([disabled]):not(.ai-option-item):not(.tng-sub-tab):not(
+                .crop-tab-btn
+              ):not([style*="width: 100%"]):not([style*="width:100%"]):not(
+                [style*="flex: 1"]
+              ):not([style*="flex:1"]),
+            .avatar,
+            .chip,
+            .tool-chip,
+            .upgrade-btn,
+            .avt-wrapper,
+            .acc-manage-btn,
+            .acc-btn-login,
+            .acc-btn-del,
+            .mc-btn,
+            .sp-back-btn,
+            .sub-btn,
+            .cm-btn,
+            .tng-btn,
+            .tng-saved-btn,
+            .confirm-modal-btn,
+            .crop-mini-btn,
+            .crop-step-btn,
+            .crop-tool-btn,
+            .crop-action-btn
+          ).tng-ios-active {
+          transform: scale(0.93) !important;
+          transition-duration: 0.06s !important;
+        }
+        html
+          body
+          :is(
+            .chip,
+            .tool-chip,
+            .icon-btn,
+            .acc-manage-btn,
+            .crop-mini-btn,
+            .crop-tool-btn
+          ).tng-ios-active {
+          background-color: var(--glass-hover) !important;
+          color: var(--text-main) !important;
+        }
+        html
+          body
+          button:is([style*="width: 100%"], [style*="width:100%"]):not(
+            [disabled]
+          ).tng-ios-active
+          > span {
+          transform: scale(0.9) !important;
+          transition-duration: 0.06s !important;
+        }
+      }
+    </style>
+
+    <style id="tng-ios18-spring-engine">
+      /* ============================================================ */
+      /* GIA TỐC LÒ XO BUNG / THU 3 TẦNG CHUẨN IOS 18 FLUID MORPH     */
+      /* Ruột tan trước -> Vỏ kính trơn hút về nút -> Nút nhún hứng   */
+      /* ============================================================ */
+      :root {
+        --tng-ios18-pop: cubic-bezier(0.22, 1.12, 0.36, 1);
+        --tng-ios18-app: cubic-bezier(0.22, 1.07, 0.36, 1);
+        --tng-ios18-close: cubic-bezier(0.36, 0.06, 0.22, 1);
+        --tng-ios18-fade-in: cubic-bezier(0.16, 1, 0.3, 1);
+        --tng-ios18-fade-out: cubic-bezier(0.4, 0, 0.65, 1);
+      }
+
+      /* Lò xo vật lý tắt dần chuẩn iOS 18 (không rung giật, hãm êm về 1.000) */
+      @supports (transition-timing-function: linear(0, 1)) {
+        :root {
+          --tng-ios18-pop: linear(
+            0,
+            0.0724,
+            0.2344,
+            0.4242,
+            0.6044,
+            0.7555,
+            0.8708,
+            0.9512,
+            1.0018,
+            1.0294,
+            1.0407,
+            1.0415,
+            1.0365,
+            1.029,
+            1.021,
+            1.0138,
+            1.0081,
+            1.0039,
+            1.001,
+            0.9993,
+            0.9985,
+            0.9982,
+            0.9983,
+            0.9986,
+            0.9989,
+            0.9994,
+            0.9998,
+            1,
+            1
+          );
+          --tng-ios18-app: linear(
+            0,
+            0.0683,
+            0.2202,
+            0.398,
+            0.5677,
+            0.7121,
+            0.8251,
+            0.9073,
+            0.9627,
+            0.9971,
+            1.0158,
+            1.0239,
+            1.0253,
+            1.0229,
+            1.0188,
+            1.0142,
+            1.0101,
+            1.0066,
+            1.0039,
+            1.002,
+            1.0007,
+            0.9999,
+            0.9995,
+            0.9994,
+            0.9994,
+            0.9996,
+            0.9998,
+            1,
+            1
+          );
+        }
+      }
+
+      /* ------------------------------------------------------------ */
+      /* 0. TẦNG TAN RUỘT TRƯỚC & NÚT ĐÍCH NHÚN HỨNG LỰC THU VỀ       */
+      /* ------------------------------------------------------------ */
+      html
+        body
+        .tng-ios-closing
+        > :not(.tng-glow-pill):not(.tng-set-glass-pill):not(
+          .tng-tm-glass-pill
+        ):not(.tng-sub-water-pill):not(svg[width="0"]) {
+        opacity: 0 !important;
+        transition: opacity 0.1s cubic-bezier(0.4, 0, 0.7, 1) 0.09s !important;
+      }
+
+      @keyframes tngIosBtnCatch {
+        0% {
+          scale: 1;
+        }
+        34% {
+          scale: 0.89;
+        }
+        72% {
+          scale: 1.035;
+        }
+        100% {
+          scale: 1;
+        }
+      }
+
+      html body .tng-ios-catch {
+        animation: tngIosBtnCatch 0.36s cubic-bezier(0.22, 1, 0.36, 1) !important;
+      }
+
+      /* Giữ cố định vỏ các dòng danh sách ngang (Sidebar/Cài đặt), chỉ nhún nhẹ lõi chữ & icon bên trong */
+      html body :is(.sb-item, .d-item, .am-item, .tng-priv-row).tng-ios-catch {
+        animation: none !important;
+      }
+      html
+        body
+        :is(.sb-item, .d-item, .am-item, .tng-priv-row).tng-ios-catch
+        > :not(.sub-menu):not(.tng-sub-water-pill) {
+        animation: tngIosBtnCatch 0.36s cubic-bezier(0.22, 1, 0.36, 1) !important;
+      }
+
+      /* ------------------------------------------------------------ */
+      /* 1. CÁC MENU NỔI & POPOVER (ĐÓNG -> MỞ THEO CLASS .show)      */
+      /* ------------------------------------------------------------ */
+      html
+        body
+        .drop-menu:not([style*="transition: none"]):not(
+          [style*="transition:none"]
+        ),
+      html
+        body
+        #set-menu.set-menu:not([style*="transition: none"]):not(
+          [style*="transition:none"]
+        ),
+      html
+        body
+        .hist-options-menu:not([style*="transition: none"]):not(
+          [style*="transition:none"]
+        ),
+      html
+        body
+        .account-modal:not([style*="transition: none"]):not(
+          [style*="transition:none"]
+        ),
+      html
+        body
+        .ai-options-menu:not([style*="transition: none"]):not(
+          [style*="transition:none"]
+        ),
+      html
+        body
+        .active-tool-indicator:not([style*="transition: none"]):not(
+          [style*="transition:none"]
+        ) {
+        transition:
+          transform 0.46s var(--tng-ios18-close),
+          opacity 0.14s var(--tng-ios18-fade-out) 0.17s,
+          visibility 0s linear 0.46s !important;
+      }
+
+      html
+        body
+        .drop-menu.show:not([style*="transition: none"]):not(
+          [style*="transition:none"]
+        ),
+      html
+        body
+        #set-menu.set-menu.show:not([style*="transition: none"]):not(
+          [style*="transition:none"]
+        ),
+      html
+        body
+        .hist-options-menu.show:not([style*="transition: none"]):not(
+          [style*="transition:none"]
+        ),
+      html
+        body
+        .account-modal.show:not([style*="transition: none"]):not(
+          [style*="transition:none"]
+        ),
+      html
+        body
+        .ai-options-menu.show:not([style*="transition: none"]):not(
+          [style*="transition:none"]
+        ),
+      html
+        body
+        .active-tool-indicator.show:not([style*="transition: none"]):not(
+          [style*="transition:none"]
+        ) {
+        transition:
+          transform 0.85s var(--tng-ios18-pop),
+          opacity 0.16s var(--tng-ios18-fade-in) 0s,
+          visibility 0s linear 0s !important;
+      }
+
+      /* Sub-menu nổi chỉ áp dụng trên PC (giữ nguyên 100% cơ chế accordion mobile) */
+      @media (min-width: 769px) {
+        html
+          body
+          .sub-menu:not([style*="transition: none"]):not(
+            [style*="transition:none"]
+          ) {
+          transition:
+            transform 0.44s var(--tng-ios18-close),
+            opacity 0.13s var(--tng-ios18-fade-out) 0.16s,
+            visibility 0s linear 0.44s !important;
+        }
+        html
+          body
+          .sub-menu.show:not([style*="transition: none"]):not(
+            [style*="transition:none"]
+          ) {
+          transition:
+            transform 0.85s var(--tng-ios18-pop),
+            opacity 0.16s var(--tng-ios18-fade-in) 0s,
+            visibility 0s linear 0s !important;
+        }
+      }
+
+      /* ------------------------------------------------------------ */
+      /* 2. CỬA SỔ LỚN & MODAL DÙNG CLASS .show (MỞ APP IOS 18)       */
+      /* (Cài đặt, Sổ ghi chú, Trình xem Media, Studio ảnh, Hòm thư)  */
+      /* ------------------------------------------------------------ */
+      html
+        body
+        .anim-wrapper:not([style*="transition: none"]):not(
+          [style*="transition:none"]
+        ),
+      html
+        body
+        .tng-routine-box:not([style*="transition: none"]):not(
+          [style*="transition:none"]
+        ),
+      html
+        body
+        .tng-mailbox-box:not([style*="transition: none"]):not(
+          [style*="transition:none"]
+        ),
+      html
+        body
+        .holiday-letter-reader:not([style*="transition: none"]):not(
+          [style*="transition:none"]
+        ) {
+        transition:
+          transform 0.5s var(--tng-ios18-close),
+          opacity 0.15s var(--tng-ios18-fade-out) 0.18s !important;
+      }
+
+      html
+        body
+        .settings-page-overlay.show
+        .anim-wrapper:not([style*="transition: none"]):not(
+          [style*="transition:none"]
+        ),
+      html
+        body
+        .custom-modal-overlay.show
+        .anim-wrapper:not([style*="transition: none"]):not(
+          [style*="transition:none"]
+        ),
+      html
+        body
+        .anim-wrapper.show:not([style*="transition: none"]):not(
+          [style*="transition:none"]
+        ),
+      html
+        body
+        .tng-routine-box.show:not([style*="transition: none"]):not(
+          [style*="transition:none"]
+        ),
+      html
+        body
+        .tng-mailbox-overlay.show
+        .tng-mailbox-box:not([style*="transition: none"]):not(
+          [style*="transition:none"]
+        ),
+      html
+        body
+        .tng-mailbox-overlay.show
+        .holiday-letter-reader:not([style*="transition: none"]):not(
+          [style*="transition:none"]
+        ) {
+        transition:
+          transform 0.85s var(--tng-ios18-app),
+          opacity 0.18s var(--tng-ios18-fade-in) 0s !important;
+      }
+
+      /* Hộp thoại nhỏ dùng class .show (.tng-modal-box, #custom-modal-overlay) */
+      html
+        body
+        .tng-modal-box:not([style*="transition: none"]):not(
+          [style*="transition:none"]
+        ),
+      html
+        body
+        #custom-modal-overlay
+        .anim-wrapper:not([style*="transition: none"]):not(
+          [style*="transition:none"]
+        ) {
+        transition:
+          transform 0.46s var(--tng-ios18-close),
+          opacity 0.14s var(--tng-ios18-fade-out) 0.17s !important;
+      }
+
+      html
+        body
+        .tng-modal-overlay.show
+        .tng-modal-box:not([style*="transition: none"]):not(
+          [style*="transition:none"]
+        ),
+      html
+        body
+        #custom-modal-overlay.show
+        .anim-wrapper:not([style*="transition: none"]):not(
+          [style*="transition:none"]
+        ) {
+        transition:
+          transform 0.85s var(--tng-ios18-pop),
+          opacity 0.16s var(--tng-ios18-fade-in) 0s !important;
+      }
+
+      /* ------------------------------------------------------------ */
+      /* 3. CÁC POPUP / MODAL ĐIỀU KHIỂN INLINE STYLE (scale(0.02) <-> scale(1)) */
+      /* (Giới tính, Ngày sinh, Lưu sổ, Xóa, Thông báo, Chọn giờ, 3 chấm Hành động) */
+      /* ------------------------------------------------------------ */
+      html
+        body
+        :is(
+          .tng-zf-box:not(.tng-routine-box):not(.tng-subpage-box),
+          .tng-saved-card,
+          .tng-del-box,
+          .tng-del-hd-box,
+          .tng-alert-box,
+          .tng-tp-box,
+          #tng-hd-menu-overlay-v37 > .tng-rp-menu
+        ):not([style*="transition: none"]):not([style*="transition:none"]) {
+        transition:
+          transform 0.46s var(--tng-ios18-close),
+          opacity 0.14s var(--tng-ios18-fade-out) 0.17s !important;
+      }
+
+      html
+        body
+        :is(
+          .tng-zf-box:not(.tng-routine-box):not(.tng-subpage-box),
+          .tng-saved-card,
+          .tng-del-box,
+          .tng-del-hd-box,
+          .tng-alert-box,
+          .tng-tp-box,
+          #tng-hd-menu-overlay-v37 > .tng-rp-menu
+        )[style*="scale(1)"]:not([style*="transition: none"]):not(
+          [style*="transition:none"]
+        ) {
+        transition:
+          transform 0.85s var(--tng-ios18-pop),
+          opacity 0.16s var(--tng-ios18-fade-in) 0s !important;
+      }
+
+      /* Cửa sổ phụ cỡ lớn điều khiển inline style (.tng-subpage-box) */
+      html
+        body
+        .tng-subpage-box:not([style*="transition: none"]):not(
+          [style*="transition:none"]
+        ) {
+        transition:
+          transform 0.5s var(--tng-ios18-close),
+          opacity 0.15s var(--tng-ios18-fade-out) 0.18s !important;
+      }
+
+      html
+        body
+        .tng-subpage-box[style*="scale(1)"]:not(
+          [style*="transition: none"]
+        ):not([style*="transition:none"]) {
+        transition:
+          transform 0.85s var(--tng-ios18-app),
+          opacity 0.18s var(--tng-ios18-fade-in) 0s !important;
+      }
+
+      /* ------------------------------------------------------------ */
+      /* 4. LỚP PHỦ NỀN MỜ: MỜ ÊM ĐỒNG BỘ THEO NHỊP BUNG & THU        */
+      /* ------------------------------------------------------------ */
+      html
+        body
+        :is(
+          .settings-page-overlay,
+          .custom-modal-overlay,
+          .tng-modal-overlay,
+          .tng-mailbox-overlay,
+          .tng-saved-overlay,
+          .tng-routine-subpage,
+          .tng-zf-overlay
+        ) {
+        transition:
+          opacity 0.28s cubic-bezier(0.35, 0.1, 0.25, 1) 0.05s,
+          visibility 0s linear 0.48s !important;
+      }
+
+      html
+        body
+        :is(
+          .settings-page-overlay.show,
+          .custom-modal-overlay.show,
+          .tng-modal-overlay.show,
+          .tng-mailbox-overlay.show,
+          .tng-saved-overlay[style*="opacity: 1"],
+          .tng-saved-overlay[style*="opacity:1"],
+          .tng-routine-subpage[style*="opacity: 1"],
+          .tng-routine-subpage[style*="opacity:1"],
+          .tng-zf-overlay[style*="opacity: 1"],
+          .tng-zf-overlay[style*="opacity:1"]
+        ) {
+        transition:
+          opacity 0.32s cubic-bezier(0.2, 0.85, 0.25, 1) 0s,
+          visibility 0s linear 0s !important;
+      }
+
+      /* ------------------------------------------------------------ */
+      /* 5. ĐỒNG BỘ TIN NHẮN & ẢNH CHAT MỚI (iosLiquidPopFull)         */
+      /* ------------------------------------------------------------ */
+      html body .msg-row,
+      html body .chat-img {
+        animation-timing-function: var(--tng-ios18-app) !important;
+      }
+
+      /* ------------------------------------------------------------ */
+      /* 6. BẢO VỆ HIỆU ỨNG CHỌN NHIỀU & THANH DOCK #multi-action-bar */
+      /* ------------------------------------------------------------ */
+      html body #my-content-view .mc-item-wrap.tng-ms-holding,
+      html body #all-notes-view .note-card.tng-ms-holding {
+        animation: none !important;
+        transform: scale(0.952) translateZ(0) !important;
+      }
+
+      /* Không để rule cảm ứng .tng-ios-active đè mất trạng thái chọn trên mobile */
+      @media (hover: none), (pointer: coarse) {
+        html
+          body
+          :is(#my-content-view, #all-notes-view).select-mode
+          :is(.mc-item-wrap, .note-card):not(.selected).tng-ios-active {
+          transform: scale(0.918) translateZ(0) !important;
+          transition-duration: 0.08s !important;
+        }
+        html
+          body
+          :is(#my-content-view, #all-notes-view).select-mode
+          :is(.mc-item-wrap, .note-card).selected.tng-ios-active {
+          transform: scale(0.968) translateZ(0) !important;
+          transition-duration: 0.08s !important;
+        }
+      }
+
+      /* Khôi phục hiệu ứng Dock trồi từ đáy cho thanh chọn nhiều #multi-action-bar */
+      html body #multi-action-bar.multi-action-bar {
+        transition:
+          transform 0.38s cubic-bezier(0.32, 0, 0.2, 1),
+          opacity 0.28s ease,
+          filter 0.3s ease,
+          visibility 0s linear 0.4s !important;
+      }
+      html body #multi-action-bar.multi-action-bar.show {
+        transition:
+          transform 0.58s cubic-bezier(0.22, 1.24, 0.36, 1),
+          opacity 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+          filter 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+          visibility 0s linear 0s !important;
+      }
+    </style>
+    <script id="tng-ios18-morph-engine">
+      (function () {
+        if (window.__tngIos18MorphEngine) return;
+        window.__tngIos18MorphEngine = true;
+
+        const TRIGGER_SEL =
+          "button, .avatar, .icon-btn, .upgrade-btn, .tool-chip, .sb-item, .d-item, .note-card, .mc-item-wrap, .hist-dots, .am-item, .tng-ultimate-btn, [onclick]";
+        const CLASS_SEL =
+          ".drop-menu, #set-menu, .hist-options-menu, .account-modal, .ai-options-menu, .sub-menu, .settings-page-overlay, .custom-modal-overlay, .tng-modal-overlay, .tng-mailbox-overlay, .tng-routine-box";
+        const INLINE_SEL =
+          ".tng-zf-box:not(.tng-routine-box), .tng-saved-card, .tng-del-box, .tng-del-hd-box, .tng-alert-box, .tng-tp-box, .tng-subpage-box, #tng-hd-menu-overlay-v37 > .tng-rp-menu";
+        const LARGE_SEL =
+          ".settings-page-overlay, .tng-mailbox-overlay, .tng-routine-box, .tng-subpage-box, #notebook-overlay, #crop-modal-overlay, #viewer-modal";
+
+        let lastTriggerEl = null;
+        let lastTriggerTs = 0;
+
+        const observed = new WeakSet();
+        const wasOpen = new WeakMap();
+        const triggerMap = new WeakMap();
+        const closeTimers = new WeakMap();
+
+        document.addEventListener(
+          "pointerdown",
+          (e) => {
+            if (!e.target || !e.target.closest) return;
+            const t = e.target.closest(TRIGGER_SEL);
+            if (t) {
+              lastTriggerEl = t;
+              lastTriggerTs = performance.now();
+            }
+          },
+          true,
+        );
+
+        const isTriggerVisible = (btn) => {
+          if (!btn || !btn.isConnected) return false;
+          const r = btn.getBoundingClientRect();
+          if (r.width <= 0 || r.height <= 0) return false;
+          let cur = btn;
+          while (cur && cur !== document.body) {
+            const cs = getComputedStyle(cur);
+            if (
+              cs.display === "none" ||
+              cs.visibility === "hidden" ||
+              parseFloat(cs.opacity) < 0.08
+            ) {
+              return false;
+            }
+            cur = cur.parentElement;
+          }
+          return true;
+        };
+
+        const fireCatch = (btn, delayMs) => {
+          if (!btn) return;
+          setTimeout(() => {
+            if (!isTriggerVisible(btn)) return;
+            btn.classList.remove("tng-ios-catch");
+            void btn.offsetWidth;
+            btn.classList.add("tng-ios-catch");
+            clearTimeout(btn._tngCatchTimer);
+            btn._tngCatchTimer = setTimeout(() => {
+              btn.classList.remove("tng-ios-catch");
+            }, 380);
+          }, delayMs);
+        };
+
+        const resolveShell = (el) => {
+          if (el.id === "viewer-modal") return null;
+          if (el.classList.contains("settings-page-overlay")) {
+            return el.querySelector(".settings-page-content");
+          }
+          if (el.classList.contains("custom-modal-overlay")) {
+            return el.querySelector(".custom-modal, .settings-page-content");
+          }
+          if (el.classList.contains("tng-modal-overlay")) {
+            return el.querySelector(".tng-modal-box");
+          }
+          if (el.classList.contains("tng-mailbox-overlay")) {
+            return el.querySelector(".tng-mailbox-box, .holiday-letter-reader");
+          }
+          return el;
+        };
+
+        const markOpen = (el, rootScope) => {
+          const shell = resolveShell(el);
+          if (shell) {
+            clearTimeout(closeTimers.get(shell));
+            shell.classList.remove("tng-ios-closing");
+          }
+          if (
+            lastTriggerEl &&
+            performance.now() - lastTriggerTs < 900 &&
+            lastTriggerEl.isConnected &&
+            !(rootScope || el).contains(lastTriggerEl)
+          ) {
+            triggerMap.set(el, lastTriggerEl);
+          }
+        };
+
+        const markClose = (el) => {
+          const isLarge = el.matches && el.matches(LARGE_SEL);
+          const shell = resolveShell(el);
+          if (shell) {
+            clearTimeout(closeTimers.get(shell));
+            shell.classList.add("tng-ios-closing");
+            closeTimers.set(
+              shell,
+              setTimeout(() => {
+                shell.classList.remove("tng-ios-closing");
+              }, 420),
+            );
+          }
+          const btn = triggerMap.get(el);
+          if (btn) fireCatch(btn, isLarge ? 230 : 215);
+        };
+
+        const attrObs = new MutationObserver((mutations) => {
+          const seen = new Set();
+          for (let i = 0; i < mutations.length; i++) {
+            const el = mutations[i].target;
+            if (seen.has(el)) continue;
+            seen.add(el);
+
+            if (el.matches(CLASS_SEL)) {
+              if (
+                el.classList.contains("sub-menu") &&
+                window.innerWidth <= 768
+              ) {
+                continue;
+              }
+              const open = el.classList.contains("show");
+              const prev = !!wasOpen.get(el);
+              if (open && !prev) {
+                wasOpen.set(el, true);
+                markOpen(el, el);
+              } else if (!open && prev) {
+                wasOpen.set(el, false);
+                markClose(el);
+              }
+            } else if (el.matches(INLINE_SEL)) {
+              const tf = (el.style && el.style.transform) || "";
+              const open = tf.includes("scale(1)");
+              const closing = tf.includes("scale(0.02)");
+              const prev = !!wasOpen.get(el);
+              if (open && !prev) {
+                wasOpen.set(el, true);
+                markOpen(el, el.parentElement || el);
+              } else if (closing && prev) {
+                wasOpen.set(el, false);
+                markClose(el);
+              }
+            }
+          }
+        });
+
+        const watchEl = (el) => {
+          if (!el || el.nodeType !== 1 || observed.has(el)) return;
+          const isClass = el.matches(CLASS_SEL);
+          const isInline = !isClass && el.matches(INLINE_SEL);
+          if (!isClass && !isInline) return;
+          observed.add(el);
+
+          if (isClass) {
+            const open = el.classList.contains("show");
+            wasOpen.set(el, open);
+            if (open) markOpen(el, el);
+            attrObs.observe(el, {
+              attributes: true,
+              attributeFilter: ["class"],
+            });
+          } else {
+            const tf = (el.style && el.style.transform) || "";
+            const open = tf.includes("scale(1)");
+            wasOpen.set(el, open);
+            if (open) markOpen(el, el.parentElement || el);
+            attrObs.observe(el, {
+              attributes: true,
+              attributeFilter: ["style"],
+            });
+          }
+        };
+
+        const scanNode = (root) => {
+          if (!root || root.nodeType !== 1) return;
+          watchEl(root);
+          root.querySelectorAll(CLASS_SEL + ", " + INLINE_SEL).forEach(watchEl);
+        };
+
+        scanNode(document.body);
+
+        new MutationObserver((mutations) => {
+          for (let i = 0; i < mutations.length; i++) {
+            const nodes = mutations[i].addedNodes;
+            for (let j = 0; j < nodes.length; j++) {
+              scanNode(nodes[j]);
+            }
+          }
+        }).observe(document.body, { childList: true });
+
+        const chatView = document.getElementById("chat-view");
+        if (chatView) {
+          new MutationObserver((mutations) => {
+            for (let i = 0; i < mutations.length; i++) {
+              const nodes = mutations[i].addedNodes;
+              for (let j = 0; j < nodes.length; j++) {
+                scanNode(nodes[j]);
+              }
+            }
+          }).observe(chatView, { childList: true, subtree: true });
+        }
       })();
     </script>
   </body>
