@@ -27366,8 +27366,11 @@
 
         if (currentVer !== "1.0") {
           forceUpgradeText();
-          if (!window.tngTextForceInterval)
-            window.tngTextForceInterval = setInterval(forceUpgradeText, 100);
+          if (!window.tngTextForceInterval) {
+            window.tngTextForceInterval = setInterval(() => {
+              if (document.visibilityState === "visible") forceUpgradeText();
+            }, 2500);
+          }
         }
 
         // TÍNH TOÁN SỐ LƯỢNG BẢN CẬP NHẬT TỒN ĐỌNG
@@ -28062,12 +28065,30 @@
       };
 
       if (!window.tngEngineInterval) {
+        let _lastTierSyncKey = "";
+        const runTierEngineTick = () => {
+          const modelLbl = document.querySelector(".model-name");
+          const curKey =
+            (localStorage.getItem("tng_user_tier") || "Basic") +
+            "|" +
+            (localStorage.getItem("tng_model") || "") +
+            "|" +
+            (modelLbl ? modelLbl.textContent : "") +
+            "|" +
+            document.querySelectorAll(".m-item").length;
+          if (curKey !== _lastTierSyncKey) {
+            _lastTierSyncKey = curKey;
+            window.enforceBasicDefaultModel();
+            window.lockPremiumUI();
+          }
+          if (typeof window.updateActBadge === "function") {
+            window.updateActBadge();
+          }
+        };
+        runTierEngineTick();
         window.tngEngineInterval = setInterval(() => {
-          window.enforceBasicDefaultModel();
-          window.lockPremiumUI();
-          if (typeof window.updateActBadge === "function")
-            window.updateActBadge(); // Gọi hàm đếm thông báo
-        }, 100);
+          if (document.visibilityState === "visible") runTierEngineTick();
+        }, 800);
       }
 
       // 3. GIAO DIỆN BẢNG QUẢN LÝ GÓI THUÊ BAO
@@ -28566,15 +28587,24 @@
       window.updateActBadge = function () {
         if (typeof curA === "undefined" || !curA) return;
 
+        const rawLogs = localStorage.getItem("tng_act_" + curA.id) || "";
+        const rawSeen = localStorage.getItem("tng_act_seen_" + curA.id) || "0";
+        const badgeCacheKey = curA.id + "|" + rawLogs + "|" + rawSeen;
+        if (
+          window._tngLastActBadgeKey === badgeCacheKey &&
+          document.getElementById("act-badge")
+        ) {
+          return;
+        }
+        window._tngLastActBadgeKey = badgeCacheKey;
+
         let logs = [];
         try {
-          logs = JSON.parse(localStorage.getItem("tng_act_" + curA.id)) || [];
+          logs = JSON.parse(rawLogs) || [];
         } catch (e) {}
 
         let totalLogs = logs.length;
-        let seenLogs = parseInt(
-          localStorage.getItem("tng_act_seen_" + curA.id) || "0",
-        );
+        let seenLogs = parseInt(rawSeen);
 
         // Nếu người dùng xóa log (total < seen) thì reset seen
         if (totalLogs < seenLogs) {
@@ -29160,9 +29190,9 @@
 
         // --- 4. BỘ MÁY QUÉT GHIM MÀN HÌNH CHÍNH (FULL TỪ BẢN 40) ---
         function syncPinToGrid() {
-          let mediaItems = Array.from(
-            document.querySelectorAll(".mc-item-wrap"),
-          );
+          const mcv = document.getElementById("my-content-view");
+          if (!mcv || mcv.style.display === "none") return;
+          let mediaItems = Array.from(mcv.querySelectorAll(".mc-item-wrap"));
           if (mediaItems.length === 0) return;
 
           let fileMap = {};
@@ -29579,25 +29609,36 @@
       // BỘ VÁ LỖI CẬP NHẬT TỐI THƯỢNG (TỐC ĐỘ 10 LẦN/GIÂY & FIX LOGO NÉT THƯỜNG)
       // ============================================================
       (function () {
-        // 1. KÍCH HOẠT BỘ ĐẾM VỚI TẦN SỐ 10 LẦN/1 GIÂY (100ms)
-        setInterval(() => {
-          window.checkAndApplyUpdateState();
+        // 1. Tối ưu kiểm tra cập nhật & chuẩn hóa nét chữ logo (không quét toàn DOM 10 lần/giây)
+        const normalizeUpdateLogoWeight = () => {
+          document
+            .querySelectorAll('[class*="update"], [id*="update"]')
+            .forEach((box) => {
+              box
+                .querySelectorAll("div, span, b, strong, h1, h2, h3")
+                .forEach((el) => {
+                  if (
+                    el.children.length === 0 &&
+                    el.textContent &&
+                    el.textContent.includes("TNG AI") &&
+                    el.style.fontWeight !== "500"
+                  ) {
+                    el.style.fontWeight = "500";
+                  }
+                });
+            });
+        };
 
-          // KHẮC PHỤC LỖI LOGO: Ép tất cả về nét thường (chuẩn của bản 1.5)
-          document.querySelectorAll("*").forEach((el) => {
-            if (
-              el.children.length === 0 &&
-              el.innerText &&
-              el.innerText.includes("TNG AI")
-            ) {
-              let parent = el.closest('[class*="update"], [id*="update"]');
-              if (parent) {
-                // Đổi từ 'bold' thành '500' (nét chuẩn của giao diện web bạn)
-                el.style.fontWeight = "500";
-              }
-            }
-          });
-        }, 100);
+        setTimeout(() => {
+          window.checkAndApplyUpdateState();
+          normalizeUpdateLogoWeight();
+        }, 300);
+
+        setInterval(() => {
+          if (document.visibilityState !== "visible") return;
+          window.checkAndApplyUpdateState();
+          normalizeUpdateLogoWeight();
+        }, 4000);
 
         // 2. VÁ LỖI QUÊN LƯU PHIÊN BẢN (Sửa lỗi lùi về 1.5.1)
         let originalStartSimulatedUpdate = window.startSimulatedUpdate;
@@ -35072,92 +35113,82 @@
     </script>
     <script>
       (function () {
-        let mediaObserverV21 = new MutationObserver((mutations) => {
-          mutations.forEach((mutation) => {
-            if (mutation.addedNodes.length > 0) {
-              setTimeout(() => {
-                // Kiểm tra xem trình xem đang mở Nhạc/Tài liệu hay không
-                // Bằng cách quét xem có thẻ <img> hay <video> nào không
-                let viewerBody = document.getElementById("viewer-modal-body");
-                if (!viewerBody) return;
-
-                let isImageOrVideo = viewerBody.querySelector("img, video");
-
-                // Trích xuất ĐÍCH DANH 2 khung chứa 5 nút chức năng
-                let topActions = document.getElementById("tng-top-actions"); // Chứa Xóa, Ghim
-                let bottomActions =
-                  document.getElementById("tng-bottom-actions"); // Chứa Chia sẻ, Copy, Lưu
-
-                if (topActions || bottomActions) {
-                  if (!isImageOrVideo) {
-                    // Nếu KHÔNG phải Ảnh/Video (Tức là đang xem Nhạc, Tài liệu...)
-                    // => Tắt bóng đèn của 2 khung này đi
-                    if (topActions) topActions.style.display = "none";
-                    if (bottomActions) bottomActions.style.display = "none";
-                  } else {
-                    // Nếu đúng là Ảnh/Video => Bật bóng đèn lại bình thường
-                    if (topActions) topActions.style.display = "flex";
-                    if (bottomActions) bottomActions.style.display = "flex";
-                  }
-                }
-              }, 100);
-            }
-          });
-        });
-
-        // Kích hoạt camera giám sát thay đổi
-        mediaObserverV21.observe(document.body, {
-          childList: true,
-          subtree: true,
-        });
-      })();
-      // ============================================================
-      // VÁ LỖI NẢY CHỮ: Tự động bọc <span> cho chữ trần trụi
-      // Giúp toàn bộ danh sách đều lún mượt mà như "Giao diện"
-      // ============================================================
-      let uiObserver = new MutationObserver(() => {
-        document
-          .querySelectorAll(
-            ".sb-item, .d-item, .m-item, .s-item, .sv-item, .qa-item, .am-item",
-          )
-          .forEach((el) => {
-            Array.from(el.childNodes).forEach((node) => {
-              if (node.nodeType === 3 && node.nodeValue.trim().length > 0) {
-                let span = document.createElement("span");
-                span.textContent = node.nodeValue;
-                span.style.display = "inline-block";
-                span.style.transformOrigin = "left center"; // Lún mượt từ bên trái sang
-                el.replaceChild(span, node);
+        let mediaSyncTimer = 0;
+        const viewerBodyEl = document.getElementById("viewer-modal-body");
+        if (viewerBodyEl) {
+          const mediaObserverV21 = new MutationObserver(() => {
+            clearTimeout(mediaSyncTimer);
+            mediaSyncTimer = setTimeout(() => {
+              const isImageOrVideo = viewerBodyEl.querySelector("img, video");
+              const topActions = document.getElementById("tng-top-actions");
+              const bottomActions =
+                document.getElementById("tng-bottom-actions");
+              if (topActions || bottomActions) {
+                const disp = isImageOrVideo ? "flex" : "none";
+                if (topActions) topActions.style.display = disp;
+                if (bottomActions) bottomActions.style.display = disp;
               }
-            });
+            }, 80);
           });
-      });
-      uiObserver.observe(document.body, { childList: true, subtree: true });
+          mediaObserverV21.observe(viewerBodyEl, {
+            childList: true,
+            subtree: true,
+          });
+        }
+      })();
     </script>
     <!-- BỘ NÃO XỬ LÝ VUỐT CHẠM CẢM ỨNG & TÁCH LÕI CHỮ (CHUẨN IOS 27) -->
     <script>
-      // 1. TÁCH LÕI CHỮ THÔNG MINH (Không dùng <div> bọc ngoài để bảo toàn 100% bố cục gốc)
-      const fixBareTextNodes = () => {
-        const targets = document.querySelectorAll(
-          ".sb-item, .d-item, .m-item, .s-item, .sv-item, .qa-item, .am-item, .acc-wrap-box, button",
-        );
-        targets.forEach((el) => {
-          Array.from(el.childNodes).forEach((node) => {
-            // Nhận diện tự động chữ trần trụi và chỉ bọc <span> cho riêng chữ đó
-            if (node.nodeType === 3 && node.nodeValue.trim().length > 0) {
-              let span = document.createElement("span");
-              span.textContent = node.nodeValue;
-              span.style.display = "inline-block";
-              span.style.pointerEvents = "none"; // Cấm cản trở click
-              span.style.transformOrigin = "left center"; // Chữ lún từ trái sang phải, không bị giật lề
-              el.replaceChild(span, node);
-            }
-          });
-        });
+      // 1. TÁCH LÕI CHỮ THÔNG MINH HỢP NHẤT (Chỉ xử lý đúng node mới thêm vào, gom trong 1 rAF)
+      const BARE_TEXT_SEL =
+        ".ai-option-item, .sb-item, .d-item, .m-item, .s-item, .sv-item, .qa-item, .am-item, .acc-wrap-box, button";
+
+      const wrapTextInEl = (el) => {
+        if (!el || el.nodeType !== 1) return;
+        const nodes = Array.from(el.childNodes);
+        for (let i = 0; i < nodes.length; i++) {
+          const node = nodes[i];
+          if (node.nodeType === 3 && node.nodeValue.trim().length > 0) {
+            const span = document.createElement("span");
+            span.textContent = node.nodeValue;
+            span.style.display = "inline-block";
+            span.style.pointerEvents = "none";
+            span.style.transformOrigin = "left center";
+            el.replaceChild(span, node);
+          }
+        }
       };
 
-      fixBareTextNodes();
-      new MutationObserver(fixBareTextNodes).observe(document.body, {
+      const fixBareTextNodes = (root) => {
+        const base = root && root.nodeType === 1 ? root : document;
+        if (base !== document && base.matches && base.matches(BARE_TEXT_SEL)) {
+          wrapTextInEl(base);
+        }
+        base.querySelectorAll(BARE_TEXT_SEL).forEach(wrapTextInEl);
+      };
+
+      fixBareTextNodes(document);
+
+      const pendingWrapRoots = new Set();
+      let wrapRafId = 0;
+      new MutationObserver((mutations) => {
+        for (let i = 0; i < mutations.length; i++) {
+          const added = mutations[i].addedNodes;
+          for (let j = 0; j < added.length; j++) {
+            const n = added[j];
+            if (n && n.nodeType === 1) pendingWrapRoots.add(n);
+          }
+        }
+        if (!pendingWrapRoots.size || wrapRafId) return;
+        wrapRafId = requestAnimationFrame(() => {
+          wrapRafId = 0;
+          const batch = Array.from(pendingWrapRoots);
+          pendingWrapRoots.clear();
+          for (let i = 0; i < batch.length; i++) {
+            if (batch[i].isConnected) fixBareTextNodes(batch[i]);
+          }
+        });
+      }).observe(document.body, {
         childList: true,
         subtree: true,
       });
@@ -35304,28 +35335,8 @@
     <!-- BỘ TỐI ƯU LÕI LÚN BẰNG JAVASCRIPT (Rep 1:1 iOS 27) -->
     <script>
       const wrapBareTextNodes = () => {
-        // ĐÃ THÊM .ai-option-item VÀO ĐẦU DANH SÁCH ĐỂ BOT MẶC ÁO CHO CHỮ
-        const targets = document.querySelectorAll(
-          '.ai-option-item, .sb-item, .d-item, .m-item, .s-item, .sv-item, .qa-item, .am-item, .acc-wrap-box, button[style*="flex: 1"], button[style*="flex:1"]',
-        );
-        targets.forEach((el) => {
-          Array.from(el.childNodes).forEach((node) => {
-            if (node.nodeType === 3 && node.nodeValue.trim().length > 0) {
-              let span = document.createElement("span");
-              span.textContent = node.nodeValue;
-              span.style.display = "inline-block";
-              span.style.pointerEvents = "none";
-              el.replaceChild(span, node);
-            }
-          });
-        });
+        if (typeof fixBareTextNodes === "function") fixBareTextNodes(document);
       };
-      wrapBareTextNodes(); // Quét lần đầu
-      // Camera giám sát tự động chạy khi bạn mở các bảng Pop-up mới
-      new MutationObserver(wrapBareTextNodes).observe(document.body, {
-        childList: true,
-        subtree: true,
-      });
 
       // ========================================================
       // LOGIC CHUYỂN ĐỔI: NÚT LIVE AI VÀ NÚT GỬI (Chuẩn Gemini)
@@ -35367,11 +35378,19 @@
 
         if (!input || !liveBtn || !sendBtn) return;
 
-        // 1. Chốt chặn an toàn: Ép 2 nút luôn luôn tồn tại trên Layout (Tuyệt đối không dùng display: none)
+        const hasText = input.value.trim().length > 0 ? "1" : "0";
+        if (
+          liveBtn.dataset.tngHasTxt === hasText &&
+          sendBtn.dataset.tngHasTxt === hasText
+        ) {
+          return;
+        }
+        liveBtn.dataset.tngHasTxt = hasText;
+        sendBtn.dataset.tngHasTxt = hasText;
+
         liveBtn.style.display = "flex";
         sendBtn.style.display = "flex";
 
-        // 2. Bơm trực tiếp lực đàn hồi 3D vào phần tử, đè bẹp mọi xung đột CSS gây khựng
         let transConfig =
           "transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.4s ease";
         if (liveBtn.style.transition !== transConfig)
@@ -35379,9 +35398,7 @@
         if (sendBtn.style.transition !== transConfig)
           sendBtn.style.transition = transConfig;
 
-        // 3. Logic ẩn hiện mượt mà
-        if (input.value.trim().length > 0) {
-          // HIỆN NÚT GỬI, ẨN LIVE AI
+        if (hasText === "1") {
           liveBtn.style.transform = "scale(0.5) rotate(90deg)";
           liveBtn.style.opacity = "0";
           liveBtn.style.pointerEvents = "none";
@@ -35390,7 +35407,6 @@
           sendBtn.style.opacity = "1";
           sendBtn.style.pointerEvents = "auto";
         } else {
-          // HIỆN NÚT LIVE AI, ẨN NÚT GỬI
           liveBtn.style.transform = "scale(1) rotate(0deg)";
           liveBtn.style.opacity = "1";
           liveBtn.style.pointerEvents = "auto";
@@ -35401,11 +35417,15 @@
         }
       }
 
-      // Quét liên tục bảo vệ trạng thái khi đổi Tab (Chống kẹt đồ họa)
+      updateButtonState("ui-home", "live-btn-home", "send-btn-home");
+      updateButtonState("ui-chat", "live-btn-chat", "send-btn-chat");
+
+      // Quét dự phòng nhẹ (sự kiện input đã xử lý tức thì 0ms)
       setInterval(() => {
+        if (document.visibilityState !== "visible") return;
         updateButtonState("ui-home", "live-btn-home", "send-btn-home");
         updateButtonState("ui-chat", "live-btn-chat", "send-btn-chat");
-      }, 100);
+      }, 600);
 
       // Bắt sự kiện gõ phím tức thời (Độ trễ 0ms)
       let iHome = document.getElementById("ui-home");
@@ -44063,11 +44083,7 @@
             sheenY = 0,
             sheenOp = 0.42,
           ) => {
-            const isMobSet =
-              container.id === "set-menu" && window.innerWidth <= 768;
-            pill.style.transform = isMobSet
-              ? `translate3d(${state.x.toFixed(1)}px, ${state.y.toFixed(1)}px, 0)`
-              : `translate3d(${state.x.toFixed(2)}px, ${state.y.toFixed(2)}px, 0) scale(${stretchX.toFixed(4)}, ${stretchY.toFixed(4)})`;
+            pill.style.transform = `translate3d(${state.x.toFixed(2)}px, ${state.y.toFixed(2)}px, 0) scale(${stretchX.toFixed(4)}, ${stretchY.toFixed(4)})`;
             const wStr = Math.max(0, state.w).toFixed(1) + "px";
             const hStr = Math.max(0, state.h).toFixed(1) + "px";
             if (state._lastW !== wStr) {
@@ -44610,9 +44626,7 @@
                 }
 
                 touchLastItem = item;
-                if (!isMobileSet) {
-                  fireTouchEnter(item, t.clientX, t.clientY);
-                }
+                fireTouchEnter(item, t.clientX, t.clientY);
               }
             },
             { passive: false },
@@ -46527,7 +46541,25 @@
         };
 
         scanMenus();
-        new MutationObserver(scanMenus).observe(document.body, {
+        let scanMenusRaf = 0;
+        new MutationObserver((mutations) => {
+          let hasAddedEl = false;
+          for (let i = 0; i < mutations.length; i++) {
+            const added = mutations[i].addedNodes;
+            for (let j = 0; j < added.length; j++) {
+              if (added[j] && added[j].nodeType === 1) {
+                hasAddedEl = true;
+                break;
+              }
+            }
+            if (hasAddedEl) break;
+          }
+          if (!hasAddedEl || scanMenusRaf) return;
+          scanMenusRaf = requestAnimationFrame(() => {
+            scanMenusRaf = 0;
+            scanMenus();
+          });
+        }).observe(document.body, {
           childList: true,
           subtree: true,
         });
@@ -47263,7 +47295,6 @@
             setLitPill(null);
             return;
           }
-          if (menu.id === "set-menu" && window.innerWidth <= 768) return;
           const pill = pickVisiblePill(menu);
           if (pill) updateLightAt(pill, e.clientX, e.clientY);
         };
@@ -47394,7 +47425,7 @@
             : null;
           if (!menu) return;
 
-          const pill = menu.querySelector(DIRECT_PILL_SEL);
+          const pill = pickVisiblePill(menu);
           if (!pill) return;
           ensureDrop(pill);
 
@@ -51764,7 +51795,25 @@
         };
 
         scanAll();
-        new MutationObserver(scanAll).observe(document.body, {
+        let scanAllRaf = 0;
+        new MutationObserver((mutations) => {
+          let hasAddedEl = false;
+          for (let i = 0; i < mutations.length; i++) {
+            const added = mutations[i].addedNodes;
+            for (let j = 0; j < added.length; j++) {
+              if (added[j] && added[j].nodeType === 1) {
+                hasAddedEl = true;
+                break;
+              }
+            }
+            if (hasAddedEl) break;
+          }
+          if (!hasAddedEl || scanAllRaf) return;
+          scanAllRaf = requestAnimationFrame(() => {
+            scanAllRaf = 0;
+            scanAll();
+          });
+        }).observe(document.body, {
           childList: true,
           subtree: true,
         });
@@ -54293,14 +54342,64 @@
           -webkit-backdrop-filter: none !important;
         }
 
-        /* Tạm dừng hoạt ảnh hắt sáng nền sau khi mở Cài đặt để lớp mờ .sb-overlay không bị vẽ lại 60fps gây chớp màn hình */
-        html body:has(#set-menu.show) .greeting h1,
-        html body:has(#set-menu.show) #live-btn-home,
-        html body:has(#set-menu.show) #live-btn-chat,
-        html body:has(#set-menu.show) #send-btn-home,
-        html body:has(#set-menu.show) #send-btn-chat,
-        html body:has(#set-menu.show) .header-right .upgrade-btn,
-        html body:has(#set-menu.show) .header-right .upgrade-btn svg {
+        /* Giải phóng hàng trăm GPU layer thừa từ will-change vĩnh viễn trên nút/thẻ đang đứng yên (vẫn giữ 100% độ nảy khi chạm) */
+        html body button,
+        html body .avatar,
+        html body .chip,
+        html body .tool-chip,
+        html body .mc-item-wrap,
+        html body .note-card,
+        html body .sb-item > *:not(.sub-menu),
+        html body .d-item > *:not(.sub-menu),
+        html body .m-item > *:not(.sub-menu),
+        html body .s-item > *:not(.sub-menu),
+        html body .sv-item > *:not(.sub-menu),
+        html body .qa-item > *:not(.sub-menu),
+        html body .am-item > *:not(.sub-menu),
+        html body .acc-row-btn > *,
+        html body button[style*="width"] > span,
+        html body button[style*="flex"] > span {
+          will-change: auto !important;
+        }
+        html body button:active,
+        html body button.tng-ios-active,
+        html body .chip:active,
+        html body .chip.tng-ios-active,
+        html body .tool-chip:active,
+        html body .tool-chip.tng-ios-active {
+          will-change: transform !important;
+        }
+
+        /* Tắt backdrop-filter ở các lớp phủ đang ĐÓNG để GPU không giữ vùng mờ thừa */
+        html body .sb-overlay:not(.show),
+        html body .settings-page-overlay:not(.show),
+        html body .custom-modal-overlay:not(.show),
+        html body .tng-modal-overlay:not(.show),
+        html body .tng-mailbox-overlay:not(.show) {
+          backdrop-filter: none !important;
+          -webkit-backdrop-filter: none !important;
+        }
+
+        /* Tạm dừng hoạt ảnh hắt sáng nền khi mở Sidebar, Cài đặt, Tài khoản hoặc hộp thoại để lớp mờ không bị vẽ lại 60fps */
+        html
+          body:has(
+            #set-menu.show,
+            #sidebar.open,
+            #acc-modal.show,
+            .settings-page-overlay.show,
+            .custom-modal-overlay.show,
+            .tng-modal-overlay.show,
+            .tng-mailbox-overlay.show
+          )
+          :is(
+            .greeting h1,
+            #live-btn-home,
+            #live-btn-chat,
+            #send-btn-home,
+            #send-btn-chat,
+            .header-right .upgrade-btn,
+            .header-right .upgrade-btn svg
+          ) {
           animation-play-state: paused !important;
         }
 
@@ -54324,33 +54423,12 @@
           backface-visibility: hidden !important;
           -webkit-backface-visibility: hidden !important;
         }
-        html body #set-menu > .tng-glow-pill > .tng-lg-drop,
-        html body #set-menu > .tng-glow-pill .tng-lg-flow,
-        html body #set-menu .tng-sub-water-pill > .tng-lg-drop,
-        html body #set-menu .tng-sub-water-pill .tng-lg-flow {
-          animation: none !important;
-          will-change: auto !important;
-          contain: none !important;
-          isolation: auto !important;
-        }
-        /* Thay mặt nạ mask-composite:exclude (gây chớp tile trên Chrome Android) bằng viền kính phẳng sắc nét trong #set-menu */
-        html body #set-menu .tng-lg-rim {
-          -webkit-mask: none !important;
-          mask: none !important;
-          -webkit-mask-composite: initial !important;
-          mask-composite: initial !important;
-          background: none !important;
-          padding: 0 !important;
-          border: 1px solid rgba(255, 255, 255, 0.2) !important;
-        }
-        html body[data-theme="light"] #set-menu .tng-lg-rim {
-          border-color: rgba(15, 23, 42, 0.12) !important;
-        }
-        html body #set-menu .tng-lg-r1,
-        html body #set-menu .tng-lg-r2,
-        html body #set-menu .tng-lg-in,
-        html body #set-menu .tng-lg-flow {
-          display: none !important;
+        /* Giữ trọn sóng chảy, gợn sáng & viền khúc xạ nguyên bản của giọt nước 3D trong #set-menu */
+        html body #set-menu.show > .tng-glow-pill > .tng-lg-drop,
+        html body #set-menu.show > .tng-glow-pill .tng-lg-flow,
+        html body #set-menu.show .tng-sub-water-pill > .tng-lg-drop,
+        html body #set-menu.show .tng-sub-water-pill .tng-lg-flow {
+          animation-play-state: running !important;
         }
         html
           body
@@ -56034,17 +56112,22 @@
           } catch (_) {}
         };
 
+        const WATER_ZONE_SEL =
+          ".tng-glow-menu, #sidebar, #set-menu, .drop-menu, .sub-menu, .hist-options-menu, .ai-options-menu, #custom-dropdown-menu, .tng-rp-list, .tng-sub-tabs, #crop-tabs-bar";
+        let trackWaterLight = false;
+
         document.addEventListener(
           "touchstart",
           (e) => {
             if (!e.touches || e.touches.length !== 1) return;
-            const g =
-              e.target && e.target.closest ? e.target.closest(GROUP_SEL) : null;
+            const raw = e.target && e.target.closest ? e.target : null;
+            trackWaterLight = Boolean(raw && raw.closest(WATER_ZONE_SEL));
+            const g = raw ? raw.closest(GROUP_SEL) : null;
             if (!g) return;
             activeGroup = g;
             moved = false;
             const t = e.touches[0];
-            const item = e.target.closest(ITEM_SEL);
+            const item = raw.closest(ITEM_SEL);
             lastEl = item;
             if (item && g.contains(item)) {
               fireGroupMove(item, t.clientX, t.clientY);
@@ -56056,32 +56139,27 @@
         document.addEventListener(
           "touchmove",
           (e) => {
+            if (!activeGroup && !trackWaterLight) return;
             if (!e.touches || e.touches.length !== 1) return;
             tx = e.touches[0].clientX;
             ty = e.touches[0].clientY;
             if (moveRaf) return;
             moveRaf = requestAnimationFrame(() => {
               moveRaf = 0;
-              // Cập nhật vệt ánh sáng khúc xạ trên bề mặt giọt nước theo ngón tay
-              try {
-                document.dispatchEvent(
-                  new PointerEvent("pointermove", {
-                    bubbles: false,
-                    clientX: tx,
-                    clientY: ty,
-                    pointerType: "touch",
-                  }),
-                );
-              } catch (_) {}
-
-              const under = document.elementFromPoint(tx, ty);
-              const g =
-                under && under.closest ? under.closest(GROUP_SEL) : null;
-              if (!activeGroup && g) {
-                activeGroup = g;
-                moved = true;
+              if (trackWaterLight) {
+                try {
+                  document.dispatchEvent(
+                    new PointerEvent("pointermove", {
+                      bubbles: false,
+                      clientX: tx,
+                      clientY: ty,
+                      pointerType: "touch",
+                    }),
+                  );
+                } catch (_) {}
               }
               if (!activeGroup) return;
+              const under = document.elementFromPoint(tx, ty);
               const item =
                 under && under.closest ? under.closest(ITEM_SEL) : null;
               if (item && activeGroup.contains(item) && item !== lastEl) {
@@ -56095,6 +56173,7 @@
         );
 
         const finishGroupTouch = () => {
+          trackWaterLight = false;
           if (moveRaf) {
             cancelAnimationFrame(moveRaf);
             moveRaf = 0;
