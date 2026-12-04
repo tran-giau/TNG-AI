@@ -19975,6 +19975,7 @@
       function showWithOrigin(elementId) {
         let m = document.getElementById(elementId);
         if (!m || m.classList.contains("show")) return;
+        m.classList.remove("tng-ios-closing");
         if (_tngPendingOriginEl && _tngPendingOriginEl !== m) {
           if (_tngPendingOriginEl._tngOriginRaf) {
             cancelAnimationFrame(_tngPendingOriginEl._tngOriginRaf);
@@ -19989,15 +19990,41 @@
           m._tngOriginRaf = 0;
         }
         _tngPendingOriginEl = m;
+
+        const isPortraitLocked =
+          document.documentElement.classList.contains("tng-portrait-lock");
+        let rLeft = 0,
+          rTop = 0,
+          rWidth = m.offsetWidth,
+          rHeight = m.offsetHeight;
+
+        if (!isPortraitLocked && rWidth > 0 && rHeight > 0) {
+          const op = m.offsetParent;
+          if (op) {
+            const opRect = op.getBoundingClientRect();
+            rLeft = opRect.left + (op.clientLeft || 0) + m.offsetLeft;
+            rTop = opRect.top + (op.clientTop || 0) + m.offsetTop;
+          } else {
+            rLeft = m.offsetLeft;
+            rTop = m.offsetTop;
+          }
+        } else {
+          m.style.transition = "none";
+          m.style.opacity = "0";
+          m.style.transform = "scale(1)";
+          const rect = m.getBoundingClientRect();
+          rLeft = rect.left;
+          rTop = rect.top;
+          rWidth = rect.width;
+          rHeight = rect.height;
+        }
+
+        let ox = lastClickX - rLeft,
+          oy = lastClickY - rTop;
+        ox = Math.max(0, Math.min(ox, rWidth));
+        oy = Math.max(0, Math.min(oy, rHeight));
         m.style.transition = "none";
         m.style.opacity = "0";
-        m.style.transform = "scale(1)";
-        void m.offsetWidth;
-        const rect = m.getBoundingClientRect();
-        let ox = lastClickX - rect.left,
-          oy = lastClickY - rect.top;
-        ox = Math.max(0, Math.min(ox, rect.width));
-        oy = Math.max(0, Math.min(oy, rect.height));
         m.style.transformOrigin = `${ox}px ${oy}px`;
         m.style.transform = "scale(0.02)";
         void m.offsetWidth;
@@ -45191,11 +45218,24 @@
         };
 
         bindDynamicMenus(document.body);
+        const pendingDynNodes = new Set();
+        let dynObsRaf = 0;
         const bodyObs = new MutationObserver((mutations) => {
-          mutations.forEach((m) => {
-            m.addedNodes.forEach((node) => {
-              if (node instanceof Element) bindDynamicMenus(node);
-            });
+          for (let i = 0; i < mutations.length; i++) {
+            const added = mutations[i].addedNodes;
+            for (let j = 0; j < added.length; j++) {
+              const node = added[j];
+              if (node && node.nodeType === 1) pendingDynNodes.add(node);
+            }
+          }
+          if (!pendingDynNodes.size || dynObsRaf) return;
+          dynObsRaf = requestAnimationFrame(() => {
+            dynObsRaf = 0;
+            const batch = Array.from(pendingDynNodes);
+            pendingDynNodes.clear();
+            for (let i = 0; i < batch.length; i++) {
+              if (batch[i].isConnected) bindDynamicMenus(batch[i]);
+            }
           });
         });
         bodyObs.observe(document.body, { childList: true, subtree: true });
@@ -46512,6 +46552,14 @@
           let popRaf = null;
           let hoveringMenu = false;
 
+          const stopPopSync = () => {
+            popUntil = 0;
+            if (popRaf) {
+              cancelAnimationFrame(popRaf);
+              popRaf = null;
+            }
+          };
+
           const tickPop = () => {
             if (hoveringMenu) {
               popRaf = null;
@@ -46534,13 +46582,17 @@
 
           menu.addEventListener("pointerover", () => {
             hoveringMenu = true;
-            popUntil = 0;
+            stopPopSync();
           });
           menu.addEventListener("pointerleave", () => {
             hoveringMenu = false;
           });
           menu.addEventListener("transitionend", (e) => {
-            if (e.target === menu && !hoveringMenu) {
+            if (
+              e.target === menu &&
+              !hoveringMenu &&
+              menu.classList.contains("show")
+            ) {
               syncPillExact(menu, false);
             }
           });
@@ -46557,9 +46609,22 @@
               return;
             }
             if (isShown && !wasShown) {
-              triggerSync(950);
-            } else if (!isShown && wasShown && isTextDropdown) {
-              triggerSync(880);
+              if (isTextDropdown) {
+                triggerSync(780);
+              } else {
+                stopPopSync();
+                requestAnimationFrame(() => {
+                  if (menu.classList.contains("show") && !hoveringMenu) {
+                    syncPillExact(menu, false);
+                  }
+                });
+              }
+            } else if (!isShown && wasShown) {
+              if (isTextDropdown) {
+                triggerSync(720);
+              } else {
+                stopPopSync();
+              }
             }
             wasShown = isShown;
           }).observe(menu, {
@@ -46567,18 +46632,9 @@
             attributeFilter: ["class", "style"],
           });
 
-          new MutationObserver(() => {
-            if (menu.id === "set-menu" && window.innerWidth <= 768) return;
-            const focused = findMenuTarget(menu, false);
-            if (focused) applyConcentricRadius(menu, focused);
-          }).observe(menu, {
-            subtree: true,
-            attributes: true,
-            attributeFilter: ["class"],
-          });
-
           if (wasShown) {
-            triggerSync(950);
+            if (isTextDropdown) triggerSync(780);
+            else requestAnimationFrame(() => syncPillExact(menu, false));
           } else {
             requestAnimationFrame(() => {
               if (menu.classList.contains("tng-sub-tabs")) {
@@ -47630,7 +47686,6 @@
             const item =
               e.target && e.target.closest ? e.target.closest(ITEM_SEL) : null;
             if (item) handleItemEnter(item, e.clientX, e.clientY);
-            requestAnimationFrame(mountExisting);
           },
           true,
         );
@@ -54452,9 +54507,10 @@
           -webkit-backdrop-filter: none !important;
         }
 
-        /* Tạm dừng hoạt ảnh hắt sáng nền khi mở Sidebar, Cài đặt, Tài khoản hoặc hộp thoại để lớp mờ không bị vẽ lại 60fps */
+        /* Tạm dừng hoạt ảnh hắt sáng nền khi mở BẤT KỲ menu, Sidebar hoặc hộp thoại nào để GPU không vẽ lại nền 60fps */
         html
           body:has(
+            .drop-menu.show,
             #set-menu.show,
             #sidebar.open,
             #acc-modal.show,
@@ -54469,6 +54525,7 @@
             #live-btn-chat,
             #send-btn-home,
             #send-btn-chat,
+            .chips .chip:first-child .si-ic svg,
             .header-right .upgrade-btn,
             .header-right .upgrade-btn svg
           ) {
@@ -54493,9 +54550,9 @@
           backface-visibility: visible !important;
           -webkit-backface-visibility: visible !important;
         }
-        /* Tắt 11 filter SVG feDropShadow/blur ẩn bên trong thẻ <g>/<path> của #set-menu (giữ nguyên màu gradient 3D) */
-        html body #set-menu .ios27-art svg,
-        html body #set-menu .ios27-art svg * {
+        /* Tắt toàn bộ 74 filter SVG feDropShadow/blur ẩn trên điện thoại (giữ nguyên màu gradient 3D) -> hết khựng GPU khi bung menu nhanh */
+        html body .ios27-art svg,
+        html body .ios27-art svg * {
           filter: none !important;
         }
         html body #set-menu.show > .tng-glow-pill {
@@ -54506,9 +54563,8 @@
           backface-visibility: hidden !important;
           -webkit-backface-visibility: hidden !important;
         }
-        /* Phẳng hóa giọt nước trong #set-menu: giữ sóng chảy & vệt sáng, tắt animation scale nền trùng với vật lý */
-        html body #set-menu.show > .tng-glow-pill > .tng-lg-drop,
-        html body #set-menu.show .tng-sub-water-pill > .tng-lg-drop {
+        /* Phẳng hóa giọt nước toàn hệ thống trên điện thoại: giữ sóng chảy & vệt sáng, tắt animation scale nền trùng với vật lý */
+        html body .tng-lg-drop {
           isolation: auto !important;
           contain: none !important;
           animation: none !important;
@@ -54517,8 +54573,8 @@
         html body #set-menu.show .tng-sub-water-pill .tng-lg-flow {
           animation-play-state: running !important;
         }
-        /* Bỏ mặt nạ mask-composite:exclude (thủ phạm chớp tile GPU) nhưng giữ nguyên viền kính + 2 vệt sáng trong veo chạy theo ngón tay */
-        html body #set-menu .tng-lg-rim {
+        /* Bỏ mặt nạ mask-composite:exclude (thủ phạm nghẽn GPU di động) cho toàn bộ viền giọt nước, thay bằng viền kính nhẹ */
+        html body .tng-lg-rim {
           -webkit-mask: none !important;
           mask: none !important;
           -webkit-mask-composite: initial !important;
@@ -54530,7 +54586,7 @@
             inset 0 1px 0 rgba(255, 255, 255, 0.28),
             inset 0 -1px 0 rgba(190, 228, 255, 0.18) !important;
         }
-        html body[data-theme="light"] #set-menu .tng-lg-rim {
+        html body[data-theme="light"] .tng-lg-rim {
           border-color: rgba(15, 23, 42, 0.12) !important;
           box-shadow:
             inset 0 1px 0 rgba(255, 255, 255, 0.9),
@@ -57472,12 +57528,19 @@
               shell,
               setTimeout(() => {
                 shell.classList.remove("tng-ios-closing");
-              }, 420),
+              }, 360),
             );
           }
           const rec = triggerMap.get(el);
           const delayMs = isSilk ? 310 : isLarge ? 235 : 210;
-          if (rec) fireCatch(rec, delayMs);
+          const snapTs = lastTriggerTs;
+          if (rec) {
+            setTimeout(() => {
+              if (lastTriggerTs !== snapTs) return;
+              const btn = resolveLiveTrigger(rec);
+              if (btn) playCatchBounce(btn);
+            }, delayMs);
+          }
         };
 
         const isDropdownMenuOpen = (el) =>
