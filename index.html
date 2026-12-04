@@ -27364,13 +27364,9 @@
             });
         }
 
-        if (currentVer !== "1.0") {
+        if (currentVer !== "1.0" && window._tngTextUpgradedVer !== currentVer) {
+          window._tngTextUpgradedVer = currentVer;
           forceUpgradeText();
-          if (!window.tngTextForceInterval) {
-            window.tngTextForceInterval = setInterval(() => {
-              if (document.visibilityState === "visible") forceUpgradeText();
-            }, 2500);
-          }
         }
 
         // TÍNH TOÁN SỐ LƯỢNG BẢN CẬP NHẬT TỒN ĐỌNG
@@ -28088,7 +28084,7 @@
         runTierEngineTick();
         window.tngEngineInterval = setInterval(() => {
           if (document.visibilityState === "visible") runTierEngineTick();
-        }, 800);
+        }, 2500);
       }
 
       // 3. GIAO DIỆN BẢNG QUẢN LÝ GÓI THUÊ BAO
@@ -29270,7 +29266,12 @@
           });
         }
 
-        setInterval(syncPinToGrid, 500);
+        setInterval(() => {
+          if (document.visibilityState !== "visible") return;
+          const mcv = document.getElementById("my-content-view");
+          if (!mcv || mcv.style.display === "none") return;
+          syncPinToGrid();
+        }, 1200);
 
         if (
           typeof window.renderMyContent === "function" &&
@@ -47205,6 +47206,7 @@
             };
 
             new MutationObserver(() => {
+              if (pill.classList.contains("tng-glow-pill")) return;
               const pos = parseXY(pill.style.transform);
               if (!pos) return;
               if (
@@ -54473,21 +54475,23 @@
           animation-play-state: paused !important;
         }
 
-        /* Ổn định bề mặt vẽ #set-menu trên điện thoại: giữ đủ sóng, vệt sáng, nảy mép mà 0% chớp giật */
+        /* Ổn định bề mặt vẽ #set-menu trên điện thoại: 0% mất hàng, 0% chớp tile */
         html body #set-menu.set-menu {
-          contain: layout style !important;
-          isolation: isolate !important;
+          contain: none !important;
+          isolation: auto !important;
           touch-action: none !important;
         }
         html body #set-menu.set-menu > .d-item {
           touch-action: none !important;
+          transform: none !important;
+          backface-visibility: visible !important;
+          -webkit-backface-visibility: visible !important;
         }
-        html body #set-menu.show > .d-item,
         html body #set-menu.show > .d-divider,
         html body #set-menu.show > #u-loc {
-          transform: translate3d(0, 0, 0);
-          backface-visibility: hidden;
-          -webkit-backface-visibility: hidden;
+          transform: none !important;
+          backface-visibility: visible !important;
+          -webkit-backface-visibility: visible !important;
         }
         /* Tắt 11 filter SVG feDropShadow/blur ẩn bên trong thẻ <g>/<path> của #set-menu (giữ nguyên màu gradient 3D) */
         html body #set-menu .ios27-art svg,
@@ -54498,16 +54502,16 @@
           display: block !important;
           visibility: visible !important;
           z-index: 0 !important;
-          will-change: transform, opacity !important;
+          will-change: transform !important;
           backface-visibility: hidden !important;
           -webkit-backface-visibility: hidden !important;
         }
-        /* Phẳng hóa 1 tầng GPU duy nhất cho giọt nước trong #set-menu: giữ đủ sóng chảy + đàn hồi + va chạm */
+        /* Phẳng hóa giọt nước trong #set-menu: giữ sóng chảy & vệt sáng, tắt animation scale nền trùng với vật lý */
         html body #set-menu.show > .tng-glow-pill > .tng-lg-drop,
         html body #set-menu.show .tng-sub-water-pill > .tng-lg-drop {
           isolation: auto !important;
-          contain: paint !important;
-          animation-play-state: running !important;
+          contain: none !important;
+          animation: none !important;
         }
         html body #set-menu.show > .tng-glow-pill .tng-lg-flow,
         html body #set-menu.show .tng-sub-water-pill .tng-lg-flow {
@@ -56412,11 +56416,31 @@
         }
         html
           body
-          .tng-glow-menu
+          .tng-glow-menu:not(#set-menu)
           :is(.sb-item, .d-item, .m-item, .dropdown-opt).tng-ios-active
           > *:not(.sub-menu):not(.tng-sub-water-pill) {
           transform: scale(0.955) !important;
           transition-duration: 0.08s !important;
+        }
+        /* Giữ các mục trong #set-menu trên 1 lớp vẽ phẳng -> hết hoàn toàn rớt tile/mất dòng khi lướt */
+        html
+          body
+          #set-menu
+          > .d-item
+          > *:not(.sub-menu):not(.tng-sub-water-pill),
+        html body #set-menu > .d-item:hover .ios27-art,
+        html
+          body
+          #set-menu
+          > .d-item.tng-ios-active
+          > *:not(.sub-menu):not(.tng-sub-water-pill),
+        html
+          body
+          #set-menu
+          > .d-item:active
+          > *:not(.sub-menu):not(.tng-sub-water-pill) {
+          transform: none !important;
+          transition: color 0.16s ease !important;
         }
 
         /* 2. Tùy chọn con trong Giao diện & Trợ giúp (#set-menu .sub-menu): sáng nền + lún chữ khi lướt */
@@ -57027,6 +57051,59 @@
           opacity 0.34s cubic-bezier(0.22, 1, 0.36, 1),
           filter 0.42s cubic-bezier(0.22, 1, 0.36, 1),
           visibility 0s linear 0s !important;
+      }
+
+      /* Giữ nguyên tầng GPU 3D khi bảng/thông báo đang mở -> triệt tiêu 100% cú chớp ở mốc kết thúc 0.85s */
+      html body .drop-menu.show,
+      html body #set-menu.set-menu.show,
+      html body .hist-options-menu.show,
+      html body .account-modal.show,
+      html body .ai-options-menu.show,
+      html body .settings-page-overlay.show .anim-wrapper,
+      html body .custom-modal-overlay.show .anim-wrapper,
+      html body .tng-modal-overlay.show .tng-modal-box,
+      html body .tng-mailbox-overlay.show .tng-mailbox-box,
+      html body .tng-mailbox-overlay.show .holiday-letter-reader,
+      html body .tng-routine-box.show {
+        transform: translate3d(0, 0, 0) scale3d(1, 1, 1);
+        will-change: transform, opacity !important;
+        backface-visibility: hidden !important;
+        -webkit-backface-visibility: hidden !important;
+      }
+
+      html
+        body
+        :is(
+          .tng-zf-box,
+          .tng-saved-card,
+          .tng-del-box,
+          .tng-del-hd-box,
+          .tng-alert-box,
+          .tng-tp-box,
+          .tng-subpage-box,
+          #tng-hd-menu-overlay-v37 > .tng-rp-menu
+        )[style*="scale(1)"] {
+        will-change: transform, opacity !important;
+        backface-visibility: hidden !important;
+        -webkit-backface-visibility: hidden !important;
+      }
+
+      html
+        body
+        :is(
+          .settings-page-overlay.show,
+          .custom-modal-overlay.show,
+          .tng-modal-overlay.show,
+          .tng-mailbox-overlay.show,
+          .tng-saved-overlay[style*="opacity: 1"],
+          .tng-saved-overlay[style*="opacity:1"],
+          .tng-routine-subpage[style*="opacity: 1"],
+          .tng-routine-subpage[style*="opacity:1"],
+          .tng-zf-overlay[style*="opacity: 1"],
+          .tng-zf-overlay[style*="opacity:1"]
+        ) {
+        transform: translate3d(0, 0, 0);
+        will-change: opacity;
       }
     </style>
     <script id="tng-ios18-morph-engine">
