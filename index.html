@@ -54563,18 +54563,27 @@
           backface-visibility: hidden !important;
           -webkit-backface-visibility: hidden !important;
         }
-        /* Phẳng hóa giọt nước toàn hệ thống trên điện thoại: giữ sóng chảy & vệt sáng, tắt animation scale nền trùng với vật lý */
-        html body .tng-lg-drop {
+        /* Phẳng hóa nền tĩnh của giọt nước nhưng giữ nguyên 100% hiệu ứng nảy va chạm, nhả tay & co giãn trượt */
+        html
+          body
+          .tng-lg-drop:not(.tng-lg-sliding):not(.tng-lg-sliding-x):not(
+            .tng-lg-release
+          ):not(.tng-hit-top):not(.tng-hit-bottom):not(.tng-hit-left):not(
+            .tng-hit-right
+          ) {
+          animation: none !important;
+        }
+        html body #set-menu.show > .tng-glow-pill > .tng-lg-drop,
+        html body #set-menu.show .tng-sub-water-pill > .tng-lg-drop {
           isolation: auto !important;
           contain: none !important;
-          animation: none !important;
         }
         html body #set-menu.show > .tng-glow-pill .tng-lg-flow,
         html body #set-menu.show .tng-sub-water-pill .tng-lg-flow {
           animation-play-state: running !important;
         }
-        /* Bỏ mặt nạ mask-composite:exclude (thủ phạm nghẽn GPU di động) cho toàn bộ viền giọt nước, thay bằng viền kính nhẹ */
-        html body .tng-lg-rim {
+        /* Chỉ bỏ mask-composite trên riêng #set-menu (đã có .tng-lg-r1/r2 làm dịu), giữ nguyên viền khúc xạ 1px trong veo cho toàn bộ menu khác */
+        html body #set-menu .tng-lg-rim {
           -webkit-mask: none !important;
           mask: none !important;
           -webkit-mask-composite: initial !important;
@@ -54586,7 +54595,7 @@
             inset 0 1px 0 rgba(255, 255, 255, 0.28),
             inset 0 -1px 0 rgba(190, 228, 255, 0.18) !important;
         }
-        html body[data-theme="light"] .tng-lg-rim {
+        html body[data-theme="light"] #set-menu .tng-lg-rim {
           border-color: rgba(15, 23, 42, 0.12) !important;
           box-shadow:
             inset 0 1px 0 rgba(255, 255, 255, 0.9),
