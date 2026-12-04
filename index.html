@@ -57177,25 +57177,28 @@
         window.__tngIos18MorphEngineV3 = true;
 
         const TRIGGER_SEL =
-          "button, .avatar, .avt-wrapper, .acc-manage-btn, .icon-btn, .upgrade-btn, .tool-chip, .sb-item, .d-item, .note-card, .mc-item-wrap, .chat-img, .holiday-letter-card, .hist-dots, .am-item, .act-card, .plan-card, .sub-btn, .tng-ultimate-btn, [onclick], [onmouseup], [ontouchend]";
+          "button, .avatar, .avt-wrapper, .acc-manage-btn, .icon-btn, .upgrade-btn, .tool-chip, .chip, .sb-item, .d-item, .m-item, .s-item, .sv-item, .qa-item, .note-card, .mc-item-wrap, .mc-img-card, .mc-file-square, .chat-img, .holiday-letter-card, .hist-dots, .am-item, .act-card, .plan-card, .sub-btn, .tng-ultimate-btn, .tng-priv-row, .acc-collapse-header, .acc-row-btn, .acc-wrap-box, .ai-action-btn, .ai-option-item, .tng-hd-opt, .tng-saved-btn, [onclick], [onmouseup], [ontouchend]";
         const CLASS_SEL =
-          ".drop-menu, #set-menu, .hist-options-menu, .account-modal, .ai-options-menu, .sub-menu, .settings-page-overlay, .custom-modal-overlay, .tng-modal-overlay, .tng-mailbox-overlay, .tng-routine-box";
+          ".drop-menu, #set-menu, .hist-options-menu, .account-modal, .ai-options-menu, .sub-menu, .settings-page-overlay, .custom-modal-overlay, .tng-modal-overlay, .tng-mailbox-overlay, .tng-routine-box, .tng-alert-bung";
         const INLINE_SEL =
-          ".tng-zf-box:not(.tng-routine-box), .tng-saved-card, .tng-del-box, .tng-del-hd-box, .tng-alert-box, .tng-tp-box, .tng-subpage-box, #tng-hd-menu-overlay-v37 > .tng-rp-menu, #custom-gender-modal > div, #custom-dob-modal > div, #custom-child-manage-modal > div, #custom-child-add-modal > div, #custom-manage-modal > div, #custom-add-modal > div, #custom-detail-modal > div, #liquid-color-modal > div, #tng-alert-modal-v27 > div";
+          ".tng-zf-box:not(.tng-routine-box):not(.tng-modal-box):not(.tng-mailbox-box), .tng-saved-card, .tng-del-box, .tng-del-hd-box, .tng-alert-box, .tng-tp-box, .tng-subpage-box, #tng-hd-menu-overlay-v37 > .tng-rp-menu, #custom-gender-modal > div, #custom-dob-modal > div, #custom-child-manage-modal > div, #custom-child-add-modal > div, #custom-manage-modal > div, #custom-add-modal > div, #custom-detail-modal > div, #liquid-color-modal > div, #tng-alert-modal-v27 > div, #tng-copy-alert-modal > div, #tng-media-alert > div, #note-saved-modal > div";
         const LARGE_SEL =
           ".settings-page-overlay, .tng-mailbox-overlay, .tng-routine-box, .tng-subpage-box, #notebook-overlay, #crop-modal-overlay, #viewer-modal";
-        const SILK_SEL =
-          ".tng-rp-list, .acc-expanded-list, .acc-action-btns, #custom-dropdown-menu";
         const HOST_SEL =
           ".drop-menu, #set-menu, .hist-options-menu, .account-modal, .ai-options-menu, .sub-menu, #tng-hd-menu-overlay-v37 > .tng-rp-menu, #custom-manage-modal > div, #custom-child-manage-modal > div, #custom-detail-modal > div";
 
         let lastTriggerSnap = null;
         let lastTriggerTs = 0;
+        let lastPointerDownEl = null;
+        let lastPointerDownTs = 0;
 
         const observed = new WeakSet();
         const wasOpen = new WeakMap();
         const triggerMap = new WeakMap();
         const closeTimers = new WeakMap();
+        const elCatchTimers = new WeakMap();
+        const btnCatchTimers = new WeakMap();
+        const btnLastCatchTs = new WeakMap();
         const activeCatchAnims = new WeakMap();
 
         const isTriggerVisible = (btn) => {
@@ -57266,18 +57269,65 @@
           "pointerdown",
           (e) => {
             if (!e.target || !e.target.closest) return;
+            const now = performance.now();
             const t = e.target.closest(TRIGGER_SEL);
+            lastPointerDownTs = now;
+            lastPointerDownEl = t || e.target;
             if (t) {
               lastTriggerSnap = captureTriggerSnap(t);
-              lastTriggerTs = performance.now();
+              lastTriggerTs = now;
             }
           },
           true,
         );
 
         const buildTriggerRecord = (el, snap) => {
-          // Chỉnh sửa ảnh đại diện mở sau hộp thoại chọn tệp (> 1s) -> gắn thẳng về Avatar
-          if (el && el.id === "crop-modal-overlay") {
+          if (!el) return snap || null;
+
+          // 1. Gắn đích danh các menu thanh chat (+, Công cụ, Mô hình), Cài đặt, Tài khoản -> 100% không bao giờ hụt
+          if (
+            el.id === "m-att-h" ||
+            el.id === "m-att-c" ||
+            el.id === "m-tool-h" ||
+            el.id === "m-tool-c" ||
+            el.id === "m-mod-h" ||
+            el.id === "m-mod-c"
+          ) {
+            const directBtn = document.querySelector(
+              `[onclick*="toggleD('${el.id}'"]`,
+            );
+            if (directBtn) return captureTriggerSnap(directBtn);
+          }
+          if (el.id === "set-menu") {
+            const gear = document.querySelector(
+              '.sb-item[onclick*="toggleSet"]',
+            );
+            if (gear) return captureTriggerSnap(gear);
+          }
+          if (el.id === "acc-modal") {
+            const avt = document.getElementById("avt");
+            if (avt) return captureTriggerSnap(avt);
+          }
+
+          // 2. Menu 3 chấm trên câu trả lời AI -> gắn thẳng về nút 3 chấm cạnh nó
+          if (el.classList.contains("ai-options-menu")) {
+            const dotBtn =
+              el.previousElementSibling ||
+              el.parentElement?.querySelector(".ai-action-btn");
+            if (dotBtn) return captureTriggerSnap(dotBtn);
+          }
+
+          // 3. Thông báo Đã lưu ghi chú -> gắn về nút Lưu sổ
+          if (
+            el.classList.contains("tng-saved-card") ||
+            (el.parentElement && el.parentElement.id === "note-saved-modal")
+          ) {
+            const saveBtn = document.getElementById("save-note-btn");
+            if (saveBtn) return captureTriggerSnap(saveBtn);
+          }
+
+          // 4. Chỉnh sửa ảnh đại diện mở sau hộp thoại chọn tệp (> 1s) -> gắn thẳng về Avatar
+          if (el.id === "crop-modal-overlay") {
             const avtWrap = document.querySelector("#acc-modal .avt-wrapper");
             const avtMain = document.getElementById("avt");
             return {
@@ -57290,40 +57340,16 @@
             };
           }
 
-          // Menu Văn bản trong Sổ ghi chú -> luôn gắn về nút chọn kiểu chữ
-          if (el && el.id === "custom-dropdown-menu") {
-            const btn = document.querySelector(
-              "#notebook-overlay .tool-select-btn",
-            );
-            return btn ? captureTriggerSnap(btn) : snap;
+          // 5. Hòm thư -> dự phòng về mục Hòm thư trên Sidebar / Cài đặt
+          if (el.id === "tng-mailbox-modal") {
+            if (snap && snap.el) return snap;
+            const badge = document.getElementById("nav-mailbox-badge");
+            const mbItem = badge ? badge.closest(".sb-item, .d-item") : null;
+            if (mbItem) return captureTriggerSnap(mbItem);
           }
 
-          // Menu xổ Lặp lại & Quyền riêng tư
-          if (el && el.classList.contains("tng-rp-list")) {
-            const privRow = document.querySelector(
-              "#sp-body .tng-priv-row.tng-priv-open",
-            );
-            if (privRow) return captureTriggerSnap(privRow);
-            const rpBtn = document.querySelector(
-              '[onclick*="tngOpenRepeatDropdown"]',
-            );
-            if (rpBtn) return captureTriggerSnap(rpBtn);
-          }
-
-          // Danh sách tài khoản mở rộng & nút đăng nhập/xóa tài khoản
-          if (el && el.classList.contains("acc-expanded-list")) {
-            const hdr = el
-              .closest(".acc-wrap-container")
-              ?.querySelector(".acc-collapse-header");
-            if (hdr) return captureTriggerSnap(hdr);
-          }
-          if (el && el.classList.contains("acc-action-btns")) {
-            const box = el.closest(".acc-wrap-box");
-            if (box) return captureTriggerSnap(box);
-          }
-
-          // Menu con trên PC có thể mở bằng rê chuột -> gắn về mục cha .d-item
-          if (el && el.classList.contains("sub-menu")) {
+          // 10. Menu con trên PC có thể mở bằng rê chuột -> gắn về mục cha .d-item
+          if (el.classList.contains("sub-menu")) {
             const parentItem = el.closest(".d-item");
             return {
               el: parentItem || (snap && snap.el) || null,
@@ -57388,41 +57414,40 @@
           return null;
         };
 
-        // Nhịp nhún hứng lực quán tính dịu hơn một chút, hồi êm về 1.0
-        const runWaapiScale = (node, dip, peak) => {
+        // Nhịp đệm lò xo giảm chấn chuẩn iOS 27: tự cân biên độ & thời gian theo kích thước thực từng mục
+        const runWaapiScale = (node, dip, peak, duration) => {
           if (!node || typeof node.animate !== "function") return;
+          // Tránh cắt ngang nếu hiệu ứng cũ vừa mới bắt đầu (không giật nhảy về 1.0)
           const prev = activeCatchAnims.get(node);
           if (prev) {
+            const ct =
+              typeof prev.currentTime === "number" ? prev.currentTime : 0;
+            if (ct < duration * 0.55) return;
             try {
               prev.cancel();
             } catch (_) {}
           }
-          const settle = (1 - (1 - dip) * 0.05).toFixed(4);
+
           const anim = node.animate(
             [
               {
                 scale: "1",
                 offset: 0,
-                easing: "cubic-bezier(0.24, 0.36, 0.32, 1)",
+                easing: "cubic-bezier(0.22, 0.86, 0.36, 1)",
               },
               {
                 scale: String(dip),
-                offset: 0.26,
-                easing: "cubic-bezier(0.36, 0, 0.26, 1)",
+                offset: 0.25,
+                easing: "cubic-bezier(0.32, 0.04, 0.26, 1)",
               },
               {
                 scale: String(peak),
-                offset: 0.6,
-                easing: "cubic-bezier(0.34, 0, 0.32, 1)",
-              },
-              {
-                scale: settle,
-                offset: 0.84,
-                easing: "cubic-bezier(0.3, 0, 0.4, 1)",
+                offset: 0.62,
+                easing: "cubic-bezier(0.25, 0.08, 0.25, 1)",
               },
               { scale: "1", offset: 1 },
             ],
-            { duration: 430 },
+            { duration },
           );
           activeCatchAnims.set(node, anim);
           anim.onfinish = () => {
@@ -57439,52 +57464,41 @@
 
         const playCatchBounce = (btn) => {
           const r = btn.getBoundingClientRect();
-          const maxDim = Math.max(r.width, r.height);
+          const w = Math.max(20, r.width);
+          const h = Math.max(20, r.height);
+          const maxDim = Math.max(w, h);
+          const minDim = Math.min(w, h);
+          const aspect = maxDim / minDim;
 
-          // Dòng danh sách ngang kín viền: nhún nhẹ lõi bên trong để không hở viền
-          if (btn.matches(".d-item, .am-item")) {
-            const kids = Array.from(btn.children).filter(
-              (c) =>
-                !c.classList.contains("sub-menu") &&
-                !c.classList.contains("tng-sub-water-pill") &&
-                getComputedStyle(c).display !== "inline",
-            );
-            const hasLooseText = Array.from(btn.childNodes).some(
-              (n) => n.nodeType === 3 && n.textContent.trim() !== "",
-            );
-            if (kids.length > 0 && !hasLooseText) {
-              kids.forEach((k) => runWaapiScale(k, 0.908, 1.034));
-              return;
-            }
-            runWaapiScale(btn, 0.955, 1.018);
-            return;
+          // Kích thước thị giác hiệu dụng (trung bình nhân w*h) để icon nhỏ, chip vừa và thẻ lớn có độ cảm nhận đồng đều
+          const eff = Math.sqrt(w * h);
+          const t = Math.max(
+            0,
+            Math.min(
+              1,
+              (Math.log(eff) - Math.log(28)) / (Math.log(240) - Math.log(28)),
+            ),
+          );
+
+          // Icon nhỏ (~28-40px): lún ~8.5-9.4%, chip vừa: ~7-7.5%, thẻ vuông: ~4.5-5.2%, thẻ lớn: ~3.2-3.6%
+          let dipAmt = 0.094 - 0.062 * Math.pow(t, 0.85);
+
+          // Thanh/dòng ngang dài (.sb-item, .d-item, .am-item...): giới hạn co tối đa ~5px/cạnh để không hở viền
+          if (aspect > 3.2 || btn.matches(".sb-item, .d-item, .am-item")) {
+            dipAmt = Math.min(dipAmt, 10.5 / maxDim);
+            dipAmt = Math.max(dipAmt, 0.026);
           }
 
-          // Giảm nhẹ biên độ nảy cho êm mắt, vẫn giữ đủ cảm giác gia tốc thu về
-          let dip = 0.892;
-          let peak = 1.04;
-          if (maxDim > 210) {
-            dip = 0.948;
-            peak = 1.02;
-          } else if (maxDim > 95) {
-            dip = 0.92;
-            peak = 1.03;
-          }
-          runWaapiScale(btn, dip, peak);
-        };
+          const peakAmt = dipAmt * 0.36;
+          const dip = Number((1 - dipAmt).toFixed(4));
+          const peak = Number((1 + peakAmt).toFixed(4));
+          const duration = Math.round(355 + 65 * t);
 
-        const fireCatch = (rec, delayMs) => {
-          if (!rec) return;
-          setTimeout(() => {
-            const btn = resolveLiveTrigger(rec);
-            if (!btn) return;
-            playCatchBounce(btn);
-          }, delayMs);
+          runWaapiScale(btn, dip, peak, duration);
         };
 
         const resolveShell = (el) => {
           if (el.id === "viewer-modal") return null;
-          if (el.matches && el.matches(SILK_SEL)) return null;
           if (el.classList.contains("settings-page-overlay")) {
             return el.querySelector(".settings-page-content");
           }
@@ -57501,6 +57515,13 @@
         };
 
         const markOpen = (el, rootScope) => {
+          // Nếu chính khung này đang chờ hẹn giờ nảy đóng mà được mở lại ngay -> hủy lịch cũ của riêng khung đó
+          const oldElTimer = elCatchTimers.get(el);
+          if (oldElTimer) {
+            clearTimeout(oldElTimer);
+            elCatchTimers.delete(el);
+          }
+
           const shell = resolveShell(el);
           if (shell) {
             clearTimeout(closeTimers.get(shell));
@@ -57510,7 +57531,7 @@
           const scope = rootScope || el;
           const isValidRecent =
             lastTriggerSnap &&
-            performance.now() - lastTriggerTs < 1500 &&
+            performance.now() - lastTriggerTs < 2500 &&
             !(
               lastTriggerSnap.el &&
               lastTriggerSnap.el.isConnected &&
@@ -57523,11 +57544,18 @@
           );
           if (rec) {
             triggerMap.set(el, rec);
+            // Hủy lịch nảy đang chờ trên chính nút vừa mở lại menu
+            if (rec.el) {
+              const oldBtnTimer = btnCatchTimers.get(rec.el);
+              if (oldBtnTimer) {
+                clearTimeout(oldBtnTimer);
+                btnCatchTimers.delete(rec.el);
+              }
+            }
           }
         };
 
         const markClose = (el) => {
-          const isSilk = el.matches && el.matches(SILK_SEL);
           const isLarge = el.matches && el.matches(LARGE_SEL);
           const shell = resolveShell(el);
           if (shell) {
@@ -57540,20 +57568,43 @@
               }, 360),
             );
           }
-          const rec = triggerMap.get(el);
-          const delayMs = isSilk ? 310 : isLarge ? 235 : 210;
-          const snapTs = lastTriggerTs;
-          if (rec) {
-            setTimeout(() => {
-              if (lastTriggerTs !== snapTs) return;
-              const btn = resolveLiveTrigger(rec);
-              if (btn) playCatchBounce(btn);
-            }, delayMs);
-          }
-        };
 
-        const isDropdownMenuOpen = (el) =>
-          el.classList.contains("show") || el.style.display === "block";
+          const rec = triggerMap.get(el);
+          if (!rec) return;
+
+          const prevElTimer = elCatchTimers.get(el);
+          if (prevElTimer) clearTimeout(prevElTimer);
+
+          const nowAtClose = performance.now();
+          const baseDelay = isLarge ? 185 : 155;
+          // Nếu người dùng vừa bấm chính nút gốc để tắt, nhích thêm 35ms để :active nhả xong hoàn toàn rồi mới đệm êm
+          const selfTapped =
+            rec.el &&
+            lastPointerDownEl &&
+            nowAtClose - lastPointerDownTs < 260 &&
+            (rec.el === lastPointerDownEl ||
+              rec.el.contains(lastPointerDownEl) ||
+              lastPointerDownEl.contains(rec.el));
+          const delayMs = baseDelay + (selfTapped ? 35 : 0);
+
+          const timerId = setTimeout(() => {
+            elCatchTimers.delete(el);
+            const btn = resolveLiveTrigger(rec);
+            if (!btn) return;
+            // Nếu ngón tay vẫn đang nhấn đè trực tiếp trên nút thì không chồng thêm nhịp
+            if (btn.matches && btn.matches(":active")) return;
+
+            const now = performance.now();
+            const lastBtnTs = btnLastCatchTs.get(btn) || 0;
+            if (now - lastBtnTs < 190) return;
+
+            btnLastCatchTs.set(btn, now);
+            playCatchBounce(btn);
+          }, delayMs);
+
+          elCatchTimers.set(el, timerId);
+          if (rec.el) btnCatchTimers.set(rec.el, timerId);
+        };
 
         const attrObs = new MutationObserver((mutations) => {
           const seen = new Set();
@@ -57562,8 +57613,11 @@
             if (seen.has(el)) continue;
             seen.add(el);
 
-            if (el.id === "custom-dropdown-menu") {
-              const open = isDropdownMenuOpen(el);
+            if (
+              el.classList.contains("tng-alert-bung") ||
+              el.classList.contains("tng-alert-thu")
+            ) {
+              const open = el.classList.contains("tng-alert-bung");
               const prev = !!wasOpen.get(el);
               if (open && !prev) {
                 wasOpen.set(el, true);
@@ -57573,10 +57627,13 @@
                 markClose(el);
               }
             } else if (el.matches(CLASS_SEL)) {
+              // Trên điện thoại .sub-menu (Giao diện/Trợ giúp) là dạng xổ dọc, không phải bung thu
               if (
                 el.classList.contains("sub-menu") &&
-                window.innerWidth <= 768
+                (window.innerWidth <= 768 ||
+                  getComputedStyle(el).position === "relative")
               ) {
+                wasOpen.set(el, el.classList.contains("show"));
                 continue;
               }
               const open = el.classList.contains("show");
@@ -57612,7 +57669,9 @@
           observed.add(el);
 
           if (isClass) {
-            const open = el.classList.contains("show");
+            const open =
+              el.classList.contains("show") ||
+              el.classList.contains("tng-alert-bung");
             wasOpen.set(el, open);
             if (open) markOpen(el, el);
             attrObs.observe(el, {
