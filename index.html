@@ -35262,13 +35262,15 @@
         ".btn",
       ].join(", ");
 
+      let lastCheckedX = -999;
+      let lastCheckedY = -999;
+      let lastRawUnder = null;
+
       const resolveTouchHoverEl = (rawEl) => {
         if (!rawEl || !rawEl.closest) return null;
         let el = rawEl.closest(touchSelectors);
         while (el) {
-          const pe =
-            el.style.pointerEvents || window.getComputedStyle(el).pointerEvents;
-          if (pe !== "none" && !el.disabled) return el;
+          if (el.style.pointerEvents !== "none" && !el.disabled) return el;
           el = el.parentElement
             ? el.parentElement.closest(touchSelectors)
             : null;
@@ -35298,6 +35300,9 @@
           isTouchTracking = true;
           lastTouchX = e.touches[0].clientX;
           lastTouchY = e.touches[0].clientY;
+          lastCheckedX = lastTouchX;
+          lastCheckedY = lastTouchY;
+          lastRawUnder = e.target;
           setActiveTouchHover(resolveTouchHoverEl(e.target));
         },
         { passive: true },
@@ -35307,13 +35312,21 @@
         "touchmove",
         (e) => {
           if (!isTouchTracking || !e.touches || e.touches.length !== 1) return;
-          lastTouchX = e.touches[0].clientX;
-          lastTouchY = e.touches[0].clientY;
+          const x = e.touches[0].clientX;
+          const y = e.touches[0].clientY;
+          if (Math.abs(x - lastCheckedX) < 3 && Math.abs(y - lastCheckedY) < 3)
+            return;
+          lastTouchX = x;
+          lastTouchY = y;
           if (touchHoverRaf) return;
           touchHoverRaf = requestAnimationFrame(() => {
             touchHoverRaf = 0;
             if (!isTouchTracking) return;
+            lastCheckedX = lastTouchX;
+            lastCheckedY = lastTouchY;
             const under = document.elementFromPoint(lastTouchX, lastTouchY);
+            if (under === lastRawUnder) return;
+            lastRawUnder = under;
             setActiveTouchHover(resolveTouchHoverEl(under));
           });
         },
@@ -35322,12 +35335,24 @@
 
       const clearTouch = () => {
         isTouchTracking = false;
+        lastRawUnder = null;
+        lastCheckedX = -999;
+        lastCheckedY = -999;
         if (touchHoverRaf) {
           cancelAnimationFrame(touchHoverRaf);
           touchHoverRaf = 0;
         }
         setActiveTouchHover(null);
       };
+
+      // Hễ khung cuộn thật sự đang lăn -> ngắt theo dõi hover ngay để cuộn thuần 120fps không lag
+      document.addEventListener(
+        "scroll",
+        () => {
+          if (isTouchTracking) clearTouch();
+        },
+        { capture: true, passive: true },
+      );
       document.addEventListener("touchend", clearTouch, { passive: true });
       document.addEventListener("touchcancel", clearTouch, { passive: true });
       window.addEventListener("blur", clearTouch);
@@ -44083,9 +44108,17 @@
             sheenY = 0,
             sheenOp = 0.42,
           ) => {
+            const isMobSet =
+              container.id === "set-menu" && window.innerWidth <= 768;
             pill.style.transform = `translate3d(${state.x.toFixed(2)}px, ${state.y.toFixed(2)}px, 0) scale(${stretchX.toFixed(4)}, ${stretchY.toFixed(4)})`;
-            const wStr = Math.max(0, state.w).toFixed(1) + "px";
-            const hStr = Math.max(0, state.h).toFixed(1) + "px";
+            const wVal = isMobSet ? Math.round(state.tw || state.w) : state.w;
+            const hVal = isMobSet ? Math.round(state.th || state.h) : state.h;
+            const wStr =
+              (isMobSet ? Math.max(0, wVal) : Math.max(0, wVal).toFixed(1)) +
+              "px";
+            const hStr =
+              (isMobSet ? Math.max(0, hVal) : Math.max(0, hVal).toFixed(1)) +
+              "px";
             if (state._lastW !== wStr) {
               state._lastW = wStr;
               pill.style.width = wStr;
@@ -44551,85 +44584,111 @@
             { passive: true },
           );
 
+          let glowTouchRaf = 0;
+          let glowTouchX = 0;
+          let glowTouchY = 0;
+          let glowCheckedX = -999;
+          let glowCheckedY = -999;
+
+          const runGlowTouchFrame = () => {
+            glowTouchRaf = 0;
+            if (!touchTracking) return;
+            glowCheckedX = glowTouchX;
+            glowCheckedY = glowTouchY;
+
+            const under = document.elementFromPoint(glowTouchX, glowTouchY);
+            if (!under || !container.contains(under)) return;
+
+            const isMobileSet =
+              container.id === "set-menu" && window.innerWidth <= 768;
+
+            if (isMobileSet && under.closest(".sub-menu")) {
+              clearTimeout(openHandoffTimer);
+              container.classList.remove("tng-touch-gliding");
+              hidePill();
+              touchLastItem = null;
+              touchStartOpenItem = null;
+              return;
+            }
+
+            const item = resolveItem(under, false);
+            if (!item) return;
+
+            if (isOpenMobileAccordion(item)) {
+              if (item !== touchLastItem && state.visible) {
+                touchMoved = true;
+                touchLastItem = item;
+                touchStartOpenItem = item;
+                clearTimeout(state.leaveTimer);
+                clearTimeout(openHandoffTimer);
+                container.classList.add("tng-touch-gliding");
+                setPillSquareBottom(true);
+                moveTo(item, { instant: false, isTap: false });
+                openHandoffTimer = setTimeout(() => {
+                  if (touchLastItem === item) {
+                    container.classList.remove("tng-touch-gliding");
+                    hidePill();
+                  }
+                }, 190);
+              }
+              return;
+            }
+
+            if (item !== touchLastItem || !state.visible) {
+              clearTimeout(openHandoffTimer);
+              touchMoved = true;
+              const dropEl = pill.querySelector(":scope > .tng-lg-drop");
+              if (dropEl) dropEl.classList.remove("tng-lg-pressing");
+
+              if (isMobileSet) {
+                container.classList.add("tng-touch-gliding");
+              }
+              clearTimeout(state.leaveTimer);
+
+              if (touchStartOpenItem && !state.visible) {
+                setPillSquareBottom(true);
+                moveTo(touchStartOpenItem, { instant: true });
+                touchStartOpenItem = null;
+                requestAnimationFrame(() => {
+                  if (!touchTracking || touchLastItem !== item) return;
+                  setPillSquareBottom(false);
+                  moveTo(item, { instant: false, isTap: false });
+                });
+              } else {
+                touchStartOpenItem = null;
+                if (isMobileSet) setPillSquareBottom(false);
+                moveTo(item, { instant: false, isTap: false });
+              }
+
+              touchLastItem = item;
+              fireTouchEnter(item, glowTouchX, glowTouchY);
+            }
+          };
+
           container.addEventListener(
             "touchmove",
             (ev) => {
               if (!touchTracking || !ev.touches || ev.touches.length !== 1)
                 return;
-              const t = ev.touches[0];
-              const under = document.elementFromPoint(t.clientX, t.clientY);
-              if (!under || !container.contains(under)) return;
-
               const isMobileSet =
                 container.id === "set-menu" && window.innerWidth <= 768;
-
-              if (isMobileSet && under.closest(".sub-menu")) {
-                clearTimeout(openHandoffTimer);
-                container.classList.remove("tng-touch-gliding");
-                hidePill();
-                touchLastItem = null;
-                touchStartOpenItem = null;
-                return;
-              }
-
               if (isMobileSet && ev.cancelable) {
                 ev.preventDefault();
               }
-
-              const item = resolveItem(under, false);
-              if (!item) return;
-
-              if (isOpenMobileAccordion(item)) {
-                if (item !== touchLastItem && state.visible) {
-                  touchMoved = true;
-                  touchLastItem = item;
-                  touchStartOpenItem = item;
-                  clearTimeout(state.leaveTimer);
-                  clearTimeout(openHandoffTimer);
-                  container.classList.add("tng-touch-gliding");
-                  setPillSquareBottom(true);
-                  moveTo(item, { instant: false, isTap: false });
-                  openHandoffTimer = setTimeout(() => {
-                    if (touchLastItem === item) {
-                      container.classList.remove("tng-touch-gliding");
-                      hidePill();
-                    }
-                  }, 190);
-                }
+              const t = ev.touches[0];
+              if (
+                Math.abs(t.clientX - glowCheckedX) < 2.5 &&
+                Math.abs(t.clientY - glowCheckedY) < 2.5
+              ) {
                 return;
               }
-
-              if (item !== touchLastItem || !state.visible) {
-                clearTimeout(openHandoffTimer);
-                touchMoved = true;
-                const dropEl = pill.querySelector(":scope > .tng-lg-drop");
-                if (dropEl) dropEl.classList.remove("tng-lg-pressing");
-
-                if (isMobileSet) {
-                  container.classList.add("tng-touch-gliding");
-                }
-                clearTimeout(state.leaveTimer);
-
-                if (touchStartOpenItem && !state.visible) {
-                  setPillSquareBottom(true);
-                  moveTo(touchStartOpenItem, { instant: true });
-                  touchStartOpenItem = null;
-                  requestAnimationFrame(() => {
-                    if (!touchTracking || touchLastItem !== item) return;
-                    setPillSquareBottom(false);
-                    moveTo(item, { instant: false, isTap: false });
-                  });
-                } else {
-                  touchStartOpenItem = null;
-                  if (isMobileSet) setPillSquareBottom(false);
-                  moveTo(item, { instant: false, isTap: false });
-                }
-
-                touchLastItem = item;
-                fireTouchEnter(item, t.clientX, t.clientY);
+              glowTouchX = t.clientX;
+              glowTouchY = t.clientY;
+              if (!glowTouchRaf) {
+                glowTouchRaf = requestAnimationFrame(runGlowTouchFrame);
               }
             },
-            { passive: false },
+            { passive: container.id !== "set-menu" },
           );
 
           const endTouchGlow = () => {
@@ -47254,9 +47313,13 @@
 
           const hx = Math.round(rx * w);
           const hy = Math.round(ry * h);
-          const key = `${hx}|${hy}`;
-          if (key !== info.lastLightKey) {
-            info.lastLightKey = key;
+          if (
+            info.lastHx === undefined ||
+            Math.abs(hx - info.lastHx) >= 2 ||
+            Math.abs(hy - info.lastHy) >= 2
+          ) {
+            info.lastHx = hx;
+            info.lastHy = hy;
             const ox = Math.round((1 - rx) * w);
             const oy = Math.round((1 - ry) * h);
             const mainTf = `translate3d(${hx}px,${hy}px,0)`;
@@ -47265,6 +47328,12 @@
             info.r2.style.transform = `translate3d(${ox}px,${oy}px,0)`;
           }
           return { info, hx, hy };
+        };
+
+        window.__tngUpdateWaterLight = (menu, clientX, clientY) => {
+          if (!menu || window.__tngSilkRunningCount > 0) return;
+          const pill = pickVisiblePill(menu);
+          if (pill) updateLightAt(pill, clientX, clientY);
         };
 
         const pickVisiblePill = (menu) => {
@@ -47496,6 +47565,7 @@
         document.addEventListener(
           "pointermove",
           (e) => {
+            if (e.pointerType === "touch") return;
             pendingEvt = e;
             if (!moveRaf) {
               moveRaf = requestAnimationFrame(flushPointerLight);
@@ -54403,16 +54473,25 @@
           animation-play-state: paused !important;
         }
 
-        /* Ổn định bề mặt vẽ #set-menu trên điện thoại: không rớt tile khi trượt nước hay xổ/thu Giao diện & Trợ giúp */
+        /* Ổn định bề mặt vẽ #set-menu trên điện thoại: giữ đủ sóng, vệt sáng, nảy mép mà 0% chớp giật */
         html body #set-menu.set-menu {
           contain: layout style !important;
-          isolation: auto !important;
+          isolation: isolate !important;
           touch-action: none !important;
         }
         html body #set-menu.set-menu > .d-item {
           touch-action: none !important;
         }
-        html body #set-menu .ios27-art svg {
+        html body #set-menu.show > .d-item,
+        html body #set-menu.show > .d-divider,
+        html body #set-menu.show > #u-loc {
+          transform: translate3d(0, 0, 0);
+          backface-visibility: hidden;
+          -webkit-backface-visibility: hidden;
+        }
+        /* Tắt 11 filter SVG feDropShadow/blur ẩn bên trong thẻ <g>/<path> của #set-menu (giữ nguyên màu gradient 3D) */
+        html body #set-menu .ios27-art svg,
+        html body #set-menu .ios27-art svg * {
           filter: none !important;
         }
         html body #set-menu.show > .tng-glow-pill {
@@ -54423,12 +54502,87 @@
           backface-visibility: hidden !important;
           -webkit-backface-visibility: hidden !important;
         }
-        /* Giữ trọn sóng chảy, gợn sáng & viền khúc xạ nguyên bản của giọt nước 3D trong #set-menu */
+        /* Phẳng hóa 1 tầng GPU duy nhất cho giọt nước trong #set-menu: giữ đủ sóng chảy + đàn hồi + va chạm */
         html body #set-menu.show > .tng-glow-pill > .tng-lg-drop,
+        html body #set-menu.show .tng-sub-water-pill > .tng-lg-drop {
+          isolation: auto !important;
+          contain: paint !important;
+          animation-play-state: running !important;
+        }
         html body #set-menu.show > .tng-glow-pill .tng-lg-flow,
-        html body #set-menu.show .tng-sub-water-pill > .tng-lg-drop,
         html body #set-menu.show .tng-sub-water-pill .tng-lg-flow {
           animation-play-state: running !important;
+        }
+        /* Bỏ mặt nạ mask-composite:exclude (thủ phạm chớp tile GPU) nhưng giữ nguyên viền kính + 2 vệt sáng trong veo chạy theo ngón tay */
+        html body #set-menu .tng-lg-rim {
+          -webkit-mask: none !important;
+          mask: none !important;
+          -webkit-mask-composite: initial !important;
+          mask-composite: initial !important;
+          background: none !important;
+          padding: 0 !important;
+          border: 1px solid rgba(255, 255, 255, 0.22) !important;
+          box-shadow:
+            inset 0 1px 0 rgba(255, 255, 255, 0.28),
+            inset 0 -1px 0 rgba(190, 228, 255, 0.18) !important;
+        }
+        html body[data-theme="light"] #set-menu .tng-lg-rim {
+          border-color: rgba(15, 23, 42, 0.12) !important;
+          box-shadow:
+            inset 0 1px 0 rgba(255, 255, 255, 0.9),
+            inset 0 -1px 0 rgba(15, 23, 42, 0.08) !important;
+        }
+        /* Tắt tách lớp GPU con & transition chồng chéo trên vệt sáng trong #set-menu, chỉnh độ trong veo dịu mắt */
+        html body #set-menu .tng-lg-r1,
+        html body #set-menu .tng-lg-r2,
+        html body #set-menu .tng-lg-in {
+          will-change: auto !important;
+          transition: none !important;
+        }
+        html body #set-menu .tng-lg-r1 {
+          width: 170px !important;
+          height: 64px !important;
+          margin: -32px 0 0 -85px !important;
+          background: radial-gradient(
+            ellipse 50% 50% at 50% 50%,
+            rgba(255, 255, 255, 0.17) 0%,
+            rgba(196, 228, 255, 0.07) 42%,
+            transparent 72%
+          ) !important;
+        }
+        html body #set-menu .tng-lg-r2 {
+          width: 150px !important;
+          height: 56px !important;
+          margin: -28px 0 0 -75px !important;
+          background: radial-gradient(
+            ellipse 50% 50% at 50% 50%,
+            rgba(180, 220, 255, 0.12) 0%,
+            rgba(226, 210, 255, 0.05) 45%,
+            transparent 74%
+          ) !important;
+        }
+        html body #set-menu .tng-lg-rs {
+          background: radial-gradient(
+            ellipse 50% 50% at 50% 50%,
+            rgba(255, 255, 255, 0.44) 0%,
+            rgba(192, 228, 255, 0.18) 45%,
+            transparent 74%
+          ) !important;
+        }
+        html body[data-theme="light"] #set-menu .tng-lg-r1 {
+          background: radial-gradient(
+            ellipse 50% 50% at 50% 50%,
+            rgba(255, 255, 255, 0.56) 0%,
+            rgba(186, 220, 255, 0.2) 45%,
+            transparent 72%
+          ) !important;
+        }
+        html body[data-theme="light"] #set-menu .tng-lg-r2 {
+          background: radial-gradient(
+            ellipse 50% 50% at 50% 50%,
+            rgba(56, 139, 253, 0.11) 0%,
+            transparent 72%
+          ) !important;
         }
         html
           body
@@ -56114,19 +56268,33 @@
 
         const WATER_ZONE_SEL =
           ".tng-glow-menu, #sidebar, #set-menu, .drop-menu, .sub-menu, .hist-options-menu, .ai-options-menu, #custom-dropdown-menu, .tng-rp-list, .tng-sub-tabs, #crop-tabs-bar";
-        let trackWaterLight = false;
+        let activeWaterMenu = null;
+        let lastSentX = -999;
+        let lastSentY = -999;
 
         document.addEventListener(
           "touchstart",
           (e) => {
             if (!e.touches || e.touches.length !== 1) return;
             const raw = e.target && e.target.closest ? e.target : null;
-            trackWaterLight = Boolean(raw && raw.closest(WATER_ZONE_SEL));
+            activeWaterMenu = raw ? raw.closest(WATER_ZONE_SEL) : null;
+            const t = e.touches[0];
+            lastSentX = t.clientX;
+            lastSentY = t.clientY;
+            if (
+              activeWaterMenu &&
+              typeof window.__tngUpdateWaterLight === "function"
+            ) {
+              window.__tngUpdateWaterLight(
+                activeWaterMenu,
+                t.clientX,
+                t.clientY,
+              );
+            }
             const g = raw ? raw.closest(GROUP_SEL) : null;
             if (!g) return;
             activeGroup = g;
             moved = false;
-            const t = e.touches[0];
             const item = raw.closest(ITEM_SEL);
             lastEl = item;
             if (item && g.contains(item)) {
@@ -56139,24 +56307,28 @@
         document.addEventListener(
           "touchmove",
           (e) => {
-            if (!activeGroup && !trackWaterLight) return;
+            if (!activeGroup && !activeWaterMenu) return;
             if (!e.touches || e.touches.length !== 1) return;
-            tx = e.touches[0].clientX;
-            ty = e.touches[0].clientY;
+            const cx = e.touches[0].clientX;
+            const cy = e.touches[0].clientY;
+            if (
+              Math.abs(cx - lastSentX) < 2.5 &&
+              Math.abs(cy - lastSentY) < 2.5
+            ) {
+              return;
+            }
+            tx = cx;
+            ty = cy;
             if (moveRaf) return;
             moveRaf = requestAnimationFrame(() => {
               moveRaf = 0;
-              if (trackWaterLight) {
-                try {
-                  document.dispatchEvent(
-                    new PointerEvent("pointermove", {
-                      bubbles: false,
-                      clientX: tx,
-                      clientY: ty,
-                      pointerType: "touch",
-                    }),
-                  );
-                } catch (_) {}
+              lastSentX = tx;
+              lastSentY = ty;
+              if (
+                activeWaterMenu &&
+                typeof window.__tngUpdateWaterLight === "function"
+              ) {
+                window.__tngUpdateWaterLight(activeWaterMenu, tx, ty);
               }
               if (!activeGroup) return;
               const under = document.elementFromPoint(tx, ty);
@@ -56173,7 +56345,9 @@
         );
 
         const finishGroupTouch = () => {
-          trackWaterLight = false;
+          activeWaterMenu = null;
+          lastSentX = -999;
+          lastSentY = -999;
           if (moveRaf) {
             cancelAnimationFrame(moveRaf);
             moveRaf = 0;
@@ -56195,6 +56369,16 @@
             }, 90);
           }
         };
+
+        document.addEventListener(
+          "scroll",
+          () => {
+            if (activeWaterMenu && activeWaterMenu.id === "sidebar") {
+              activeWaterMenu = null;
+            }
+          },
+          { capture: true, passive: true },
+        );
 
         document.addEventListener("touchend", finishGroupTouch, {
           passive: true,
@@ -56233,9 +56417,6 @@
           > *:not(.sub-menu):not(.tng-sub-water-pill) {
           transform: scale(0.955) !important;
           transition-duration: 0.08s !important;
-        }
-        html body #set-menu .d-item.tng-ios-active .ios27-art {
-          transform: scale(1.06) !important;
         }
 
         /* 2. Tùy chọn con trong Giao diện & Trợ giúp (#set-menu .sub-menu): sáng nền + lún chữ khi lướt */
@@ -56335,7 +56516,6 @@
           :is(.mc-item-wrap, .note-card):not(.select-mode).tng-ios-active {
           background: var(--glass-hover) !important;
           transform: scale(0.955) translateY(1px) !important;
-          box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35) !important;
           transition-duration: 0.08s !important;
         }
         html body .holiday-letter-card:not(.is-swiping).tng-ios-active {
