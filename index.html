@@ -18722,10 +18722,18 @@
             cx = e.clientX;
             cy = e.clientY;
           }
-        } else if (elem) {
+        } else if (elem && elem.getBoundingClientRect) {
           let r = elem.getBoundingClientRect();
-          cx = r.left + r.width / 2;
-          cy = r.top + r.height / 2;
+          if (r.width > 0 && r.height > 0) {
+            cx = r.left + r.width / 2;
+            cy = r.top + r.height / 2;
+          }
+        } else if (
+          window.__tngLastAmPoint &&
+          document.querySelector("#settings-page-overlay.show")
+        ) {
+          cx = window.__tngLastAmPoint.x;
+          cy = window.__tngLastAmPoint.y;
         }
 
         let dx = cx - window.innerWidth / 2;
@@ -18747,7 +18755,7 @@
         }, 10);
       };
 
-      // HÀM HỖ TRỢ ĐÓNG POPUP (Thu hút về ngón tay - Thời gian 0.85s)
+      // HÀM HỖ TRỢ ĐÓNG POPUP (Thu hút về đúng tọa độ đã bấm theo nhịp iOS 18 0.46s)
       window.closeCustomPopup = function (id) {
         let el = document.getElementById(id);
         if (el) {
@@ -18765,8 +18773,7 @@
             box.style.transform = "scale(0.02)";
             box.style.opacity = "0";
           }
-          // Đã tăng thời gian chờ dọn dẹp lên 850ms để khớp với hiệu ứng
-          setTimeout(() => el.remove(), 850);
+          setTimeout(() => el.remove(), 480);
         }
       };
 
@@ -18891,7 +18898,11 @@
           silentRefreshAccount();
           closeCustomPopup("custom-dob-modal");
         } else {
-          alert("Vui lòng nhập đầy đủ ngày sinh!");
+          window.tngShowAlertModalV27(
+            window.event,
+            "Vui lòng nhập đầy đủ ngày sinh!",
+            false,
+          );
         }
       };
 
@@ -19024,7 +19035,11 @@
           closeCustomPopup("custom-child-add-modal");
           setTimeout(() => manageChildAccounts(null, null), 400);
         } else {
-          alert("Vui lòng nhập đầy đủ Tên và Gmail!");
+          window.tngShowAlertModalV27(
+            window.event,
+            "Vui lòng nhập đầy đủ Tên và Gmail!",
+            false,
+          );
         }
       };
 
@@ -19155,7 +19170,12 @@
           safeSaveCurA();
           silentRefreshAccount();
           closeCustomPopup("custom-add-modal");
-        } else alert("Vui lòng nhập đủ thông tin!");
+        } else
+          window.tngShowAlertModalV27(
+            window.event,
+            "Vui lòng nhập đủ thông tin!",
+            false,
+          );
       };
 
       window.manageChildAccounts = (e, elem) =>
@@ -19197,7 +19217,12 @@
           silentRefreshAccount();
           closeCustomPopup("custom-add-modal");
           setTimeout(() => manageChildAccounts(), 400);
-        } else alert("Vui lòng nhập đủ thông tin!");
+        } else
+          window.tngShowAlertModalV27(
+            window.event,
+            "Vui lòng nhập đủ thông tin!",
+            false,
+          );
       };
 
       window.manageRecovery = (e, elem) =>
@@ -19244,7 +19269,12 @@
           silentRefreshAccount();
           closeCustomPopup("custom-add-modal");
           setTimeout(() => manageRecovery(), 400);
-        } else alert("Vui lòng nhập liên hệ!");
+        } else
+          window.tngShowAlertModalV27(
+            window.event,
+            "Vui lòng nhập liên hệ!",
+            false,
+          );
       };
 
       window.manageThirdParty = (e, elem) =>
@@ -19315,7 +19345,12 @@
           silentRefreshAccount();
           closeCustomPopup("custom-add-modal");
           setTimeout(() => manageThirdParty(), 400);
-        } else alert("Vui lòng nhập link!");
+        } else
+          window.tngShowAlertModalV27(
+            window.event,
+            "Vui lòng nhập link!",
+            false,
+          );
       };
 
       window.manageAddress = (e, elem) =>
@@ -19356,7 +19391,12 @@
           silentRefreshAccount();
           closeCustomPopup("custom-add-modal");
           setTimeout(() => manageAddress(), 400);
-        } else alert("Vui lòng nhập địa chỉ!");
+        } else
+          window.tngShowAlertModalV27(
+            window.event,
+            "Vui lòng nhập địa chỉ!",
+            false,
+          );
       };
 
       // 4. Giao diện Modal Xem Chi Tiết Thông Tin (Dành cho name, email, phone, realName, avatar)
@@ -19680,7 +19720,7 @@
                                                       <div style='font-size:50px;margin-bottom:15px;'>🔗</div>
                                                       <h4 style='color:var(--text-main);margin-bottom:10px;font-size:20px;'>Chia sẻ hồ sơ của bạn</h4>
                                                       <p style='color:var(--text-sub);margin-bottom:25px;line-height:1.6;'>Bất kỳ ai có đường liên kết này đều có thể xem trang cá nhân công khai của tài khoản <b>${curA.name}</b>.</p>
-                                                      <input type='text' value='${link}' readonly style='width:100%; padding:15px; border-radius:15px; background:var(--inner-card-bg); color:var(--btn-blue); border:1px solid var(--border-focus); font-size:15px; text-align:center; outline:none; font-weight:600; cursor:pointer;' onclick='this.select(); document.execCommand("copy"); alert("Đã sao chép liên kết!");'>
+                                                      <input type='text' value='${link}' readonly style='width:100%; padding:15px; border-radius:15px; background:var(--inner-card-bg); color:var(--btn-blue); border:1px solid var(--border-focus); font-size:15px; text-align:center; outline:none; font-weight:600; cursor:pointer;' onclick='this.select(); document.execCommand("copy"); window.tngShowAlertModalV27(event, "Đã sao chép liên kết!", true);'>
                                                     </div>`;
       };
 
@@ -20159,25 +20199,146 @@
         window.showSlide(window.currentSlideIndex);
       };
 
-      function enforceStorageLimit() {
+      function enforceStorageLimit(accId) {
+        let uid =
+          accId || (typeof curA !== "undefined" && curA ? curA.id : null);
+        if (!uid) return;
         let limit = 4.5 * 1024 * 1024;
+        let fKey = "tng_f_" + uid;
         while (true) {
           let totalSize = 0;
           for (let key in localStorage) {
             if (localStorage.hasOwnProperty(key)) {
-              totalSize += localStorage[key].length * 2;
+              totalSize += (localStorage[key] || "").length * 2;
             }
           }
           if (totalSize < limit) break;
-          let files =
-            JSON.parse(localStorage.getItem("tng_f_" + curA.id)) || [];
-          if (files.length > 0) {
-            files.pop();
-            localStorage.setItem("tng_f_" + curA.id, JSON.stringify(files));
+          let files = [];
+          try {
+            files = JSON.parse(localStorage.getItem(fKey)) || [];
+          } catch (e) {
+            files = [];
+          }
+          // Tuyệt đối giữ lại mục mới nhất (index 0) để Thư viện không bao giờ bị xóa trắng
+          if (files.length > 1) {
+            let rmIdx = -1;
+            for (let i = files.length - 1; i >= 1; i--) {
+              if (!files[i] || !files[i].pinned) {
+                rmIdx = i;
+                break;
+              }
+            }
+            if (rmIdx === -1) rmIdx = files.length - 1;
+            files.splice(rmIdx, 1);
+            try {
+              localStorage.setItem(fKey, JSON.stringify(files));
+            } catch (e) {
+              break;
+            }
           } else {
             break;
           }
         }
+      }
+
+      function tngSaveFileToLibrary(fileObj, accId, fallbackData) {
+        let uid =
+          accId || (typeof curA !== "undefined" && curA ? curA.id : null);
+        if (!uid || !fileObj) return false;
+        let fKey = "tng_f_" + uid;
+        let files = [];
+        try {
+          files = JSON.parse(localStorage.getItem(fKey)) || [];
+          if (!Array.isArray(files)) files = [];
+        } catch (e) {
+          files = [];
+        }
+
+        files.unshift(fileObj);
+
+        const tryWrite = () => {
+          try {
+            localStorage.setItem(fKey, JSON.stringify(files));
+            return true;
+          } catch (e) {
+            return false;
+          }
+        };
+
+        let saved = tryWrite();
+
+        // 1. Nếu đầy bộ nhớ -> dọn dần các mục cũ trong Thư viện (giữ nguyên mục mới nhất)
+        while (!saved && files.length > 1) {
+          let rmIdx = -1;
+          for (let i = files.length - 1; i >= 1; i--) {
+            if (!files[i] || !files[i].pinned) {
+              rmIdx = i;
+              break;
+            }
+          }
+          if (rmIdx === -1) rmIdx = files.length - 1;
+          files.splice(rmIdx, 1);
+          saved = tryWrite();
+        }
+
+        // 2. Nếu vẫn đầy do lịch sử chat chiếm hết quota -> tỉa bớt ảnh Base64 cũ trong lịch sử chat khác
+        if (
+          !saved &&
+          typeof sessions !== "undefined" &&
+          Array.isArray(sessions)
+        ) {
+          let changed = false;
+          for (let i = sessions.length - 1; i >= 0 && !saved; i--) {
+            let sess = sessions[i];
+            if (!sess || !Array.isArray(sess.msgs)) continue;
+            for (let j = 0; j < sess.msgs.length; j++) {
+              let m = sess.msgs[j];
+              if (
+                m &&
+                typeof m.t === "string" &&
+                m.t.indexOf("data:image/") !== -1 &&
+                m.t.length > 20000
+              ) {
+                m.t = m.t.replace(
+                  /data:image\/[^"'>\s]+/g,
+                  "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=800&q=80",
+                );
+                changed = true;
+              }
+            }
+            if (changed) {
+              try {
+                localStorage.setItem(
+                  "tng_sess_" + uid,
+                  JSON.stringify(sessions),
+                );
+              } catch (e) {}
+              saved = tryWrite();
+            }
+          }
+          while (!saved && sessions.length > 1) {
+            let idx = sessions.findIndex((x) => x.id !== curId);
+            if (idx === -1) break;
+            sessions.splice(idx, 1);
+            try {
+              localStorage.setItem("tng_sess_" + uid, JSON.stringify(sessions));
+            } catch (e) {}
+            saved = tryWrite();
+          }
+        }
+
+        // 3. Dự phòng cuối nếu bản thân fileObj là Base64 quá nặng -> lưu URL dự phòng để vẫn hiện trong Thư viện
+        if (!saved && fallbackData) {
+          files[0].data = fallbackData;
+          saved = tryWrite();
+        }
+
+        if (typeof window.enforceStorageLimit === "function") {
+          window.enforceStorageLimit(uid);
+        } else {
+          enforceStorageLimit(uid);
+        }
+        return saved;
       }
 
       function selectTool(name, iconHtml, e) {
@@ -25652,6 +25813,8 @@
         toolIcon,
       ) {
         let tool = toolName;
+        let targetAccId = typeof curA !== "undefined" && curA ? curA.id : null;
+        let targetSessId = curId;
         let uiMsgBox = document.querySelector(`#${msgId} .ai-msg`);
         let loadingText = "Đang xử lý...";
         if (tool === "Tạo hình ảnh") loadingText = "Đang tạo ảnh...";
@@ -25661,11 +25824,11 @@
         else if (tool === "Học có hướng dẫn")
           loadingText = "Đang thiết lập bài học...";
         else if (tool === "Deep Research") loadingText = "Đang nghiên cứu...";
-        uiMsgBox.innerText = loadingText;
+        if (uiMsgBox) uiMsgBox.innerText = loadingText;
 
         if (tool === "Tạo hình ảnh") {
           // 1. Hàm xuất ảnh ra giao diện
-          let renderImageToChat = (imgData) => {
+          let renderImageToChat = (imgData, fallbackUrl) => {
             let fileId = Date.now();
             let fileObj = {
               id: fileId,
@@ -25673,11 +25836,7 @@
               name: promptText.substring(0, 20),
               data: imgData,
             };
-            let files =
-              JSON.parse(localStorage.getItem("tng_f_" + curA.id)) || [];
-            files.unshift(fileObj);
-            localStorage.setItem("tng_f_" + curA.id, JSON.stringify(files));
-            enforceStorageLimit();
+            tngSaveFileToLibrary(fileObj, targetAccId, fallbackUrl);
 
             // --- CHỈNH SỬA KÍCH THƯỚC ICON 3D (18px) TỈ LỆ VÀNG ---
             let safeIcon = "";
@@ -25704,11 +25863,13 @@
                 <img src="${imgData}" class="chat-img" style="border: 1px solid var(--glass-border); margin-top: 5px;" onclick="viewMediaById(${fileId})">
             `;
 
-            uiMsgBox.innerHTML = finalHtml;
-            uiMsgBox.style.opacity = "1";
+            if (uiMsgBox) {
+              uiMsgBox.innerHTML = finalHtml;
+              uiMsgBox.style.opacity = "1";
+            }
             speak("Hình ảnh của bạn đã sẵn sàng!");
 
-            let s = sessions.find((x) => x.id === curId);
+            let s = sessions.find((x) => x.id === (targetSessId || curId));
             if (s) {
               s.msgs.push({ r: "ai", t: finalHtml });
               safeSaveHist();
@@ -25810,7 +25971,24 @@
                   let b64 = reader.result;
                   let tempImg = new Image();
                   tempImg.onload = () => {
-                    renderImageToChat(b64); // Thành công thì in ảnh từ Server
+                    let finalImgData = b64;
+                    try {
+                      let maxSide = 900;
+                      let w = tempImg.naturalWidth || tempImg.width || maxSide;
+                      let h =
+                        tempImg.naturalHeight || tempImg.height || maxSide;
+                      if (w > maxSide || h > maxSide) {
+                        let ratio = Math.min(maxSide / w, maxSide / h);
+                        w = Math.round(w * ratio);
+                        h = Math.round(h * ratio);
+                      }
+                      let c = document.createElement("canvas");
+                      c.width = w;
+                      c.height = h;
+                      c.getContext("2d").drawImage(tempImg, 0, 0, w, h);
+                      finalImgData = c.toDataURL("image/jpeg", 0.82);
+                    } catch (err) {}
+                    renderImageToChat(finalImgData, imgUrl);
                   };
                   tempImg.onerror = () => {
                     handleFallback(); // Ảnh bị lỗi định dạng -> Bật dự phòng
@@ -25865,11 +26043,7 @@
               name: promptText.substring(0, 20),
               data: dummyVideo,
             };
-            let files =
-              JSON.parse(localStorage.getItem("tng_f_" + curA.id)) || [];
-            files.unshift(fileObj);
-            localStorage.setItem("tng_f_" + curA.id, JSON.stringify(files));
-            enforceStorageLimit();
+            tngSaveFileToLibrary(fileObj, targetAccId);
 
             // --- LẤY BIỂU TƯỢNG 3D (18px) TỪ OBJECT ĐỂ CHỐNG LỖI MÀU SẮC ---
             let safeIcon = "";
@@ -25901,11 +26075,13 @@
                 <video src="${dummyVideo}" class="chat-img" controls style="max-width: 400px; width: 100%; border-radius: 15px; border: 1px solid var(--glass-border); margin-top: 5px; box-shadow: 0 5px 15px rgba(0,0,0,0.3);"></video>
             `;
 
-            uiMsgBox.innerHTML = finalHtml;
-            uiMsgBox.style.opacity = "1";
+            if (uiMsgBox) {
+              uiMsgBox.innerHTML = finalHtml;
+              uiMsgBox.style.opacity = "1";
+            }
             speak("Video của bạn đã sẵn sàng!");
 
-            let s = sessions.find((x) => x.id === curId);
+            let s = sessions.find((x) => x.id === (targetSessId || curId));
             if (s) {
               s.msgs.push({ r: "ai", t: finalHtml });
               safeSaveHist();
@@ -26030,11 +26206,7 @@
               data: nscSong.url,
             };
 
-            let files =
-              JSON.parse(localStorage.getItem("tng_f_" + curA.id)) || [];
-            files.unshift(fileObj);
-            localStorage.setItem("tng_f_" + curA.id, JSON.stringify(files));
-            enforceStorageLimit();
+            tngSaveFileToLibrary(fileObj, targetAccId);
 
             // --- LẤY BIỂU TƯỢNG 3D (18px) TỪ OBJECT ĐỂ CHỐNG LỖI MÀU SẮC ---
             let safeIcon = "";
@@ -26066,11 +26238,13 @@
                 <audio src="${nscSong.url}" controls style="width: 100%; outline: none; border-radius: 12px; margin-top: 5px; box-shadow: 0 4px 15px rgba(0,0,0,0.2);"></audio>
             `;
 
-            uiMsgBox.innerHTML = finalHtml;
-            uiMsgBox.style.opacity = "1";
+            if (uiMsgBox) {
+              uiMsgBox.innerHTML = finalHtml;
+              uiMsgBox.style.opacity = "1";
+            }
             speak("Bản nhạc của bạn đã sẵn sàng!");
 
-            let s = sessions.find((x) => x.id === curId);
+            let s = sessions.find((x) => x.id === (targetSessId || curId));
             if (s) {
               s.msgs.push({ r: "ai", t: finalHtml });
               safeSaveHist();
@@ -26206,11 +26380,7 @@
               data: docContent,
               tool: tool,
             };
-            let files =
-              JSON.parse(localStorage.getItem("tng_f_" + curA.id)) || [];
-            files.unshift(fileObj);
-            localStorage.setItem("tng_f_" + curA.id, JSON.stringify(files));
-            enforceStorageLimit();
+            tngSaveFileToLibrary(fileObj, targetAccId);
 
             // XUẤT HTML: BỌC CẢ VĂN BẢN LẪN NÚT VÀO CHUNG MỘT KHUNG XÁM
             let finalHtml = `${displayTitle}
@@ -26222,12 +26392,16 @@
                                  </div>
                              </div>`;
 
-            uiMsgBox.innerHTML = finalHtml;
-            uiMsgBox.style.opacity = "1";
+            if (uiMsgBox) {
+              uiMsgBox.innerHTML = finalHtml;
+              uiMsgBox.style.opacity = "1";
+            }
             speak(readyMessage);
-            let s = sessions.find((x) => x.id === curId);
-            s.msgs.push({ r: "ai", t: finalHtml });
-            safeSaveHist();
+            let s = sessions.find((x) => x.id === (targetSessId || curId));
+            if (s) {
+              s.msgs.push({ r: "ai", t: finalHtml });
+              safeSaveHist();
+            }
             chat.scrollTop = chat.scrollHeight;
             let rowContainer = document.getElementById(msgId);
             if (rowContainer) rowContainer.removeAttribute("id");
@@ -28738,12 +28912,18 @@
             a.click();
             document.body.removeChild(a);
           } else {
-            alert("Không tìm thấy tệp đính kèm hợp lệ để tải!");
+            window.tngShowAlertModalV27(
+              window.event,
+              "Không tìm thấy tệp đính kèm hợp lệ để tải!",
+              false,
+            );
           }
         } else if (type === "options") {
           // Tùy chọn mở rộng
-          alert(
+          window.tngShowAlertModalV27(
+            window.event,
             "Tính năng mở rộng (Chia sẻ, Báo cáo, Đọc văn bản...) đang được cập nhật!",
+            false,
           );
         }
       }
@@ -28934,7 +29114,11 @@
                 );
             }
           } else {
-            alert("Không tìm thấy câu hỏi trước đó để trả lời lại!");
+            window.tngShowAlertModalV27(
+              window.event,
+              "Không tìm thấy câu hỏi trước đó để trả lời lại!",
+              false,
+            );
           }
         } else if (type === "copy") {
           let clone = msgContainer.cloneNode(true);
@@ -28979,7 +29163,11 @@
               .share({ title: "TNG AI Trả lời", text: clone.innerText.trim() })
               .catch(console.error);
           } else {
-            alert("Trình duyệt không hỗ trợ chia sẻ trực tiếp!");
+            window.tngShowAlertModalV27(
+              window.event,
+              "Trình duyệt không hỗ trợ chia sẻ trực tiếp!",
+              false,
+            );
           }
           btn.closest(".ai-options-menu").classList.remove("show");
         } else if (type === "report") {
@@ -29568,7 +29756,7 @@
             }
 
             bottomActions.querySelector("#tng-btn-share").onclick =
-              async function () {
+              async function (ev) {
                 if (navigator.share) {
                   try {
                     if (readyFileToShare) {
@@ -29582,18 +29770,22 @@
                     }
                   } catch (e) {}
                 } else {
-                  if (typeof showToast === "function")
-                    showToast("Trình duyệt không hỗ trợ chia sẻ!");
-                  else alert("Trình duyệt không hỗ trợ chia sẻ!");
+                  window.tngShowAlertModalV27(
+                    ev,
+                    "Trình duyệt không hỗ trợ chia sẻ!",
+                    false,
+                  );
                 }
               };
 
             bottomActions.querySelector("#tng-btn-copy").onclick =
-              async function () {
+              async function (ev) {
                 if (isVideo) {
-                  if (typeof showToast === "function")
-                    showToast("Chỉ hỗ trợ copy ảnh!");
-                  else alert("Chỉ hỗ trợ copy ảnh!");
+                  window.tngShowAlertModalV27(
+                    ev,
+                    "Chỉ hỗ trợ copy ảnh!",
+                    false,
+                  );
                   return;
                 }
                 try {
@@ -29603,18 +29795,13 @@
                         [readyBlobToCopy.type]: readyBlobToCopy,
                       }),
                     ]);
-                    if (typeof showToast === "function")
-                      showToast("Đã copy ảnh!");
-                    else alert("Đã copy ảnh!");
+                    window.tngShowAlertModalV27(ev, "Đã copy ảnh!", true);
                   } else {
                     await navigator.clipboard.writeText(targetFile.data);
-                    if (typeof showToast === "function")
-                      showToast("Đã copy link ảnh!");
-                    else alert("Đã copy link ảnh!");
+                    window.tngShowAlertModalV27(ev, "Đã copy link ảnh!", true);
                   }
                 } catch (e) {
-                  if (typeof showToast === "function") showToast("Lỗi copy!");
-                  else alert("Lỗi copy!");
+                  window.tngShowAlertModalV27(ev, "Lỗi copy!", false);
                 }
               };
 
@@ -29790,6 +29977,46 @@
           window.tngShowAlertModalV27 = function (e, msg, isSuccess = false) {
             let el = document.getElementById("tng-alert-modal-v27");
             if (el) el.remove();
+
+            let ev = e || window.event || null;
+            let cx =
+              typeof lastClickX === "number"
+                ? lastClickX
+                : window.innerWidth / 2;
+            let cy =
+              typeof lastClickY === "number"
+                ? lastClickY
+                : window.innerHeight / 2;
+
+            if (ev) {
+              if (ev.touches && ev.touches.length > 0) {
+                cx = ev.touches[0].clientX;
+                cy = ev.touches[0].clientY;
+              } else if (ev.changedTouches && ev.changedTouches.length > 0) {
+                cx = ev.changedTouches[0].clientX;
+                cy = ev.changedTouches[0].clientY;
+              } else if (
+                typeof ev.clientX === "number" &&
+                typeof ev.clientY === "number" &&
+                (ev.clientX !== 0 || ev.clientY !== 0)
+              ) {
+                cx = ev.clientX;
+                cy = ev.clientY;
+              } else if (
+                ev.currentTarget &&
+                ev.currentTarget.getBoundingClientRect
+              ) {
+                let r = ev.currentTarget.getBoundingClientRect();
+                if (r.width > 0 && r.height > 0) {
+                  cx = r.left + r.width / 2;
+                  cy = r.top + r.height / 2;
+                }
+              }
+            }
+
+            let dx = cx - window.innerWidth / 2;
+            let dy = cy - window.innerHeight / 2;
+
             let iconSvg = isSuccess
               ? '<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#4caf50" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>'
               : '<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#ff9800" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>';
@@ -29798,35 +30025,62 @@
               : "rgba(255, 152, 0, 0.15)";
 
             let html = `
-                <div id="tng-alert-modal-v27" style="position: fixed; inset: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.4); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); z-index: 9999999; display: flex; justify-content: center; align-items: center; opacity: 0; transition: all 0.85s cubic-bezier(0.16, 1, 0.3, 1); margin: 0; padding: 0; pointer-events: auto;">
-                    <div style="width: 320px; background: rgba(30, 31, 38, 0.95); border: 1px solid rgba(255,255,255,0.08); backdrop-filter: blur(20px); border-radius: 20px; display: flex; flex-direction: column; transform: scale(0.02); opacity: 0; pointer-events: auto; transition: all 0.85s cubic-bezier(0.16, 1, 0.3, 1); box-shadow: 0 15px 40px rgba(0,0,0,0.6); padding: 24px; text-align: center;">
+                <div id="tng-alert-modal-v27" class="tng-zf-overlay" style="position: fixed; inset: 0; width: 100vw; height: 100dvh; background: rgba(0,0,0,0.4); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); z-index: 99999999; display: flex; justify-content: center; align-items: center; opacity: 0; margin: 0; padding: 0; pointer-events: auto;">
+                    <div class="tng-zf-box" style="width: 320px; background: rgba(30, 31, 38, 0.95); border: 1px solid rgba(255,255,255,0.08); backdrop-filter: blur(20px); border-radius: 20px; display: flex; flex-direction: column; transform: scale(0.02); opacity: 0; pointer-events: auto; box-shadow: 0 15px 40px rgba(0,0,0,0.6); padding: 24px; text-align: center;">
                         <div style="width: 60px; height: 60px; border-radius: 50%; background: ${iconBg}; margin: 0 auto 20px; display: flex; align-items: center; justify-content: center;">${iconSvg}</div>
                         <div style="font-size: 16px; font-weight: 500; margin-bottom: 24px; line-height: 1.5; color: #fff;">${msg}</div>
-                        <button onclick="let box=document.getElementById('tng-alert-modal-v27'); if(box){box.style.opacity='0';box.children[0].style.transform='scale(0.02)';box.children[0].style.opacity='0';setTimeout(()=>box.remove(),850);}" style="width: 100%; padding: 12px; border-radius: 12px; border: none; background: rgba(255,255,255,0.1); color: #fff; font-size: 15px; font-weight: 600; cursor: pointer; transition: background 0.2s;">Đóng</button>
+                        <button type="button" id="btn-close-alert-v27" style="width: 100%; padding: 12px; border-radius: 12px; border: none; background: rgba(255,255,255,0.1); color: #fff; font-size: 15px; font-weight: 600; cursor: pointer; transition: background 0.2s;">Đóng</button>
                     </div>
                 </div>
             `;
             document.body.insertAdjacentHTML("beforeend", html);
             let box = document.getElementById("tng-alert-modal-v27");
-            void box.offsetWidth;
-
-            let cx = e
-              ? e.clientX || window.innerWidth / 2
-              : window.innerWidth / 2;
-            let cy = e
-              ? e.clientY || window.innerHeight / 2
-              : window.innerHeight / 2;
-            let dx = cx - window.innerWidth / 2;
-            let dy = cy - window.innerHeight / 2;
-            box.children[0].style.setProperty(
+            let inner = box.children[0];
+            inner.style.setProperty(
               "transform-origin",
               `calc(50% + ${dx}px) calc(50% + ${dy}px)`,
               "important",
             );
 
-            box.style.opacity = "1";
-            box.children[0].style.transform = "scale(1)";
-            box.children[0].style.opacity = "1";
+            const closeAlert = () => {
+              if (!box || box.dataset.closing === "1") return;
+              box.dataset.closing = "1";
+              box.style.pointerEvents = "none";
+              box.style.opacity = "0";
+              inner.style.setProperty(
+                "transform-origin",
+                `calc(50% + ${dx}px) calc(50% + ${dy}px)`,
+                "important",
+              );
+              inner.style.transform = "scale(0.02)";
+              inner.style.opacity = "0";
+              setTimeout(() => {
+                if (box.isConnected) box.remove();
+              }, 480);
+            };
+
+            box.onclick = (evt) => {
+              if (evt.target === box) closeAlert();
+            };
+            let closeBtn = box.querySelector("#btn-close-alert-v27");
+            if (closeBtn) closeBtn.onclick = closeAlert;
+
+            void box.offsetWidth;
+            requestAnimationFrame(() => {
+              requestAnimationFrame(() => {
+                if (!box.isConnected || box.dataset.closing === "1") return;
+                box.style.opacity = "1";
+                inner.style.transform = "scale(1)";
+                inner.style.opacity = "1";
+              });
+            });
+          };
+
+          window.tngShowAlert = window.tngShowAlertModalV27;
+          window.alert = function (msg) {
+            let txt = msg == null ? "" : String(msg);
+            let ok = /^(đã |thành công)/i.test(txt.trim());
+            window.tngShowAlertModalV27(window.event || null, txt, ok);
           };
 
           window.tngCopyMemPromptV27 = function (btn) {
@@ -54367,23 +54621,54 @@
         will-change: auto !important;
       }
 
-      /* 3. Sửa dứt điểm nhấp nháy & rớt danh sách trên thẻ Câu hỏi thường gặp (.qa-item) */
+      /* 3. Sửa dứt điểm chớp rớt danh sách trên #sp-body & thẻ Câu hỏi thường gặp (.qa-item) */
+      html body #sp-body {
+        contain: layout paint;
+        backface-visibility: hidden;
+        -webkit-backface-visibility: hidden;
+      }
       html body #sp-body div.qa-item {
         transform: scale(1);
         transition:
           transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
-          background-color 0.16s ease !important;
+          background-color 0.16s ease,
+          border-color 0.16s ease !important;
         will-change: auto !important;
       }
-      html body #sp-body div.qa-item:active,
-      html body #sp-body div.qa-item.tng-ios-active {
-        transform: scale(0.965) !important;
-        background-color: rgba(255, 255, 255, 0.08) !important;
-        transition-duration: 0.06s !important;
+      @media (hover: hover) {
+        html body #sp-body div.qa-item:active {
+          transform: scale(0.97) !important;
+          background-color: rgba(255, 255, 255, 0.08) !important;
+          transition-duration: 0.06s !important;
+        }
+        html body[data-theme="light"] #sp-body div.qa-item:active {
+          background-color: rgba(0, 0, 0, 0.06) !important;
+        }
       }
-      html body[data-theme="light"] #sp-body div.qa-item:active,
-      html body[data-theme="light"] #sp-body div.qa-item.tng-ios-active {
-        background-color: rgba(0, 0, 0, 0.06) !important;
+      @media (hover: none), (pointer: coarse) {
+        /* Trên điện thoại: chỉ đổi nền + viền theo .tng-ios-active, không tách/gộp GPU layer gây rớt tile cả danh sách */
+        html body #sp-body div.qa-item,
+        html body #sp-body div.qa-item:active,
+        html body #sp-body div.qa-item.tng-ios-active {
+          transform: none !important;
+          transition:
+            background-color 0.14s ease,
+            border-color 0.14s ease !important;
+        }
+        html body #sp-body div.qa-item.tng-ios-active {
+          background-color: rgba(255, 255, 255, 0.1) !important;
+          border-color: rgba(255, 255, 255, 0.18) !important;
+          transition-duration: 0.05s !important;
+        }
+        html body[data-theme="light"] #sp-body div.qa-item.tng-ios-active {
+          background-color: rgba(0, 0, 0, 0.065) !important;
+          border-color: rgba(0, 0, 0, 0.14) !important;
+        }
+        /* Chặn :active trễ của Chrome làm nháy kép sau khi touchend đã gỡ .tng-ios-active */
+        html body #sp-body div.qa-item:active:not(.tng-ios-active) {
+          background-color: var(--inner-card-bg) !important;
+          border-color: var(--glass-border) !important;
+        }
       }
       html body #sp-body div.qa-item > b,
       html body #sp-body div.qa-item > span {
@@ -54806,12 +55091,7 @@
           if (!isFixedModal) return;
           el.dataset.tngZfDone = "1";
           el.classList.add("tng-zf-overlay");
-
-          el.style.setProperty(
-            "transition-property",
-            "opacity, visibility",
-            "important",
-          );
+          el.style.removeProperty("transition");
 
           const box = el.firstElementChild;
           if (
@@ -54821,11 +55101,7 @@
             !box.classList.contains("tng-rp-menu")
           ) {
             box.classList.add("tng-zf-box");
-            box.style.setProperty(
-              "transition-property",
-              "transform, opacity, filter",
-              "important",
-            );
+            box.style.removeProperty("transition");
           }
 
           new MutationObserver(() => {
@@ -56983,7 +57259,19 @@
           .tng-del-hd-box,
           .tng-alert-box,
           .tng-tp-box,
-          #tng-hd-menu-overlay-v37 > .tng-rp-menu
+          #tng-hd-menu-overlay-v37 > .tng-rp-menu,
+          #custom-gender-modal > div,
+          #custom-dob-modal > div,
+          #custom-child-manage-modal > div,
+          #custom-child-add-modal > div,
+          #custom-manage-modal > div,
+          #custom-add-modal > div,
+          #custom-detail-modal > div,
+          #liquid-color-modal > div,
+          #tng-alert-modal-v27 > div,
+          #tng-copy-alert-modal > div,
+          #tng-media-alert > div,
+          #note-saved-modal > div
         ):not([style*="transition: none"]):not([style*="transition:none"]) {
         transition:
           transform 0.46s var(--tng-ios18-close),
@@ -56999,7 +57287,19 @@
           .tng-del-hd-box,
           .tng-alert-box,
           .tng-tp-box,
-          #tng-hd-menu-overlay-v37 > .tng-rp-menu
+          #tng-hd-menu-overlay-v37 > .tng-rp-menu,
+          #custom-gender-modal > div,
+          #custom-dob-modal > div,
+          #custom-child-manage-modal > div,
+          #custom-child-add-modal > div,
+          #custom-manage-modal > div,
+          #custom-add-modal > div,
+          #custom-detail-modal > div,
+          #liquid-color-modal > div,
+          #tng-alert-modal-v27 > div,
+          #tng-copy-alert-modal > div,
+          #tng-media-alert > div,
+          #note-saved-modal > div
         )[style*="scale(1)"]:not([style*="transition: none"]):not(
           [style*="transition:none"]
         ) {
@@ -57185,7 +57485,7 @@
         const LARGE_SEL =
           ".settings-page-overlay, .tng-mailbox-overlay, .tng-routine-box, .tng-subpage-box, #notebook-overlay, #crop-modal-overlay, #viewer-modal";
         const HOST_SEL =
-          ".drop-menu, #set-menu, .hist-options-menu, .account-modal, .ai-options-menu, .sub-menu, #tng-hd-menu-overlay-v37 > .tng-rp-menu, #custom-manage-modal > div, #custom-child-manage-modal > div, #custom-detail-modal > div";
+          ".drop-menu, #set-menu, .hist-options-menu, .account-modal, .ai-options-menu, .sub-menu, #tng-hd-menu-overlay-v37 > .tng-rp-menu, #custom-manage-modal > div, #custom-child-manage-modal > div, #custom-add-modal > div, #custom-child-add-modal > div, #custom-detail-modal > div";
 
         let lastTriggerSnap = null;
         let lastTriggerTs = 0;
@@ -57253,11 +57553,19 @@
             fallbackEl = btn.closest(".mc-item-wrap, .note-card");
           }
 
+          const oc = btn.getAttribute("onclick") || "";
+          const amMatch = oc.match(/handleAccItemClick\(\s*['"]([^'"]+)['"]/);
+          let amKey = amMatch ? amMatch[1] : "";
+          if (!amKey && parentRec && parentRec.amKey) {
+            amKey = parentRec.amKey;
+          }
+
           return {
             el: btn,
             id: btn.id || "",
             dataId: btn.getAttribute("data-id") || "",
-            onclick: btn.getAttribute("onclick") || "",
+            onclick: oc,
+            amKey,
             isNoteCard: btn.classList.contains("note-card"),
             isMcCard: btn.classList.contains("mc-item-wrap"),
             fallbackEl,
@@ -57274,7 +57582,14 @@
             lastPointerDownTs = now;
             lastPointerDownEl = t || e.target;
             if (t) {
-              lastTriggerSnap = captureTriggerSnap(t);
+              const snap = captureTriggerSnap(t);
+              if (snap && snap.amKey) {
+                window.__tngLastAmKey = snap.amKey;
+                if (t.classList.contains("am-item")) {
+                  window.__tngLastAmPoint = { x: e.clientX, y: e.clientY };
+                }
+              }
+              lastTriggerSnap = snap;
               lastTriggerTs = now;
             }
           },
@@ -57372,8 +57687,14 @@
           // 1. Nút gốc vẫn còn trong DOM và đang hiển thị trong khung nhìn
           if (rec.el && isTriggerVisible(rec.el)) return rec.el;
 
-          // 2. Nút gốc vừa bị vẽ lại DOM (Sổ ghi chú Sidebar, Tất cả sổ, Thư viện, Hòm thư...) -> tìm lại đúng nút mới
+          // 2. Nút gốc vừa bị vẽ lại DOM (Quản lý tài khoản, Sổ ghi chú, Thư viện, Hòm thư...) -> tìm lại đúng nút mới
           if (rec.el && !rec.el.isConnected) {
+            if (rec.amKey) {
+              const byAm = document.querySelector(
+                `#sp-body .am-item[onclick*="handleAccItemClick('${rec.amKey}'"]`,
+              );
+              if (isTriggerVisible(byAm)) return byAm;
+            }
             if (rec.id) {
               const byId = document.getElementById(rec.id);
               if (isTriggerVisible(byId)) return byId;
@@ -57943,18 +58264,18 @@
             if (!inp.classList.contains("tng-ph-hiding")) return;
             if (gOld) {
               gOld.style.transition =
-                `transform ${Math.round(dur * 0.65)}ms ${ease}, ` +
-                `opacity 160ms cubic-bezier(0.32, 0, 0.2, 1), ` +
-                `filter 180ms ease`;
-              gOld.style.transform = `translate3d(${(dx * 0.42).toFixed(2)}px, ${(dy * 0.42).toFixed(2)}px, 0)`;
+                `transform ${dur}ms ${ease}, ` +
+                `opacity 120ms cubic-bezier(0.32, 0, 0.2, 1), ` +
+                `filter 140ms ease`;
+              gOld.style.transform = "translate3d(0, 0, 0)";
               gOld.style.opacity = "0";
               gOld.style.filter = "blur(3px)";
             }
             if (gNew) {
               gNew.style.transition =
                 `transform ${dur}ms ${ease}, ` +
-                `opacity ${Math.round(dur * 0.72)}ms cubic-bezier(0.22, 1, 0.36, 1) 40ms, ` +
-                `filter ${Math.round(dur * 0.78)}ms cubic-bezier(0.22, 1, 0.36, 1) 30ms`;
+                `opacity ${Math.round(dur * 0.62)}ms cubic-bezier(0.22, 1, 0.36, 1) 65ms, ` +
+                `filter ${Math.round(dur * 0.68)}ms cubic-bezier(0.22, 1, 0.36, 1) 50ms`;
               gNew.style.transform = "translate3d(0, 0, 0)";
               gNew.style.opacity = "1";
               gNew.style.filter = "blur(0px)";
@@ -58063,17 +58384,19 @@
 
           const mobile = isMobileLayout();
           const inputH = getInputHeight(pill);
+          const topEl = pill.closest(".input-top");
           const wasAnimating = m.phase === "closing" || m.phase === "opening";
 
           let startW = 0;
           let startH = mobile ? 0 : inputH;
           let startPad = mobile ? "0px 0px" : "3px 0px";
           let startMR = "0px";
-          let startMB = mobile ? "-8px" : "0px";
+          let startMB = "0px";
           let startBW = "0px";
           let startOp = "0";
           let startTf = "scale(0.68)";
           let startBlur = "blur(4px)";
+          let startGap = 0;
 
           if (wasAnimating) {
             const cs = getComputedStyle(pill);
@@ -58081,15 +58404,27 @@
             startH = parseFloat(cs.height) || (mobile ? 0 : inputH);
             startPad = `${cs.paddingTop} ${cs.paddingRight} ${cs.paddingBottom} ${cs.paddingLeft}`;
             startMR = cs.marginRight;
-            startMB = cs.marginBottom;
+            startMB = "0px";
             startBW = cs.borderTopWidth;
             startOp = cs.opacity;
             startTf = cs.transform === "none" ? "scale(1)" : cs.transform;
             startBlur = cs.filter === "none" ? "blur(0px)" : cs.filter;
+            if (mobile && topEl) {
+              startGap = parseFloat(getComputedStyle(topEl).rowGap) || 0;
+            }
           }
 
           pill.classList.remove("tng-tool-closing");
           const target = measureToolNatural(pill);
+
+          if (mobile && topEl) {
+            topEl.style.setProperty("transition", "none", "important");
+            topEl.style.setProperty(
+              "row-gap",
+              `${startGap.toFixed(2)}px`,
+              "important",
+            );
+          }
 
           pill.classList.add("tng-tool-anim");
           pill.style.setProperty("transition", "none", "important");
@@ -58139,6 +58474,14 @@
 
           requestAnimationFrame(() => {
             if (m.token !== tok) return;
+            if (mobile && topEl) {
+              topEl.style.setProperty(
+                "transition",
+                `row-gap ${OPEN_DUR}ms ${OPEN_EASE}`,
+                "important",
+              );
+              topEl.style.setProperty("row-gap", "8px", "important");
+            }
             pill.style.setProperty(
               "transition",
               `width ${OPEN_DUR}ms ${OPEN_EASE}, ` +
@@ -58175,6 +58518,10 @@
               m.phase = "open";
               pill.classList.remove("tng-tool-anim");
               clearToolInline(pill);
+              if (topEl) {
+                topEl.style.removeProperty("transition");
+                topEl.style.removeProperty("row-gap");
+              }
             }, OPEN_DUR + 40);
           });
         };
@@ -58256,17 +58603,50 @@
             ? parseFloat(getComputedStyle(topEl).rowGap) || 8
             : 8;
 
+          if (mobile && topEl) {
+            topEl.style.setProperty("transition", "none", "important");
+            topEl.style.setProperty(
+              "row-gap",
+              `${rowGap.toFixed(2)}px`,
+              "important",
+            );
+          }
+
           pill.classList.add("tng-tool-closing", "tng-tool-anim");
           pill.style.setProperty("transition", "none", "important");
           pill.style.setProperty("width", `${curW.toFixed(2)}px`, "important");
           pill.style.setProperty("height", `${curH.toFixed(2)}px`, "important");
           pill.style.setProperty("padding", curPad, "important");
           pill.style.setProperty("margin-right", curMR, "important");
-          pill.style.setProperty("margin-bottom", curMB, "important");
+          pill.style.setProperty(
+            "margin-bottom",
+            mobile ? "0px" : curMB,
+            "important",
+          );
           pill.style.setProperty("border-width", curBW, "important");
           pill.style.setProperty("opacity", curOp, "important");
           pill.style.setProperty("transform", curTf, "important");
           pill.style.removeProperty("filter");
+
+          if (mobile) {
+            const padParts = String(curPad || "6px 14px 6px 14px").split(/\s+/);
+            const bwPx = parseFloat(curBW) || 0;
+            const startPT = (parseFloat(padParts[0]) || 0) + bwPx;
+            const startPB =
+              (parseFloat(padParts[2] || padParts[0]) || 0) + bwPx;
+            // Gộp độ dày viền vào padding ngay từ frame 0 để bỏ bậc nhảy 1px -> 0px giữa đường
+            pill.style.setProperty("border-width", "0px", "important");
+            pill.style.setProperty(
+              "padding-top",
+              `${startPT.toFixed(2)}px`,
+              "important",
+            );
+            pill.style.setProperty(
+              "padding-bottom",
+              `${startPB.toFixed(2)}px`,
+              "important",
+            );
+          }
 
           void pill.offsetWidth;
           m.phase = "closing";
@@ -58277,6 +58657,10 @@
             m.phase = "closed";
             pill.classList.remove("tng-tool-closing", "tng-tool-anim");
             clearToolInline(pill);
+            if (topEl) {
+              topEl.style.removeProperty("transition");
+              topEl.style.removeProperty("row-gap");
+            }
             if (wasEmptied && txtEl && !pill.classList.contains("show")) {
               txtEl.textContent = "";
             }
@@ -58303,74 +58687,33 @@
           }
 
           if (mobile) {
-            const padParts = String(curPad || "6px 14px 6px 14px").split(/\s+/);
-            const bwPx = parseFloat(curBW) || 0;
-            const startPT = (parseFloat(padParts[0]) || 0) + bwPx;
-            const startPB =
-              (parseFloat(padParts[2] || padParts[0]) || 0) + bwPx;
-            const startMB = parseFloat(curMB) || 0;
-            const startOp = parseFloat(curOp);
-            const baseOp = Number.isFinite(startOp) ? startOp : 1;
-
-            // Gộp độ dày viền vào padding ngay từ frame 0 để bỏ bậc nhảy 1px -> 0px giữa đường
-            pill.style.setProperty("border-width", "0px", "important");
-            pill.style.setProperty(
-              "padding-top",
-              `${startPT.toFixed(2)}px`,
-              "important",
-            );
-            pill.style.setProperty(
-              "padding-bottom",
-              `${startPB.toFixed(2)}px`,
-              "important",
-            );
-
-            let startTs = 0;
-            const stepMobileClose = (now) => {
+            requestAnimationFrame(() => {
               if (m.token !== tok) return;
-              if (!startTs) startTs = now;
-              const t = Math.min(1, (now - startTs) / CLOSE_DUR);
-              const p = easeClose(t);
-              const k = 1 - p;
-
-              pill.style.setProperty(
-                "height",
-                `${(curH * k).toFixed(2)}px`,
-                "important",
-              );
-              pill.style.setProperty(
-                "padding-top",
-                `${(startPT * k).toFixed(2)}px`,
-                "important",
-              );
-              pill.style.setProperty(
-                "padding-bottom",
-                `${(startPB * k).toFixed(2)}px`,
-                "important",
-              );
-              pill.style.setProperty(
-                "margin-bottom",
-                `${(startMB + (-rowGap - startMB) * p).toFixed(2)}px`,
-                "important",
-              );
-              pill.style.setProperty(
-                "opacity",
-                `${Math.max(0, baseOp * (1 - p * 1.6)).toFixed(3)}`,
-                "important",
-              );
-              pill.style.setProperty(
-                "transform",
-                `scale(${(1 - 0.14 * p).toFixed(4)})`,
-                "important",
-              );
-
-              if (t >= 1) {
-                finishClose();
-              } else {
-                requestAnimationFrame(stepMobileClose);
+              if (topEl) {
+                topEl.style.setProperty(
+                  "transition",
+                  `row-gap ${CLOSE_DUR}ms ${CLOSE_EASE}`,
+                  "important",
+                );
+                topEl.style.setProperty("row-gap", "0px", "important");
               }
-            };
-            requestAnimationFrame(stepMobileClose);
+              pill.style.setProperty(
+                "transition",
+                `height ${CLOSE_DUR}ms ${CLOSE_EASE}, ` +
+                  `padding-top ${CLOSE_DUR}ms ${CLOSE_EASE}, ` +
+                  `padding-bottom ${CLOSE_DUR}ms ${CLOSE_EASE}, ` +
+                  `transform ${CLOSE_DUR}ms ${CLOSE_EASE}, ` +
+                  `opacity 180ms cubic-bezier(0.32, 0, 0.2, 1)`,
+                "important",
+              );
+              pill.style.setProperty("height", "0px", "important");
+              pill.style.setProperty("padding-top", "0px", "important");
+              pill.style.setProperty("padding-bottom", "0px", "important");
+              pill.style.setProperty("opacity", "0", "important");
+              pill.style.setProperty("transform", "scale(0.86)", "important");
+
+              m.timer = setTimeout(finishClose, CLOSE_DUR + 35);
+            });
             return;
           }
 
