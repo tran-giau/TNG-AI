@@ -19405,16 +19405,16 @@
         let notes =
           JSON.parse(localStorage.getItem("tng_notes_" + curA.id)) || [];
 
-        let html = `<div style='display:flex;flex-direction:column;gap:12px;'>`;
+        let html = `<div style='display:flex;flex-direction:column;gap:15px;'>`;
 
         // Dùng vòng lặp in ra toàn bộ lịch sử
         logs.forEach((log, index) => {
           let isCurrent = index === 0 && log.type === "Đăng nhập";
 
-          // Thu gọn nhẹ chấm tròn trạng thái cho cân đối với thẻ
+          // Giảm margin-right xuống kịch kim còn 2px
           let icon = isCurrent
-            ? '<div style="width: 10px; height: 10px; border-radius: 50%; background: radial-gradient(circle, #85ff9e 10%, #34c759 70%); box-shadow: 0 0 7px 1.5px rgba(52, 199, 89, 0.7); margin-right: 2px; transform: translateY(-0.5px); flex-shrink: 0;"></div>'
-            : '<div style="width: 10px; height: 10px; border-radius: 50%; background: radial-gradient(circle, #7a7a7c 10%, #48484a 70%); box-shadow: inset 0 1px 3px rgba(0,0,0,0.8), 0 1px 1px rgba(255,255,255,0.05); margin-right: 2px; transform: translateY(-0.5px); flex-shrink: 0;"></div>';
+            ? '<div style="width: 10px; height: 10px; border-radius: 50%; background: radial-gradient(circle, #85ff9e 10%, #34c759 70%); box-shadow: 0 0 6px 1.5px rgba(52, 199, 89, 0.7); margin-right: 2px; transform: translateY(-1px); flex-shrink: 0;"></div>'
+            : '<div style="width: 10px; height: 10px; border-radius: 50%; background: radial-gradient(circle, #7a7a7c 10%, #48484a 70%); box-shadow: inset 0 1px 3px rgba(0,0,0,0.8), 0 1px 1px rgba(255,255,255,0.05); margin-right: 2px; transform: translateY(-1px); flex-shrink: 0;"></div>';
 
           let statusBg = isCurrent ? "var(--btn-blue)" : "var(--glass-border)";
           let statusColor = isCurrent ? "#000" : "var(--text-sub)";
@@ -19437,12 +19437,12 @@
           let safeDevice = log.device || "Máy tính Windows";
 
           html += `
-                                                    <div class='act-card ${isCurrent ? "is-current" : ""}' style='padding:15px 17px;background:${cardBg};border-radius:14px;border:1px solid ${cardBorder}; box-shadow: 0 4px 12px rgba(0,0,0,0.2); opacity:${cardOpacity};'>
-                                                        <div style='display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; border-bottom:1px solid ${cardBorder}; padding-bottom:8px;'>
-                                                           <div style='font-weight:600; font-size:15px; color:var(--text-main); display:flex; align-items:center; gap:7px;'><span style='font-size:18px; display:inline-flex; align-items:center;'>${icon}</span> ${title}</div>
-                                                           <span style='font-size:11px; font-weight:600; background:${statusBg}; color:${statusColor}; padding:3px 9px; border-radius:10px; line-height:1.25;'>${log.statusText}</span>
+                                                    <div class='act-card ${isCurrent ? "is-current" : ""}' style='padding:20px;background:${cardBg};border-radius:15px;border:1px solid ${cardBorder}; box-shadow: 0 5px 15px rgba(0,0,0,0.2); opacity:${cardOpacity};'>
+                                                        <div style='display:flex; justify-content:space-between; align-items:center; margin-bottom:15px; border-bottom:1px solid ${cardBorder}; padding-bottom:10px;'>
+                                                           <div style='font-weight:600; font-size:16px; color:var(--text-main); display:flex; align-items:center; gap:8px;'><span style='font-size:20px;'>${icon}</span> ${title}</div>
+                                                           <span style='font-size:12px; font-weight:600; background:${statusBg}; color:${statusColor}; padding:4px 10px; border-radius:12px;'>${log.statusText}</span>
                                                         </div>
-                                                        <div style='font-size:13px; color:var(--text-main); line-height:1.75;'>
+                                                        <div style='font-size:14px; color:var(--text-main); line-height:2;'>
                                                             • <b>Trạng thái:</b> ${log.desc}<br>
                                                             • <b>Thời gian:</b> ${log.time} - Ngày ${log.date}<br>
                                                             • <b>Thiết bị:</b> ${safeDevice}<br>
