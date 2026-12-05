@@ -59677,147 +59677,223 @@
 
     <style id="tng-landscape-pc-opt">
       /* ============================================================ */
-      /* TỐI ƯU HIỂN THỊ XOAY NGANG ĐIỆN THOẠI THEO BỐ CỤC CHUẨN PC   */
+      /* TỐI ƯU HIỂN THỊ XOAY NGANG CHO MỌI TỶ LỆ MÀN HÌNH ĐIỆN THOẠI */
+      /* Co giãn linh hoạt theo dvh/vw (16:9, 19.5:9, 20:9, 21:9)     */
       /* Khóa chặt trong (orientation: landscape) & (max-height: 540px) */
       /* -> 0% ảnh hưởng đến PC thông thường và điện thoại màn hình dọc */
       /* ============================================================ */
       @media (orientation: landscape) and (max-height: 540px) and (min-width: 769px) {
-        /* 1. Thanh Sidebar & Header chuẩn PC nhưng gọn gàng theo chiều cao ngang */
+        /* 1. Sidebar tự co bề ngang theo máy + cuộn mượt cả cột -> KHÔNG BAO GIỜ khuất Lịch sử & Cài đặt */
         html body .sidebar {
-          width: 232px !important;
+          width: clamp(184px, 23.5vw, 232px) !important;
+          overflow-y: auto !important;
+          overflow-x: hidden !important;
+          scrollbar-width: none !important;
+          -webkit-overflow-scrolling: touch !important;
+        }
+        html body .sidebar::-webkit-scrollbar {
+          display: none !important;
         }
         html body .sidebar.collapsed {
-          margin-left: -232px !important;
+          margin-left: calc(clamp(184px, 23.5vw, 232px) * -1) !important;
         }
         html body .header,
         html body .sb-header {
-          height: 52px !important;
+          height: clamp(38px, 13dvh, 48px) !important;
+          flex-shrink: 0 !important;
+        }
+        html body .sb-header {
+          padding: 0 10px !important;
+        }
+        html body .header {
+          padding-left: clamp(10px, 1.6vw, 16px) !important;
+          padding-right: clamp(10px, 1.6vw, 16px) !important;
         }
         html body .logo {
-          font-size: 18px !important;
+          font-size: clamp(15px, 2vw, 18px) !important;
+          white-space: nowrap !important;
         }
         html body .header-right {
-          gap: 10px !important;
+          gap: clamp(6px, 1vw, 10px) !important;
         }
         html body .header-right .upgrade-btn {
-          padding: 6px 14px !important;
-          font-size: 12.5px !important;
+          padding: clamp(4px, 1.2dvh, 6px) clamp(10px, 1.4vw, 14px) !important;
+          font-size: clamp(11px, 1.4vw, 12.5px) !important;
+          white-space: nowrap !important;
         }
         html body .avatar {
-          width: 34px !important;
-          height: 34px !important;
-          font-size: 14px !important;
+          width: clamp(28px, 9dvh, 34px) !important;
+          height: clamp(28px, 9dvh, 34px) !important;
+          font-size: 13px !important;
         }
         html body #sidebar .sb-item {
-          margin: 1.5px 5px !important;
-          padding: 6.5px 12px !important;
-          gap: 11px !important;
-          font-size: 13.5px !important;
+          margin: 1px 5px !important;
+          padding: clamp(4px, 1.4dvh, 6.5px) 10px !important;
+          gap: 9px !important;
+          font-size: clamp(12px, 3.8dvh, 13.5px) !important;
+          border-radius: 10px !important;
+        }
+        html body #sidebar .sb-item .ios27-art,
+        html body #sidebar .sb-item .sb-icon,
+        html body #sidebar .sb-item .gear-wrap {
+          width: clamp(18px, 5.5dvh, 22px) !important;
+          height: clamp(18px, 5.5dvh, 22px) !important;
+          min-width: clamp(18px, 5.5dvh, 22px) !important;
         }
         html body #sidebar .sb-title {
-          margin: 8px 16px 3px !important;
-          font-size: 12px !important;
+          margin: clamp(4px, 1.5dvh, 8px) 14px 2px !important;
+          font-size: clamp(10.5px, 3.2dvh, 12px) !important;
+        }
+        html body #sidebar #history-list.history-group {
+          flex: 1 0 auto !important;
+          overflow-y: visible !important;
+          min-height: 14px !important;
         }
 
-        /* 2. Màn hình chính: căn giữa chuẩn PC, lời chào + ô chat + 1 hàng chip gọn trong 1 khung hình */
+        /* 2. Màn hình chính: căn giữa an toàn (không cắt đỉnh/đáy kể cả khi màn siêu thấp) + co giãn theo dvh */
         html body #home.home-view {
-          justify-content: center !important;
-          padding: 8px 20px 10px !important;
+          justify-content: flex-start !important;
+          padding: clamp(4px, 1.8dvh, 12px) clamp(10px, 2vw, 20px)
+            clamp(8px, 2.5dvh, 14px) !important;
+          overflow-y: auto !important;
         }
-        html body .greeting {
-          margin-bottom: 12px !important;
+        html body #home.home-view > .greeting {
+          margin-top: auto !important;
+          margin-bottom: clamp(5px, 2.2dvh, 12px) !important;
         }
         html body .greeting h1 {
-          font-size: 28px !important;
-          margin-bottom: 3px !important;
+          font-size: clamp(19px, 7.2dvh, 28px) !important;
+          line-height: 1.15 !important;
+          margin-bottom: 2px !important;
         }
         html body .greeting h2 {
-          font-size: 21px !important;
+          font-size: clamp(13.5px, 5.2dvh, 20px) !important;
+          line-height: 1.2 !important;
         }
         html body .input-wrapper {
-          max-width: 660px !important;
+          max-width: min(680px, 100%) !important;
         }
         html body .input-wrapper.centered {
           margin-bottom: 0 !important;
         }
         html body .input-box {
-          padding: 8px 14px !important;
-          gap: 6px !important;
-          border-radius: 22px !important;
+          padding: clamp(5px, 1.8dvh, 9px) clamp(10px, 1.6vw, 14px) !important;
+          gap: clamp(3px, 1.2dvh, 6px) !important;
+          border-radius: clamp(18px, 5dvh, 24px) !important;
         }
         html body .input-top input {
-          font-size: 14.5px !important;
-          padding: 2px 0 !important;
+          font-size: clamp(13.5px, 4.2dvh, 15px) !important;
+          padding: 1px 0 !important;
         }
-        html body .chips {
-          margin: 12px auto 0 auto !important;
-          gap: 8px !important;
-          max-width: 100% !important;
-          flex-wrap: nowrap !important;
-          justify-content: center !important;
-          overflow-x: auto !important;
-          scrollbar-width: none !important;
+        html body #iw-home .input-bottom button.icon-btn,
+        html body #iw-chat .input-bottom button.icon-btn {
+          width: clamp(30px, 9.5dvh, 36px) !important;
+          height: clamp(30px, 9.5dvh, 36px) !important;
         }
-        html body .chips::-webkit-scrollbar {
-          display: none !important;
-        }
-        html body .chip {
-          padding: 7px 13px !important;
-          font-size: 12.5px !important;
-          border-radius: 16px !important;
-          flex-shrink: 0 !important;
+        html body .tool-chip {
+          padding: clamp(3px, 1.2dvh, 6px) clamp(8px, 1.2vw, 11px) !important;
+          font-size: clamp(11.5px, 3.6dvh, 13px) !important;
         }
 
-        /* 3. Khung Chat, Tìm kiếm, Thư viện & Tất cả sổ ghi chú tận dụng tối đa chiều ngang */
+        /* 3. Dãy thẻ gợi ý (.chips): căn giữa an toàn bằng auto-margin -> 0% cắt mép trái/phải trên mọi máy */
+        html body #home.home-view > .chips {
+          width: 100% !important;
+          max-width: 100% !important;
+          margin: clamp(6px, 2.4dvh, 12px) auto auto auto !important;
+          padding: 0 2px !important;
+          gap: clamp(5px, 0.8vw, 8px) !important;
+          flex-wrap: nowrap !important;
+          justify-content: flex-start !important;
+          overflow-x: auto !important;
+          -webkit-overflow-scrolling: touch !important;
+          scrollbar-width: none !important;
+        }
+        html body #home.home-view > .chips::-webkit-scrollbar {
+          display: none !important;
+        }
+        html body #home.home-view > .chips .chip {
+          padding: clamp(4.5px, 1.5dvh, 7px) clamp(8px, 1.15vw, 12px) !important;
+          font-size: clamp(11px, 1.35vw, 12.5px) !important;
+          border-radius: 15px !important;
+          flex-shrink: 0 !important;
+        }
+        html body #home.home-view > .chips .chip:first-child {
+          margin-left: auto !important;
+        }
+        html body #home.home-view > .chips .chip:last-child {
+          margin-right: auto !important;
+        }
+        html body #home.home-view > .chips .chip .si-ic {
+          width: auto !important;
+          margin-right: 5px !important;
+        }
+        html body #home.home-view > .chips .chip .ios27-art {
+          width: clamp(15px, 2vw, 18px) !important;
+          height: clamp(15px, 2vw, 18px) !important;
+        }
+
+        /* 4. Khung Chat, Tìm kiếm, Thư viện & Sổ ghi chú tự chia cột theo bề ngang từng máy */
         html body .chat-view {
-          padding: 14px 6% 104px 6% !important;
+          padding: 12px clamp(14px, 5vw, 48px) clamp(86px, 28dvh, 108px) !important;
         }
         html body .msg-row {
-          margin-bottom: 16px !important;
-          font-size: 14.5px !important;
+          margin-bottom: 14px !important;
+          font-size: clamp(13.5px, 4dvh, 15px) !important;
         }
         html body .input-wrapper.bottom {
-          bottom: 10px !important;
-          width: calc(100% - 28px) !important;
-          max-width: 680px !important;
+          bottom: 8px !important;
+          width: calc(100% - 24px) !important;
+          max-width: min(680px, calc(100% - 24px)) !important;
         }
         html body .search-view {
-          padding: 16px 24px 30px !important;
+          padding: 14px clamp(16px, 3vw, 28px) 28px !important;
         }
         html body .sv-title {
-          font-size: 22px !important;
-          margin-bottom: 14px !important;
+          font-size: clamp(18px, 6dvh, 22px) !important;
+          margin-bottom: 12px !important;
         }
         html body .sv-input-wrapper {
-          padding: 7px 16px !important;
-          margin-bottom: 16px !important;
+          padding: 6px 14px !important;
+          margin-bottom: 14px !important;
         }
         html body .my-content-view,
         html body .all-notes-view {
-          padding: 16px 6% 36px !important;
+          padding: 14px clamp(16px, 5vw, 48px) 32px !important;
         }
         html body .mc-header,
         html body .all-notes-view h1 {
-          font-size: 22px !important;
-          margin-bottom: 14px !important;
+          font-size: clamp(18px, 6dvh, 22px) !important;
+          margin-bottom: 12px !important;
         }
-        html body .mc-grid {
-          grid-template-columns: repeat(4, 1fr) !important;
-          gap: 12px !important;
+        html body .mc-grid,
+        html body #all-notes-grid {
+          grid-template-columns: repeat(
+            auto-fill,
+            minmax(clamp(120px, 18vw, 165px), 1fr)
+          ) !important;
+          gap: 10px !important;
         }
         html body .note-card {
-          height: 132px !important;
-          padding: 14px !important;
+          height: clamp(118px, 36dvh, 145px) !important;
+          padding: 12px !important;
         }
 
-        /* 4. Menu Cài đặt (#set-menu), Tài khoản (#acc-modal) & Menu thanh chat không bị cắt đỉnh */
+        /* 5. Menu Cài đặt (#set-menu): tự giới hạn chiều cao + cuộn mượt, Giao diện & Trợ giúp xổ gọn bên trong */
         html body #set-menu.set-menu {
           bottom: 8px !important;
           left: 10px !important;
-          width: 288px !important;
+          width: clamp(248px, 34vw, 296px) !important;
+          max-height: calc(100dvh - 16px) !important;
+          overflow-y: auto !important;
+          overflow-x: hidden !important;
+          scrollbar-width: none !important;
+          -webkit-overflow-scrolling: touch !important;
+        }
+        html body #set-menu.set-menu::-webkit-scrollbar {
+          display: none !important;
         }
         html body #set-menu > .d-item {
-          padding: 5.5px 14px !important;
+          padding: 6px 14px !important;
           font-size: 12.5px !important;
           gap: 9px !important;
         }
@@ -59830,22 +59906,44 @@
           font-size: 11.5px !important;
           line-height: 1.35 !important;
         }
-        html body #set-menu .sub-menu {
-          min-width: 195px !important;
-          top: auto !important;
-          bottom: 0 !important;
+        html body #set-menu .d-item.flex-between {
+          flex-wrap: wrap !important;
+        }
+        html body #set-menu .d-item.flex-between > .sub-menu {
+          position: relative !important;
+          left: 0 !important;
+          top: 0 !important;
+          bottom: auto !important;
+          width: 100% !important;
+          min-width: 0 !important;
+          margin: 6px 0 2px !important;
+          box-shadow: none !important;
+          background: rgba(255, 255, 255, 0.04) !important;
+          border-radius: 10px !important;
+          transform: none !important;
+          display: none !important;
+        }
+        html
+          body[data-theme="light"]
+          #set-menu
+          .d-item.flex-between
+          > .sub-menu {
+          background: rgba(15, 23, 42, 0.04) !important;
+        }
+        html body #set-menu .d-item.flex-between > .sub-menu.show {
+          display: flex !important;
         }
         html body #set-menu .sub-menu > .d-item {
-          padding: 9px 14px !important;
-          font-size: 13px !important;
+          padding: 8px 14px !important;
+          font-size: 12.5px !important;
         }
 
         html body #acc-modal.account-modal {
-          top: 56px !important;
-          right: 16px !important;
-          width: 340px !important;
-          padding: 14px 16px !important;
-          max-height: calc(100dvh - 64px) !important;
+          top: calc(clamp(38px, 13dvh, 48px) + 6px) !important;
+          right: 12px !important;
+          width: min(340px, calc(100vw - 24px)) !important;
+          padding: 12px 14px !important;
+          max-height: calc(100dvh - clamp(38px, 13dvh, 48px) - 14px) !important;
           overflow-y: auto !important;
           scrollbar-width: none !important;
         }
@@ -59853,28 +59951,28 @@
           display: none !important;
         }
         html body #acc-modal .acc-header {
-          padding: 4px 0 12px !important;
+          padding: 2px 0 10px !important;
         }
         html body #acc-modal .avt-wrapper {
-          width: 56px !important;
-          height: 56px !important;
-          margin-bottom: 8px !important;
+          width: 52px !important;
+          height: 52px !important;
+          margin-bottom: 6px !important;
         }
         html body #acc-modal .acc-main-avt {
-          font-size: 24px !important;
+          font-size: 22px !important;
         }
         html body #acc-modal .acc-name {
-          font-size: 18px !important;
-          margin-bottom: 10px !important;
+          font-size: 17px !important;
+          margin-bottom: 8px !important;
         }
         html body #acc-modal .acc-manage-btn {
-          padding: 7px 16px !important;
-          margin-bottom: 12px !important;
+          padding: 6px 14px !important;
+          margin-bottom: 10px !important;
         }
 
         html body .drop-menu {
-          bottom: calc(100% + 10px) !important;
-          max-height: calc(100dvh - 110px) !important;
+          bottom: calc(100% + 8px) !important;
+          max-height: calc(100dvh - 96px) !important;
           overflow-y: auto !important;
           scrollbar-width: none !important;
         }
@@ -59883,91 +59981,89 @@
         }
         html body .drop-menu > .d-item,
         html body .drop-menu.model-menu .m-item {
-          padding: 8px 14px !important;
-          font-size: 13px !important;
+          padding: 7px 14px !important;
+          font-size: 12.5px !important;
         }
 
-        /* 5. Bảng Cài đặt, Sổ ghi chú, Hòm thư, Studio chỉnh ảnh & Trình phát nhạc vừa khít chiều cao ngang */
+        /* 6. Bảng Cài đặt, Sổ ghi chú, Studio ảnh & Trình phát nhạc co giãn vừa khít chiều cao ngang */
         html body .settings-page-content,
         html body #notebook-overlay .settings-page-content {
           height: 92dvh !important;
           max-height: 92dvh !important;
-          border-radius: 20px !important;
+          border-radius: 18px !important;
         }
         html body .sp-header {
-          padding: 10px 18px !important;
+          padding: 8px 16px !important;
         }
         html body .sp-body {
-          padding: 14px 18px !important;
+          padding: 12px 16px !important;
         }
         html body .sp-footer {
-          padding: 10px 18px !important;
+          padding: 8px 16px !important;
         }
 
         html body #crop-modal-overlay .custom-modal.crop-studio-modal {
-          width: min(650px, calc(100vw - 28px)) !important;
+          width: min(650px, calc(100vw - 24px)) !important;
           max-height: 94dvh !important;
           overflow-y: auto !important;
-          padding: 14px 18px !important;
-          border-radius: 24px !important;
+          padding: 12px 16px !important;
+          border-radius: 22px !important;
         }
         html body #crop-modal-overlay .crop-header {
-          margin-bottom: 10px !important;
-          padding-bottom: 8px !important;
+          margin-bottom: 8px !important;
+          padding-bottom: 6px !important;
         }
         html body #crop-modal-overlay .crop-body {
-          grid-template-columns: 184px 1fr !important;
-          gap: 18px !important;
+          grid-template-columns: clamp(140px, 42dvh, 184px) 1fr !important;
+          gap: 16px !important;
         }
         html body #crop-modal-overlay .crop-stage-wrap {
-          width: 184px !important;
-          height: 184px !important;
+          width: clamp(140px, 42dvh, 184px) !important;
+          height: clamp(140px, 42dvh, 184px) !important;
         }
         html body #crop-modal-overlay .crop-tabs {
-          margin-bottom: 10px !important;
+          margin-bottom: 8px !important;
         }
         html body #crop-modal-overlay .crop-panels {
           min-height: 0 !important;
-          margin-bottom: 10px !important;
+          margin-bottom: 8px !important;
         }
         html body #crop-modal-overlay .crop-panel {
-          gap: 10px !important;
+          gap: 8px !important;
         }
         html body #crop-modal-overlay .crop-actions .crop-action-btn {
-          height: 38px !important;
+          height: 36px !important;
         }
 
         html body .tng-ios-music-card {
           max-height: 92dvh !important;
           overflow-y: auto !important;
-          padding: 14px 18px 12px !important;
-          border-radius: 26px !important;
+          padding: 12px 16px 10px !important;
+          border-radius: 24px !important;
           scrollbar-width: none !important;
         }
         html body .tng-ios-music-card::-webkit-scrollbar {
           display: none !important;
         }
         html body .tng-mp-header {
-          margin-bottom: 10px !important;
+          margin-bottom: 8px !important;
         }
         html body .tng-mp-artwork-wrap {
-          width: 108px !important;
-          height: 108px !important;
-          border-radius: 16px !important;
-          margin-bottom: 10px !important;
+          width: clamp(84px, 28dvh, 112px) !important;
+          height: clamp(84px, 28dvh, 112px) !important;
+          border-radius: 14px !important;
+          margin-bottom: 8px !important;
         }
-        html body .tng-mp-info {
-          margin-bottom: 10px !important;
-        }
-        html body .tng-mp-progress-row {
-          margin-bottom: 10px !important;
+        html body .tng-mp-info,
+        html body .tng-mp-progress-row,
+        html body .tng-mp-controls {
+          margin-bottom: 8px !important;
         }
         html body .tng-mp-controls {
-          margin-bottom: 10px !important;
-          gap: 40px !important;
+          gap: 36px !important;
         }
         html body .tng-mp-volume-row {
-          margin-bottom: 6px !important;
+          margin-bottom: 4px !important;
         }
 
         html body #custom-modal-overlay .custom-modal,
@@ -59978,55 +60074,103 @@
         html body .tng-saved-card {
           max-height: 92dvh !important;
           overflow-y: auto !important;
-          padding: 18px 20px 16px !important;
+          padding: 16px 18px 14px !important;
         }
 
         html body #live-screen #live-sphere {
-          width: 112px !important;
-          height: 112px !important;
-          margin-bottom: 18px !important;
+          width: clamp(86px, 32dvh, 118px) !important;
+          height: clamp(86px, 32dvh, 118px) !important;
+          margin-bottom: 14px !important;
         }
         html body #live-screen #live-text {
-          font-size: 18px !important;
+          font-size: clamp(15px, 5dvh, 19px) !important;
         }
       }
 
-      /* Dự phòng cho điện thoại màn hình nhỏ xoay ngang có bề rộng <= 768px (ví dụ 667x375) */
+      /* Dự phòng cho điện thoại ngắn xoay ngang có bề rộng <= 768px (ví dụ 640x360, 667x375) */
       @media (orientation: landscape) and (max-height: 500px) and (max-width: 768px) {
+        html body .sidebar {
+          overflow-y: auto !important;
+          overflow-x: hidden !important;
+          scrollbar-width: none !important;
+        }
+        html body .sidebar::-webkit-scrollbar {
+          display: none !important;
+        }
+        html body #sidebar #history-list.history-group {
+          flex: 1 0 auto !important;
+          overflow-y: visible !important;
+        }
         html body .header,
         html body .sb-header {
-          height: 50px !important;
+          height: clamp(38px, 13dvh, 48px) !important;
         }
         html body #home.home-view {
-          justify-content: center !important;
-          padding-top: 8px !important;
-          padding-bottom: 92px !important;
+          justify-content: flex-start !important;
+          padding: 6px 14px clamp(78px, 28dvh, 96px) !important;
+          overflow-y: auto !important;
         }
-        html body .greeting {
+        html body #home.home-view > .greeting {
+          margin-top: auto !important;
           text-align: center !important;
-          margin-bottom: 10px !important;
+          margin-bottom: clamp(5px, 2dvh, 10px) !important;
         }
         html body .greeting h1 {
-          font-size: 24px !important;
+          font-size: clamp(18px, 6.8dvh, 24px) !important;
+          line-height: 1.15 !important;
         }
         html body .greeting h2 {
-          font-size: 18px !important;
+          font-size: clamp(13px, 4.8dvh, 18px) !important;
+          line-height: 1.2 !important;
         }
-        html body .chips {
+        html body #home.home-view > .chips {
           flex-direction: row !important;
           flex-wrap: nowrap !important;
-          justify-content: center !important;
+          justify-content: flex-start !important;
           overflow-x: auto !important;
-          margin-bottom: 0 !important;
-          gap: 8px !important;
+          width: 100% !important;
+          margin: 0 auto auto auto !important;
+          padding: 0 2px !important;
+          gap: 6px !important;
+          scrollbar-width: none !important;
         }
-        html body .chip {
-          padding: 7px 12px !important;
-          font-size: 12px !important;
+        html body #home.home-view > .chips::-webkit-scrollbar {
+          display: none !important;
+        }
+        html body #home.home-view > .chips .chip {
+          padding: 5px 10px !important;
+          font-size: 11.5px !important;
+          border-radius: 15px !important;
           flex-shrink: 0 !important;
         }
-        html body .mc-grid {
-          grid-template-columns: repeat(4, 1fr) !important;
+        html body #home.home-view > .chips .chip:first-child {
+          margin-left: auto !important;
+        }
+        html body #home.home-view > .chips .chip:last-child {
+          margin-right: auto !important;
+        }
+        html body #home.home-view > .chips .chip .si-ic {
+          width: auto !important;
+          margin-right: 5px !important;
+        }
+        html body #home.home-view > .chips .chip .ios27-art {
+          width: 15px !important;
+          height: 15px !important;
+        }
+        html body #iw-home.input-wrapper.centered {
+          bottom: 6px !important;
+        }
+        html body .input-box {
+          padding: 6px 12px !important;
+          gap: 4px !important;
+          border-radius: 20px !important;
+        }
+        html body .mc-grid,
+        html body #all-notes-grid {
+          grid-template-columns: repeat(
+            auto-fill,
+            minmax(clamp(115px, 20vw, 155px), 1fr)
+          ) !important;
         }
       }
     </style>
