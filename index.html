@@ -35560,10 +35560,56 @@
         return null;
       };
 
+      const qaScaleState = new WeakMap();
+      const animateQaScale = (el, target) => {
+        if (!el || !el.classList || !el.classList.contains("qa-item")) return;
+        let st = qaScaleState.get(el);
+        if (!st) {
+          st = { cur: 1, raf: 0 };
+          qaScaleState.set(el, st);
+        }
+        if (st.raf) {
+          cancelAnimationFrame(st.raf);
+          st.raf = 0;
+        }
+        const from = st.cur;
+        const dur = target < 1 ? 75 : 260;
+        const start = performance.now();
+        const step = (now) => {
+          if (!el.isConnected) {
+            st.raf = 0;
+            return;
+          }
+          const t = Math.min(1, (now - start) / dur);
+          const ease =
+            target < 1
+              ? 1 - Math.pow(1 - t, 3)
+              : 1 - Math.pow(1 - t, 3) * Math.cos(t * Math.PI * 1.15);
+          const val = from + (target - from) * ease;
+          st.cur = val;
+          if (t < 1) {
+            el.style.setProperty("--qa-s", val.toFixed(4));
+            st.raf = requestAnimationFrame(step);
+          } else {
+            st.cur = target;
+            st.raf = 0;
+            if (target === 1) el.style.removeProperty("--qa-s");
+            else el.style.setProperty("--qa-s", target.toFixed(4));
+          }
+        };
+        st.raf = requestAnimationFrame(step);
+      };
+
       const setActiveTouchHover = (nextEl) => {
         if (activeTouchItem === nextEl) return;
-        if (activeTouchItem) activeTouchItem.classList.remove("tng-ios-active");
-        if (nextEl) nextEl.classList.add("tng-ios-active");
+        if (activeTouchItem) {
+          activeTouchItem.classList.remove("tng-ios-active");
+          animateQaScale(activeTouchItem, 1);
+        }
+        if (nextEl) {
+          nextEl.classList.add("tng-ios-active");
+          animateQaScale(nextEl, 0.955);
+        }
         activeTouchItem = nextEl;
       };
 
@@ -54621,9 +54667,11 @@
         will-change: auto !important;
       }
 
-      /* 3. Khôi phục hiệu ứng lún nảy mượt trên thẻ Câu hỏi thường gặp (.qa-item) mà vẫn chống chớp rớt danh sách */
+      /* 3. Lún nảy mượt trên thẻ Câu hỏi thường gặp (.qa-item) mà KHÔNG tách lớp GPU gây chớp danh sách trên điện thoại */
       html body #sp-body {
-        contain: layout style;
+        contain: layout paint;
+        backface-visibility: hidden;
+        -webkit-backface-visibility: hidden;
       }
       html body #sp-body div.qa-item {
         transform: scale(1);
@@ -54649,30 +54697,33 @@
         }
       }
       @media (hover: none), (pointer: coarse) {
-        /* Trên điện thoại: lún nảy duy nhất theo .tng-ios-active để vừa có độ sâu 3D vừa không nháy kép */
-        html body #sp-body div.qa-item {
-          transform: scale(1);
+        /* Điện thoại: bỏ transition: transform để trình duyệt không tách/gộp GPU layer làm chớp 50 thẻ */
+        html body #sp-body div.qa-item,
+        html body #sp-body div.qa-item:active,
+        html body #sp-body div.qa-item.tng-ios-active {
+          transform: scale(var(--qa-s, 1)) !important;
           transition:
-            transform 0.36s cubic-bezier(0.34, 1.42, 0.64, 1),
-            background-color 0.16s ease,
-            border-color 0.16s ease !important;
+            background-color 0.14s ease,
+            border-color 0.14s ease,
+            box-shadow 0.14s ease !important;
+          will-change: auto !important;
         }
         html body #sp-body div.qa-item.tng-ios-active {
-          transform: scale(0.95) !important;
           background-color: rgba(255, 255, 255, 0.1) !important;
           border-color: rgba(255, 255, 255, 0.18) !important;
-          transition-duration: 0.06s !important;
-          transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1) !important;
+          box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.22) !important;
+          transition-duration: 0.05s !important;
         }
         html body[data-theme="light"] #sp-body div.qa-item.tng-ios-active {
           background-color: rgba(0, 0, 0, 0.065) !important;
           border-color: rgba(0, 0, 0, 0.14) !important;
+          box-shadow: inset 0 2px 6px rgba(15, 23, 42, 0.08) !important;
         }
-        /* Chặn :active trễ của trình duyệt làm giật/nháy kép sau khi touchend đã gỡ .tng-ios-active */
+        /* Chặn :active trễ của trình duyệt làm nháy kép sau khi touchend đã gỡ .tng-ios-active */
         html body #sp-body div.qa-item:active:not(.tng-ios-active) {
-          transform: scale(1) !important;
           background-color: var(--inner-card-bg) !important;
           border-color: var(--glass-border) !important;
+          box-shadow: none !important;
         }
       }
       html body #sp-body div.qa-item > b,
