@@ -19405,16 +19405,16 @@
         let notes =
           JSON.parse(localStorage.getItem("tng_notes_" + curA.id)) || [];
 
-        let html = `<div style='display:flex;flex-direction:column;gap:15px;'>`;
+        let html = `<div style='display:flex;flex-direction:column;gap:12px;'>`;
 
         // Dùng vòng lặp in ra toàn bộ lịch sử
         logs.forEach((log, index) => {
           let isCurrent = index === 0 && log.type === "Đăng nhập";
 
-          // Giảm margin-right xuống kịch kim còn 2px
+          // Thu gọn nhẹ chấm tròn trạng thái cho cân đối với thẻ
           let icon = isCurrent
-            ? '<div style="width: 12px; height: 12px; border-radius: 50%; background: radial-gradient(circle, #85ff9e 10%, #34c759 70%); box-shadow: 0 0 8px 2px rgba(52, 199, 89, 0.7); margin-right: 2px; transform: translateY(-1px); flex-shrink: 0;"></div>'
-            : '<div style="width: 12px; height: 12px; border-radius: 50%; background: radial-gradient(circle, #7a7a7c 10%, #48484a 70%); box-shadow: inset 0 1px 3px rgba(0,0,0,0.8), 0 1px 1px rgba(255,255,255,0.05); margin-right: 2px; transform: translateY(-1px); flex-shrink: 0;"></div>';
+            ? '<div style="width: 10px; height: 10px; border-radius: 50%; background: radial-gradient(circle, #85ff9e 10%, #34c759 70%); box-shadow: 0 0 7px 1.5px rgba(52, 199, 89, 0.7); margin-right: 2px; transform: translateY(-0.5px); flex-shrink: 0;"></div>'
+            : '<div style="width: 10px; height: 10px; border-radius: 50%; background: radial-gradient(circle, #7a7a7c 10%, #48484a 70%); box-shadow: inset 0 1px 3px rgba(0,0,0,0.8), 0 1px 1px rgba(255,255,255,0.05); margin-right: 2px; transform: translateY(-0.5px); flex-shrink: 0;"></div>';
 
           let statusBg = isCurrent ? "var(--btn-blue)" : "var(--glass-border)";
           let statusColor = isCurrent ? "#000" : "var(--text-sub)";
@@ -19437,12 +19437,12 @@
           let safeDevice = log.device || "Máy tính Windows";
 
           html += `
-                                                    <div class='act-card ${isCurrent ? "is-current" : ""}' style='padding:20px;background:${cardBg};border-radius:15px;border:1px solid ${cardBorder}; box-shadow: 0 5px 15px rgba(0,0,0,0.2); opacity:${cardOpacity};'>
-                                                        <div style='display:flex; justify-content:space-between; align-items:center; margin-bottom:15px; border-bottom:1px solid ${cardBorder}; padding-bottom:10px;'>
-                                                           <div style='font-weight:600; font-size:16px; color:var(--text-main); display:flex; align-items:center; gap:8px;'><span style='font-size:20px;'>${icon}</span> ${title}</div>
-                                                           <span style='font-size:12px; font-weight:600; background:${statusBg}; color:${statusColor}; padding:4px 10px; border-radius:12px;'>${log.statusText}</span>
+                                                    <div class='act-card ${isCurrent ? "is-current" : ""}' style='padding:15px 17px;background:${cardBg};border-radius:14px;border:1px solid ${cardBorder}; box-shadow: 0 4px 12px rgba(0,0,0,0.2); opacity:${cardOpacity};'>
+                                                        <div style='display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; border-bottom:1px solid ${cardBorder}; padding-bottom:8px;'>
+                                                           <div style='font-weight:600; font-size:15px; color:var(--text-main); display:flex; align-items:center; gap:7px;'><span style='font-size:18px; display:inline-flex; align-items:center;'>${icon}</span> ${title}</div>
+                                                           <span style='font-size:11px; font-weight:600; background:${statusBg}; color:${statusColor}; padding:3px 9px; border-radius:10px; line-height:1.25;'>${log.statusText}</span>
                                                         </div>
-                                                        <div style='font-size:14px; color:var(--text-main); line-height:2;'>
+                                                        <div style='font-size:13px; color:var(--text-main); line-height:1.75;'>
                                                             • <b>Trạng thái:</b> ${log.desc}<br>
                                                             • <b>Thời gian:</b> ${log.time} - Ngày ${log.date}<br>
                                                             • <b>Thiết bị:</b> ${safeDevice}<br>
@@ -21087,7 +21087,6 @@
         bar.dataset.cropWaterBound = "1";
 
         const tabs = Array.from(bar.querySelectorAll(".crop-tab-btn"));
-        const canHover = window.matchMedia("(hover: hover)").matches;
         cropTabActiveEl =
           tabs.find((t) => t.classList.contains("active")) || tabs[0];
 
@@ -21096,46 +21095,49 @@
           return tabs.find((t) => t === raw || t.contains(raw)) || null;
         };
 
-        if (canHover) {
-          bar.addEventListener(
-            "pointerover",
-            (ev) => {
-              if (ev.pointerType === "touch") return;
-              const tab = resolveTab(ev.target);
-              if (!tab) return;
-              clearTimeout(cropTabLeaveTimer);
-              if (tab !== cropTabCurrentEl) {
-                moveCropTabPill(tab, { instant: false, isReturn: false });
-              }
-            },
-            { passive: true },
-          );
+        const handleBarLeave = () => {
+          clearTimeout(cropTabLeaveTimer);
+          cropTabLeaveTimer = setTimeout(() => {
+            const realActive =
+              tabs.find((t) => t.classList.contains("active")) ||
+              cropTabActiveEl;
+            if (realActive) cropTabActiveEl = realActive;
+            if (
+              cropTabActiveEl &&
+              cropTabActiveEl.isConnected &&
+              cropTabActiveEl !== cropTabCurrentEl
+            ) {
+              moveCropTabPill(cropTabActiveEl, {
+                instant: false,
+                isReturn: true,
+              });
+            }
+          }, 35);
+        };
 
-          bar.addEventListener("mouseleave", () => {
+        bar.addEventListener(
+          "pointerover",
+          (ev) => {
+            if (ev.pointerType === "touch") return;
+            const tab = resolveTab(ev.target);
+            if (!tab) return;
             clearTimeout(cropTabLeaveTimer);
-            cropTabLeaveTimer = setTimeout(() => {
-              const realActive =
-                tabs.find((t) => t.classList.contains("active")) ||
-                cropTabActiveEl;
-              if (realActive) cropTabActiveEl = realActive;
-              if (
-                cropTabActiveEl &&
-                cropTabActiveEl.isConnected &&
-                cropTabActiveEl !== cropTabCurrentEl
-              ) {
-                moveCropTabPill(cropTabActiveEl, {
-                  instant: false,
-                  isReturn: true,
-                });
-              }
-            }, 35);
-          });
-        }
+            if (tab !== cropTabCurrentEl) {
+              moveCropTabPill(tab, { instant: false, isReturn: false });
+            }
+          },
+          { passive: true },
+        );
+
+        bar.addEventListener("mouseleave", handleBarLeave);
+        bar.addEventListener("pointerleave", handleBarLeave);
 
         tabs.forEach((tab) => {
-          tab.addEventListener("pointerdown", () => {
+          tab.addEventListener("pointerdown", (ev) => {
             clearTimeout(cropTabLeaveTimer);
-            cropTabActiveEl = tab;
+            if (ev.pointerType !== "touch") {
+              cropTabActiveEl = tab;
+            }
             moveCropTabPill(tab, { instant: false, isReturn: false });
           });
         });
@@ -26501,30 +26503,431 @@
         }
       }
 
+      const TNG_MENU_WX_COORDS = {
+        "Quận 1, Thành phố Hồ Chí Minh": { lat: 10.7757, lon: 106.7004 },
+        "Quận 3, Thành phố Hồ Chí Minh": { lat: 10.7844, lon: 106.6844 },
+        "Quận 7, Thành phố Hồ Chí Minh": { lat: 10.734, lon: 106.7218 },
+        "Quận 10, Thành phố Hồ Chí Minh": { lat: 10.7745, lon: 106.6679 },
+        "Quận Gò Vấp, Thành phố Hồ Chí Minh": { lat: 10.8387, lon: 106.6653 },
+        "Quận Phú Nhuận, Thành phố Hồ Chí Minh": {
+          lat: 10.7992,
+          lon: 106.6803,
+        },
+        "Quận Tân Bình, Thành phố Hồ Chí Minh": { lat: 10.8015, lon: 106.6526 },
+        "Thành phố Thủ Đức, Thành phố Hồ Chí Minh": {
+          lat: 10.8494,
+          lon: 106.7537,
+        },
+      };
+
+      const tngMenuWxState = {
+        lat: null,
+        lon: null,
+        locName: "",
+        lastFetchTs: 0,
+        reqSeq: 0,
+        timerId: null,
+        observerBound: false,
+      };
+
+      function getIos27WeatherInfo(code, isDay) {
+        const c = Number(code);
+        const day = isDay !== 0 && isDay !== false;
+        let label = "Có mây";
+        let kind = "partly";
+
+        if (c === 0) {
+          label = day ? "Trời quang nắng" : "Trời quang mây";
+          kind = "clear";
+        } else if (c === 1) {
+          label = "Ít mây";
+          kind = "few";
+        } else if (c === 2) {
+          label = "Có mây rải rác";
+          kind = "partly";
+        } else if (c === 3) {
+          label = "Nhiều mây";
+          kind = "overcast";
+        } else if (c === 45 || c === 48) {
+          label = "Có sương mù";
+          kind = "fog";
+        } else if (c >= 51 && c <= 57) {
+          label = "Mưa phùn";
+          kind = "drizzle";
+        } else if (c === 61 || c === 63 || c === 80 || c === 81) {
+          label = "Mưa rào";
+          kind = "rain";
+        } else if (c === 65 || c === 66 || c === 67 || c === 82) {
+          label = "Mưa to";
+          kind = "heavy";
+        } else if ((c >= 71 && c <= 77) || c === 85 || c === 86) {
+          label = "Tuyết rơi";
+          kind = "snow";
+        } else if (c === 95 || c === 96 || c === 99) {
+          label = "Có dông bão";
+          kind = "thunder";
+        }
+
+        const sunDefs = `
+          <radialGradient id="wx27-sun" cx="35%" cy="30%" r="70%">
+            <stop offset="0%" stop-color="#fff4b8"/>
+            <stop offset="45%" stop-color="#ffd043"/>
+            <stop offset="100%" stop-color="#ff8c1a"/>
+          </radialGradient>
+          <radialGradient id="wx27-sun-halo" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="rgba(255,208,67,0.42)"/>
+            <stop offset="100%" stop-color="rgba(255,140,26,0)"/>
+          </radialGradient>`;
+
+        const moonDefs = `
+          <linearGradient id="wx27-moon" x1="15%" y1="10%" x2="88%" y2="92%">
+            <stop offset="0%" stop-color="#ffe985"/>
+            <stop offset="48%" stop-color="#ffb82e"/>
+            <stop offset="100%" stop-color="#f27d0c"/>
+          </linearGradient>`;
+
+        const cloudLightDefs = `
+          <linearGradient id="wx27-cl-top" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#ffffff"/>
+            <stop offset="55%" stop-color="#dcecff"/>
+            <stop offset="100%" stop-color="#9cc4f5"/>
+          </linearGradient>
+          <linearGradient id="wx27-cl-sub" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#e5f1ff"/>
+            <stop offset="100%" stop-color="#87b2ea"/>
+          </linearGradient>`;
+
+        const cloudDarkDefs = `
+          <linearGradient id="wx27-cl-dark" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#dbe7f7"/>
+            <stop offset="52%" stop-color="#9cb5d4"/>
+            <stop offset="100%" stop-color="#647d9e"/>
+          </linearGradient>
+          <linearGradient id="wx27-rain" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#8be4ff"/>
+            <stop offset="100%" stop-color="#1e88ff"/>
+          </linearGradient>`;
+
+        const cloudSmallA = (tx, ty, sc) => `
+          <g transform="translate(${tx},${ty}) scale(${sc})">
+            <path d="M12 24h24a8.5 8.5 0 0 0 1.4-16.88A11.5 11.5 0 0 0 15.2 9.4 7.5 7.5 0 0 0 12 24Z" fill="url(#wx27-cl-top)" stroke="rgba(255,255,255,0.65)" stroke-width="0.9"/>
+            <ellipse cx="22" cy="11.5" rx="7.5" ry="3.2" fill="rgba(255,255,255,0.55)"/>
+          </g>`;
+
+        const cloudSmallB = (tx, ty, sc) => `
+          <g transform="translate(${tx},${ty}) scale(${sc})">
+            <path d="M10 22h21a7.2 7.2 0 0 0 1.1-14.3A9.8 9.8 0 0 0 13 9.5 6.3 6.3 0 0 0 10 22Z" fill="url(#wx27-cl-sub)" stroke="rgba(255,255,255,0.5)" stroke-width="0.85"/>
+            <ellipse cx="19" cy="11" rx="6" ry="2.4" fill="rgba(255,255,255,0.45)"/>
+          </g>`;
+
+        const moonShape = `
+          <path d="M35.5 11.5a15.8 15.8 0 1 1-20.8 20.8 12.6 12.6 0 0 0 20.8-20.8Z" fill="url(#wx27-moon)" stroke="rgba(255,244,196,0.55)" stroke-width="0.7"/>`;
+
+        let svg = "";
+        if (kind === "clear") {
+          svg = day
+            ? `<svg viewBox="0 0 48 48" width="34" height="34" aria-hidden="true">
+                <defs>${sunDefs}</defs>
+                <circle cx="24" cy="24" r="22" fill="url(#wx27-sun-halo)"/>
+                <circle cx="24" cy="24" r="13.2" fill="url(#wx27-sun)"/>
+                <ellipse cx="20.5" cy="18.2" rx="5.2" ry="3.2" transform="rotate(-24 20.5 18.2)" fill="rgba(255,255,255,0.5)"/>
+              </svg>`
+            : `<svg viewBox="0 0 48 48" width="34" height="34" aria-hidden="true">
+                <defs>${moonDefs}</defs>
+                ${moonShape}
+                <circle cx="15" cy="14" r="1.6" fill="#fff3b8"/>
+                <circle cx="21" cy="10" r="1.1" fill="rgba(255,243,184,0.8)"/>
+                <circle cx="11" cy="22" r="1" fill="rgba(255,243,184,0.65)"/>
+              </svg>`;
+        } else if (kind === "few") {
+          svg = day
+            ? `<svg viewBox="0 0 48 48" width="34" height="34" aria-hidden="true">
+                <defs>${sunDefs}${cloudLightDefs}</defs>
+                <circle cx="29" cy="17" r="14" fill="url(#wx27-sun-halo)"/>
+                <circle cx="29" cy="17" r="9.8" fill="url(#wx27-sun)"/>
+                <ellipse cx="26.5" cy="13.5" rx="3.8" ry="2.2" transform="rotate(-22 26.5 13.5)" fill="rgba(255,255,255,0.48)"/>
+                ${cloudSmallA(2, 16, 0.92)}
+              </svg>`
+            : `<svg viewBox="0 0 48 48" width="34" height="34" aria-hidden="true">
+                <defs>${moonDefs}${cloudLightDefs}</defs>
+                <g transform="translate(2,-2) scale(0.92)">${moonShape}</g>
+                ${cloudSmallA(1, 18, 0.88)}
+              </svg>`;
+        } else if (kind === "partly") {
+          svg = day
+            ? `<svg viewBox="0 0 48 48" width="34" height="34" aria-hidden="true">
+                <defs>${sunDefs}${cloudLightDefs}</defs>
+                <circle cx="25" cy="21" r="14" fill="url(#wx27-sun-halo)"/>
+                <circle cx="25" cy="21" r="10.2" fill="url(#wx27-sun)"/>
+                <ellipse cx="22.5" cy="17" rx="3.6" ry="2.1" transform="rotate(-24 22.5 17)" fill="rgba(255,255,255,0.5)"/>
+                ${cloudSmallB(-1, 4, 0.78)}
+                ${cloudSmallA(11, 19, 0.84)}
+              </svg>`
+            : `<svg viewBox="0 0 48 48" width="34" height="34" aria-hidden="true">
+                <defs>${moonDefs}${cloudLightDefs}</defs>
+                <g transform="translate(1,0) scale(0.96)">${moonShape}</g>
+                ${cloudSmallB(-1, 5, 0.78)}
+                ${cloudSmallA(12, 20, 0.82)}
+              </svg>`;
+        } else if (kind === "overcast") {
+          svg = `<svg viewBox="0 0 48 48" width="34" height="34" aria-hidden="true">
+              <defs>${cloudLightDefs}</defs>
+              ${cloudSmallB(10, 6, 0.88)}
+              ${cloudSmallA(1, 15, 0.96)}
+            </svg>`;
+        } else if (kind === "fog") {
+          svg = `<svg viewBox="0 0 48 48" width="34" height="34" aria-hidden="true">
+              <defs>${cloudLightDefs}</defs>
+              ${cloudSmallA(2, 6, 0.92)}
+              <rect x="7" y="31.5" width="34" height="3" rx="1.5" fill="rgba(205,226,252,0.82)"/>
+              <rect x="11" y="37" width="26" height="3" rx="1.5" fill="rgba(168,199,250,0.62)"/>
+              <rect x="16" y="42.2" width="16" height="2.6" rx="1.3" fill="rgba(168,199,250,0.42)"/>
+            </svg>`;
+        } else if (kind === "drizzle" || kind === "rain") {
+          const drops =
+            kind === "drizzle"
+              ? `<path d="M16 33l-1.8 5.2M24 34l-1.8 5.2M32 33l-1.8 5.2" stroke="url(#wx27-rain)" stroke-width="2.5" stroke-linecap="round"/>`
+              : `<path d="M15 32.5l-2.6 7.5M23.5 33.5l-2.6 7.5M32 32.5l-2.6 7.5" stroke="url(#wx27-rain)" stroke-width="2.8" stroke-linecap="round"/>`;
+          svg = `<svg viewBox="0 0 48 48" width="34" height="34" aria-hidden="true">
+              <defs>${sunDefs}${moonDefs}${cloudLightDefs}${cloudDarkDefs}</defs>
+              ${
+                day
+                  ? `<circle cx="33" cy="14" r="7.5" fill="url(#wx27-sun)"/>`
+                  : `<g transform="translate(11,-4) scale(0.62)">${moonShape}</g>`
+              }
+              <g transform="translate(2,7) scale(0.95)">
+                <path d="M12 24h24a8.5 8.5 0 0 0 1.4-16.88A11.5 11.5 0 0 0 15.2 9.4 7.5 7.5 0 0 0 12 24Z" fill="url(#wx27-cl-dark)" stroke="rgba(255,255,255,0.45)" stroke-width="0.85"/>
+                <ellipse cx="22" cy="11.5" rx="7.5" ry="3" fill="rgba(255,255,255,0.38)"/>
+              </g>
+              ${drops}
+            </svg>`;
+        } else if (kind === "heavy") {
+          svg = `<svg viewBox="0 0 48 48" width="34" height="34" aria-hidden="true">
+              <defs>${cloudDarkDefs}</defs>
+              <g transform="translate(2,6) scale(0.96)">
+                <path d="M12 24h24a8.5 8.5 0 0 0 1.4-16.88A11.5 11.5 0 0 0 15.2 9.4 7.5 7.5 0 0 0 12 24Z" fill="url(#wx27-cl-dark)" stroke="rgba(255,255,255,0.38)" stroke-width="0.85"/>
+                <ellipse cx="22" cy="11.5" rx="7.2" ry="2.8" fill="rgba(255,255,255,0.3)"/>
+              </g>
+              <path d="M13.5 31.5l-3 8.8M20.5 33l-3 8.8M27.5 31.5l-3 8.8M34.5 33l-3 8.8" stroke="url(#wx27-rain)" stroke-width="2.7" stroke-linecap="round"/>
+            </svg>`;
+        } else if (kind === "snow") {
+          svg = `<svg viewBox="0 0 48 48" width="34" height="34" aria-hidden="true">
+              <defs>${cloudLightDefs}</defs>
+              ${cloudSmallA(2, 6, 0.95)}
+              <circle cx="15" cy="35" r="2.2" fill="#d9f2ff"/>
+              <circle cx="24" cy="39" r="2.5" fill="#ffffff"/>
+              <circle cx="33" cy="35" r="2.2" fill="#b8e4ff"/>
+              <circle cx="19" cy="42.5" r="1.6" fill="rgba(217,242,255,0.8)"/>
+              <circle cx="29" cy="42.5" r="1.6" fill="rgba(217,242,255,0.8)"/>
+            </svg>`;
+        } else {
+          svg = `<svg viewBox="0 0 48 48" width="34" height="34" aria-hidden="true">
+              <defs>
+                ${cloudDarkDefs}
+                <linearGradient id="wx27-bolt" x1="20%" y1="0%" x2="80%" y2="100%">
+                  <stop offset="0%" stop-color="#fff5a8"/>
+                  <stop offset="50%" stop-color="#ffcc29"/>
+                  <stop offset="100%" stop-color="#ff8a00"/>
+                </linearGradient>
+              </defs>
+              <g transform="translate(2,5) scale(0.96)">
+                <path d="M12 24h24a8.5 8.5 0 0 0 1.4-16.88A11.5 11.5 0 0 0 15.2 9.4 7.5 7.5 0 0 0 12 24Z" fill="url(#wx27-cl-dark)" stroke="rgba(255,255,255,0.36)" stroke-width="0.85"/>
+                <ellipse cx="22" cy="11.5" rx="7" ry="2.6" fill="rgba(255,255,255,0.28)"/>
+              </g>
+              <path d="M25.5 27.5l-5.6 8.2h4.6l-2.3 8.1 7.8-10.1h-4.7l2.5-6.2Z" fill="url(#wx27-bolt)"/>
+              <path d="M14.5 32l-2 5.8M34 32l-2 5.8" stroke="url(#wx27-rain)" stroke-width="2.4" stroke-linecap="round"/>
+            </svg>`;
+        }
+        return { label, svg };
+      }
+
+      async function updateMenuWeather(lat, lon, locName, force = false) {
+        const wxWrap = document.getElementById("u-loc-wx");
+        const iconEl = document.getElementById("u-wx-icon");
+        const tempEl = document.getElementById("u-wx-temp");
+        const descEl = document.getElementById("u-wx-desc");
+        if (!wxWrap || !iconEl || !tempEl || !descEl) return;
+
+        const displayedName =
+          locName ||
+          (document.getElementById("loc-text")
+            ? document.getElementById("loc-text").innerText.trim()
+            : "");
+
+        if (
+          !force &&
+          tngMenuWxState.lastFetchTs &&
+          Date.now() - tngMenuWxState.lastFetchTs < 180000 &&
+          displayedName === tngMenuWxState.locName
+        ) {
+          return;
+        }
+
+        const seq = ++tngMenuWxState.reqSeq;
+        wxWrap.classList.add("is-loading");
+
+        try {
+          let useLat = typeof lat === "number" && !isNaN(lat) ? lat : null;
+          let useLon = typeof lon === "number" && !isNaN(lon) ? lon : null;
+
+          if ((useLat === null || useLon === null) && displayedName) {
+            if (TNG_MENU_WX_COORDS[displayedName]) {
+              useLat = TNG_MENU_WX_COORDS[displayedName].lat;
+              useLon = TNG_MENU_WX_COORDS[displayedName].lon;
+            } else if (
+              tngMenuWxState.lat !== null &&
+              tngMenuWxState.lon !== null &&
+              displayedName === tngMenuWxState.locName
+            ) {
+              useLat = tngMenuWxState.lat;
+              useLon = tngMenuWxState.lon;
+            } else if (
+              displayedName !== "Đang định vị..." &&
+              displayedName !== "Chưa rõ vị trí"
+            ) {
+              const gRes = await fetch(
+                `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(displayedName)}&format=json&limit=1`,
+              );
+              const gData = await gRes.json();
+              if (gData && gData.length) {
+                useLat = parseFloat(gData[0].lat);
+                useLon = parseFloat(gData[0].lon);
+              }
+            }
+          }
+
+          if (useLat === null || useLon === null) {
+            useLat = 10.7757;
+            useLon = 106.7004;
+          }
+
+          const wxParams = new URLSearchParams({
+            latitude: String(useLat),
+            longitude: String(useLon),
+            current: "temperature_2m,weather_code,is_day",
+            timezone: "auto",
+          });
+          const res = await fetch(
+            "https://api.open-meteo.com/v1/forecast?" + wxParams.toString(),
+          );
+          const data = await res.json();
+          if (seq !== tngMenuWxState.reqSeq) return;
+
+          if (data && data.current) {
+            const temp = Math.round(data.current.temperature_2m);
+            const info = getIos27WeatherInfo(
+              data.current.weather_code,
+              data.current.is_day,
+            );
+            iconEl.innerHTML = info.svg;
+            tempEl.innerText = `${temp}°C`;
+            descEl.innerText = info.label;
+            descEl.title = `${info.label} • ${displayedName}`;
+            wxWrap.title = `${displayedName}: ${temp}°C, ${info.label} (Nhấn để làm mới)`;
+            tngMenuWxState.lat = useLat;
+            tngMenuWxState.lon = useLon;
+            tngMenuWxState.locName = displayedName;
+            tngMenuWxState.lastFetchTs = Date.now();
+          } else if (tempEl.innerText === "--°C") {
+            descEl.innerText = "Không có dữ liệu";
+          }
+        } catch (e) {
+          if (seq === tngMenuWxState.reqSeq && tempEl.innerText === "--°C") {
+            descEl.innerText = "Không có dữ liệu";
+          }
+        } finally {
+          if (seq === tngMenuWxState.reqSeq) {
+            wxWrap.classList.remove("is-loading");
+          }
+        }
+      }
+
+      function refreshMenuWeather(force = false) {
+        const locEl = document.getElementById("loc-text");
+        const curName = locEl ? locEl.innerText.trim() : "";
+        if (!curName || curName === "Đang định vị...") return;
+        const known = TNG_MENU_WX_COORDS[curName];
+        if (known) {
+          updateMenuWeather(known.lat, known.lon, curName, force);
+        } else if (
+          tngMenuWxState.lat !== null &&
+          tngMenuWxState.lon !== null &&
+          curName === tngMenuWxState.locName
+        ) {
+          updateMenuWeather(
+            tngMenuWxState.lat,
+            tngMenuWxState.lon,
+            curName,
+            force,
+          );
+        } else {
+          updateMenuWeather(null, null, curName, force);
+        }
+      }
+
+      function bindMenuWeatherRealtime() {
+        if (!tngMenuWxState.timerId) {
+          tngMenuWxState.timerId = setInterval(() => {
+            refreshMenuWeather(true);
+          }, 300000);
+        }
+        if (tngMenuWxState.observerBound) return;
+        tngMenuWxState.observerBound = true;
+
+        const sm = document.getElementById("set-menu");
+        if (sm) {
+          new MutationObserver(() => {
+            if (sm.classList.contains("show")) {
+              refreshMenuWeather(false);
+            }
+          }).observe(sm, { attributes: true, attributeFilter: ["class"] });
+        }
+        document.addEventListener("visibilitychange", () => {
+          if (!document.hidden) refreshMenuWeather(false);
+        });
+      }
+
       function setRandomLoc() {
-        let q = [
-          "Quận 1",
-          "Quận 3",
-          "Quận 7",
-          "Quận 10",
-          "Quận Gò Vấp",
-          "Quận Phú Nhuận",
-          "Quận Tân Bình",
-          "Thành phố Thủ Đức",
-        ];
+        const keys = Object.keys(TNG_MENU_WX_COORDS);
+        const fullName = keys[Math.floor(Math.random() * keys.length)];
+        const coords = TNG_MENU_WX_COORDS[fullName];
         let t = document.getElementById("loc-text");
         let ls = document.getElementById("loc-sub");
-        if (t)
-          t.innerText =
-            q[Math.floor(Math.random() * q.length)] + ", Thành phố Hồ Chí Minh";
+        if (t) {
+          t.innerText = fullName;
+          t.title = fullName;
+        }
         if (ls) ls.innerText = "Dựa trên IP của bạn";
+        updateMenuWeather(coords.lat, coords.lon, fullName, true);
       }
 
       function initLoc() {
         let l = document.getElementById("u-loc");
-        if (l)
+        if (l) {
+          const isNightNow =
+            new Date().getHours() < 6 || new Date().getHours() >= 18;
+          const initWx = getIos27WeatherInfo(2, isNightNow ? 0 : 1);
           l.innerHTML =
-            '<div class="s-loc-dot"></div><div style="display:flex;flex-direction:column;gap:3px;"><div style="font-weight:500;color:var(--text-main);font-size:14px;" id="loc-text">Đang định vị...</div><div style="color:var(--text-sub);font-size:13px;" id="loc-sub">Đang lấy dữ liệu</div><div style="color:var(--btn-blue);font-weight:500;font-size:13px;cursor:pointer;margin-top:2px;" onclick="getLoc()">Cập nhật vị trí</div></div>';
+            '<div class="tng-loc-inner">' +
+            '<div class="tng-loc-name" id="loc-text">Đang định vị...</div>' +
+            '<div class="tng-loc-bottom">' +
+            '<div class="tng-loc-meta">' +
+            '<div class="tng-loc-sub" id="loc-sub">Đang lấy dữ liệu</div>' +
+            '<div class="tng-loc-refresh" onclick="event.stopPropagation(); getLoc()">Cập nhật vị trí</div>' +
+            "</div>" +
+            '<div class="tng-loc-wx is-loading" id="u-loc-wx" onclick="event.stopPropagation(); refreshMenuWeather(true)" title="Nhấn để cập nhật thời tiết">' +
+            '<div class="tng-loc-wx-icon" id="u-wx-icon">' +
+            initWx.svg +
+            "</div>" +
+            '<div class="tng-loc-wx-info">' +
+            '<div class="tng-loc-wx-temp" id="u-wx-temp">--°C</div>' +
+            '<div class="tng-loc-wx-desc" id="u-wx-desc">Đang tải...</div>' +
+            "</div>" +
+            "</div>" +
+            "</div>" +
+            "</div>";
+        }
+        bindMenuWeatherRealtime();
       }
 
       function getLoc() {
@@ -26533,15 +26936,33 @@
         if (navigator.geolocation) {
           navigator.geolocation.getCurrentPosition(
             async (pos) => {
+              const lat = pos.coords.latitude;
+              const lon = pos.coords.longitude;
               try {
                 let r = await fetch(
-                  `https://nominatim.openstreetmap.org/reverse?format=json&lat=${pos.coords.latitude}&lon=${pos.coords.longitude}`,
+                  `https://nominatim.openstreetmap.org/reverse?format=json&accept-language=vi&lat=${lat}&lon=${lon}`,
                 );
                 let d = await r.json();
-                if (t)
-                  t.innerText = d.address.city || d.address.state || "Việt Nam";
+                let addr = (d && d.address) || {};
+                let area =
+                  addr.suburb ||
+                  addr.city_district ||
+                  addr.quarter ||
+                  addr.town ||
+                  addr.county ||
+                  "";
+                let city = addr.city || addr.state || "";
+                let displayLoc =
+                  area && city && area !== city
+                    ? `${area}, ${city}`
+                    : city || area || "Việt Nam";
+                if (t) {
+                  t.innerText = displayLoc;
+                  t.title = displayLoc;
+                }
                 let ls = document.getElementById("loc-sub");
                 if (ls) ls.innerText = "Dựa trên GPS của bạn";
+                updateMenuWeather(lat, lon, displayLoc, true);
               } catch (e) {
                 setRandomLoc();
               }
@@ -35713,10 +36134,14 @@
         display: flex;
         align-items: center;
         gap: 14px;
-        cursor: pointer;
+        cursor: default;
+        user-select: none;
+        -webkit-user-select: none;
         transition:
-          transform 0.48s cubic-bezier(0.34, 1.85, 0.64, 1),
-          box-shadow 0.35s ease;
+          transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1),
+          box-shadow 0.35s cubic-bezier(0.34, 1.56, 0.64, 1),
+          border-color 0.24s ease,
+          filter 0.24s ease;
         border: 1px solid rgba(255, 255, 255, 0.25);
         box-shadow:
           inset 0 0 0 1.5px rgba(255, 255, 255, 0.15),
@@ -35727,15 +36152,47 @@
         will-change: transform;
         background-color: var(--modal-bg);
       }
-      .holiday-letter-card:not(.is-swiping):not([data-is-open="true"]):hover {
-        transform: translateY(-5px) scale(1.02);
-        box-shadow:
-          inset 0 0 0 1.5px rgba(255, 255, 255, 0.3),
-          0 14px 30px rgba(0, 0, 0, 0.4);
+      @media (hover: hover) {
+        .holiday-letter-card:not(.is-swiping):not([data-is-open="true"]):hover {
+          transform: scale(0.97) translateY(1px);
+          border-color: rgba(255, 255, 255, 0.48);
+          filter: brightness(1.07);
+          box-shadow:
+            inset 0 0 0 1.5px rgba(255, 255, 255, 0.35),
+            0 10px 26px rgba(0, 0, 0, 0.36),
+            0 0 22px rgba(255, 255, 255, 0.14);
+        }
+        [data-theme="light"]
+          .holiday-letter-card:not(.is-swiping):not(
+            [data-is-open="true"]
+          ):hover {
+          border-color: rgba(15, 23, 42, 0.22);
+          filter: brightness(1.03);
+          box-shadow:
+            inset 0 0 0 1.5px rgba(255, 255, 255, 0.7),
+            0 10px 24px rgba(15, 23, 42, 0.16),
+            0 0 18px rgba(0, 118, 210, 0.12);
+        }
       }
       .holiday-letter-card:not(.is-swiping):not([data-is-open="true"]):active {
-        transition-duration: 0.08s;
-        transform: translateY(-1px) scale(0.975);
+        transition-duration: 0.05s;
+        transform: scale(0.945) translateY(2px);
+        border-color: rgba(255, 255, 255, 0.56);
+        filter: brightness(1.1);
+        box-shadow:
+          inset 0 0 0 1.5px rgba(255, 255, 255, 0.42),
+          0 2px 10px rgba(0, 0, 0, 0.5),
+          0 0 20px rgba(255, 255, 255, 0.18);
+      }
+      [data-theme="light"]
+        .holiday-letter-card:not(.is-swiping):not(
+          [data-is-open="true"]
+        ):active {
+        border-color: rgba(0, 118, 210, 0.34);
+        box-shadow:
+          inset 0 0 0 1.5px rgba(255, 255, 255, 0.8),
+          0 2px 10px rgba(15, 23, 42, 0.18),
+          0 0 16px rgba(0, 118, 210, 0.16);
       }
 
       .card-unread-dot {
@@ -35808,6 +36265,9 @@
         z-index: 3;
         margin-left: auto;
         flex-shrink: 0;
+        cursor: pointer;
+        user-select: none;
+        -webkit-user-select: none;
         background: rgba(255, 255, 255, 0.15);
         color: #fff;
         padding: 6px 14px;
@@ -35815,11 +36275,22 @@
         font-size: 12px;
         font-weight: 600;
         border: 1px solid rgba(255, 255, 255, 0.2);
-        transition: 0.3s;
+        transition:
+          transform 0.38s cubic-bezier(0.34, 1.56, 0.64, 1),
+          background-color 0.22s ease,
+          box-shadow 0.22s ease;
         box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
       }
-      .holiday-letter-card:hover .letter-detail-btn {
-        background: rgba(255, 255, 255, 0.3);
+      @media (hover: hover) {
+        .letter-detail-btn:hover {
+          background: rgba(255, 255, 255, 0.3);
+          transform: scale(0.96);
+        }
+      }
+      .letter-detail-btn:active {
+        transition-duration: 0.06s;
+        background: rgba(255, 255, 255, 0.34);
+        transform: scale(0.9);
       }
 
       [data-theme="light"] .letter-title {
@@ -35834,8 +36305,13 @@
         color: #102a43;
         border-color: rgba(0, 0, 0, 0.1);
       }
-      [data-theme="light"] .holiday-letter-card:hover .letter-detail-btn {
-        background: rgba(0, 0, 0, 0.12);
+      @media (hover: hover) {
+        [data-theme="light"] .letter-detail-btn:hover {
+          background: rgba(0, 0, 0, 0.12);
+        }
+      }
+      [data-theme="light"] .letter-detail-btn:active {
+        background: rgba(0, 0, 0, 0.16);
       }
 
       .reader-header {
@@ -36944,7 +37420,7 @@
                               <div class="letter-title">${n.title}</div>
                               <div class="letter-date">${n.time}</div>
                           </div>
-                          <div class="letter-detail-btn" style="pointer-events: auto;">Chi tiết</div>
+                          <div class="letter-detail-btn" style="pointer-events: auto;" onclick="openMailboxDetail('${n.id}', event)">Chi tiết</div>
                       </div>
                     </div>
                   </div>`;
@@ -36955,16 +37431,45 @@
 
         window.activeMailboxSwipeCard = null;
 
+        window.clearMailboxCardInlineStyle = function (el, delayMs) {
+          if (!el) return;
+          if (el._mbResetTimer) {
+            clearTimeout(el._mbResetTimer);
+            el._mbResetTimer = 0;
+          }
+          const clearNow = () => {
+            el._mbResetTimer = 0;
+            if (
+              el.dataset.isOpen !== "true" &&
+              !el.classList.contains("is-swiping")
+            ) {
+              el.style.transform = "";
+              el.style.transition = "";
+            }
+          };
+          if (delayMs > 0) {
+            el._mbResetTimer = setTimeout(clearNow, delayMs);
+          } else {
+            clearNow();
+          }
+        };
+
         window.handleMailboxSwipeStart = function (e, element, id) {
+          if (element._mbResetTimer) {
+            clearTimeout(element._mbResetTimer);
+            element._mbResetTimer = 0;
+          }
           if (
             window.activeMailboxSwipeCard &&
             window.activeMailboxSwipeCard !== element
           ) {
-            window.activeMailboxSwipeCard.style.transform = "translateX(0)";
-            window.activeMailboxSwipeCard.dataset.isOpen = "false";
-            window.activeMailboxSwipeCard.parentElement.classList.remove(
-              "is-active",
-            );
+            let prev = window.activeMailboxSwipeCard;
+            prev.style.transition =
+              "transform 0.55s cubic-bezier(0.34, 1.56, 0.64, 1)";
+            prev.style.transform = "translateX(0)";
+            prev.dataset.isOpen = "false";
+            prev.parentElement.classList.remove("is-active");
+            window.clearMailboxCardInlineStyle(prev, 560);
             window.activeMailboxSwipeCard = null;
           }
           let clientX = e.type.includes("mouse")
@@ -36972,8 +37477,6 @@
             : e.touches[0].clientX;
           element.dataset.startX = clientX;
           element.dataset.isDragging = "false";
-          element.style.transition = "none";
-          element.classList.add("is-swiping");
         };
 
         window.handleMailboxSwipeMove = function (e, element) {
@@ -36985,6 +37488,8 @@
 
           if (Math.abs(diffX) > 10 && element.dataset.isDragging === "false") {
             element.dataset.isDragging = "true";
+            element.style.transition = "none";
+            element.classList.add("is-swiping");
             element.parentElement.classList.add("is-active");
           }
           if (element.dataset.isDragging === "true") {
@@ -37000,10 +37505,24 @@
           }
         };
 
+        window.openMailboxDetail = function (id, e) {
+          if (e) e.stopPropagation();
+          let card = document.getElementById("card-" + id);
+          if (card) {
+            let now = Date.now();
+            if (
+              now - Number(card.dataset.lastDragTs || 0) < 350 ||
+              now - Number(card.dataset.justClosedSwipeTs || 0) < 350
+            ) {
+              return;
+            }
+          }
+          openMailboxReader(id, e);
+        };
+
         window.handleMailboxSwipeEnd = function (e, element, id) {
           if (!element.dataset.startX) return;
-          element.style.transition =
-            "transform 0.6s cubic-bezier(0.34, 1.65, 0.64, 1)";
+          let wasDragging = element.dataset.isDragging === "true";
           element.classList.remove("is-swiping");
           let currentX = e.type.includes("mouse")
             ? e.pageX
@@ -37012,7 +37531,10 @@
               : parseFloat(element.dataset.startX);
           let diffX = currentX - parseFloat(element.dataset.startX);
 
-          if (element.dataset.isDragging === "true") {
+          if (wasDragging) {
+            element.style.transition =
+              "transform 0.6s cubic-bezier(0.34, 1.65, 0.64, 1)";
+            element.dataset.lastDragTs = String(Date.now());
             let wasOpen = element.dataset.isOpen === "true";
             if ((!wasOpen && diffX < -35) || (wasOpen && diffX < 20)) {
               element.style.transform = "translateX(-76px)";
@@ -37024,16 +37546,21 @@
               element.parentElement.classList.remove("is-active");
               if (window.activeMailboxSwipeCard === element)
                 window.activeMailboxSwipeCard = null;
+              window.clearMailboxCardInlineStyle(element, 620);
             }
           } else {
             if (element.dataset.isOpen === "true") {
+              element.style.transition =
+                "transform 0.6s cubic-bezier(0.34, 1.65, 0.64, 1)";
               element.style.transform = "translateX(0)";
               element.dataset.isOpen = "false";
+              element.dataset.justClosedSwipeTs = String(Date.now());
               element.parentElement.classList.remove("is-active");
               window.activeMailboxSwipeCard = null;
+              window.clearMailboxCardInlineStyle(element, 620);
             } else {
               element.parentElement.classList.remove("is-active");
-              openMailboxReader(id, e);
+              window.clearMailboxCardInlineStyle(element, 0);
             }
           }
           element.dataset.startX = "";
@@ -45438,43 +45965,46 @@
             return null;
           };
 
-          // Rê chuột ngang: chỉ kích hoạt 1 lần khi sang tab mới -> trượt thuần GPU không rớt frame
-          if (canHover) {
-            container.addEventListener(
-              "pointerover",
-              (ev) => {
-                if (ev.pointerType === "touch") return;
-                const tab = resolveTab(ev.target);
-                if (!tab) return;
-                clearTimeout(leaveTimer);
-                if (tab !== currentTarget) {
-                  moveToTab(tab, { instant: false, isReturn: false });
-                }
-              },
-              { passive: true },
-            );
+          // Rê chuột / trượt tay ngang: kích hoạt 1 lần khi sang tab mới -> trượt thuần GPU không rớt frame
+          const handleContainerLeave = () => {
+            clearTimeout(leaveTimer);
+            leaveTimer = setTimeout(() => {
+              const realActive =
+                tabs.find((t) => t.classList.contains("active")) || activeTab;
+              if (realActive) activeTab = realActive;
+              if (
+                activeTab &&
+                activeTab.isConnected &&
+                activeTab !== currentTarget
+              ) {
+                moveToTab(activeTab, { instant: false, isReturn: true });
+              }
+            }, 35);
+          };
 
-            container.addEventListener("mouseleave", () => {
+          container.addEventListener(
+            "pointerover",
+            (ev) => {
+              if (ev.pointerType === "touch") return;
+              const tab = resolveTab(ev.target);
+              if (!tab) return;
               clearTimeout(leaveTimer);
-              leaveTimer = setTimeout(() => {
-                const realActive =
-                  tabs.find((t) => t.classList.contains("active")) || activeTab;
-                if (realActive) activeTab = realActive;
-                if (
-                  activeTab &&
-                  activeTab.isConnected &&
-                  activeTab !== currentTarget
-                ) {
-                  moveToTab(activeTab, { instant: false, isReturn: true });
-                }
-              }, 35);
-            });
-          }
+              if (tab !== currentTarget) {
+                moveToTab(tab, { instant: false, isReturn: false });
+              }
+            },
+            { passive: true },
+          );
+
+          container.addEventListener("mouseleave", handleContainerLeave);
+          container.addEventListener("pointerleave", handleContainerLeave);
 
           tabs.forEach((tab) => {
-            tab.addEventListener("pointerdown", () => {
+            tab.addEventListener("pointerdown", (ev) => {
               clearTimeout(leaveTimer);
-              activeTab = tab;
+              if (ev.pointerType !== "touch") {
+                activeTab = tab;
+              }
               moveToTab(tab, { instant: false, isReturn: false });
             });
             tab.addEventListener("click", () => {
@@ -56381,8 +56911,13 @@
         window.__tngTouchLiquidFollowV1 = true;
 
         const GROUP_SEL = ".tng-rp-list, .tng-sub-tabs, #crop-tabs-bar";
+        const HORIZ_SEL = ".tng-sub-tabs, #crop-tabs-bar";
         const ITEM_SEL = ".tng-rp-opt, .tng-sub-tab, .crop-tab-btn";
         let activeGroup = null;
+        let isHorizGroup = false;
+        let isHorizGlide = false;
+        let startX = 0;
+        let startY = 0;
         let lastEl = null;
         let moved = false;
         let moveRaf = 0;
@@ -56410,6 +56945,25 @@
           } catch (_) {}
         };
 
+        const resolveHorizTabAt = (group, x, y) => {
+          const r = group.getBoundingClientRect();
+          if (
+            y < r.top - 36 ||
+            y > r.bottom + 36 ||
+            x < r.left - 24 ||
+            x > r.right + 24
+          ) {
+            return null;
+          }
+          const tabs = Array.from(group.querySelectorAll(ITEM_SEL));
+          for (let i = 0; i < tabs.length; i++) {
+            const tr = tabs[i].getBoundingClientRect();
+            if (x >= tr.left && x <= tr.right) return tabs[i];
+          }
+          if (!tabs.length) return null;
+          return x < r.left ? tabs[0] : tabs[tabs.length - 1];
+        };
+
         const WATER_ZONE_SEL =
           ".tng-glow-menu, #sidebar, #set-menu, .drop-menu, .sub-menu, .hist-options-menu, .ai-options-menu, #custom-dropdown-menu, .tng-rp-list, .tng-sub-tabs, #crop-tabs-bar";
         let activeWaterMenu = null;
@@ -56423,6 +56977,8 @@
             const raw = e.target && e.target.closest ? e.target : null;
             activeWaterMenu = raw ? raw.closest(WATER_ZONE_SEL) : null;
             const t = e.touches[0];
+            startX = t.clientX;
+            startY = t.clientY;
             lastSentX = t.clientX;
             lastSentY = t.clientY;
             if (
@@ -56438,6 +56994,8 @@
             const g = raw ? raw.closest(GROUP_SEL) : null;
             if (!g) return;
             activeGroup = g;
+            isHorizGroup = g.matches(HORIZ_SEL);
+            isHorizGlide = false;
             moved = false;
             const item = raw.closest(ITEM_SEL);
             lastEl = item;
@@ -56455,6 +57013,16 @@
             if (!e.touches || e.touches.length !== 1) return;
             const cx = e.touches[0].clientX;
             const cy = e.touches[0].clientY;
+
+            if (activeGroup && isHorizGroup) {
+              const dx = Math.abs(cx - startX);
+              const dy = Math.abs(cy - startY);
+              if (isHorizGlide || (dx > 5 && dx >= dy * 0.75)) {
+                isHorizGlide = true;
+                if (e.cancelable) e.preventDefault();
+              }
+            }
+
             if (
               Math.abs(cx - lastSentX) < 2.5 &&
               Math.abs(cy - lastSentY) < 2.5
@@ -56475,17 +57043,32 @@
                 window.__tngUpdateWaterLight(activeWaterMenu, tx, ty);
               }
               if (!activeGroup) return;
-              const under = document.elementFromPoint(tx, ty);
-              const item =
-                under && under.closest ? under.closest(ITEM_SEL) : null;
-              if (item && activeGroup.contains(item) && item !== lastEl) {
+              let item = null;
+              if (isHorizGroup) {
+                item = resolveHorizTabAt(activeGroup, tx, ty);
+              } else {
+                const under = document.elementFromPoint(tx, ty);
+                item = under && under.closest ? under.closest(ITEM_SEL) : null;
+              }
+              if (item && activeGroup.contains(item)) {
+                if (item !== lastEl) {
+                  moved = true;
+                  lastEl = item;
+                  const pressingDrop = activeGroup.querySelector(
+                    ".tng-lg-drop.tng-lg-pressing",
+                  );
+                  if (pressingDrop) {
+                    pressingDrop.classList.remove("tng-lg-pressing");
+                  }
+                  fireGroupMove(item, tx, ty);
+                }
+              } else if (lastEl) {
                 moved = true;
-                lastEl = item;
-                fireGroupMove(item, tx, ty);
+                lastEl = null;
               }
             });
           },
-          { passive: true },
+          { passive: false },
         );
 
         const finishGroupTouch = () => {
@@ -56498,8 +57081,10 @@
           }
           if (!activeGroup) return;
           const g = activeGroup;
-          const didMove = moved;
+          const didMove = moved || isHorizGlide;
           activeGroup = null;
+          isHorizGroup = false;
+          isHorizGlide = false;
           lastEl = null;
           moved = false;
           if (didMove) {
@@ -56519,6 +57104,9 @@
           () => {
             if (activeWaterMenu && activeWaterMenu.id === "sidebar") {
               activeWaterMenu = null;
+            }
+            if (activeGroup && isHorizGroup && !isHorizGlide) {
+              finishGroupTouch();
             }
           },
           { capture: true, passive: true },
@@ -56613,6 +57201,12 @@
         }
 
         /* 3. Thanh Tab & Dropdown trượt nước (Quản lý gói, Studio ảnh, Lặp lại, Quyền riêng tư) */
+        html body #sp-body .tng-sub-tabs,
+        html body #sp-body .tng-sub-tabs > .tng-sub-tab,
+        html body #crop-modal-overlay #crop-tabs-bar,
+        html body #crop-modal-overlay #crop-tabs-bar > .crop-tab-btn {
+          touch-action: pan-y !important;
+        }
         html
           body
           #sp-body
@@ -56682,10 +57276,39 @@
           transform: scale(0.955) translateY(1px) !important;
           transition-duration: 0.08s !important;
         }
-        html body .holiday-letter-card:not(.is-swiping).tng-ios-active {
-          transform: scale(0.97) !important;
-          border-color: rgba(168, 199, 250, 0.38) !important;
-          transition-duration: 0.08s !important;
+        html
+          body
+          .holiday-letter-card:not(.is-swiping):not([data-is-open="true"]):is(
+            .tng-ios-active,
+            :has(.letter-detail-btn.tng-ios-active)
+          ) {
+          transform: scale(0.955) translateY(1px) !important;
+          border-color: rgba(255, 255, 255, 0.52) !important;
+          filter: brightness(1.08) !important;
+          box-shadow:
+            inset 0 0 0 1.5px rgba(255, 255, 255, 0.38),
+            0 6px 20px rgba(0, 0, 0, 0.42),
+            0 0 20px rgba(255, 255, 255, 0.16) !important;
+          transition-duration: 0.06s !important;
+        }
+        html
+          body[data-theme="light"]
+          .holiday-letter-card:not(.is-swiping):not([data-is-open="true"]):is(
+            .tng-ios-active,
+            :has(.letter-detail-btn.tng-ios-active)
+          ) {
+          border-color: rgba(0, 118, 210, 0.32) !important;
+          box-shadow:
+            inset 0 0 0 1.5px rgba(255, 255, 255, 0.78),
+            0 6px 18px rgba(15, 23, 42, 0.16),
+            0 0 16px rgba(0, 118, 210, 0.14) !important;
+        }
+        html body .letter-detail-btn.tng-ios-active {
+          background: rgba(255, 255, 255, 0.32) !important;
+          transition-duration: 0.06s !important;
+        }
+        html body[data-theme="light"] .letter-detail-btn.tng-ios-active {
+          background: rgba(0, 0, 0, 0.16) !important;
         }
         html body .plan-card.tng-ios-active {
           transform: scale(0.98) !important;
@@ -57167,14 +57790,6 @@
       }
 
       /* ------------------------------------------------------------ */
-      /* 5. ĐỒNG BỘ TIN NHẮN & ẢNH CHAT MỚI (iosLiquidPopFull)         */
-      /* ------------------------------------------------------------ */
-      html body .msg-row,
-      html body .chat-img {
-        animation-timing-function: var(--tng-ios18-app) !important;
-      }
-
-      /* ------------------------------------------------------------ */
       /* 6. BẢO VỆ HIỆU ỨNG CHỌN NHIỀU & THANH DOCK #multi-action-bar */
       /* ------------------------------------------------------------ */
       html body #my-content-view .mc-item-wrap.tng-ms-holding,
@@ -57329,6 +57944,10 @@
 
         const captureTriggerSnap = (btn) => {
           if (!btn || btn.nodeType !== 1) return null;
+          if (btn.classList.contains("letter-detail-btn")) {
+            const letterCard = btn.closest(".holiday-letter-card");
+            if (letterCard) btn = letterCard;
+          }
           let fallbackEl = null;
           let parentRec = null;
 
@@ -60171,6 +60790,216 @@
             auto-fill,
             minmax(clamp(115px, 20vw, 155px), 1fr)
           ) !important;
+        }
+      }
+    </style>
+
+    <style id="tng-loc-weather-ios27">
+      /* ============================================================ */
+      /* CÂN ĐỐI KHỐI VỊ TRÍ + THỜI TIẾT THỜI GIAN THỰC CHUẨN IOS 27  */
+      /* ============================================================ */
+      html body #set-menu.set-menu > #u-loc.s-loc {
+        padding: 13px 18px 14px !important;
+        display: block !important;
+        gap: 0 !important;
+        line-height: 1.35 !important;
+        width: 100% !important;
+        box-sizing: border-box !important;
+      }
+
+      html body #u-loc .tng-loc-inner {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        width: 100%;
+        min-width: 0;
+      }
+
+      html body #u-loc .tng-loc-name {
+        font-size: 13.5px;
+        font-weight: 600;
+        color: var(--text-main);
+        line-height: 1.35;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        letter-spacing: -0.1px;
+      }
+
+      html body #u-loc .tng-loc-bottom {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        width: 100%;
+        min-width: 0;
+      }
+
+      /* Cột trái: Dựa trên IP của bạn + Cập nhật vị trí cân đối 2 dòng gọn đều */
+      html body #u-loc .tng-loc-meta {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 2px;
+        min-width: 0;
+        flex-shrink: 0;
+      }
+
+      html body #u-loc .tng-loc-sub {
+        font-size: 12px;
+        font-weight: 400;
+        color: var(--text-sub);
+        line-height: 1.35;
+        white-space: nowrap;
+      }
+
+      html body #u-loc .tng-loc-refresh {
+        font-size: 12.5px;
+        font-weight: 500;
+        color: var(--btn-blue);
+        line-height: 1.35;
+        cursor: pointer;
+        width: fit-content;
+        white-space: nowrap;
+        transition:
+          opacity 0.2s ease,
+          transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+      }
+
+      @media (hover: hover) {
+        html body #u-loc .tng-loc-refresh:hover {
+          opacity: 0.85;
+        }
+      }
+      html body #u-loc .tng-loc-refresh:active {
+        transform: scale(0.94);
+        transition-duration: 0.06s;
+      }
+
+      /* Cột phải: Biểu tượng thời tiết 3D iOS 27 + Nhiệt độ & Trạng thái */
+      html body #u-loc .tng-loc-wx {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        flex-shrink: 1;
+        min-width: 0;
+        cursor: pointer;
+        padding: 4px 7px 4px 5px;
+        margin: -4px -7px -4px 0;
+        border-radius: 12px;
+        transition:
+          background-color 0.2s ease,
+          opacity 0.25s ease,
+          transform 0.38s cubic-bezier(0.34, 1.56, 0.64, 1);
+      }
+
+      html body #u-loc .tng-loc-wx.is-loading {
+        opacity: 0.62;
+      }
+
+      @media (hover: hover) {
+        html body #u-loc .tng-loc-wx:hover {
+          background-color: var(--glass-hover);
+        }
+      }
+      html body #u-loc .tng-loc-wx:active {
+        transform: scale(0.93);
+        transition-duration: 0.06s;
+      }
+
+      html body #u-loc .tng-loc-wx-icon {
+        width: 34px;
+        height: 34px;
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      html body #u-loc .tng-loc-wx-icon svg {
+        width: 34px;
+        height: 34px;
+        display: block;
+      }
+
+      html body #u-loc .tng-loc-wx-info {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: flex-start;
+        gap: 1.5px;
+        min-width: 0;
+      }
+
+      html body #u-loc .tng-loc-wx-temp {
+        font-size: 15px;
+        font-weight: 600;
+        color: var(--text-main);
+        line-height: 1.15;
+        letter-spacing: -0.25px;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+      }
+
+      html body #u-loc .tng-loc-wx-desc {
+        font-size: 11.5px;
+        font-weight: 400;
+        color: var(--text-sub);
+        line-height: 1.25;
+        white-space: nowrap;
+        max-width: 116px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      /* Tối ưu gọn cho điện thoại màn hình nhỏ (<= 380px) */
+      @media (max-width: 380px) {
+        html body #set-menu.set-menu > #u-loc.s-loc {
+          padding: 11px 14px 12px !important;
+        }
+        html body #u-loc .tng-loc-wx-icon,
+        html body #u-loc .tng-loc-wx-icon svg {
+          width: 30px;
+          height: 30px;
+        }
+        html body #u-loc .tng-loc-wx-temp {
+          font-size: 14px;
+        }
+        html body #u-loc .tng-loc-wx-desc {
+          font-size: 11px;
+          max-width: 96px;
+        }
+      }
+
+      /* Tối ưu gọn khi xoay ngang điện thoại */
+      @media (orientation: landscape) and (max-height: 540px) and (min-width: 769px) {
+        html body #set-menu.set-menu > #u-loc.s-loc {
+          padding: 8px 14px 9px !important;
+        }
+        html body #u-loc .tng-loc-inner {
+          gap: 4px;
+        }
+        html body #u-loc .tng-loc-name {
+          font-size: 12px;
+        }
+        html body #u-loc .tng-loc-sub,
+        html body #u-loc .tng-loc-refresh {
+          font-size: 11px;
+        }
+        html body #u-loc .tng-loc-wx {
+          gap: 5px;
+        }
+        html body #u-loc .tng-loc-wx-icon,
+        html body #u-loc .tng-loc-wx-icon svg {
+          width: 26px;
+          height: 26px;
+        }
+        html body #u-loc .tng-loc-wx-temp {
+          font-size: 13px;
+        }
+        html body #u-loc .tng-loc-wx-desc {
+          font-size: 10.5px;
+          max-width: 90px;
         }
       }
     </style>
