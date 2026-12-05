@@ -26738,7 +26738,21 @@
               <path d="M14.5 32l-2 5.8M34 32l-2 5.8" stroke="url(#wx27-rain)" stroke-width="2.4" stroke-linecap="round"/>
             </svg>`;
         }
-        return { label, svg };
+        let mood = "cloudy";
+        if (kind === "clear" || kind === "few") {
+          mood = day ? "day" : "night";
+        } else if (kind === "partly") {
+          mood = day ? "partly-day" : "night";
+        } else if (kind === "drizzle" || kind === "rain" || kind === "heavy") {
+          mood = "rain";
+        } else if (kind === "thunder") {
+          mood = "thunder";
+        } else if (kind === "snow") {
+          mood = "snow";
+        } else if (kind === "fog") {
+          mood = "fog";
+        }
+        return { label, svg, mood };
       }
 
       async function updateMenuWeather(lat, lon, locName, force = false) {
@@ -26819,6 +26833,10 @@
               data.current.weather_code,
               data.current.is_day,
             );
+            const cardEl = document.getElementById("u-loc-card");
+            if (cardEl && info.mood) {
+              cardEl.dataset.wxMood = info.mood;
+            }
             iconEl.innerHTML = info.svg;
             tempEl.innerText = `${temp}°C`;
             descEl.innerText = info.label;
@@ -26838,6 +26856,9 @@
         } finally {
           if (seq === tngMenuWxState.reqSeq) {
             wxWrap.classList.remove("is-loading");
+          }
+          if (typeof window.__tngSyncWidgetClones === "function") {
+            window.__tngSyncWidgetClones();
           }
         }
       }
@@ -26887,17 +26908,871 @@
         });
       }
 
+      // ============================================================
+      // BỘ CHUYỂN ĐỔI ÂM LỊCH VIỆT NAM (UTC+7) & SỰ KIỆN TRONG NGÀY
+      // ============================================================
+      function tngSolarToLunar(dd, mm, yy, tz = 7) {
+        const PI = Math.PI;
+        const jdFromDate = (d, m, y) => {
+          const a = Math.floor((14 - m) / 12);
+          const y2 = y + 4800 - a;
+          const m2 = m + 12 * a - 3;
+          return (
+            d +
+            Math.floor((153 * m2 + 2) / 5) +
+            365 * y2 +
+            Math.floor(y2 / 4) -
+            Math.floor(y2 / 100) +
+            Math.floor(y2 / 400) -
+            32045
+          );
+        };
+        const getNewMoonDay = (k) => {
+          const T = k / 1236.85;
+          const T2 = T * T;
+          const T3 = T2 * T;
+          const dr = PI / 180;
+          let Jd1 =
+            2415020.75933 + 29.53058868 * k + 0.0001178 * T2 - 0.000000155 * T3;
+          Jd1 += 0.00033 * Math.sin((166.56 + 132.87 * T - 0.009173 * T2) * dr);
+          const M =
+            359.2242 + 29.10535608 * k - 0.0000333 * T2 - 0.00000347 * T3;
+          const Mpr =
+            306.0253 + 385.81691806 * k + 0.0107306 * T2 + 0.00001236 * T3;
+          const F =
+            21.2964 + 390.67050646 * k - 0.0016528 * T2 - 0.00000239 * T3;
+          let C1 =
+            (0.1734 - 0.000393 * T) * Math.sin(M * dr) +
+            0.0021 * Math.sin(2 * dr * M);
+          C1 =
+            C1 - 0.4068 * Math.sin(Mpr * dr) + 0.0161 * Math.sin(dr * 2 * Mpr);
+          C1 -= 0.0004 * Math.sin(dr * 3 * Mpr);
+          C1 =
+            C1 +
+            0.0104 * Math.sin(dr * 2 * F) -
+            0.0051 * Math.sin(dr * (M + Mpr));
+          C1 =
+            C1 -
+            0.0074 * Math.sin(dr * (M - Mpr)) +
+            0.0004 * Math.sin(dr * (2 * F + M));
+          C1 =
+            C1 -
+            0.0004 * Math.sin(dr * (2 * F - M)) -
+            0.0006 * Math.sin(dr * (2 * F + Mpr));
+          C1 =
+            C1 +
+            0.001 * Math.sin(dr * (2 * F - Mpr)) +
+            0.0005 * Math.sin(dr * (2 * Mpr + M));
+          const deltat =
+            T < -11
+              ? 0.001 +
+                0.000839 * T +
+                0.0002261 * T2 -
+                0.00000845 * T3 -
+                0.000000081 * T * T3
+              : -0.000278 + 0.000265 * T + 0.000262 * T2;
+          return Math.floor(Jd1 + C1 - deltat + 0.5 + tz / 24);
+        };
+        const getSunLongitude = (jdn) => {
+          const T = (jdn - 2451545.5 - tz / 24) / 36525;
+          const T2 = T * T;
+          const dr = PI / 180;
+          const M =
+            357.5291 + 35999.0503 * T - 0.0001559 * T2 - 0.00000048 * T * T2;
+          const L0 = 280.46645 + 36000.76983 * T + 0.0003032 * T2;
+          let DL = (1.9146 - 0.004817 * T - 0.000014 * T2) * Math.sin(dr * M);
+          DL +=
+            (0.019993 - 0.000101 * T) * Math.sin(dr * 2 * M) +
+            0.00029 * Math.sin(dr * 3 * M);
+          let L = (L0 + DL) * dr;
+          L -= PI * 2 * Math.floor(L / (PI * 2));
+          return Math.floor((L / PI) * 6);
+        };
+        const getLunarMonth11 = (y) => {
+          const off = jdFromDate(31, 12, y) - 2415021;
+          const k = Math.floor(off / 29.530588853);
+          let nm = getNewMoonDay(k);
+          if (getSunLongitude(nm) >= 9) nm = getNewMoonDay(k - 1);
+          return nm;
+        };
+        const getLeapMonthOffset = (a11) => {
+          const k = Math.floor((a11 - 2415021.076998695) / 29.530588853 + 0.5);
+          let last = 0;
+          let i = 1;
+          let arc = getSunLongitude(getNewMoonDay(k + i));
+          do {
+            last = arc;
+            i++;
+            arc = getSunLongitude(getNewMoonDay(k + i));
+          } while (arc !== last && i < 14);
+          return i - 1;
+        };
+
+        const dayNumber = jdFromDate(dd, mm, yy);
+        const k = Math.floor((dayNumber - 2415021.076998695) / 29.530588853);
+        let monthStart = getNewMoonDay(k + 1);
+        if (monthStart > dayNumber) monthStart = getNewMoonDay(k);
+        let a11 = getLunarMonth11(yy);
+        let b11 = a11;
+        let lunarYear;
+        if (a11 >= monthStart) {
+          lunarYear = yy;
+          a11 = getLunarMonth11(yy - 1);
+        } else {
+          lunarYear = yy + 1;
+          b11 = getLunarMonth11(yy + 1);
+        }
+        const lunarDay = dayNumber - monthStart + 1;
+        const diff = Math.floor((monthStart - a11) / 29);
+        let lunarLeap = 0;
+        let lunarMonth = diff + 11;
+        if (b11 - a11 > 365) {
+          const leapOffset = getLeapMonthOffset(a11);
+          if (diff >= leapOffset) {
+            lunarMonth = diff + 10;
+            if (diff === leapOffset) lunarLeap = 1;
+          }
+        }
+        if (lunarMonth > 12) lunarMonth -= 12;
+        if (lunarMonth >= 11 && diff < 4) lunarYear -= 1;
+        const CAN = [
+          "Canh",
+          "Tân",
+          "Nhâm",
+          "Quý",
+          "Giáp",
+          "Ất",
+          "Bính",
+          "Đinh",
+          "Mậu",
+          "Kỷ",
+        ];
+        const CHI = [
+          "Thân",
+          "Dậu",
+          "Tuất",
+          "Hợi",
+          "Tý",
+          "Sửu",
+          "Dần",
+          "Mão",
+          "Thìn",
+          "Tỵ",
+          "Ngọ",
+          "Mùi",
+        ];
+        return {
+          day: lunarDay,
+          month: lunarMonth,
+          year: lunarYear,
+          leap: !!lunarLeap,
+          canChi: CAN[lunarYear % 10] + " " + CHI[lunarYear % 12],
+        };
+      }
+
+      function tngGetDayEventsInfo(now, lunar) {
+        const d = now.getDate();
+        const m = now.getMonth() + 1;
+        const SOLAR_EVENTS = {
+          "1-1": "Tết Dương Lịch",
+          "2-3": "Thành lập Đảng CSVN",
+          "2-14": "Lễ Tình Nhân (Valentine)",
+          "2-27": "Ngày Thầy thuốc Việt Nam",
+          "3-8": "Quốc tế Phụ nữ",
+          "3-26": "Thành lập Đoàn TNCS HCM",
+          "4-30": "Giải phóng miền Nam",
+          "5-1": "Quốc tế Lao động",
+          "6-1": "Quốc tế Thiếu nhi",
+          "7-27": "Thương binh - Liệt sĩ",
+          "9-2": "Quốc khánh Việt Nam",
+          "10-20": "Phụ nữ Việt Nam",
+          "11-20": "Nhà giáo Việt Nam",
+          "12-24": "Đêm Giáng sinh",
+          "12-25": "Lễ Giáng sinh",
+        };
+        const LUNAR_EVENTS = {
+          "1-1": "Mùng 1 Tết Nguyên Đán",
+          "1-2": "Mùng 2 Tết Nguyên Đán",
+          "1-3": "Mùng 3 Tết Nguyên Đán",
+          "1-15": "Rằm tháng Giêng",
+          "3-10": "Giỗ Tổ Hùng Vương",
+          "4-15": "Đại lễ Phật Đản",
+          "5-5": "Tết Đoan Ngọ",
+          "7-15": "Lễ Vu Lan báo hiếu",
+          "8-15": "Tết Trung Thu",
+          "12-23": "Ông Công Ông Táo",
+        };
+
+        let holidayTitle = SOLAR_EVENTS[`${m}-${d}`] || "";
+        let holidayTag = holidayTitle ? "Lễ Dương lịch" : "";
+        if (!holidayTitle && !lunar.leap) {
+          const lKey = `${lunar.month}-${lunar.day}`;
+          if (LUNAR_EVENTS[lKey]) {
+            holidayTitle = LUNAR_EVENTS[lKey];
+            holidayTag = "Lễ Âm lịch";
+          } else if (lunar.day === 1) {
+            holidayTitle = `Mùng 1 tháng ${lunar.month} ÂL`;
+            holidayTag = "Đầu tháng Âm lịch";
+          } else if (lunar.day === 15) {
+            holidayTitle = `Ngày Rằm tháng ${lunar.month}`;
+            holidayTag = "Rằm Âm lịch";
+          }
+        }
+
+        let routines = [];
+        try {
+          const raw =
+            (Array.isArray(window.tngHanhDongList) &&
+            window.tngHanhDongList.length
+              ? window.tngHanhDongList
+              : JSON.parse(
+                  localStorage.getItem("tng_hanhdong_list") || "[]",
+                )) || [];
+          routines = raw
+            .filter((x) => x && x.active !== false && x.name)
+            .sort((a, b) =>
+              String(a.time || "23:59").localeCompare(
+                String(b.time || "23:59"),
+              ),
+            );
+        } catch (e) {}
+
+        if (holidayTitle) {
+          return {
+            hasEvent: true,
+            accent: "coral",
+            title: holidayTitle,
+            sub: routines.length
+              ? `${holidayTag} • +${routines.length} lịch trình`
+              : `${holidayTag} • Hôm nay`,
+          };
+        }
+
+        if (routines.length) {
+          const nowHM =
+            String(now.getHours()).padStart(2, "0") +
+            ":" +
+            String(now.getMinutes()).padStart(2, "0");
+          const nextItem =
+            routines.find((x) => (x.time || "00:00") >= nowHM) || routines[0];
+          const extra =
+            routines.length > 1 ? ` • +${routines.length - 1} khác` : "";
+          return {
+            hasEvent: true,
+            accent: "blue",
+            title: nextItem.name,
+            sub: `Lúc ${nextItem.time || "07:00"}${extra}`,
+          };
+        }
+
+        // Tìm sự kiện dương lịch gần nhất sắp tới để hiển thị gợi ý tinh tế
+        const todayMid = new Date(
+          now.getFullYear(),
+          now.getMonth(),
+          now.getDate(),
+        );
+        let bestDays = 999;
+        let bestName = "";
+        Object.keys(SOLAR_EVENTS).forEach((k) => {
+          const parts = k.split("-").map(Number);
+          let target = new Date(now.getFullYear(), parts[0] - 1, parts[1]);
+          if (target <= todayMid) {
+            target = new Date(now.getFullYear() + 1, parts[0] - 1, parts[1]);
+          }
+          const diffDays = Math.round((target - todayMid) / 86400000);
+          if (diffDays > 0 && diffDays < bestDays) {
+            bestDays = diffDays;
+            bestName = SOLAR_EVENTS[k];
+          }
+        });
+
+        return {
+          hasEvent: false,
+          accent: "muted",
+          title: "Không có sự kiện hôm nay",
+          sub: bestName
+            ? `Còn ${bestDays} ngày tới ${bestName}`
+            : `Năm ${lunar.canChi}`,
+        };
+      }
+
+      const tngWidgetStackState = {
+        trackIdx: 1, // 0: Clone Clock, 1: Weather, 2: Calendar, 3: Clock, 4: Clone Weather
+        count: 3,
+        clockTimer: 0,
+        lastDayKey: "",
+        menuObserverBound: false,
+      };
+
+      function buildIos27AnalogClockSvg() {
+        let ticks = "";
+        for (let i = 0; i < 12; i++) {
+          const deg = i * 30;
+          const isMain = i % 3 === 0;
+          ticks += `<line x1="24" y1="${isMain ? 4.4 : 5.1}" x2="24" y2="${isMain ? 8.2 : 7.4}" stroke="currentColor" stroke-opacity="${isMain ? 0.85 : 0.34}" stroke-width="${isMain ? 1.55 : 1}" stroke-linecap="round" transform="rotate(${deg} 24 24)"/>`;
+        }
+        return (
+          '<svg class="tng-clk-svg" viewBox="0 0 48 48" aria-hidden="true">' +
+          '<circle class="tng-clk-face" cx="24" cy="24" r="22" />' +
+          ticks +
+          '<line class="tng-clk-hand-h" x1="24" y1="24" x2="24" y2="12.5" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" />' +
+          '<line class="tng-clk-hand-m" x1="24" y1="24" x2="24" y2="8.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />' +
+          '<line class="tng-clk-hand-s" x1="24" y1="28.2" x2="24" y2="7.5" stroke="#ff9f0a" stroke-width="1.15" stroke-linecap="round" />' +
+          '<circle cx="24" cy="24" r="2.2" fill="#ff9f0a" />' +
+          '<circle cx="24" cy="24" r="0.9" fill="#ffffff" />' +
+          "</svg>"
+        );
+      }
+
+      function tngSyncWidgetClones() {
+        const root = document.getElementById("u-loc");
+        if (!root) return;
+
+        const wxSrc = root.querySelector(
+          '.tng-wstack-slide[data-real="0"] .tng-loc-card',
+        );
+        const wxClone = root.querySelector(
+          '.tng-wstack-slide[data-clone="0"] .tng-loc-card',
+        );
+        if (wxSrc && wxClone) {
+          wxClone.dataset.wxMood = wxSrc.dataset.wxMood || "cloudy";
+          wxClone.innerHTML = wxSrc.innerHTML
+            .replace(/\sid="[^"]*"/g, "")
+            .replace(/\sonclick="[^"]*"/g, "");
+        }
+
+        const clkSrc = root.querySelector(
+          '.tng-wstack-slide[data-real="2"] .tng-clk-card',
+        );
+        const clkClone = root.querySelector(
+          '.tng-wstack-slide[data-clone="2"] .tng-clk-card',
+        );
+        if (clkSrc && clkClone) {
+          clkClone.dataset.clkMood = clkSrc.dataset.clkMood || "night";
+          clkClone.innerHTML = clkSrc.innerHTML.replace(/\sid="[^"]*"/g, "");
+        }
+      }
+      window.__tngSyncWidgetClones = tngSyncWidgetClones;
+
+      function updateCalendarWidget(force = false) {
+        const root = document.getElementById("u-loc");
+        if (!root) return;
+        const now = new Date();
+        const dayKey = `${now.getFullYear()}-${now.getMonth() + 1}-${now.getDate()}`;
+        if (!force && dayKey === tngWidgetStackState.lastDayKey) return;
+        tngWidgetStackState.lastDayKey = dayKey;
+
+        const d = now.getDate();
+        const m = now.getMonth() + 1;
+        const y = now.getFullYear();
+        const DAYS = [
+          "CHỦ NHẬT",
+          "THỨ HAI",
+          "THỨ BA",
+          "THỨ TƯ",
+          "THỨ NĂM",
+          "THỨ SÁU",
+          "THỨ BẢY",
+        ];
+        const lunar = tngSolarToLunar(d, m, y);
+        const evInfo = tngGetDayEventsInfo(now, lunar);
+
+        const headEl = document.getElementById("tng-cal-head-txt");
+        const lunarBadge = document.getElementById("tng-cal-lunar-pill");
+        const dayEl = document.getElementById("tng-cal-solar-day");
+        const canChiEl = document.getElementById("tng-cal-canchi");
+        const evWrap = document.getElementById("tng-cal-ev-box");
+        const evTitle = document.getElementById("tng-cal-ev-title");
+        const evSub = document.getElementById("tng-cal-ev-sub");
+
+        if (headEl) headEl.textContent = `${DAYS[now.getDay()]}, THÁNG ${m}`;
+        if (lunarBadge) {
+          const ld = String(lunar.day).padStart(2, "0");
+          const lm = String(lunar.month).padStart(2, "0");
+          lunarBadge.textContent = `${ld}/${lm}${lunar.leap ? " N" : ""} ÂL`;
+          lunarBadge.title = `Âm lịch: Ngày ${lunar.day} tháng ${lunar.month}${lunar.leap ? " (Nhuận)" : ""} năm ${lunar.canChi}`;
+        }
+        if (dayEl) dayEl.textContent = String(d).padStart(2, "0");
+        if (canChiEl) canChiEl.textContent = lunar.canChi;
+        if (evWrap) evWrap.dataset.accent = evInfo.accent;
+        if (evTitle) {
+          evTitle.textContent = evInfo.title;
+          evTitle.title = evInfo.title;
+        }
+        if (evSub) {
+          evSub.textContent = evInfo.sub;
+          evSub.title = evInfo.sub;
+        }
+      }
+
+      function updateClockWidget() {
+        const root = document.getElementById("u-loc");
+        if (!root) return;
+        const now = new Date();
+        const h = now.getHours();
+        const m = now.getMinutes();
+        const s = now.getSeconds();
+
+        const hh = String(h).padStart(2, "0");
+        const mm = String(m).padStart(2, "0");
+        const ss = String(s).padStart(2, "0");
+
+        let period = "Đêm khuya";
+        let mood = "night";
+        if (h >= 5 && h < 11) {
+          period = "Buổi sáng";
+          mood = "day";
+        } else if (h >= 11 && h < 14) {
+          period = "Buổi trưa";
+          mood = "day";
+        } else if (h >= 14 && h < 18) {
+          period = "Buổi chiều";
+          mood = "sunset";
+        } else if (h >= 18 && h < 22) {
+          period = "Buổi tối";
+          mood = "night";
+        }
+
+        const DAYS_SHORT = [
+          "CN",
+          "Th 2",
+          "Th 3",
+          "Th 4",
+          "Th 5",
+          "Th 6",
+          "Th 7",
+        ];
+        const dd = String(now.getDate()).padStart(2, "0");
+        const mo = String(now.getMonth() + 1).padStart(2, "0");
+        const dateLine = `${DAYS_SHORT[now.getDay()]}, ${dd}/${mo}/${now.getFullYear()} • GMT+7`;
+
+        const degS = s * 6;
+        const degM = m * 6 + s * 0.1;
+        const degH = (h % 12) * 30 + m * 0.5;
+
+        root.querySelectorAll(".tng-clk-card").forEach((card) => {
+          card.dataset.clkMood = mood;
+          const periodEl = card.querySelector(".tng-clk-period");
+          const hmEl = card.querySelector(".tng-clk-hm");
+          const secEl = card.querySelector(".tng-clk-sec");
+          const dateEl = card.querySelector(".tng-clk-date");
+          const hHand = card.querySelector(".tng-clk-hand-h");
+          const mHand = card.querySelector(".tng-clk-hand-m");
+          const sHand = card.querySelector(".tng-clk-hand-s");
+
+          if (periodEl) periodEl.textContent = period;
+          if (hmEl) hmEl.textContent = `${hh}:${mm}`;
+          if (secEl) secEl.textContent = `:${ss}`;
+          if (dateEl) dateEl.textContent = dateLine;
+          if (hHand)
+            hHand.setAttribute("transform", `rotate(${degH.toFixed(1)} 24 24)`);
+          if (mHand)
+            mHand.setAttribute("transform", `rotate(${degM.toFixed(1)} 24 24)`);
+          if (sHand)
+            sHand.setAttribute("transform", `rotate(${degS.toFixed(1)} 24 24)`);
+        });
+
+        const dayKey = `${now.getFullYear()}-${now.getMonth() + 1}-${now.getDate()}`;
+        if (dayKey !== tngWidgetStackState.lastDayKey) {
+          updateCalendarWidget(true);
+        }
+      }
+
+      function bindIos27WidgetStack(shell) {
+        if (!shell || shell.dataset.wstackBound === "1") return;
+        shell.dataset.wstackBound = "1";
+
+        const viewport = shell.querySelector(".tng-wstack-viewport");
+        const track = shell.querySelector(".tng-wstack-track");
+        const slides = Array.from(shell.querySelectorAll(".tng-wstack-slide"));
+        const dots = Array.from(shell.querySelectorAll(".tng-wstack-dot"));
+        if (!viewport || !track) return;
+
+        let trackIdx = 1;
+        let isDragging = false;
+        let axisLocked = null; // "x" | "y" | null
+        let startX = 0;
+        let startY = 0;
+        let lastMoveX = 0;
+        let lastMoveTime = 0;
+        let dragVel = 0;
+        let curDx = 0;
+        let startPosX = 0;
+        let curX = 0;
+        let targetX = 0;
+        let velX = 0;
+        let animRaf = 0;
+        let lastFrameTs = 0;
+        let wheelCooldown = 0;
+        let suppressClickUntil = 0;
+        let pressedCard = null;
+
+        const getW = () => viewport.offsetWidth || 320;
+
+        const realIdxFromTrack = (idx) => {
+          if (idx <= 0) return 2;
+          if (idx >= 4) return 0;
+          return idx - 1;
+        };
+
+        const updateDots = (idx) => {
+          const active = realIdxFromTrack(idx);
+          dots.forEach((d, i) => d.classList.toggle("active", i === active));
+        };
+
+        const applySlideDepth = (floatIdx) => {
+          slides.forEach((slide, i) => {
+            const dist = Math.min(1, Math.abs(i - floatIdx));
+            const sc = 1 - 0.055 * dist;
+            const op = 1 - 0.34 * dist;
+            if (dist < 0.002) {
+              slide.style.transform = "";
+              slide.style.opacity = "1";
+            } else {
+              slide.style.transform = `scale3d(${sc.toFixed(4)}, ${sc.toFixed(4)}, 1)`;
+              slide.style.opacity = op.toFixed(3);
+            }
+          });
+        };
+
+        const renderPx = (px) => {
+          const w = getW();
+          curX = px;
+          track.style.transform = `translate3d(${px.toFixed(2)}px, 0, 0)`;
+          applySlideDepth(-px / w);
+        };
+
+        const settleAtRest = () => {
+          const w = getW();
+          if (trackIdx === 0) trackIdx = 3;
+          else if (trackIdx === 4) trackIdx = 1;
+          tngWidgetStackState.trackIdx = trackIdx;
+          curX = -trackIdx * w;
+          targetX = curX;
+          velX = 0;
+          track.style.transform = `translate3d(${-trackIdx * 100}%, 0, 0)`;
+          applySlideDepth(trackIdx);
+          updateDots(trackIdx);
+        };
+
+        const cancelSpring = () => {
+          if (animRaf) {
+            cancelAnimationFrame(animRaf);
+            animRaf = 0;
+          }
+        };
+
+        // Bọc vòng mượt ngay giữa lúc đang trượt nếu vượt qua thẻ clone ở 2 đầu
+        const wrapIfOnClone = () => {
+          const w = getW();
+          if (trackIdx === 0) {
+            trackIdx = 3;
+            curX -= 3 * w;
+            targetX = -3 * w;
+            renderPx(curX);
+          } else if (trackIdx === 4) {
+            trackIdx = 1;
+            curX += 3 * w;
+            targetX = -1 * w;
+            renderPx(curX);
+          }
+        };
+
+        const setCardPress = (card, state) => {
+          if (pressedCard && pressedCard !== card) {
+            pressedCard.classList.remove("is-pressed", "is-sliding-hold");
+          }
+          pressedCard = card || null;
+          if (!pressedCard) return;
+          pressedCard.classList.toggle("is-pressed", state === "press");
+          pressedCard.classList.toggle("is-sliding-hold", state === "slide");
+        };
+
+        const animateSpringTo = (nextIdx, initVel = 0) => {
+          cancelSpring();
+          tngSyncWidgetClones();
+          if (nextIdx === 2) updateCalendarWidget(true);
+          if (nextIdx === 3 || nextIdx === 0) updateClockWidget();
+
+          const w = getW();
+          // Nếu đang ở trạng thái nghỉ (% transform), chốt tọa độ px hiện tại trước khi chạy lò xo
+          if (Math.abs(curX) < 0.01 && trackIdx > 0) {
+            curX = -trackIdx * w;
+          }
+          trackIdx = Math.max(0, Math.min(4, nextIdx));
+          tngWidgetStackState.trackIdx = trackIdx;
+          targetX = -trackIdx * w;
+          velX = Math.max(-2400, Math.min(2400, initVel));
+          updateDots(trackIdx);
+
+          const STIFFNESS = 250;
+          const DAMPING = 25.5;
+          lastFrameTs = performance.now();
+
+          const step = (now) => {
+            const dt = Math.min(
+              0.032,
+              Math.max(0.004, (now - lastFrameTs) / 1000),
+            );
+            lastFrameTs = now;
+            const acc = -STIFFNESS * (curX - targetX) - DAMPING * velX;
+            velX += acc * dt;
+            curX += velX * dt;
+
+            if (Math.abs(curX - targetX) < 0.35 && Math.abs(velX) < 10) {
+              animRaf = 0;
+              settleAtRest();
+              return;
+            }
+            renderPx(curX);
+            animRaf = requestAnimationFrame(step);
+          };
+
+          renderPx(curX);
+          animRaf = requestAnimationFrame(step);
+        };
+
+        // Chấm chuyển trang
+        dots.forEach((dot, i) => {
+          dot.addEventListener("click", (ev) => {
+            ev.stopPropagation();
+            cancelSpring();
+            wrapIfOnClone();
+            const w = getW();
+            if (!animRaf) curX = -trackIdx * w;
+            animateSpringTo(i + 1, 0);
+          });
+        });
+
+        // Ngăn #set-menu bắt nhầm cử chỉ của menu giọt nước bên trên
+        const stopParentMenu = (ev) => ev.stopPropagation();
+        shell.addEventListener("touchstart", stopParentMenu, { passive: true });
+        shell.addEventListener("pointerdown", stopParentMenu, {
+          passive: true,
+        });
+
+        // Chặn click ngoài ý muốn ngay sau khi kéo ngang (tránh đóng #set-menu hoặc bấm nhầm nút con)
+        window.addEventListener(
+          "click",
+          (ev) => {
+            if (performance.now() < suppressClickUntil) {
+              ev.preventDefault();
+              ev.stopPropagation();
+              ev.stopImmediatePropagation();
+            }
+          },
+          true,
+        );
+
+        const beginDrag = (x, y, targetEl) => {
+          cancelSpring();
+          wrapIfOnClone();
+          tngSyncWidgetClones();
+          updateCalendarWidget(false);
+          updateClockWidget();
+
+          const w = getW();
+          startPosX = -trackIdx * w;
+          curX = startPosX;
+          isDragging = true;
+          axisLocked = null;
+          startX = x;
+          startY = y;
+          lastMoveX = x;
+          lastMoveTime = performance.now();
+          dragVel = 0;
+          curDx = 0;
+
+          const card =
+            targetEl &&
+            targetEl.closest &&
+            !targetEl.closest(".tng-loc-refresh")
+              ? targetEl.closest(".tng-wcard")
+              : null;
+          if (card) setCardPress(card, "press");
+        };
+
+        const moveDrag = (x, y, ev) => {
+          if (!isDragging) return;
+          const dx = x - startX;
+          const dy = y - startY;
+          if (!axisLocked) {
+            if (Math.abs(dx) < 5 && Math.abs(dy) < 5) return;
+            if (Math.abs(dx) >= Math.abs(dy) * 0.85) {
+              axisLocked = "x";
+              viewport.classList.add("is-grabbing");
+              if (pressedCard) setCardPress(pressedCard, "slide");
+            } else {
+              axisLocked = "y";
+              isDragging = false;
+              setCardPress(null);
+              return;
+            }
+          }
+          if (axisLocked === "x") {
+            if (ev && ev.cancelable) ev.preventDefault();
+            const now = performance.now();
+            const dt = Math.max(4, now - lastMoveTime);
+            const instVel = ((x - lastMoveX) / dt) * 1000;
+            dragVel = dragVel * 0.55 + instVel * 0.45;
+            lastMoveX = x;
+            lastMoveTime = now;
+
+            const w = getW();
+            curDx = Math.max(-w * 1.05, Math.min(w * 1.05, dx));
+            renderPx(startPosX + curDx);
+          }
+        };
+
+        const endDrag = () => {
+          if (!isDragging) return;
+          isDragging = false;
+          viewport.classList.remove("is-grabbing");
+          setCardPress(null);
+
+          if (axisLocked !== "x") {
+            axisLocked = null;
+            return;
+          }
+          axisLocked = null;
+
+          if (Math.abs(curDx) > 7) {
+            suppressClickUntil = performance.now() + 260;
+          }
+
+          const w = getW();
+          let target = trackIdx;
+          if (curDx < -w * 0.2 || (dragVel < -260 && curDx < -14)) {
+            target = trackIdx + 1;
+          } else if (curDx > w * 0.2 || (dragVel > 260 && curDx > 14)) {
+            target = trackIdx - 1;
+          }
+
+          const launchVel = dragVel * 0.48;
+          curDx = 0;
+          dragVel = 0;
+          animateSpringTo(target, launchVel);
+        };
+
+        // Cảm ứng trên điện thoại
+        viewport.addEventListener(
+          "touchstart",
+          (ev) => {
+            if (!ev.touches || ev.touches.length !== 1) return;
+            ev.stopPropagation();
+            beginDrag(ev.touches[0].clientX, ev.touches[0].clientY, ev.target);
+          },
+          { passive: true },
+        );
+        viewport.addEventListener(
+          "touchmove",
+          (ev) => {
+            if (!ev.touches || ev.touches.length !== 1) return;
+            ev.stopPropagation();
+            moveDrag(ev.touches[0].clientX, ev.touches[0].clientY, ev);
+          },
+          { passive: false },
+        );
+        viewport.addEventListener(
+          "touchend",
+          (ev) => {
+            ev.stopPropagation();
+            endDrag();
+          },
+          { passive: true },
+        );
+        viewport.addEventListener(
+          "touchcancel",
+          (ev) => {
+            ev.stopPropagation();
+            endDrag();
+          },
+          { passive: true },
+        );
+
+        // Kéo chuột mượt trên PC
+        viewport.addEventListener("mousedown", (ev) => {
+          if (ev.button !== 0) return;
+          ev.stopPropagation();
+          beginDrag(ev.clientX, ev.clientY, ev.target);
+        });
+        window.addEventListener("mousemove", (ev) => {
+          if (!isDragging) return;
+          moveDrag(ev.clientX, ev.clientY, ev);
+        });
+        window.addEventListener("mouseup", () => {
+          if (isDragging) endDrag();
+        });
+
+        // Trượt ngang bằng Trackpad / chuột ngang trên PC
+        viewport.addEventListener(
+          "wheel",
+          (ev) => {
+            const absX = Math.abs(ev.deltaX);
+            const absY = Math.abs(ev.deltaY);
+            if (absX < 14 || absX <= absY) return;
+            ev.preventDefault();
+            ev.stopPropagation();
+            const now = performance.now();
+            if (now < wheelCooldown) return;
+            wheelCooldown = now + 420;
+            cancelSpring();
+            wrapIfOnClone();
+            curX = -trackIdx * getW();
+            animateSpringTo(ev.deltaX > 0 ? trackIdx + 1 : trackIdx - 1, 0);
+          },
+          { passive: false },
+        );
+
+        // Định vị khởi tạo tại thẻ Thời tiết (slot 1)
+        settleAtRest();
+
+        // Chỉ chạy bộ đếm đồng hồ 1s khi menu Cài đặt đang mở -> 0% tốn pin khi đóng
+        if (!tngWidgetStackState.menuObserverBound) {
+          tngWidgetStackState.menuObserverBound = true;
+          const sm = document.getElementById("set-menu");
+          const syncClockLoop = () => {
+            const open = !!(sm && sm.classList.contains("show"));
+            if (open) {
+              updateCalendarWidget(true);
+              updateClockWidget();
+              tngSyncWidgetClones();
+              settleAtRest();
+              if (!tngWidgetStackState.clockTimer) {
+                tngWidgetStackState.clockTimer = setInterval(
+                  updateClockWidget,
+                  1000,
+                );
+              }
+            } else if (tngWidgetStackState.clockTimer) {
+              clearInterval(tngWidgetStackState.clockTimer);
+              tngWidgetStackState.clockTimer = 0;
+            }
+          };
+          if (sm) {
+            new MutationObserver(syncClockLoop).observe(sm, {
+              attributes: true,
+              attributeFilter: ["class"],
+            });
+            syncClockLoop();
+          }
+        }
+      }
+
       function setRandomLoc() {
         const keys = Object.keys(TNG_MENU_WX_COORDS);
         const fullName = keys[Math.floor(Math.random() * keys.length)];
         const coords = TNG_MENU_WX_COORDS[fullName];
         let t = document.getElementById("loc-text");
         let ls = document.getElementById("loc-sub");
+        let btn = document.getElementById("loc-refresh-btn");
         if (t) {
           t.innerText = fullName;
           t.title = fullName;
         }
         if (ls) ls.innerText = "Dựa trên IP của bạn";
+        if (btn) btn.classList.remove("is-locating");
+        tngSyncWidgetClones();
         updateMenuWeather(coords.lat, coords.lon, fullName, true);
       }
 
@@ -26907,32 +27782,159 @@
           const isNightNow =
             new Date().getHours() < 6 || new Date().getHours() >= 18;
           const initWx = getIos27WeatherInfo(2, isNightNow ? 0 : 1);
-          l.innerHTML =
+          const clockSvg = buildIos27AnalogClockSvg();
+
+          const buildWeatherCard = (isClone) =>
+            '<div class="tng-loc-card tng-wcard"' +
+            (isClone ? "" : ' id="u-loc-card"') +
+            ' data-wx-mood="' +
+            (initWx.mood || "cloudy") +
+            '">' +
             '<div class="tng-loc-inner">' +
-            '<div class="tng-loc-name" id="loc-text">Đang định vị...</div>' +
-            '<div class="tng-loc-bottom">' +
-            '<div class="tng-loc-meta">' +
-            '<div class="tng-loc-sub" id="loc-sub">Đang lấy dữ liệu</div>' +
-            '<div class="tng-loc-refresh" onclick="event.stopPropagation(); getLoc()">Cập nhật vị trí</div>' +
+            '<div class="tng-loc-head">' +
+            '<span class="tng-loc-pin" aria-hidden="true">' +
+            '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.6 3.4a1 1 0 0 0-1.05-.24l-15.6 5.9a1 1 0 0 0 .06 1.89l6.36 2.02 2.02 6.36a1 1 0 0 0 .93.7h.03a1 1 0 0 0 .93-.64l5.9-15.6a1 1 0 0 0-.58-.39Z"/></svg>' +
+            "</span>" +
+            '<div class="tng-loc-name"' +
+            (isClone ? "" : ' id="loc-text"') +
+            ">Đang định vị...</div>" +
             "</div>" +
-            '<div class="tng-loc-wx is-loading" id="u-loc-wx" onclick="event.stopPropagation(); refreshMenuWeather(true)" title="Nhấn để cập nhật thời tiết">' +
-            '<div class="tng-loc-wx-icon" id="u-wx-icon">' +
+            '<div class="tng-loc-sep"></div>' +
+            '<div class="tng-loc-bottom">' +
+            '<div class="tng-loc-wx is-loading"' +
+            (isClone
+              ? ""
+              : ' id="u-loc-wx" onclick="event.stopPropagation(); refreshMenuWeather(true)" title="Nhấn để cập nhật thời tiết"') +
+            ">" +
+            '<div class="tng-loc-wx-icon"' +
+            (isClone ? "" : ' id="u-wx-icon"') +
+            ">" +
             initWx.svg +
             "</div>" +
             '<div class="tng-loc-wx-info">' +
-            '<div class="tng-loc-wx-temp" id="u-wx-temp">--°C</div>' +
-            '<div class="tng-loc-wx-desc" id="u-wx-desc">Đang tải...</div>' +
+            '<div class="tng-loc-wx-temp"' +
+            (isClone ? "" : ' id="u-wx-temp"') +
+            ">--°C</div>" +
+            '<div class="tng-loc-wx-desc"' +
+            (isClone ? "" : ' id="u-wx-desc"') +
+            ">Đang tải...</div>" +
+            "</div>" +
+            "</div>" +
+            '<div class="tng-loc-meta">' +
+            '<div class="tng-loc-sub"' +
+            (isClone ? "" : ' id="loc-sub"') +
+            ">Đang lấy dữ liệu</div>" +
+            '<div class="tng-loc-refresh"' +
+            (isClone
+              ? ""
+              : ' id="loc-refresh-btn" onclick="event.stopPropagation(); getLoc()"') +
+            ">" +
+            '<svg class="tng-loc-refresh-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>' +
+            "<span>Cập nhật vị trí</span>" +
+            "</div>" +
             "</div>" +
             "</div>" +
             "</div>" +
             "</div>";
+
+          const calendarCard =
+            '<div class="tng-cal-card tng-wcard" id="u-cal-card">' +
+            '<div class="tng-loc-inner">' +
+            '<div class="tng-wcard-head">' +
+            '<div class="tng-wcard-title-wrap">' +
+            '<span class="tng-cal-dot" aria-hidden="true"></span>' +
+            '<span class="tng-cal-head-txt" id="tng-cal-head-txt">HÔM NAY</span>' +
+            "</div>" +
+            '<span class="tng-cal-lunar-pill" id="tng-cal-lunar-pill">--/-- ÂL</span>' +
+            "</div>" +
+            '<div class="tng-loc-sep"></div>' +
+            '<div class="tng-cal-body">' +
+            '<div class="tng-cal-solar-col">' +
+            '<div class="tng-cal-solar-day" id="tng-cal-solar-day">--</div>' +
+            '<div class="tng-cal-canchi" id="tng-cal-canchi">Âm lịch</div>' +
+            "</div>" +
+            '<div class="tng-cal-ev-box" id="tng-cal-ev-box" data-accent="muted">' +
+            '<span class="tng-cal-ev-bar" aria-hidden="true"></span>' +
+            '<div class="tng-cal-ev-text">' +
+            '<div class="tng-cal-ev-title" id="tng-cal-ev-title">Không có sự kiện hôm nay</div>' +
+            '<div class="tng-cal-ev-sub" id="tng-cal-ev-sub">Đang đồng bộ lịch...</div>' +
+            "</div>" +
+            "</div>" +
+            "</div>" +
+            "</div>" +
+            "</div>";
+
+          const buildClockCard = (isClone) =>
+            '<div class="tng-clk-card tng-wcard"' +
+            (isClone ? "" : ' id="u-clk-card"') +
+            ' data-clk-mood="night">' +
+            '<div class="tng-loc-inner">' +
+            '<div class="tng-wcard-head">' +
+            '<div class="tng-wcard-title-wrap">' +
+            '<span class="tng-clk-ic" aria-hidden="true">' +
+            '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><polyline points="12 7 12 12 15.5 14"/></svg>' +
+            "</span>" +
+            '<span class="tng-clk-head-txt">ĐỒNG HỒ • VIỆT NAM</span>' +
+            "</div>" +
+            '<span class="tng-clk-period">--</span>' +
+            "</div>" +
+            '<div class="tng-loc-sep"></div>' +
+            '<div class="tng-clk-body">' +
+            '<div class="tng-clk-dial">' +
+            clockSvg +
+            "</div>" +
+            '<div class="tng-clk-digital">' +
+            '<div class="tng-clk-time-row">' +
+            '<span class="tng-clk-hm">--:--</span>' +
+            '<span class="tng-clk-sec">:--</span>' +
+            "</div>" +
+            '<div class="tng-clk-date">--/--/---- • GMT+7</div>' +
+            "</div>" +
+            "</div>" +
+            "</div>" +
+            "</div>";
+
+          l.innerHTML =
+            '<div class="tng-wstack-shell" id="tng-wstack-shell">' +
+            '<div class="tng-wstack-viewport">' +
+            '<div class="tng-wstack-track">' +
+            '<div class="tng-wstack-slide" data-clone="2" aria-hidden="true">' +
+            buildClockCard(true) +
+            "</div>" +
+            '<div class="tng-wstack-slide" data-real="0">' +
+            buildWeatherCard(false) +
+            "</div>" +
+            '<div class="tng-wstack-slide" data-real="1">' +
+            calendarCard +
+            "</div>" +
+            '<div class="tng-wstack-slide" data-real="2">' +
+            buildClockCard(false) +
+            "</div>" +
+            '<div class="tng-wstack-slide" data-clone="0" aria-hidden="true">' +
+            buildWeatherCard(true) +
+            "</div>" +
+            "</div>" +
+            "</div>" +
+            '<div class="tng-wstack-dots" role="tablist" aria-label="Chuyển đổi widget">' +
+            '<span class="tng-wstack-dot active" title="Thời tiết & Vị trí"></span>' +
+            '<span class="tng-wstack-dot" title="Lịch Dương, Âm & Sự kiện"></span>' +
+            '<span class="tng-wstack-dot" title="Đồng hồ"></span>' +
+            "</div>" +
+            "</div>";
+
+          updateCalendarWidget(true);
+          updateClockWidget();
+          tngSyncWidgetClones();
+          bindIos27WidgetStack(document.getElementById("tng-wstack-shell"));
         }
         bindMenuWeatherRealtime();
       }
 
       function getLoc() {
         let t = document.getElementById("loc-text");
+        let btn = document.getElementById("loc-refresh-btn");
         if (t) t.innerText = "Đang định vị...";
+        if (btn) btn.classList.add("is-locating");
         if (navigator.geolocation) {
           navigator.geolocation.getCurrentPosition(
             async (pos) => {
@@ -26962,6 +27964,8 @@
                 }
                 let ls = document.getElementById("loc-sub");
                 if (ls) ls.innerText = "Dựa trên GPS của bạn";
+                if (btn) btn.classList.remove("is-locating");
+                tngSyncWidgetClones();
                 updateMenuWeather(lat, lon, displayLoc, true);
               } catch (e) {
                 setRandomLoc();
@@ -35680,6 +36684,7 @@
         ".letter-detail-btn",
         ".swipe-delete-btn",
         ".mc-item-wrap",
+        ".tng-wcard",
         ".mc-btn",
         ".note-card",
         ".acc-close",
@@ -60796,10 +61801,11 @@
 
     <style id="tng-loc-weather-ios27">
       /* ============================================================ */
-      /* CÂN ĐỐI KHỐI VỊ TRÍ + THỜI TIẾT THỜI GIAN THỰC CHUẨN IOS 27  */
+      /* SMART WIDGET STACK LIQUID GLASS IOS 27 (XOAY VÒNG 360°)      */
+      /* Thời tiết & Vị trí • Lịch Dương/Âm & Sự kiện • Đồng hồ       */
       /* ============================================================ */
       html body #set-menu.set-menu > #u-loc.s-loc {
-        padding: 13px 18px 14px !important;
+        padding: 9px 10px 8px !important;
         display: block !important;
         gap: 0 !important;
         line-height: 1.35 !important;
@@ -60807,184 +61813,876 @@
         box-sizing: border-box !important;
       }
 
-      html body #u-loc .tng-loc-inner {
+      /* Khung bọc tổng của Smart Widget Stack */
+      html body #u-loc .tng-wstack-shell {
         display: flex;
         flex-direction: column;
         gap: 6px;
         width: 100%;
         min-width: 0;
+        user-select: none;
+        -webkit-user-select: none;
       }
 
-      html body #u-loc .tng-loc-name {
-        font-size: 13.5px;
-        font-weight: 600;
-        color: var(--text-main);
-        line-height: 1.35;
-        white-space: nowrap;
+      /* Chừa 4px khoảng thở xung quanh để thẻ bật nảy lò xo không bị cắt góc/bóng */
+      html body #u-loc .tng-wstack-viewport {
+        position: relative;
+        width: calc(100% + 8px);
+        margin: -4px -4px -2px -4px;
         overflow: hidden;
-        text-overflow: ellipsis;
-        letter-spacing: -0.1px;
+        border-radius: 16px;
+        touch-action: pan-y !important;
+        cursor: grab;
+        transform: translateZ(0);
       }
 
-      html body #u-loc .tng-loc-bottom {
+      html body #u-loc .tng-wstack-viewport.is-grabbing {
+        cursor: grabbing;
+      }
+
+      html body #u-loc .tng-wstack-track {
         display: flex;
-        align-items: center;
+        flex-direction: row;
+        align-items: stretch;
+        width: 100%;
+        will-change: transform;
+        transition: none !important;
+      }
+
+      html body #u-loc .tng-wstack-slide {
+        flex: 0 0 100%;
+        width: 100%;
+        min-width: 100%;
+        padding: 4px;
+        box-sizing: border-box;
+        display: flex;
+        transform-origin: center center;
+        will-change: transform, opacity;
+      }
+
+      /* Nền kính lỏng chung + gia tốc lò xo nảy y hệt thẻ Thư viện (.mc-item-wrap) */
+      html body #u-loc .tng-wcard {
+        --wx-aura-a: rgba(124, 178, 255, 0.16);
+        --wx-aura-b: rgba(168, 199, 250, 0.08);
+        position: relative;
+        width: 100%;
+        min-height: 98px;
+        border-radius: 14px;
+        padding: 11px 13px 12px;
+        box-sizing: border-box;
+        overflow: hidden;
+        display: flex;
+        transform: scale(1) translateY(0);
+        transform-origin: center center;
+        will-change: transform, border-color, box-shadow, filter;
+        background: linear-gradient(
+          155deg,
+          rgba(255, 255, 255, 0.068) 0%,
+          rgba(255, 255, 255, 0.022) 52%,
+          rgba(255, 255, 255, 0.044) 100%
+        );
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        box-shadow:
+          inset 0 1px 0 rgba(255, 255, 255, 0.16),
+          inset 0 -1px 0 rgba(0, 0, 0, 0.22),
+          0 6px 18px rgba(0, 0, 0, 0.24);
+        transition:
+          transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1),
+          border-color 0.22s ease,
+          filter 0.22s ease,
+          box-shadow 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) !important;
+      }
+
+      /* 1. Di chuột qua trên PC: lún nhẹ & sáng kính giống Thư viện (.mc-item-wrap:hover) */
+      @media (hover: hover) {
+        html body #u-loc .tng-wcard:hover {
+          transform: scale(0.96) translateY(1px) !important;
+          border-color: rgba(255, 255, 255, 0.22);
+          filter: brightness(1.06);
+          box-shadow:
+            inset 0 1px 0 rgba(255, 255, 255, 0.24),
+            0 10px 22px rgba(0, 0, 0, 0.34),
+            0 0 16px rgba(168, 199, 250, 0.1);
+        }
+        html body[data-theme="light"] #u-loc .tng-wcard:hover {
+          border-color: rgba(15, 23, 42, 0.16);
+          filter: brightness(1.02);
+          box-shadow:
+            inset 0 1px 0 rgba(255, 255, 255, 0.98),
+            0 8px 18px rgba(15, 23, 42, 0.1);
+        }
+      }
+
+      /* 2. Kéo ngón tay lướt qua trên điện thoại (.tng-ios-active) giống Thư viện */
+      html body #u-loc .tng-wcard.tng-ios-active {
+        transform: scale(0.955) translateY(1px) !important;
+        border-color: rgba(255, 255, 255, 0.22);
+        filter: brightness(1.06);
+        transition-duration: 0.08s !important;
+      }
+      html body[data-theme="light"] #u-loc .tng-wcard.tng-ios-active {
+        border-color: rgba(15, 23, 42, 0.16);
+      }
+
+      /* 3. Giữ nhẹ khi đang trượt ngang */
+      html body #u-loc .tng-wcard.is-sliding-hold {
+        transform: scale(0.965) translateY(1px) !important;
+        border-color: rgba(255, 255, 255, 0.2);
+        transition-duration: 0.12s !important;
+      }
+
+      /* 4. Nhấn giữ trực tiếp (PC & điện thoại): bóp lún sâu 0.92 tức thì -> thả ra bung nảy lò xo */
+      html body #u-loc .tng-wcard.is-pressed,
+      html body #u-loc .tng-wcard:active:not(:has(.tng-loc-refresh:active)) {
+        transform: scale(0.92) translateY(2px) !important;
+        border-color: rgba(255, 255, 255, 0.26);
+        box-shadow:
+          inset 0 1px 0 rgba(255, 255, 255, 0.18),
+          0 2px 8px rgba(0, 0, 0, 0.45) !important;
+        transition-duration: 0.05s !important;
+      }
+      html body[data-theme="light"] #u-loc .tng-wcard.is-pressed,
+      html
+        body[data-theme="light"]
+        #u-loc
+        .tng-wcard:active:not(:has(.tng-loc-refresh:active)) {
+        border-color: rgba(15, 23, 42, 0.2);
+        box-shadow:
+          inset 0 1px 0 rgba(255, 255, 255, 0.95),
+          0 2px 8px rgba(15, 23, 42, 0.14) !important;
+      }
+
+      html body #u-loc .tng-wcard::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        z-index: 0;
+        background:
+          radial-gradient(
+            126px 86px at 14% 88%,
+            var(--wx-aura-a) 0%,
+            transparent 72%
+          ),
+          radial-gradient(
+            138px 78px at 92% 12%,
+            var(--wx-aura-b) 0%,
+            transparent 74%
+          );
+      }
+
+      /* Vầng ánh sáng theo từng loại Widget (Dark Mode) */
+      html body #u-loc .tng-loc-card[data-wx-mood="day"] {
+        --wx-aura-a: rgba(255, 196, 72, 0.2);
+        --wx-aura-b: rgba(96, 175, 255, 0.14);
+      }
+      html body #u-loc .tng-loc-card[data-wx-mood="partly-day"] {
+        --wx-aura-a: rgba(255, 206, 102, 0.15);
+        --wx-aura-b: rgba(138, 194, 255, 0.13);
+      }
+      html body #u-loc .tng-loc-card[data-wx-mood="night"] {
+        --wx-aura-a: rgba(120, 146, 255, 0.19);
+        --wx-aura-b: rgba(255, 210, 125, 0.1);
+      }
+      html body #u-loc .tng-loc-card[data-wx-mood="rain"] {
+        --wx-aura-a: rgba(68, 168, 255, 0.22);
+        --wx-aura-b: rgba(105, 150, 215, 0.12);
+      }
+      html body #u-loc .tng-loc-card[data-wx-mood="thunder"] {
+        --wx-aura-a: rgba(164, 124, 255, 0.22);
+        --wx-aura-b: rgba(255, 204, 64, 0.12);
+      }
+      html body #u-loc .tng-loc-card[data-wx-mood="snow"],
+      html body #u-loc .tng-loc-card[data-wx-mood="fog"] {
+        --wx-aura-a: rgba(210, 232, 255, 0.18);
+        --wx-aura-b: rgba(175, 210, 245, 0.1);
+      }
+      html body #u-loc .tng-cal-card {
+        --wx-aura-a: rgba(255, 78, 66, 0.18);
+        --wx-aura-b: rgba(255, 192, 68, 0.12);
+      }
+      html body #u-loc .tng-clk-card[data-clk-mood="night"] {
+        --wx-aura-a: rgba(110, 140, 255, 0.2);
+        --wx-aura-b: rgba(180, 132, 255, 0.12);
+      }
+      html body #u-loc .tng-clk-card[data-clk-mood="day"] {
+        --wx-aura-a: rgba(74, 178, 255, 0.19);
+        --wx-aura-b: rgba(255, 198, 76, 0.13);
+      }
+      html body #u-loc .tng-clk-card[data-clk-mood="sunset"] {
+        --wx-aura-a: rgba(255, 145, 76, 0.19);
+        --wx-aura-b: rgba(145, 125, 255, 0.13);
+      }
+
+      /* Đồng bộ Giao diện Sáng (Pha lê trắng trong trẻo) */
+      html body[data-theme="light"] #u-loc .tng-wcard {
+        --wx-aura-a: rgba(56, 139, 253, 0.12);
+        --wx-aura-b: rgba(14, 165, 233, 0.07);
+        background: linear-gradient(
+          155deg,
+          rgba(255, 255, 255, 0.88) 0%,
+          rgba(241, 246, 252, 0.74) 100%
+        );
+        border-color: rgba(15, 23, 42, 0.085);
+        box-shadow:
+          inset 0 1px 0 rgba(255, 255, 255, 0.96),
+          0 4px 14px rgba(15, 23, 42, 0.06);
+      }
+      html body[data-theme="light"] #u-loc .tng-loc-card[data-wx-mood="day"] {
+        --wx-aura-a: rgba(255, 178, 36, 0.18);
+        --wx-aura-b: rgba(56, 152, 255, 0.12);
+      }
+      html
+        body[data-theme="light"]
+        #u-loc
+        .tng-loc-card[data-wx-mood="partly-day"] {
+        --wx-aura-a: rgba(255, 190, 64, 0.14);
+        --wx-aura-b: rgba(56, 152, 255, 0.11);
+      }
+      html body[data-theme="light"] #u-loc .tng-loc-card[data-wx-mood="night"] {
+        --wx-aura-a: rgba(99, 102, 241, 0.14);
+        --wx-aura-b: rgba(245, 158, 11, 0.08);
+      }
+      html body[data-theme="light"] #u-loc .tng-cal-card {
+        --wx-aura-a: rgba(255, 69, 58, 0.13);
+        --wx-aura-b: rgba(245, 158, 11, 0.1);
+      }
+      html
+        body[data-theme="light"]
+        #u-loc
+        .tng-clk-card[data-clk-mood="night"] {
+        --wx-aura-a: rgba(99, 102, 241, 0.13);
+        --wx-aura-b: rgba(139, 92, 246, 0.09);
+      }
+      html body[data-theme="light"] #u-loc .tng-clk-card[data-clk-mood="day"] {
+        --wx-aura-a: rgba(14, 165, 233, 0.13);
+        --wx-aura-b: rgba(245, 158, 11, 0.1);
+      }
+      html
+        body[data-theme="light"]
+        #u-loc
+        .tng-clk-card[data-clk-mood="sunset"] {
+        --wx-aura-a: rgba(249, 115, 22, 0.13);
+        --wx-aura-b: rgba(99, 102, 241, 0.09);
+      }
+
+      html body #u-loc .tng-loc-inner {
+        position: relative;
+        z-index: 1;
+        display: flex;
+        flex-direction: column;
         justify-content: space-between;
-        gap: 10px;
         width: 100%;
         min-width: 0;
       }
 
-      /* Cột trái: Dựa trên IP của bạn + Cập nhật vị trí cân đối 2 dòng gọn đều */
-      html body #u-loc .tng-loc-meta {
+      /* Đường ngăn kính siêu mảnh dùng chung */
+      html body #u-loc .tng-loc-sep {
+        height: 1px;
+        width: 100%;
+        margin: 8px 0 9px;
+        background: linear-gradient(
+          90deg,
+          rgba(255, 255, 255, 0.1) 0%,
+          rgba(255, 255, 255, 0.04) 68%,
+          transparent 100%
+        );
+      }
+      html body[data-theme="light"] #u-loc .tng-loc-sep {
+        background: linear-gradient(
+          90deg,
+          rgba(15, 23, 42, 0.08) 0%,
+          rgba(15, 23, 42, 0.03) 68%,
+          transparent 100%
+        );
+      }
+
+      /* Thanh tiêu đề dùng chung cho Widget Lịch & Đồng hồ */
+      html body #u-loc .tng-wcard-head {
         display: flex;
-        flex-direction: column;
-        justify-content: center;
-        gap: 2px;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        width: 100%;
         min-width: 0;
+      }
+      html body #u-loc .tng-wcard-title-wrap {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        min-width: 0;
+        flex: 1;
+      }
+
+      /* ==================== THẺ 1: THỜI TIẾT & VỊ TRÍ ==================== */
+      html body #u-loc .tng-loc-head {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        width: 100%;
+        min-width: 0;
+      }
+      html body #u-loc .tng-loc-pin {
+        width: 14px;
+        height: 14px;
         flex-shrink: 0;
-      }
-
-      html body #u-loc .tng-loc-sub {
-        font-size: 12px;
-        font-weight: 400;
-        color: var(--text-sub);
-        line-height: 1.35;
-        white-space: nowrap;
-      }
-
-      html body #u-loc .tng-loc-refresh {
-        font-size: 12.5px;
-        font-weight: 500;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
         color: var(--btn-blue);
-        line-height: 1.35;
-        cursor: pointer;
-        width: fit-content;
+        opacity: 0.92;
+      }
+      html body #u-loc .tng-loc-pin svg {
+        width: 11.5px;
+        height: 11.5px;
+        display: block;
+      }
+      html body #u-loc .tng-loc-name {
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--text-main);
+        line-height: 1.3;
         white-space: nowrap;
-        transition:
-          opacity 0.2s ease,
-          transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        letter-spacing: -0.15px;
+        min-width: 0;
+        flex: 1;
       }
-
-      @media (hover: hover) {
-        html body #u-loc .tng-loc-refresh:hover {
-          opacity: 0.85;
-        }
+      html body #u-loc .tng-loc-bottom {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        width: 100%;
+        min-width: 0;
       }
-      html body #u-loc .tng-loc-refresh:active {
-        transform: scale(0.94);
-        transition-duration: 0.06s;
-      }
-
-      /* Cột phải: Biểu tượng thời tiết 3D iOS 27 + Nhiệt độ & Trạng thái */
       html body #u-loc .tng-loc-wx {
         display: flex;
         align-items: center;
-        gap: 7px;
-        flex-shrink: 1;
+        gap: 8px;
+        flex: 1 1 auto;
         min-width: 0;
         cursor: pointer;
-        padding: 4px 7px 4px 5px;
-        margin: -4px -7px -4px 0;
-        border-radius: 12px;
+        padding: 4px 8px 4px 4px;
+        margin: -4px 0 -4px -4px;
+        border-radius: 11px;
         transition:
-          background-color 0.2s ease,
+          background-color 0.22s ease,
           opacity 0.25s ease,
-          transform 0.38s cubic-bezier(0.34, 1.56, 0.64, 1);
+          transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
       }
-
       html body #u-loc .tng-loc-wx.is-loading {
-        opacity: 0.62;
+        opacity: 0.58;
       }
-
       @media (hover: hover) {
         html body #u-loc .tng-loc-wx:hover {
-          background-color: var(--glass-hover);
+          background-color: rgba(255, 255, 255, 0.065);
+          transform: scale(0.97);
+        }
+        html body[data-theme="light"] #u-loc .tng-loc-wx:hover {
+          background-color: rgba(15, 23, 42, 0.045);
         }
       }
-      html body #u-loc .tng-loc-wx:active {
-        transform: scale(0.93);
+      html body #u-loc .tng-loc-wx:active,
+      html body #u-loc .tng-loc-wx.tng-ios-active {
+        transform: scale(0.92);
         transition-duration: 0.06s;
       }
-
       html body #u-loc .tng-loc-wx-icon {
-        width: 34px;
-        height: 34px;
+        width: 36px;
+        height: 36px;
         flex-shrink: 0;
         display: flex;
         align-items: center;
         justify-content: center;
+        filter: drop-shadow(0 3px 7px rgba(0, 0, 0, 0.22));
       }
-
+      html body[data-theme="light"] #u-loc .tng-loc-wx-icon {
+        filter: drop-shadow(0 2px 5px rgba(15, 23, 42, 0.14));
+      }
       html body #u-loc .tng-loc-wx-icon svg {
-        width: 34px;
-        height: 34px;
+        width: 36px;
+        height: 36px;
         display: block;
       }
-
       html body #u-loc .tng-loc-wx-info {
         display: flex;
         flex-direction: column;
         justify-content: center;
         align-items: flex-start;
-        gap: 1.5px;
+        gap: 2px;
         min-width: 0;
       }
-
       html body #u-loc .tng-loc-wx-temp {
-        font-size: 15px;
-        font-weight: 600;
+        font-size: 20px;
+        font-weight: 500;
         color: var(--text-main);
-        line-height: 1.15;
-        letter-spacing: -0.25px;
+        line-height: 1.05;
+        letter-spacing: -0.55px;
         font-variant-numeric: tabular-nums;
         white-space: nowrap;
       }
-
       html body #u-loc .tng-loc-wx-desc {
+        font-size: 11px;
+        font-weight: 500;
+        color: var(--text-sub);
+        line-height: 1.2;
+        white-space: nowrap;
+        max-width: 108px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      html body #u-loc .tng-loc-meta {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        justify-content: center;
+        gap: 5px;
+        flex-shrink: 0;
+      }
+      html body #u-loc .tng-loc-sub {
+        font-size: 10.5px;
+        font-weight: 400;
+        color: var(--text-sub);
+        opacity: 0.85;
+        line-height: 1.2;
+        white-space: nowrap;
+      }
+      html body #u-loc .tng-loc-refresh {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 4.5px 10px 4.5px 8.5px;
+        border-radius: 999px;
         font-size: 11.5px;
+        font-weight: 500;
+        color: var(--btn-blue);
+        line-height: 1.2;
+        cursor: pointer;
+        white-space: nowrap;
+        background: linear-gradient(
+          180deg,
+          rgba(168, 199, 250, 0.17) 0%,
+          rgba(168, 199, 250, 0.085) 100%
+        );
+        border: 1px solid rgba(168, 199, 250, 0.25);
+        box-shadow:
+          inset 0 1px 0 rgba(255, 255, 255, 0.18),
+          0 2px 8px rgba(0, 0, 0, 0.18);
+        transition:
+          background 0.22s ease,
+          border-color 0.22s ease,
+          transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1),
+          opacity 0.2s ease;
+      }
+      html body[data-theme="light"] #u-loc .tng-loc-refresh {
+        background: linear-gradient(
+          180deg,
+          rgba(0, 91, 181, 0.12) 0%,
+          rgba(0, 91, 181, 0.065) 100%
+        );
+        border-color: rgba(0, 91, 181, 0.22);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.78);
+      }
+      html body #u-loc .tng-loc-refresh-ic {
+        width: 11.5px;
+        height: 11.5px;
+        flex-shrink: 0;
+        display: block;
+      }
+      @keyframes tngLocSpin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+      html body #u-loc .tng-loc-refresh.is-locating .tng-loc-refresh-ic {
+        animation: tngLocSpin 0.8s linear infinite;
+      }
+      @media (hover: hover) {
+        html body #u-loc .tng-loc-refresh:hover {
+          background: linear-gradient(
+            180deg,
+            rgba(168, 199, 250, 0.26) 0%,
+            rgba(168, 199, 250, 0.14) 100%
+          );
+          border-color: rgba(168, 199, 250, 0.42);
+          transform: scale(0.965);
+        }
+        html body[data-theme="light"] #u-loc .tng-loc-refresh:hover {
+          background: linear-gradient(
+            180deg,
+            rgba(0, 91, 181, 0.18) 0%,
+            rgba(0, 91, 181, 0.11) 100%
+          );
+          border-color: rgba(0, 91, 181, 0.34);
+        }
+      }
+      html body #u-loc .tng-loc-refresh:active,
+      html body #u-loc .tng-loc-refresh.tng-ios-active {
+        transform: scale(0.91);
+        transition-duration: 0.06s;
+      }
+
+      /* ==================== THẺ 2: LỊCH DƯƠNG / ÂM & SỰ KIỆN ==================== */
+      html body #u-loc .tng-cal-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        flex-shrink: 0;
+        background: #ff453a;
+        box-shadow: 0 0 8px rgba(255, 69, 58, 0.72);
+      }
+      html body #u-loc .tng-cal-head-txt {
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.45px;
+        color: #ff6961;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      html body[data-theme="light"] #u-loc .tng-cal-head-txt {
+        color: #d93025;
+      }
+      html body #u-loc .tng-cal-lunar-pill {
+        flex-shrink: 0;
+        padding: 2.5px 8px;
+        border-radius: 999px;
+        font-size: 10.5px;
+        font-weight: 600;
+        letter-spacing: -0.1px;
+        font-variant-numeric: tabular-nums;
+        color: #ffd67a;
+        background: rgba(255, 204, 84, 0.13);
+        border: 1px solid rgba(255, 204, 84, 0.26);
+        white-space: nowrap;
+      }
+      html body[data-theme="light"] #u-loc .tng-cal-lunar-pill {
+        color: #b45309;
+        background: rgba(245, 158, 11, 0.13);
+        border-color: rgba(245, 158, 11, 0.28);
+      }
+
+      html body #u-loc .tng-cal-body {
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        width: 100%;
+        min-width: 0;
+      }
+      html body #u-loc .tng-cal-solar-col {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        min-width: 56px;
+        padding-right: 10px;
+        border-right: 1px solid rgba(255, 255, 255, 0.08);
+      }
+      html body[data-theme="light"] #u-loc .tng-cal-solar-col {
+        border-right-color: rgba(15, 23, 42, 0.08);
+      }
+      html body #u-loc .tng-cal-solar-day {
+        font-size: 27px;
+        font-weight: 600;
+        line-height: 0.96;
+        letter-spacing: -0.9px;
+        color: var(--text-main);
+        font-variant-numeric: tabular-nums;
+      }
+      html body #u-loc .tng-cal-canchi {
+        margin-top: 3px;
+        font-size: 10px;
+        font-weight: 500;
+        color: var(--text-sub);
+        white-space: nowrap;
+      }
+
+      /* Khối sự kiện trong ngày kiểu Apple Calendar */
+      html body #u-loc .tng-cal-ev-box {
+        --ev-bar: rgba(255, 255, 255, 0.28);
+        --ev-bg: rgba(255, 255, 255, 0.045);
+        flex: 1 1 auto;
+        min-width: 0;
+        display: flex;
+        align-items: stretch;
+        gap: 8px;
+        padding: 6px 9px 6px 7px;
+        border-radius: 10px;
+        background: var(--ev-bg);
+        border: 1px solid rgba(255, 255, 255, 0.06);
+      }
+      html body #u-loc .tng-cal-ev-box[data-accent="coral"] {
+        --ev-bar: #ff5e57;
+        --ev-bg: rgba(255, 69, 58, 0.13);
+      }
+      html body #u-loc .tng-cal-ev-box[data-accent="blue"] {
+        --ev-bar: var(--btn-blue);
+        --ev-bg: rgba(168, 199, 250, 0.12);
+      }
+      html body[data-theme="light"] #u-loc .tng-cal-ev-box {
+        --ev-bar: rgba(15, 23, 42, 0.22);
+        --ev-bg: rgba(15, 23, 42, 0.038);
+        border-color: rgba(15, 23, 42, 0.06);
+      }
+      html
+        body[data-theme="light"]
+        #u-loc
+        .tng-cal-ev-box[data-accent="coral"] {
+        --ev-bar: #e11d48;
+        --ev-bg: rgba(255, 59, 48, 0.09);
+      }
+      html body[data-theme="light"] #u-loc .tng-cal-ev-box[data-accent="blue"] {
+        --ev-bar: #005bb5;
+        --ev-bg: rgba(0, 91, 181, 0.085);
+      }
+      html body #u-loc .tng-cal-ev-bar {
+        width: 3px;
+        border-radius: 99px;
+        background: var(--ev-bar);
+        flex-shrink: 0;
+      }
+      html body #u-loc .tng-cal-ev-text {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 2px;
+        min-width: 0;
+        flex: 1;
+      }
+      html body #u-loc .tng-cal-ev-title {
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--text-main);
+        line-height: 1.25;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      html body #u-loc .tng-cal-ev-sub {
+        font-size: 10.5px;
         font-weight: 400;
         color: var(--text-sub);
         line-height: 1.25;
         white-space: nowrap;
-        max-width: 116px;
         overflow: hidden;
         text-overflow: ellipsis;
+      }
+
+      /* ==================== THẺ 3: ĐỒNG HỒ KIM & SỐ ==================== */
+      html body #u-loc .tng-clk-ic {
+        width: 14px;
+        height: 14px;
+        flex-shrink: 0;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        color: #ff9f0a;
+      }
+      html body #u-loc .tng-clk-ic svg {
+        width: 12.5px;
+        height: 12.5px;
+        display: block;
+      }
+      html body #u-loc .tng-clk-head-txt {
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.45px;
+        color: var(--text-sub);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      html body #u-loc .tng-clk-period {
+        flex-shrink: 0;
+        padding: 2.5px 8px;
+        border-radius: 999px;
+        font-size: 10.5px;
+        font-weight: 600;
+        color: var(--btn-blue);
+        background: rgba(168, 199, 250, 0.13);
+        border: 1px solid rgba(168, 199, 250, 0.24);
+        white-space: nowrap;
+      }
+      html body[data-theme="light"] #u-loc .tng-clk-period {
+        color: #005bb5;
+        background: rgba(0, 91, 181, 0.1);
+        border-color: rgba(0, 91, 181, 0.2);
+      }
+
+      html body #u-loc .tng-clk-body {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        width: 100%;
+        min-width: 0;
+      }
+      html body #u-loc .tng-clk-dial {
+        width: 44px;
+        height: 44px;
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--text-main);
+        filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.26));
+      }
+      html body[data-theme="light"] #u-loc .tng-clk-dial {
+        filter: drop-shadow(0 2px 6px rgba(15, 23, 42, 0.12));
+      }
+      html body #u-loc .tng-clk-svg {
+        width: 44px;
+        height: 44px;
+        display: block;
+      }
+      html body #u-loc .tng-clk-face {
+        fill: rgba(255, 255, 255, 0.06);
+        stroke: rgba(255, 255, 255, 0.2);
+        stroke-width: 1.25;
+      }
+      html body[data-theme="light"] #u-loc .tng-clk-face {
+        fill: rgba(255, 255, 255, 0.85);
+        stroke: rgba(15, 23, 42, 0.14);
+      }
+
+      html body #u-loc .tng-clk-digital {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 3px;
+        min-width: 0;
+        flex: 1;
+      }
+      html body #u-loc .tng-clk-time-row {
+        display: flex;
+        align-items: baseline;
+        gap: 2px;
+        line-height: 1;
+        font-variant-numeric: tabular-nums;
+      }
+      html body #u-loc .tng-clk-hm {
+        font-size: 25px;
+        font-weight: 600;
+        letter-spacing: -0.7px;
+        color: var(--text-main);
+      }
+      html body #u-loc .tng-clk-sec {
+        font-size: 13.5px;
+        font-weight: 500;
+        color: #ff9f0a;
+        letter-spacing: -0.2px;
+      }
+      html body #u-loc .tng-clk-date {
+        font-size: 11px;
+        font-weight: 400;
+        color: var(--text-sub);
+        line-height: 1.2;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      /* ==================== CHẤM CHUYỂN TRANG CHUẨN IOS 27 ==================== */
+      html body #u-loc .tng-wstack-dots {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        padding: 2px 0 0;
+      }
+      html body #u-loc .tng-wstack-dot {
+        width: 5.5px;
+        height: 5.5px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.26);
+        cursor: pointer;
+        transition:
+          width 0.38s cubic-bezier(0.34, 1.56, 0.64, 1),
+          transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1),
+          background-color 0.24s ease;
+      }
+      @media (hover: hover) {
+        html body #u-loc .tng-wstack-dot:hover {
+          transform: scale(1.22);
+          background: rgba(255, 255, 255, 0.52);
+        }
+        html body[data-theme="light"] #u-loc .tng-wstack-dot:hover {
+          background: rgba(15, 23, 42, 0.38);
+        }
+      }
+      html body #u-loc .tng-wstack-dot:active {
+        transform: scale(0.84);
+        transition-duration: 0.05s;
+      }
+      html body #u-loc .tng-wstack-dot.active {
+        width: 17px;
+        background: var(--btn-blue);
+      }
+      html body[data-theme="light"] #u-loc .tng-wstack-dot {
+        background: rgba(15, 23, 42, 0.18);
+      }
+      html body[data-theme="light"] #u-loc .tng-wstack-dot.active {
+        background: var(--btn-blue);
       }
 
       /* Tối ưu gọn cho điện thoại màn hình nhỏ (<= 380px) */
       @media (max-width: 380px) {
         html body #set-menu.set-menu > #u-loc.s-loc {
-          padding: 11px 14px 12px !important;
+          padding: 8px 9px 7px !important;
+        }
+        html body #u-loc .tng-wcard {
+          min-height: 92px;
+          padding: 10px 11px 11px;
         }
         html body #u-loc .tng-loc-wx-icon,
         html body #u-loc .tng-loc-wx-icon svg {
-          width: 30px;
-          height: 30px;
+          width: 32px;
+          height: 32px;
         }
         html body #u-loc .tng-loc-wx-temp {
-          font-size: 14px;
+          font-size: 18px;
         }
         html body #u-loc .tng-loc-wx-desc {
+          font-size: 10.5px;
+          max-width: 92px;
+        }
+        html body #u-loc .tng-loc-refresh {
+          padding: 4px 8.5px 4px 7.5px;
           font-size: 11px;
-          max-width: 96px;
+        }
+        html body #u-loc .tng-cal-solar-day {
+          font-size: 24px;
+        }
+        html body #u-loc .tng-clk-dial,
+        html body #u-loc .tng-clk-svg {
+          width: 38px;
+          height: 38px;
+        }
+        html body #u-loc .tng-clk-hm {
+          font-size: 22px;
         }
       }
 
       /* Tối ưu gọn khi xoay ngang điện thoại */
       @media (orientation: landscape) and (max-height: 540px) and (min-width: 769px) {
         html body #set-menu.set-menu > #u-loc.s-loc {
-          padding: 8px 14px 9px !important;
+          padding: 6px 8px 6px !important;
         }
-        html body #u-loc .tng-loc-inner {
-          gap: 4px;
+        html body #u-loc .tng-wstack-shell {
+          gap: 5px;
+        }
+        html body #u-loc .tng-wcard {
+          min-height: 76px;
+          padding: 8px 10px 9px;
+          border-radius: 12px;
         }
         html body #u-loc .tng-loc-name {
-          font-size: 12px;
+          font-size: 11.5px;
         }
-        html body #u-loc .tng-loc-sub,
-        html body #u-loc .tng-loc-refresh {
-          font-size: 11px;
+        html body #u-loc .tng-loc-sep {
+          margin: 6px 0 7px;
         }
         html body #u-loc .tng-loc-wx {
           gap: 5px;
@@ -60995,11 +62693,46 @@
           height: 26px;
         }
         html body #u-loc .tng-loc-wx-temp {
-          font-size: 13px;
+          font-size: 15.5px;
         }
         html body #u-loc .tng-loc-wx-desc {
-          font-size: 10.5px;
-          max-width: 90px;
+          font-size: 10px;
+          max-width: 78px;
+        }
+        html body #u-loc .tng-loc-sub {
+          font-size: 9.5px;
+        }
+        html body #u-loc .tng-loc-refresh {
+          padding: 3.5px 7.5px;
+          font-size: 10px;
+          gap: 4px;
+        }
+        html body #u-loc .tng-loc-refresh-ic {
+          width: 10px;
+          height: 10px;
+        }
+        html body #u-loc .tng-cal-solar-day {
+          font-size: 21px;
+        }
+        html body #u-loc .tng-cal-ev-title {
+          font-size: 11px;
+        }
+        html body #u-loc .tng-cal-ev-sub {
+          font-size: 9.5px;
+        }
+        html body #u-loc .tng-clk-dial,
+        html body #u-loc .tng-clk-svg {
+          width: 32px;
+          height: 32px;
+        }
+        html body #u-loc .tng-clk-hm {
+          font-size: 19px;
+        }
+        html body #u-loc .tng-clk-sec {
+          font-size: 11px;
+        }
+        html body #u-loc .tng-clk-date {
+          font-size: 9.5px;
         }
       }
     </style>
