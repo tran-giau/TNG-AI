@@ -7,8 +7,6 @@
       name="viewport"
       content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no"
     />
-    <meta name="screen-orientation" content="portrait" />
-    <meta name="x5-orientation" content="portrait" />
     <title>TNG AI 1.0 - SIÊU TRỢ LÝ ẢO</title>
     <style id="tng-mobile-lock-core">
       /* Khóa hoàn toàn transition lúc tải trang để menu trái không bao giờ bị đẩy/chớp khi mở web */
@@ -16,128 +14,63 @@
       html:not(.tng-sb-ready) body .main {
         transition: none !important;
       }
-
-      /* Ép cứng điện thoại giữ nguyên hiển thị dọc khi người dùng xoay ngang máy */
-      html.tng-portrait-lock {
-        position: fixed !important;
-        inset: 0 !important;
-        width: 100% !important;
-        height: 100% !important;
-        overflow: hidden !important;
-        background: #090a0f !important;
-      }
-      html.tng-portrait-lock:has(body[data-theme="light"]) {
-        background: #e4e9f2 !important;
-      }
-      html.tng-portrait-lock body {
-        position: fixed !important;
-        top: 50% !important;
-        left: 50% !important;
-        width: var(--tng-pw, 100vh) !important;
-        height: var(--tng-ph, 100vw) !important;
-        margin: 0 !important;
-        overflow: hidden !important;
-        transform-origin: center center !important;
-        transform: translate(-50%, -50%) rotate(var(--tng-pl-deg, -90deg)) !important;
-      }
-
-      /* Quy đổi toàn bộ khung fixed (100vw / 100dvh) theo đúng kích thước dọc đã khóa */
-      html.tng-portrait-lock body .sidebar {
-        height: 100% !important;
-      }
-      html.tng-portrait-lock body .sb-overlay,
-      html.tng-portrait-lock body .settings-page-overlay,
-      html.tng-portrait-lock body .custom-modal-overlay,
-      html.tng-portrait-lock body .live-overlay,
-      html.tng-portrait-lock body .tng-modal-overlay,
-      html.tng-portrait-lock body .tng-mailbox-overlay,
-      html.tng-portrait-lock body .tng-saved-overlay,
-      html.tng-portrait-lock body .tng-routine-subpage,
-      html.tng-portrait-lock body .tng-tp-overlay,
-      html.tng-portrait-lock body .tng-zf-overlay,
-      html.tng-portrait-lock body #tng-boot-veil,
-      html.tng-portrait-lock body #tng-reboot-veil,
-      html.tng-portrait-lock body > div[style*="100vw"] {
-        width: 100% !important;
-        height: 100% !important;
-        max-width: 100% !important;
-        max-height: 100% !important;
-      }
-      html.tng-portrait-lock body .home-view {
-        padding-top: calc(var(--tng-ph, 100vw) * 0.1) !important;
-      }
-      html.tng-portrait-lock body .set-menu {
-        width: calc(var(--tng-pw, 100vh) - 40px) !important;
-        max-width: 340px !important;
-      }
-      html.tng-portrait-lock body .settings-page-content {
-        max-height: calc(var(--tng-ph, 100vw) * 0.85) !important;
-      }
-      html.tng-portrait-lock
-        body
-        #settings-page-overlay
-        .settings-page-content:has(.tng-priv-wrap) {
-        height: calc(var(--tng-ph, 100vw) * 0.85) !important;
-        max-height: calc(var(--tng-ph, 100vw) * 0.85) !important;
-      }
-      html.tng-portrait-lock body .media-viewer-content {
-        max-width: calc(var(--tng-pw, 100vh) * 0.95) !important;
-        max-height: calc(var(--tng-ph, 100vw) * 0.9) !important;
-      }
-      html.tng-portrait-lock body .tng-ios-music-card {
-        max-width: calc(var(--tng-pw, 100vh) * 0.9) !important;
-      }
-      html.tng-portrait-lock body .tng-saved-card {
-        max-width: calc(var(--tng-pw, 100vh) * 0.84) !important;
-      }
-      html.tng-portrait-lock body #custom-modal-overlay .custom-modal,
-      html.tng-portrait-lock body .tng-modal-box,
-      html.tng-portrait-lock body .tng-del-box,
-      html.tng-portrait-lock body .tng-del-hd-box,
-      html.tng-portrait-lock body .tng-alert-box,
-      html.tng-portrait-lock body #tng-alert-modal-v27 > div,
-      html.tng-portrait-lock
-        body
-        #tng-mailbox-confirm-modal
-        .holiday-letter-reader {
-        max-width: calc(var(--tng-pw, 100vh) - 36px) !important;
-      }
-      html.tng-portrait-lock
-        body
-        #crop-modal-overlay
-        .custom-modal.crop-studio-modal {
-        width: min(410px, calc(var(--tng-pw, 100vh) - 24px)) !important;
-        max-width: calc(var(--tng-pw, 100vh) - 24px) !important;
-        max-height: calc(var(--tng-ph, 100vw) * 0.92) !important;
-      }
     </style>
     <script id="tng-mobile-lock-engine">
       (function () {
-        if (window.__tngMobileLockV1) return;
-        window.__tngMobileLockV1 = true;
+        if (window.__tngLayoutSyncV1) return;
+        window.__tngLayoutSyncV1 = true;
 
         const docEl = document.documentElement;
-        const ua = navigator.userAgent || "";
-        const shortScreen = Math.min(
-          window.screen.width || 9999,
-          window.screen.height || 9999,
-        );
-        const isCoarse =
-          window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
-        const isPhone =
-          (/iPhone|iPod|Android.*Mobile|Windows Phone|Mobile Safari/i.test(
-            ua,
-          ) &&
-            !/iPad/i.test(ua)) ||
-          (isCoarse && shortScreen <= 560);
+        let lastWide = window.innerWidth > 768;
 
-        window.__tngIsPhone = isPhone;
+        const resetSetSubMenus = () => {
+          const sm = document.getElementById("set-menu");
+          if (!sm) return;
+          sm.classList.remove("tng-has-sub-open", "tng-touch-gliding");
+          sm.querySelectorAll(".d-item.flex-between").forEach((p) => {
+            p.classList.remove(
+              "tng-sub-open",
+              "tng-sub-pressed",
+              "tng-sub-animating",
+            );
+          });
+          sm.querySelectorAll(".sub-menu").forEach((sub) => {
+            sub.classList.remove("show", "tng-sub-animating");
+            sub.style.height = "";
+            sub.style.opacity = "";
+          });
+        };
 
-        // Mở khóa hiệu ứng trượt Sidebar sau khi trang đã vẽ xong trạng thái đóng ban đầu
+        const syncLayoutOnRotate = () => {
+          const isWide = window.innerWidth > 768;
+          if (isWide === lastWide) return;
+          lastWide = isWide;
+
+          const sbEl = document.getElementById("sidebar");
+          const ovEl = document.getElementById("sb-overlay");
+
+          // Dọn sạch trạng thái menu cài đặt & lớp phủ khi chuyển đổi giữa dọc (Mobile) <-> ngang (PC)
+          resetSetSubMenus();
+          const sm = document.getElementById("set-menu");
+          if (sm) sm.classList.remove("show");
+          if (ovEl) ovEl.classList.remove("show");
+
+          if (sbEl) {
+            if (isWide) {
+              // Xoay ngang sang chế độ PC: bỏ trạng thái overlay mobile và mở Sidebar chuẩn PC
+              sbEl.classList.remove("open", "collapsed");
+            } else {
+              // Xoay dọc về chế độ điện thoại: thu gọn Sidebar tránh che màn hình
+              sbEl.classList.remove("open");
+              sbEl.classList.add("collapsed");
+            }
+          }
+        };
+
         const enableSidebarTransition = () => {
-          if (isPhone) {
+          if (window.innerWidth <= 768) {
             const sbEl = document.getElementById("sidebar");
-            const ovEl = document.getElementById("ovl-sb");
+            const ovEl = document.getElementById("sb-overlay");
             if (sbEl) sbEl.classList.remove("open");
             if (ovEl) ovEl.classList.remove("show");
           }
@@ -152,209 +85,19 @@
           document.addEventListener(
             "DOMContentLoaded",
             enableSidebarTransition,
-            {
-              once: true,
-            },
+            { once: true },
           );
         } else {
           enableSidebarTransition();
         }
 
-        if (!isPhone) return;
-
-        // 1. Thử khóa hướng dọc cấp hệ thống (Android PWA / Fullscreen)
-        const tryNativeLock = () => {
-          try {
-            if (
-              screen.orientation &&
-              typeof screen.orientation.lock === "function"
-            ) {
-              const p = screen.orientation.lock("portrait-primary");
-              if (p && typeof p.catch === "function") p.catch(() => {});
-            }
-          } catch (_) {}
-        };
-        tryNativeLock();
-        window.addEventListener("pointerdown", tryNativeLock, {
-          once: true,
+        window.addEventListener("resize", syncLayoutOnRotate, {
           passive: true,
         });
-
-        // 2. Giữ nguyên getter kích thước gốc & đồng bộ window.innerWidth/Height theo trục dọc khi xoay ngang
-        const descW = Object.getOwnPropertyDescriptor(window, "innerWidth");
-        const descH = Object.getOwnPropertyDescriptor(window, "innerHeight");
-        const getRawW = () =>
-          descW && descW.get ? descW.get.call(window) : docEl.clientWidth;
-        const getRawH = () =>
-          descH && descH.get ? descH.get.call(window) : docEl.clientHeight;
-
-        let isLocked = false;
-        let lockedW = 0;
-        let lockedH = 0;
-
-        try {
-          if (descW && descW.configurable && descW.get) {
-            Object.defineProperty(window, "innerWidth", {
-              configurable: true,
-              enumerable: true,
-              get() {
-                return isLocked ? lockedW : descW.get.call(window);
-              },
-            });
-          }
-          if (descH && descH.configurable && descH.get) {
-            Object.defineProperty(window, "innerHeight", {
-              configurable: true,
-              enumerable: true,
-              get() {
-                return isLocked ? lockedH : descH.get.call(window);
-              },
-            });
-          }
-        } catch (_) {}
-
-        // 3. Mở rộng các @media (max-width / min-width) trên điện thoại để không nhảy sang bố cục PC khi xoay ngang
-        const patchedSheets = new WeakSet();
-        const patchPhoneMediaRules = () => {
-          const sheets = document.styleSheets;
-          for (let i = 0; i < sheets.length; i++) {
-            const sheet = sheets[i];
-            if (!sheet || patchedSheets.has(sheet)) continue;
-            let rules;
-            try {
-              rules = sheet.cssRules;
-            } catch (_) {
-              patchedSheets.add(sheet);
-              continue;
-            }
-            if (!rules) continue;
-            patchedSheets.add(sheet);
-            for (let j = 0; j < rules.length; j++) {
-              const rule = rules[j];
-              if (!rule || rule.type !== 4 || !rule.media) continue;
-              const mt = rule.media.mediaText || "";
-              const maxM = mt.match(/max-width\s*:\s*(\d+)px/i);
-              if (maxM && !/max-height/i.test(mt)) {
-                try {
-                  rule.media.appendMedium(
-                    `(orientation: landscape) and (max-height: ${maxM[1]}px)`,
-                  );
-                } catch (_) {}
-                continue;
-              }
-              const minM = mt.match(/min-width\s*:\s*(\d+)px/i);
-              if (minM && !/min-height/i.test(mt)) {
-                try {
-                  rule.media.mediaText = `${mt} and (min-height: ${minM[1]}px)`;
-                } catch (_) {}
-              }
-            }
-          }
-        };
-
-        // 4. Kiểm tra góc xoay vật lý thật (không bị xoay nhầm khi bàn phím ảo bật lên ở chế độ dọc)
-        const getPhysicalAngle = () => {
-          if (
-            screen.orientation &&
-            typeof screen.orientation.angle === "number"
-          ) {
-            return screen.orientation.angle;
-          }
-          if (typeof window.orientation === "number") {
-            return window.orientation;
-          }
-          return null;
-        };
-
-        const isPhysicalLandscape = (rw, rh) => {
-          if (
-            screen.orientation &&
-            typeof screen.orientation.type === "string"
-          ) {
-            if (screen.orientation.type.startsWith("landscape")) return true;
-            if (screen.orientation.type.startsWith("portrait")) return false;
-          }
-          const ang = getPhysicalAngle();
-          if (ang !== null) {
-            const norm = ((ang % 360) + 360) % 360;
-            return norm === 90 || norm === 270;
-          }
-          return rw > rh && window.screen.width > window.screen.height;
-        };
-
-        const syncPortraitLock = () => {
-          const rw =
-            (window.visualViewport && window.visualViewport.width) || getRawW();
-          const rh =
-            (window.visualViewport && window.visualViewport.height) ||
-            getRawH();
-
-          if (isPhysicalLandscape(rw, rh) && rw > rh) {
-            const ang = getPhysicalAngle();
-            const norm = ang !== null ? ((ang % 360) + 360) % 360 : 90;
-            const deg = norm === 270 ? "90deg" : "-90deg";
-            lockedW = Math.round(rh);
-            lockedH = Math.round(rw);
-            isLocked = true;
-            docEl.style.setProperty("--tng-pw", `${rh}px`);
-            docEl.style.setProperty("--tng-ph", `${rw}px`);
-            docEl.style.setProperty("--tng-pl-deg", deg);
-            docEl.classList.add("tng-portrait-lock");
-          } else {
-            isLocked = false;
-            docEl.classList.remove("tng-portrait-lock");
-            docEl.style.removeProperty("--tng-pw");
-            docEl.style.removeProperty("--tng-ph");
-            docEl.style.removeProperty("--tng-pl-deg");
-          }
-        };
-
-        syncPortraitLock();
-        window.addEventListener("resize", syncPortraitLock, { passive: true });
         window.addEventListener("orientationchange", () => {
-          syncPortraitLock();
-          setTimeout(syncPortraitLock, 120);
-          setTimeout(syncPortraitLock, 320);
+          syncLayoutOnRotate();
+          setTimeout(syncLayoutOnRotate, 150);
         });
-        if (screen.orientation && screen.orientation.addEventListener) {
-          screen.orientation.addEventListener("change", syncPortraitLock);
-        }
-        if (window.visualViewport) {
-          window.visualViewport.addEventListener("resize", syncPortraitLock);
-        }
-
-        const bootMediaPatch = () => {
-          patchPhoneMediaRules();
-          syncPortraitLock();
-          new MutationObserver((mutations) => {
-            let needPatch = false;
-            for (let i = 0; i < mutations.length; i++) {
-              const nodes = mutations[i].addedNodes;
-              for (let j = 0; j < nodes.length; j++) {
-                const n = nodes[j];
-                if (
-                  n &&
-                  n.nodeType === 1 &&
-                  (n.tagName === "STYLE" ||
-                    (n.querySelector && n.querySelector("style")))
-                ) {
-                  needPatch = true;
-                  break;
-                }
-              }
-              if (needPatch) break;
-            }
-            if (needPatch) patchPhoneMediaRules();
-          }).observe(docEl, { childList: true, subtree: true });
-        };
-
-        if (document.readyState === "loading") {
-          document.addEventListener("DOMContentLoaded", bootMediaPatch, {
-            once: true,
-          });
-        } else {
-          bootMediaPatch();
-        }
       })();
     </script>
     <style>
@@ -27458,7 +27201,7 @@
       }
 
       window.onload = () => {
-        if (window.innerWidth > 768 && !window.__tngIsPhone) {
+        if (window.innerWidth > 768) {
           sb.classList.remove("collapsed");
           sb.classList.add("open");
         } else {
@@ -59931,5 +59674,361 @@
         };
       })();
     </script>
+
+    <style id="tng-landscape-pc-opt">
+      /* ============================================================ */
+      /* TỐI ƯU HIỂN THỊ XOAY NGANG ĐIỆN THOẠI THEO BỐ CỤC CHUẨN PC   */
+      /* Khóa chặt trong (orientation: landscape) & (max-height: 540px) */
+      /* -> 0% ảnh hưởng đến PC thông thường và điện thoại màn hình dọc */
+      /* ============================================================ */
+      @media (orientation: landscape) and (max-height: 540px) and (min-width: 769px) {
+        /* 1. Thanh Sidebar & Header chuẩn PC nhưng gọn gàng theo chiều cao ngang */
+        html body .sidebar {
+          width: 232px !important;
+        }
+        html body .sidebar.collapsed {
+          margin-left: -232px !important;
+        }
+        html body .header,
+        html body .sb-header {
+          height: 52px !important;
+        }
+        html body .logo {
+          font-size: 18px !important;
+        }
+        html body .header-right {
+          gap: 10px !important;
+        }
+        html body .header-right .upgrade-btn {
+          padding: 6px 14px !important;
+          font-size: 12.5px !important;
+        }
+        html body .avatar {
+          width: 34px !important;
+          height: 34px !important;
+          font-size: 14px !important;
+        }
+        html body #sidebar .sb-item {
+          margin: 1.5px 5px !important;
+          padding: 6.5px 12px !important;
+          gap: 11px !important;
+          font-size: 13.5px !important;
+        }
+        html body #sidebar .sb-title {
+          margin: 8px 16px 3px !important;
+          font-size: 12px !important;
+        }
+
+        /* 2. Màn hình chính: căn giữa chuẩn PC, lời chào + ô chat + 1 hàng chip gọn trong 1 khung hình */
+        html body #home.home-view {
+          justify-content: center !important;
+          padding: 8px 20px 10px !important;
+        }
+        html body .greeting {
+          margin-bottom: 12px !important;
+        }
+        html body .greeting h1 {
+          font-size: 28px !important;
+          margin-bottom: 3px !important;
+        }
+        html body .greeting h2 {
+          font-size: 21px !important;
+        }
+        html body .input-wrapper {
+          max-width: 660px !important;
+        }
+        html body .input-wrapper.centered {
+          margin-bottom: 0 !important;
+        }
+        html body .input-box {
+          padding: 8px 14px !important;
+          gap: 6px !important;
+          border-radius: 22px !important;
+        }
+        html body .input-top input {
+          font-size: 14.5px !important;
+          padding: 2px 0 !important;
+        }
+        html body .chips {
+          margin: 12px auto 0 auto !important;
+          gap: 8px !important;
+          max-width: 100% !important;
+          flex-wrap: nowrap !important;
+          justify-content: center !important;
+          overflow-x: auto !important;
+          scrollbar-width: none !important;
+        }
+        html body .chips::-webkit-scrollbar {
+          display: none !important;
+        }
+        html body .chip {
+          padding: 7px 13px !important;
+          font-size: 12.5px !important;
+          border-radius: 16px !important;
+          flex-shrink: 0 !important;
+        }
+
+        /* 3. Khung Chat, Tìm kiếm, Thư viện & Tất cả sổ ghi chú tận dụng tối đa chiều ngang */
+        html body .chat-view {
+          padding: 14px 6% 104px 6% !important;
+        }
+        html body .msg-row {
+          margin-bottom: 16px !important;
+          font-size: 14.5px !important;
+        }
+        html body .input-wrapper.bottom {
+          bottom: 10px !important;
+          width: calc(100% - 28px) !important;
+          max-width: 680px !important;
+        }
+        html body .search-view {
+          padding: 16px 24px 30px !important;
+        }
+        html body .sv-title {
+          font-size: 22px !important;
+          margin-bottom: 14px !important;
+        }
+        html body .sv-input-wrapper {
+          padding: 7px 16px !important;
+          margin-bottom: 16px !important;
+        }
+        html body .my-content-view,
+        html body .all-notes-view {
+          padding: 16px 6% 36px !important;
+        }
+        html body .mc-header,
+        html body .all-notes-view h1 {
+          font-size: 22px !important;
+          margin-bottom: 14px !important;
+        }
+        html body .mc-grid {
+          grid-template-columns: repeat(4, 1fr) !important;
+          gap: 12px !important;
+        }
+        html body .note-card {
+          height: 132px !important;
+          padding: 14px !important;
+        }
+
+        /* 4. Menu Cài đặt (#set-menu), Tài khoản (#acc-modal) & Menu thanh chat không bị cắt đỉnh */
+        html body #set-menu.set-menu {
+          bottom: 8px !important;
+          left: 10px !important;
+          width: 288px !important;
+        }
+        html body #set-menu > .d-item {
+          padding: 5.5px 14px !important;
+          font-size: 12.5px !important;
+          gap: 9px !important;
+        }
+        html body #set-menu > .d-item .ios27-art {
+          width: 20px !important;
+          height: 20px !important;
+        }
+        html body #set-menu > #u-loc {
+          padding: 7px 14px !important;
+          font-size: 11.5px !important;
+          line-height: 1.35 !important;
+        }
+        html body #set-menu .sub-menu {
+          min-width: 195px !important;
+          top: auto !important;
+          bottom: 0 !important;
+        }
+        html body #set-menu .sub-menu > .d-item {
+          padding: 9px 14px !important;
+          font-size: 13px !important;
+        }
+
+        html body #acc-modal.account-modal {
+          top: 56px !important;
+          right: 16px !important;
+          width: 340px !important;
+          padding: 14px 16px !important;
+          max-height: calc(100dvh - 64px) !important;
+          overflow-y: auto !important;
+          scrollbar-width: none !important;
+        }
+        html body #acc-modal.account-modal::-webkit-scrollbar {
+          display: none !important;
+        }
+        html body #acc-modal .acc-header {
+          padding: 4px 0 12px !important;
+        }
+        html body #acc-modal .avt-wrapper {
+          width: 56px !important;
+          height: 56px !important;
+          margin-bottom: 8px !important;
+        }
+        html body #acc-modal .acc-main-avt {
+          font-size: 24px !important;
+        }
+        html body #acc-modal .acc-name {
+          font-size: 18px !important;
+          margin-bottom: 10px !important;
+        }
+        html body #acc-modal .acc-manage-btn {
+          padding: 7px 16px !important;
+          margin-bottom: 12px !important;
+        }
+
+        html body .drop-menu {
+          bottom: calc(100% + 10px) !important;
+          max-height: calc(100dvh - 110px) !important;
+          overflow-y: auto !important;
+          scrollbar-width: none !important;
+        }
+        html body .drop-menu::-webkit-scrollbar {
+          display: none !important;
+        }
+        html body .drop-menu > .d-item,
+        html body .drop-menu.model-menu .m-item {
+          padding: 8px 14px !important;
+          font-size: 13px !important;
+        }
+
+        /* 5. Bảng Cài đặt, Sổ ghi chú, Hòm thư, Studio chỉnh ảnh & Trình phát nhạc vừa khít chiều cao ngang */
+        html body .settings-page-content,
+        html body #notebook-overlay .settings-page-content {
+          height: 92dvh !important;
+          max-height: 92dvh !important;
+          border-radius: 20px !important;
+        }
+        html body .sp-header {
+          padding: 10px 18px !important;
+        }
+        html body .sp-body {
+          padding: 14px 18px !important;
+        }
+        html body .sp-footer {
+          padding: 10px 18px !important;
+        }
+
+        html body #crop-modal-overlay .custom-modal.crop-studio-modal {
+          width: min(650px, calc(100vw - 28px)) !important;
+          max-height: 94dvh !important;
+          overflow-y: auto !important;
+          padding: 14px 18px !important;
+          border-radius: 24px !important;
+        }
+        html body #crop-modal-overlay .crop-header {
+          margin-bottom: 10px !important;
+          padding-bottom: 8px !important;
+        }
+        html body #crop-modal-overlay .crop-body {
+          grid-template-columns: 184px 1fr !important;
+          gap: 18px !important;
+        }
+        html body #crop-modal-overlay .crop-stage-wrap {
+          width: 184px !important;
+          height: 184px !important;
+        }
+        html body #crop-modal-overlay .crop-tabs {
+          margin-bottom: 10px !important;
+        }
+        html body #crop-modal-overlay .crop-panels {
+          min-height: 0 !important;
+          margin-bottom: 10px !important;
+        }
+        html body #crop-modal-overlay .crop-panel {
+          gap: 10px !important;
+        }
+        html body #crop-modal-overlay .crop-actions .crop-action-btn {
+          height: 38px !important;
+        }
+
+        html body .tng-ios-music-card {
+          max-height: 92dvh !important;
+          overflow-y: auto !important;
+          padding: 14px 18px 12px !important;
+          border-radius: 26px !important;
+          scrollbar-width: none !important;
+        }
+        html body .tng-ios-music-card::-webkit-scrollbar {
+          display: none !important;
+        }
+        html body .tng-mp-header {
+          margin-bottom: 10px !important;
+        }
+        html body .tng-mp-artwork-wrap {
+          width: 108px !important;
+          height: 108px !important;
+          border-radius: 16px !important;
+          margin-bottom: 10px !important;
+        }
+        html body .tng-mp-info {
+          margin-bottom: 10px !important;
+        }
+        html body .tng-mp-progress-row {
+          margin-bottom: 10px !important;
+        }
+        html body .tng-mp-controls {
+          margin-bottom: 10px !important;
+          gap: 40px !important;
+        }
+        html body .tng-mp-volume-row {
+          margin-bottom: 6px !important;
+        }
+
+        html body #custom-modal-overlay .custom-modal,
+        html body .tng-modal-box,
+        html body .tng-del-box,
+        html body .tng-del-hd-box,
+        html body .tng-alert-box,
+        html body .tng-saved-card {
+          max-height: 92dvh !important;
+          overflow-y: auto !important;
+          padding: 18px 20px 16px !important;
+        }
+
+        html body #live-screen #live-sphere {
+          width: 112px !important;
+          height: 112px !important;
+          margin-bottom: 18px !important;
+        }
+        html body #live-screen #live-text {
+          font-size: 18px !important;
+        }
+      }
+
+      /* Dự phòng cho điện thoại màn hình nhỏ xoay ngang có bề rộng <= 768px (ví dụ 667x375) */
+      @media (orientation: landscape) and (max-height: 500px) and (max-width: 768px) {
+        html body .header,
+        html body .sb-header {
+          height: 50px !important;
+        }
+        html body #home.home-view {
+          justify-content: center !important;
+          padding-top: 8px !important;
+          padding-bottom: 92px !important;
+        }
+        html body .greeting {
+          text-align: center !important;
+          margin-bottom: 10px !important;
+        }
+        html body .greeting h1 {
+          font-size: 24px !important;
+        }
+        html body .greeting h2 {
+          font-size: 18px !important;
+        }
+        html body .chips {
+          flex-direction: row !important;
+          flex-wrap: nowrap !important;
+          justify-content: center !important;
+          overflow-x: auto !important;
+          margin-bottom: 0 !important;
+          gap: 8px !important;
+        }
+        html body .chip {
+          padding: 7px 12px !important;
+          font-size: 12px !important;
+          flex-shrink: 0 !important;
+        }
+        html body .mc-grid {
+          grid-template-columns: repeat(4, 1fr) !important;
+        }
+      }
+    </style>
   </body>
 </html>
