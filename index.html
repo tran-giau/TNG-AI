@@ -36951,6 +36951,12 @@
         activeTouchItem = nextEl;
       };
 
+      let startTouchX = 0;
+      let startTouchY = 0;
+      let touchInScrollArea = false;
+      const scrollAreaSel =
+        "#cb, .chat-view, #my-content-view, #all-notes-view, #search-view, #sp-body, #history-list, .history-group, #tng-mailbox-list, #home, .home-view";
+
       document.addEventListener(
         "touchstart",
         (e) => {
@@ -36964,11 +36970,21 @@
             return;
           }
           isTouchTracking = true;
-          lastTouchX = e.touches[0].clientX;
-          lastTouchY = e.touches[0].clientY;
+          startTouchX = e.touches[0].clientX;
+          startTouchY = e.touches[0].clientY;
+          lastTouchX = startTouchX;
+          lastTouchY = startTouchY;
           lastCheckedX = lastTouchX;
           lastCheckedY = lastTouchY;
           lastRawUnder = e.target;
+          touchInScrollArea = !!(
+            e.target &&
+            e.target.closest &&
+            e.target.closest(scrollAreaSel) &&
+            !e.target.closest(
+              ".drop-menu, .sub-menu, #set-menu, .hist-options-menu, .ai-options-menu, .tng-rp-list, .tng-sub-tabs, #crop-tabs-bar",
+            )
+          );
           setActiveTouchHover(resolveTouchHoverEl(e.target));
         },
         { passive: true },
@@ -36980,7 +36996,14 @@
           if (!isTouchTracking || !e.touches || e.touches.length !== 1) return;
           const x = e.touches[0].clientX;
           const y = e.touches[0].clientY;
-          if (Math.abs(x - lastCheckedX) < 3 && Math.abs(y - lastCheckedY) < 3)
+          if (
+            touchInScrollArea &&
+            (Math.abs(y - startTouchY) > 7 || Math.abs(x - startTouchX) > 10)
+          ) {
+            clearTouch();
+            return;
+          }
+          if (Math.abs(x - lastCheckedX) < 5 && Math.abs(y - lastCheckedY) < 5)
             return;
           lastTouchX = x;
           lastTouchY = y;
@@ -44765,8 +44788,13 @@
 
         const chatBox = document.getElementById("cb");
         if (chatBox) {
+          let repairDebounceId = 0;
           const repairObserver = new MutationObserver(function () {
-            upgradeAndRepairChatHistoryDOM();
+            if (repairDebounceId) return;
+            repairDebounceId = setTimeout(function () {
+              repairDebounceId = 0;
+              upgradeAndRepairChatHistoryDOM();
+            }, 140);
           });
           repairObserver.observe(chatBox, { childList: true, subtree: true });
           setTimeout(function () {
@@ -47224,7 +47252,14 @@
           }
         };
 
-        const bodyObs = new MutationObserver(() => initHorizontalLiquidTabs());
+        let htabObsRaf = 0;
+        const bodyObs = new MutationObserver(() => {
+          if (htabObsRaf) return;
+          htabObsRaf = requestAnimationFrame(() => {
+            htabObsRaf = 0;
+            initHorizontalLiquidTabs();
+          });
+        });
         bodyObs.observe(spBody, { childList: true, subtree: true });
         initHorizontalLiquidTabs();
       })();
@@ -56481,6 +56516,9 @@
         html body .sp-header,
         html body #notebook-overlay .settings-page-content > div:first-child,
         html body .drop-menu,
+        html body .hist-options-menu,
+        html body .ai-options-menu,
+        html body #tng-hd-menu-overlay-v37 > div,
         html body .sub-menu,
         html body .set-menu,
         html body .hist-options-menu,
@@ -58184,6 +58222,11 @@
             isHorizGroup = g.matches(HORIZ_SEL);
             isHorizGlide = false;
             moved = false;
+            if (isHorizGroup) {
+              document.addEventListener("touchmove", onHorizPrevent, {
+                passive: false,
+              });
+            }
             const item = raw.closest(ITEM_SEL);
             lastEl = item;
             if (item && g.contains(item)) {
@@ -58193,6 +58236,17 @@
           { passive: true },
         );
 
+        const onHorizPrevent = (e) => {
+          if (!activeGroup || !isHorizGroup) return;
+          if (!e.touches || e.touches.length !== 1) return;
+          const dx = Math.abs(e.touches[0].clientX - startX);
+          const dy = Math.abs(e.touches[0].clientY - startY);
+          if (isHorizGlide || (dx > 5 && dx >= dy * 0.75)) {
+            isHorizGlide = true;
+            if (e.cancelable) e.preventDefault();
+          }
+        };
+
         document.addEventListener(
           "touchmove",
           (e) => {
@@ -58200,15 +58254,6 @@
             if (!e.touches || e.touches.length !== 1) return;
             const cx = e.touches[0].clientX;
             const cy = e.touches[0].clientY;
-
-            if (activeGroup && isHorizGroup) {
-              const dx = Math.abs(cx - startX);
-              const dy = Math.abs(cy - startY);
-              if (isHorizGlide || (dx > 5 && dx >= dy * 0.75)) {
-                isHorizGlide = true;
-                if (e.cancelable) e.preventDefault();
-              }
-            }
 
             if (
               Math.abs(cx - lastSentX) < 2.5 &&
@@ -58255,10 +58300,11 @@
               }
             });
           },
-          { passive: false },
+          { passive: true },
         );
 
         const finishGroupTouch = () => {
+          document.removeEventListener("touchmove", onHorizPrevent);
           activeWaterMenu = null;
           lastSentX = -999;
           lastSentY = -999;
@@ -58420,8 +58466,7 @@
           :is(
             .sv-item,
             .s-item,
-            .acc-row-btn,
-            .acc-collapse-header
+            .acc-row-btn
           ).tng-ios-active {
           background-color: rgba(255, 255, 255, 0.09) !important;
           transition-duration: 0.06s !important;
@@ -58431,8 +58476,7 @@
           :is(
             .sv-item,
             .s-item,
-            .acc-row-btn,
-            .acc-collapse-header
+            .acc-row-btn
           ).tng-ios-active {
           background-color: rgba(0, 0, 0, 0.065) !important;
         }
@@ -66396,7 +66440,7 @@
       }
       html body .acc-wrap-container { border: 1px solid rgba(255, 255, 255, 0.10); border-radius: 22px !important; }
       html body[data-theme="light"] .acc-wrap-container { border-color: rgba(15, 23, 42, 0.085); }
-      html body #acc-modal .acc-wrap-box { margin: 2px 6px !important; border-radius: 16px !important; }
+      html body #acc-modal .acc-wrap-box { margin: 0 0 2px 0 !important; border-radius: 16px !important; }
       html body #acc-modal .acc-action-btns,
       html body #acc-modal .acc-action-btns.show {
         border-bottom: none !important;
@@ -66423,7 +66467,6 @@
 
         /* Cân header bảng cài đặt trên màn hình hẹp để tiêu đề không đụng nút Trở lại */
         html body #settings-page-overlay .sp-header { padding: 12px 14px !important; gap: 8px !important; }
-        html body #settings-page-overlay .sp-header > div:last-child { width: 24px !important; flex-shrink: 0; }
         html body #settings-page-overlay .sp-title { font-size: 18px !important; }
         html body .sp-back-btn { height: 34px !important; padding: 0 12px !important; font-size: 16px !important; }
 
@@ -69239,14 +69282,12 @@
         -webkit-backdrop-filter: none !important;
       }
 
-      /* Menu Cài đặt (#set-menu), menu con (.sub-menu) & menu 3 chấm / dropdown trong bảng -> Nền đặc 100% dễ đọc */
-      /* RIÊNG 3 menu thanh chat (.drop-menu: dấu +, Công cụ, Nhanh/Tư duy/Pro) KHÔNG có trong danh sách này nên giữ nguyên trong suốt bản 42! */
+      /* Menu Cài đặt (#set-menu), menu con (.sub-menu) & dropdown trong bảng -> Nền đặc 100% dễ đọc */
+      /* RIÊNG 3 menu thanh chat (.drop-menu) VÀ TẤT CẢ menu dấu 3 chấm (.hist-options-menu, .ai-options-menu, #tng-hd-menu-overlay-v37 > div)
+         KHÔNG có trong danh sách này -> đồng bộ kính trong suốt Liquid Glass 1:1! */
       html body #set-menu.set-menu,
-      html body .hist-options-menu,
-      html body .ai-options-menu,
       html body #notebook-overlay #custom-dropdown-menu,
-      html body .tng-rp-list,
-      html body #tng-hd-menu-overlay-v37 > div {
+      html body .tng-rp-list {
         background: var(--i27-solid-menu-bg) !important;
         backdrop-filter: none !important;
         -webkit-backdrop-filter: none !important;
@@ -69324,7 +69365,6 @@
         html body #sp-body .am-item:hover,
         html body #sp-body .tng-priv-row:hover,
         html body #sp-body .tng-upd-ios-row:hover,
-        html body #acc-modal .acc-collapse-header:hover,
         html body #acc-modal .acc-row-btn:hover,
         html body #acc-modal .acc-wrap-box:hover,
         html body .tng-report-option:hover {
@@ -69333,7 +69373,6 @@
         html body[data-theme="light"] #sp-body .am-item:hover,
         html body[data-theme="light"] #sp-body .tng-priv-row:hover,
         html body[data-theme="light"] #sp-body .tng-upd-ios-row:hover,
-        html body[data-theme="light"] #acc-modal .acc-collapse-header:hover,
         html body[data-theme="light"] #acc-modal .acc-row-btn:hover,
         html body[data-theme="light"] #acc-modal .acc-wrap-box:hover,
         html body[data-theme="light"] .tng-report-option:hover {
@@ -69378,7 +69417,6 @@
       html body #sp-body .am-item:is(:active, .tng-ios-active),
       html body #sp-body .tng-priv-row:is(:active, .tng-ios-active),
       html body #sp-body .tng-upd-ios-row:is(:active, .tng-ios-active),
-      html body #acc-modal .acc-collapse-header:is(:active, .tng-ios-active),
       html body #acc-modal .acc-row-btn:is(:active, .tng-ios-active),
       html body #acc-modal .acc-wrap-box:is(:active, .tng-ios-active),
       html body .tng-report-option:is(:active, .tng-ios-active) {
@@ -69387,7 +69425,6 @@
       html body[data-theme="light"] #sp-body .am-item:is(:active, .tng-ios-active),
       html body[data-theme="light"] #sp-body .tng-priv-row:is(:active, .tng-ios-active),
       html body[data-theme="light"] #sp-body .tng-upd-ios-row:is(:active, .tng-ios-active),
-      html body[data-theme="light"] #acc-modal .acc-collapse-header:is(:active, .tng-ios-active),
       html body[data-theme="light"] #acc-modal .acc-row-btn:is(:active, .tng-ios-active),
       html body[data-theme="light"] #acc-modal .acc-wrap-box:is(:active, .tng-ios-active),
       html body[data-theme="light"] .tng-report-option:is(:active, .tng-ios-active) {
@@ -69598,7 +69635,224 @@
         color: #005bb5 !important;
         box-shadow: 0 0 14px rgba(0, 91, 181, 0.24), inset 0 1px 0 #ffffff !important;
       }
-    </style>
+    
+      /* 4. CĂN GIỮA CHUẨN TÂM TIÊU ĐỀ CÁC BẢNG (PC & MOBILE) + TẮT PHÁT SÁNG "HIỆN THÊM TÀI KHOẢN" — V48 */
+      html body #settings-page-overlay .sp-header {
+        display: grid !important;
+        grid-template-columns: 1fr minmax(0, auto) 1fr !important;
+        align-items: center !important;
+        gap: 10px !important;
+      }
+      html body #settings-page-overlay .sp-header > .sp-back-btn {
+        grid-column: 1 !important;
+        justify-self: start !important;
+      }
+      html body #settings-page-overlay .sp-header > .sp-title {
+        grid-column: 2 !important;
+        justify-self: center !important;
+        text-align: center !important;
+        max-width: 100% !important;
+        flex: none !important;
+      }
+      html body #settings-page-overlay .sp-header > div:last-child {
+        grid-column: 3 !important;
+        width: 0 !important;
+        min-width: 0 !important;
+        justify-self: end !important;
+      }
+
+      html body #tng-mailbox-modal .sp-header {
+        display: grid !important;
+        grid-template-columns: 1fr minmax(0, auto) 1fr !important;
+        align-items: center !important;
+        gap: 8px !important;
+      }
+      html body #tng-mailbox-modal .sp-header > div:first-child {
+        grid-column: 1 !important;
+        width: auto !important;
+        justify-self: start !important;
+      }
+      html body #tng-mailbox-modal .sp-header > .sp-title {
+        grid-column: 2 !important;
+        justify-self: center !important;
+        text-align: center !important;
+        max-width: 100% !important;
+        flex: none !important;
+      }
+      html body #tng-mailbox-modal .sp-header > div:last-child {
+        grid-column: 3 !important;
+        width: auto !important;
+        justify-self: end !important;
+      }
+
+      html body .tng-routine-box > div:first-child {
+        display: grid !important;
+        grid-template-columns: 1fr minmax(0, auto) 1fr !important;
+        align-items: center !important;
+        gap: 10px !important;
+      }
+      html body .tng-routine-box > div:first-child > button {
+        grid-column: 1 !important;
+        justify-self: start !important;
+      }
+      html body .tng-routine-box > div:first-child > div {
+        grid-column: 2 !important;
+        justify-self: center !important;
+        margin-right: 0 !important;
+        text-align: center !important;
+        max-width: 100% !important;
+      }
+
+      /* Giữ nguyên bản gốc cho mục "Hiện thêm tài khoản" / "Ẩn bớt tài khoản": tuyệt đối không phát sáng nền khi di chuột hay nhấn */
+      html body #acc-modal .acc-collapse-header,
+      html body #acc-modal .acc-collapse-header:hover,
+      html body #acc-modal .acc-collapse-header:active,
+      html body #acc-modal .acc-collapse-header.tng-ios-active,
+      html body[data-theme="light"] #acc-modal .acc-collapse-header,
+      html body[data-theme="light"] #acc-modal .acc-collapse-header:hover,
+      html body[data-theme="light"] #acc-modal .acc-collapse-header:active,
+      html body[data-theme="light"] #acc-modal .acc-collapse-header.tng-ios-active {
+        background: transparent !important;
+        background-color: transparent !important;
+        box-shadow: none !important;
+      }
+
+      /* ---------------------------------------------------------------------- */
+      /* 11.12. TỐI ƯU MƯỢT CUỘN 120FPS & GIẢM TẢI GPU TOÀN HỆ THỐNG (V49)     */
+      /*        Giữ nguyên 100% tính năng, bố cục & hiệu ứng (không cắt bỏ)    */
+      /* ---------------------------------------------------------------------- */
+
+      /* 1. Gỡ will-change vĩnh viễn trên khối cuộn & danh sách lớn (tránh tràn VRAM gây giật khi vuốt) */
+      html body .home-view,
+      html body .chat-container,
+      html body .search-view,
+      html body .my-content-view,
+      html body .all-notes-view,
+      html body .msg-row,
+      html body .chat-img,
+      html body .mc-item-wrap,
+      html body .note-card,
+      html body #sp-body .act-card,
+      html body #sp-body .tng-priv-label,
+      html body #sp-body .tng-priv-right {
+        will-change: auto !important;
+      }
+
+      /* 2. Cô lập style nhẹ (KHÔNG dùng content-visibility: auto / contain: paint-layout
+            trên .msg-row, .mc-item-wrap, .note-card để tuyệt đối không cắt bóng, không che menu ⋮) */
+      html body #cb .msg-row,
+      html body #my-content-body .mc-item-wrap,
+      html body #all-notes-grid .note-card {
+        contain: style !important;
+        content-visibility: visible !important;
+        overflow: visible !important;
+      }
+      html body #cb .msg-row:has(.ai-options-menu.show) {
+        position: relative;
+        z-index: 60;
+      }
+      html body #search-view .sv-item,
+      html body #history-list .sb-item,
+      html body #sp-body .act-card,
+      html body #sp-body .qa-item,
+      html body #tng-mailbox-list > div {
+        contain: style;
+      }
+
+      /* 3. Tối ưu độ mượt cuộn cảm ứng & ngăn chéo cuộn thừa */
+      html body .chat-view,
+      html body .my-content-view,
+      html body .all-notes-view,
+      html body .search-view,
+      html body .sp-body,
+      html body .history-group,
+      html body #tng-mailbox-list {
+        -webkit-overflow-scrolling: touch;
+        overscroll-behavior-y: contain;
+      }
+
+      /* 4. Tạm nghỉ hoạt ảnh nền vô hạn đúng lúc ngón tay/bánh xe ĐANG CUỘN (tự chạy tiếp ngay khi dừng) */
+      html.tng-is-scrolling .greeting h1,
+      html.tng-is-scrolling .header-right .upgrade-btn,
+      html.tng-is-scrolling .header-right .upgrade-btn svg,
+      html.tng-is-scrolling .chips .chip:first-child .si-ic svg,
+      html.tng-is-scrolling #live-btn-home,
+      html.tng-is-scrolling #live-btn-chat,
+      html.tng-is-scrolling #send-btn-home,
+      html.tng-is-scrolling #send-btn-chat,
+      html.tng-is-scrolling .input-box:focus-within::after,
+      html.tng-is-scrolling .tng-lg-drop,
+      html.tng-is-scrolling .tng-lg-flow,
+      html.tng-is-scrolling #tng-app-weather .tng-wx-orb {
+        animation-play-state: paused !important;
+      }
+
+      /* 5. Cân bằng bán kính blur GPU trên PC (blur 18-22px đẹp tương đương 40px nhưng nhẹ GPU gấp ~3 lần) */
+      @media (min-width: 769px) {
+        html body .sidebar {
+          backdrop-filter: blur(22px) saturate(175%) !important;
+          -webkit-backdrop-filter: blur(22px) saturate(175%) !important;
+        }
+        html body .header {
+          backdrop-filter: blur(18px) saturate(170%) !important;
+          -webkit-backdrop-filter: blur(18px) saturate(170%) !important;
+        }
+        html body .input-box,
+        html body .drop-menu,
+        html body .hist-options-menu,
+        html body .ai-options-menu,
+        html body #tng-hd-menu-overlay-v37 > div,
+        html body #multi-action-bar.multi-action-bar {
+          backdrop-filter: blur(20px) saturate(180%) !important;
+          -webkit-backdrop-filter: blur(20px) saturate(180%) !important;
+        }
+        html body #my-content-body .mc-item-wrap:not(.mc-img-card),
+        html body #my-content-body .mc-learned-row,
+        html body #my-content-body .mc-empty-card,
+        html body #my-content-body .mc-file-square,
+        html body #all-notes-grid .note-card,
+        html body #search-view .sv-item {
+          backdrop-filter: none !important;
+          -webkit-backdrop-filter: none !important;
+        }
+      }
+
+      /* 6. Trên Điện thoại (<=768px): Khóa tắt toàn bộ backdrop-filter nặng GPU từng bị mục 11.5–11.11 bật lại
+            (Giữ nguyên 100% lớp nền rgba trong suốt, viền sáng khúc xạ & độ nổi 3D chuẩn iOS 27) */
+      @media (max-width: 768px) {
+        html body .sidebar,
+        html body .header,
+        html body .input-box,
+        html body .chip,
+        html body .chips .chip,
+        html body .header-right .upgrade-btn,
+        html body .drop-menu,
+        html body .sub-menu,
+        html body #multi-action-bar.multi-action-bar,
+        html body #my-content-body .mc-item-wrap,
+        html body #my-content-body .mc-learned-row,
+        html body #my-content-body .mc-empty-card,
+        html body #my-content-body .mc-file-square,
+        html body #all-notes-grid .note-card,
+        html body #search-view .sv-item,
+        html body #tng-app-calendar #tng-cal-hdr-btn,
+        html body #custom-manage-modal > div > div:first-child > button,
+        html body #custom-child-manage-modal > div > div:first-child > button,
+        html body #sp-body button[onclick*="tngAddInstructionModal"],
+        html body .tng-subpage-box button[onclick*="tngAddInstructionModal"],
+        html body #sp-body .sub-btn.free-btn,
+        html body #viewer-modal-body:has(.tng-learn-list),
+        html body #viewer-modal-body:has(.tng-report-list),
+        html body #viewer-modal-body:not(:has(.tng-ios-music-card)):not(:has(img)):not(:has(video)):not(:has(.slide-page)) {
+          backdrop-filter: none !important;
+          -webkit-backdrop-filter: none !important;
+        }
+        /* Giảm nhẹ blur trên 2 hạt nền thời tiết để điện thoại không tụt FPS khi mở widget */
+        html body #tng-app-weather .tng-wx-orb {
+          filter: blur(30px) !important;
+        }
+      }
+</style>
 
     <script id="tng-ios27-ambient-engine-v2">
       (function () {
@@ -69681,7 +69935,14 @@
 
           const spBody = document.getElementById("sp-body");
           if (spBody) {
-            const subObs = new MutationObserver(syncSubTabTint);
+            let subTintRaf = 0;
+            const subObs = new MutationObserver(() => {
+              if (subTintRaf) return;
+              subTintRaf = requestAnimationFrame(() => {
+                subTintRaf = 0;
+                syncSubTabTint();
+              });
+            });
             subObs.observe(spBody, { subtree: true, childList: true, attributes: true, attributeFilter: ["data-active-index"] });
           }
         };
@@ -69824,5 +70085,30 @@
         }
       })();
     </script>
-  </body>
+      <script id="tng-scroll-perf-engine">
+      (function () {
+        if (window.__tngScrollPerfV49) return;
+        window.__tngScrollPerfV49 = true;
+        const root = document.documentElement;
+        let scrollTimer = 0;
+        let active = false;
+        const onScrollActivity = () => {
+          if (!active) {
+            active = true;
+            root.classList.add("tng-is-scrolling");
+          }
+          if (scrollTimer) clearTimeout(scrollTimer);
+          scrollTimer = setTimeout(() => {
+            scrollTimer = 0;
+            active = false;
+            root.classList.remove("tng-is-scrolling");
+          }, 140);
+        };
+        document.addEventListener("scroll", onScrollActivity, {
+          capture: true,
+          passive: true,
+        });
+      })();
+    </script>
+</body>
 </html>
