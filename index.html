@@ -22366,10 +22366,32 @@
             if (el !== m) el.classList.remove("show");
           });
         targetHistId = id;
+        const btnEl =
+          (e.currentTarget && e.currentTarget.nodeType === 1 ? e.currentTarget : null) ||
+          (e.target && e.target.closest ? e.target.closest(".hist-dots, .icon-btn") : null);
+        const rect = btnEl ? btnEl.getBoundingClientRect() : null;
         const mw = Math.max(m.offsetWidth || 250, 250);
-        const mh = Math.max(m.offsetHeight || 190, 190);
-        m.style.left = Math.max(10, Math.min(e.clientX, window.innerWidth - mw - 12)) + "px";
-        m.style.top = Math.max(10, Math.min(e.clientY, window.innerHeight - mh - 12)) + "px";
+        if (rect && (rect.width > 0 || rect.height > 0)) {
+          if (btnEl.closest && btnEl.closest("#sidebar")) {
+            if (window.innerWidth > 768) {
+              m.style.left = Math.round(rect.right + 8) + "px";
+              m.style.top = Math.round(rect.top) + "px";
+            } else {
+              m.style.left = Math.round(Math.max(10, rect.right - mw)) + "px";
+              m.style.top = Math.round(rect.bottom + 6) + "px";
+            }
+          } else {
+            const leftPx =
+              rect.left + mw <= window.innerWidth - 10
+                ? rect.left
+                : Math.max(10, rect.right - mw);
+            m.style.left = Math.round(leftPx) + "px";
+            m.style.top = Math.round(rect.bottom + 6) + "px";
+          }
+        } else {
+          m.style.left = Math.round(e.clientX) + "px";
+          m.style.top = Math.round(e.clientY) + "px";
+        }
         showWithOrigin("hist-options-menu");
       }
 
@@ -28377,10 +28399,32 @@
             if (el !== m) el.classList.remove("show");
           });
         targetNoteId = id;
+        const btnEl =
+          (e.currentTarget && e.currentTarget.nodeType === 1 ? e.currentTarget : null) ||
+          (e.target && e.target.closest ? e.target.closest(".hist-dots, .icon-btn") : null);
+        const rect = btnEl ? btnEl.getBoundingClientRect() : null;
         const mw = Math.max(m.offsetWidth || 250, 250);
-        const mh = Math.max(m.offsetHeight || 190, 190);
-        m.style.left = Math.max(10, Math.min(e.clientX, window.innerWidth - mw - 12)) + "px";
-        m.style.top = Math.max(10, Math.min(e.clientY, window.innerHeight - mh - 12)) + "px";
+        if (rect && (rect.width > 0 || rect.height > 0)) {
+          if (btnEl.closest && btnEl.closest("#sidebar")) {
+            if (window.innerWidth > 768) {
+              m.style.left = Math.round(rect.right + 8) + "px";
+              m.style.top = Math.round(rect.top) + "px";
+            } else {
+              m.style.left = Math.round(Math.max(10, rect.right - mw)) + "px";
+              m.style.top = Math.round(rect.bottom + 6) + "px";
+            }
+          } else {
+            const leftPx =
+              rect.left + mw <= window.innerWidth - 10
+                ? rect.left
+                : Math.max(10, rect.right - mw);
+            m.style.left = Math.round(leftPx) + "px";
+            m.style.top = Math.round(rect.bottom + 6) + "px";
+          }
+        } else {
+          m.style.left = Math.round(e.clientX) + "px";
+          m.style.top = Math.round(e.clientY) + "px";
+        }
         showWithOrigin("note-options-menu");
       }
 
@@ -28461,10 +28505,32 @@
         let rBtn = document.getElementById("file-rename-btn");
         if (hideRename) rBtn.style.display = "none";
         else rBtn.style.display = "flex";
+        const btnEl =
+          (e.currentTarget && e.currentTarget.nodeType === 1 ? e.currentTarget : null) ||
+          (e.target && e.target.closest ? e.target.closest(".hist-dots, .icon-btn") : null);
+        const rect = btnEl ? btnEl.getBoundingClientRect() : null;
         const mw = Math.max(m.offsetWidth || 250, 250);
-        const mh = Math.max(m.offsetHeight || 190, 190);
-        m.style.left = Math.max(10, Math.min(e.clientX, window.innerWidth - mw - 12)) + "px";
-        m.style.top = Math.max(10, Math.min(e.clientY, window.innerHeight - mh - 12)) + "px";
+        if (rect && (rect.width > 0 || rect.height > 0)) {
+          if (btnEl.closest && btnEl.closest("#sidebar")) {
+            if (window.innerWidth > 768) {
+              m.style.left = Math.round(rect.right + 8) + "px";
+              m.style.top = Math.round(rect.top) + "px";
+            } else {
+              m.style.left = Math.round(Math.max(10, rect.right - mw)) + "px";
+              m.style.top = Math.round(rect.bottom + 6) + "px";
+            }
+          } else {
+            const leftPx =
+              rect.left + mw <= window.innerWidth - 10
+                ? rect.left
+                : Math.max(10, rect.right - mw);
+            m.style.left = Math.round(leftPx) + "px";
+            m.style.top = Math.round(rect.bottom + 6) + "px";
+          }
+        } else {
+          m.style.left = Math.round(e.clientX) + "px";
+          m.style.top = Math.round(e.clientY) + "px";
+        }
         showWithOrigin("file-options-menu");
       };
 
@@ -54222,17 +54288,18 @@
         animation: tngMsCountInTop 0.34s cubic-bezier(0.16, 1, 0.3, 1) forwards;
       }
 
-      /* Trên điện thoại: căn giữa thanh Dock sát đáy chuẩn iOS 27 */
+      /* Trên điện thoại: giữ thanh Dock ở góc phải dưới màn hình đồng bộ với PC */
       @media (max-width: 768px) {
         html body #multi-action-bar.multi-action-bar {
-          left: 50% !important;
-          right: auto !important;
-          bottom: max(22px, env(safe-area-inset-bottom)) !important;
+          left: auto !important;
+          right: 20px !important;
+          bottom: max(20px, env(safe-area-inset-bottom)) !important;
           padding: 8px 10px 8px 9px !important;
-          transform: translate3d(-50%, 38px, 0) scale(0.86) !important;
+          transform-origin: right bottom !important;
+          transform: translate3d(0, 34px, 0) scale(0.86) !important;
         }
         html body #multi-action-bar.multi-action-bar.show {
-          transform: translate3d(-50%, 0, 0) scale(1) !important;
+          transform: translate3d(0, 0, 0) scale(1) !important;
         }
       }
     </style>
@@ -65582,7 +65649,7 @@
         --glass-border: rgba(255, 255, 255, 0.125);
         --glass-hover: rgba(255, 255, 255, 0.115);
         --glass-shadow: 0 24px 62px rgba(0, 0, 0, 0.54), 0 4px 16px rgba(0, 0, 0, 0.28);
-        --modal-bg: rgba(21, 24, 36, 0.88);
+        --modal-bg: #151824;
         --inner-card-bg: rgba(255, 255, 255, 0.055);
         --chat-user-bg: rgba(124, 174, 255, 0.17);
         --chat-user-border: rgba(168, 199, 250, 0.30);
@@ -65590,8 +65657,8 @@
         --btn-blue-hover: #c6deff;
         --ios27-rim: inset 0 1px 0 rgba(255, 255, 255, 0.20), inset 0 -1px 0 rgba(0, 0, 0, 0.28);
         --ios27-card-sheen: linear-gradient(162deg, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0.008) 54%, rgba(255, 255, 255, 0.025) 100%);
-        --ios27-shell-grad: linear-gradient(162deg, rgba(28, 32, 47, 0.87) 0%, rgba(17, 20, 31, 0.915) 58%, rgba(21, 24, 37, 0.90) 100%);
-        --ios27-popover-grad: linear-gradient(162deg, rgba(29, 33, 49, 0.87) 0%, rgba(18, 21, 32, 0.915) 100%);
+        --ios27-shell-grad: linear-gradient(162deg, #1c202f 0%, #11141f 58%, #151825 100%);
+        --ios27-popover-grad: linear-gradient(162deg, #1d2131 0%, #121520 100%);
         --ios27-shell-shadow: 0 32px 84px rgba(0, 0, 0, 0.64), 0 8px 24px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.22), inset 1px 0 0 rgba(255, 255, 255, 0.07), inset 0 -1px 0 rgba(0, 0, 0, 0.36);
       }
 
@@ -65602,7 +65669,7 @@
         --glass-border: rgba(15, 23, 42, 0.095);
         --glass-hover: rgba(15, 23, 42, 0.06);
         --glass-shadow: 0 18px 46px rgba(15, 23, 42, 0.12), 0 3px 10px rgba(15, 23, 42, 0.05);
-        --modal-bg: rgba(251, 253, 255, 0.895);
+        --modal-bg: #fbfdff;
         --inner-card-bg: rgba(255, 255, 255, 0.72);
         --chat-user-bg: rgba(0, 112, 243, 0.10);
         --chat-user-border: rgba(0, 112, 243, 0.22);
@@ -65610,16 +65677,13 @@
         --btn-blue-hover: #00438a;
         --ios27-rim: inset 0 1px 0 rgba(255, 255, 255, 0.98), inset 0 -1px 0 rgba(15, 23, 42, 0.05);
         --ios27-card-sheen: linear-gradient(162deg, rgba(255, 255, 255, 0.52) 0%, rgba(255, 255, 255, 0.14) 100%);
-        --ios27-shell-grad: linear-gradient(162deg, rgba(255, 255, 255, 0.885) 0%, rgba(244, 248, 255, 0.925) 58%, rgba(248, 251, 255, 0.91) 100%);
-        --ios27-popover-grad: linear-gradient(162deg, rgba(255, 255, 255, 0.89) 0%, rgba(245, 249, 255, 0.925) 100%);
+        --ios27-shell-grad: linear-gradient(162deg, #ffffff 0%, #f4f8ff 58%, #f8fbff 100%);
+        --ios27-popover-grad: linear-gradient(162deg, #ffffff 0%, #f5f9ff 100%);
         --ios27-shell-shadow: 0 28px 72px rgba(15, 23, 42, 0.16), 0 6px 18px rgba(15, 23, 42, 0.06), inset 0 1px 0 #ffffff, inset 0 -1px 0 rgba(15, 23, 42, 0.06);
       }
 
       html, body {
-        font-family: var(--ios27-font);
-        -webkit-font-smoothing: antialiased;
-        -moz-osx-font-smoothing: grayscale;
-        text-rendering: optimizeLegibility;
+        font-family: "Google Sans", sans-serif;
       }
 
       /* 1. NỀN KHÔNG GIAN TỐI ƯU GPU (ẨN CÁC LỚP KHÔNG HOẠT ĐỘNG ĐỂ KHÔNG NGỐN VRAM) */
@@ -65846,8 +65910,8 @@
         box-shadow: 10px 0 36px rgba(15, 23, 42, 0.07), inset -1px 0 0 rgba(255, 255, 255, 0.95) !important;
       }
       html body #sidebar .sb-title {
-        font-size: 11.5px !important; font-weight: 700 !important; letter-spacing: 0.65px !important;
-        text-transform: uppercase; color: rgba(168, 178, 198, 0.68) !important;
+        font-size: 13.5px !important; font-weight: 500 !important; letter-spacing: normal !important;
+        text-transform: none; color: var(--text-sub) !important;
       }
       html body[data-theme="light"] #sidebar .sb-title { color: rgba(71, 85, 105, 0.72) !important; }
 
@@ -65863,7 +65927,7 @@
         border-bottom: 1px solid rgba(15, 23, 42, 0.08) !important;
         box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.92);
       }
-      html body .header .logo { font-size: 20.5px; font-weight: 600; letter-spacing: -0.45px; }
+      html body .header .logo { font-size: 22px; font-weight: 500; letter-spacing: normal; }
       html body .header-right .upgrade-btn {
         background-color: rgba(255, 255, 255, 0.10);
         background-image: linear-gradient(160deg, rgba(255, 255, 255, 0.10) 0%, rgba(168, 199, 250, 0.05) 55%, rgba(155, 114, 203, 0.09) 100%);
@@ -65887,8 +65951,12 @@
       }
 
       /* Khung nhập liệu + Chips + Chat */
-      html body .greeting h1 { font-size: clamp(34px, 5vw, 50px); font-weight: 600; letter-spacing: -1.4px; line-height: 1.12; }
-      html body .greeting h2 { font-size: clamp(26px, 4vw, 40px); font-weight: 500; letter-spacing: -1px; line-height: 1.18; }
+      html body .greeting h1 { font-size: 45px; font-weight: 600; letter-spacing: normal; line-height: 1.15; }
+      html body .greeting h2 { font-size: 45px; font-weight: 500; letter-spacing: normal; line-height: 1.18; }
+      @media (max-width: 768px) {
+        html body .greeting h1,
+        html body .greeting h2 { font-size: 32px; }
+      }
 
       html body .input-box {
         border-radius: 30px !important;
@@ -65967,7 +66035,7 @@
       html body .chat-img { border-radius: 20px !important; border: 1px solid rgba(255, 255, 255, 0.14); }
 
       /* Tìm kiếm, Thư viện, Sổ ghi chú */
-      html body .sv-title, html body .mc-header, html body #all-notes-view > h1 { font-weight: 600 !important; letter-spacing: -0.8px !important; }
+      html body .sv-title, html body .mc-header, html body #all-notes-view > h1 { font-weight: 600 !important; letter-spacing: normal !important; }
       html body .sv-input-wrapper {
         border-radius: 999px !important; padding: 12px 22px !important;
         background: linear-gradient(164deg, rgba(30, 34, 49, 0.88) 0%, rgba(19, 22, 34, 0.93) 100%) !important;
@@ -66079,7 +66147,7 @@
         background-image: linear-gradient(165deg, rgba(255, 255, 255, 0.10) 0%, rgba(255, 255, 255, 0.02) 100%);
         border: 1px solid rgba(255, 255, 255, 0.14) !important;
         box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.20), 0 4px 12px rgba(0, 0, 0, 0.18) !important;
-        font-size: 13.5px !important;
+        font-size: 16px !important;
         font-weight: 600 !important;
       }
       html body[data-theme="light"] .sp-back-btn,
@@ -66356,8 +66424,8 @@
         /* Cân header bảng cài đặt trên màn hình hẹp để tiêu đề không đụng nút Trở lại */
         html body #settings-page-overlay .sp-header { padding: 12px 14px !important; gap: 8px !important; }
         html body #settings-page-overlay .sp-header > div:last-child { width: 24px !important; flex-shrink: 0; }
-        html body #settings-page-overlay .sp-title { font-size: 16px !important; }
-        html body .sp-back-btn { height: 32px !important; padding: 0 11px !important; font-size: 13px !important; }
+        html body #settings-page-overlay .sp-title { font-size: 18px !important; }
+        html body .sp-back-btn { height: 34px !important; padding: 0 12px !important; font-size: 16px !important; }
 
         /* Gỡ toàn bộ backdrop-filter nặng GPU trên thanh cố định, thẻ cuộn & hộp thoại nền đậm ở Mobile */
         html body .sidebar,
@@ -66527,10 +66595,10 @@
       }
       html body #sp-body .am-item {
         padding: 15px 20px !important;
-        letter-spacing: -0.01em;
+        letter-spacing: normal;
       }
       html body #sp-body .am-right {
-        font-size: 14.5px;
+        font-size: 15px;
       }
       html body #sp-body .tng-priv-row + .tng-priv-row::before {
         height: 0.5px !important;
@@ -66677,7 +66745,7 @@
         box-shadow: 0 6px 18px rgba(168, 199, 250, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.45);
       }
       html body #notebook-overlay #note-title {
-        letter-spacing: -0.02em;
+        letter-spacing: normal;
       }
 
       /* 9.5. Hòm thư (#tng-mailbox-modal) — đồng bộ nút đóng & huy hiệu, giữ 100% màu gốc lá thư lễ */
@@ -67043,6 +67111,7 @@
 
         /* 4) Toàn bộ Menu xổ ra — độ trong kính 0.84–0.88 + blur 44px: mờ ảo sang trọng, tuyệt đối không lẫn chữ nền sau */
         --i27-menu-bg: linear-gradient(152deg, rgba(255, 255, 255, 0.098) 0%, rgba(255, 255, 255, 0.019) 41%, rgba(168, 199, 250, 0.048) 100%), linear-gradient(162deg, rgba(26, 30, 46, 0.89) 0%, rgba(17, 20, 31, 0.925) 100%);
+        --i27-solid-menu-bg: linear-gradient(162deg, #1d2233 0%, #131622 100%);
         --i27-menu-border: rgba(255, 255, 255, 0.19);
         --i27-menu-shadow:
           0 28px 66px -10px rgba(0, 0, 0, 0.66),
@@ -67136,6 +67205,7 @@
           inset 0 1.25px 0 #ffffff,
           inset 0 -1px 0 rgba(15, 23, 42, 0.05);
         --i27-menu-bg: linear-gradient(152deg, rgba(255, 255, 255, 0.91) 0%, rgba(245, 249, 255, 0.935) 100%);
+        --i27-solid-menu-bg: linear-gradient(162deg, #ffffff 0%, #f5f9ff 100%);
         --i27-menu-border: rgba(15, 23, 42, 0.105);
         --i27-menu-shadow:
           0 22px 54px -10px rgba(15, 23, 42, 0.16),
@@ -67543,7 +67613,7 @@
         display: flex !important;
         align-items: center !important;
         justify-content: center !important;
-        font-size: 14px !important;
+        font-size: 18px !important;
         background: var(--i27-btn-glass) !important;
         border: none !important;
         box-shadow: var(--i27-btn-glass-shadow) !important;
@@ -67558,7 +67628,7 @@
         align-items: center !important;
         justify-content: center !important;
         color: var(--text-main) !important;
-        font-size: 14px !important;
+        font-size: 15px !important;
       }
 
       /* ---------------------------------------------------------------------- */
@@ -69122,6 +69192,412 @@
           filter: brightness(1.12) !important;
         }
       }
+    
+      /* ---------------------------------------------------------------------- */
+      /* 11.11. PHÂN TẦNG TRONG SUỐT IOS 27 THÔNG MINH (V44)                    */
+      /*        • Màn hình chính, thanh chat & 3 menu thanh chat (.drop-menu:   */
+      /*          +, Công cụ, Nhanh/Tư duy/Pro) + các phần tử BÊN TRONG bảng/   */
+      /*          trang mới -> GIỮ NGUYÊN TRONG SUỐT KÍNH IOS 27 CỦA BẢN 42     */
+      /*        • Vỏ bảng/menu mở đè từ màn hình chính (Menu Tài khoản, Menu    */
+      /*          Cài đặt, các trang bảng, hộp thoại, menu 3 chấm) -> NỀN ĐẶC   */
+      /*          100% KHÔNG TRONG SUỐT để dễ quan sát, tuyệt đối không lẫn nền */
+      /*        • Giữ trọn phát sáng đầy đủ khi di chuột / nhấn đè + phát sáng  */
+      /*          mục khi nhấn dấu 3 chấm (⋮) từ bản 43                         */
+      /* ---------------------------------------------------------------------- */
+
+      /* 1. VỎ BẢNG, HỘP THOẠI & MENU MỞ ĐÈ (KHÔNG TRONG SUỐT — NỀN ĐẶC 100%) */
+      html body .account-modal,
+      html body #settings-page-overlay .settings-page-content,
+      html body #notebook-overlay .settings-page-content,
+      html body #tng-mailbox-modal .tng-mailbox-box,
+      html body .tng-routine-box,
+      html body .tng-subpage-box,
+      html body #crop-modal-overlay .custom-modal,
+      html body #custom-modal-overlay .custom-modal,
+      html body #child-modal > div,
+      html body .tng-modal-box,
+      html body .tng-del-box,
+      html body .tng-del-hd-box,
+      html body .tng-alert-box,
+      html body .tng-saved-card,
+      html body .tng-tp-box,
+      html body #tng-alert-modal-v27 > div,
+      html body #tng-mailbox-confirm-modal .holiday-letter-reader,
+      html body #custom-gender-modal > div,
+      html body #custom-dob-modal > div,
+      html body #custom-detail-modal > div,
+      html body #custom-add-modal > div,
+      html body #custom-manage-modal > div,
+      html body #custom-child-add-modal > div,
+      html body #custom-child-manage-modal > div,
+      html body #liquid-color-modal > div,
+      html body #viewer-modal .media-viewer-content:not(:has(.tng-ios-music-card)):not(:has(img.chat-img)):not(:has(video)),
+      html body #viewer-modal-body:has(.tng-learn-list),
+      html body #viewer-modal-body:has(.tng-report-list),
+      html body #viewer-modal-body:not(:has(.tng-ios-music-card)):not(:has(img)):not(:has(video)):not(:has(.slide-page)) {
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+      }
+
+      /* Menu Cài đặt (#set-menu), menu con (.sub-menu) & menu 3 chấm / dropdown trong bảng -> Nền đặc 100% dễ đọc */
+      /* RIÊNG 3 menu thanh chat (.drop-menu: dấu +, Công cụ, Nhanh/Tư duy/Pro) KHÔNG có trong danh sách này nên giữ nguyên trong suốt bản 42! */
+      html body #set-menu.set-menu,
+      html body .hist-options-menu,
+      html body .ai-options-menu,
+      html body #notebook-overlay #custom-dropdown-menu,
+      html body .tng-rp-list,
+      html body #tng-hd-menu-overlay-v37 > div {
+        background: var(--i27-solid-menu-bg) !important;
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+      }
+      @media (min-width: 769px) {
+        html body .sub-menu {
+          background: var(--i27-solid-menu-bg) !important;
+          backdrop-filter: none !important;
+          -webkit-backdrop-filter: none !important;
+        }
+      }
+
+      /* Khôi phục thanh #multi-action-bar (nằm cùng màn hình Thư viện / Sổ ghi chú) giữ kính trong suốt bản 42 */
+      html body #multi-action-bar.multi-action-bar {
+        background: linear-gradient(162deg, rgba(29, 33, 49, 0.86) 0%, rgba(18, 21, 32, 0.91) 100%) !important;
+        backdrop-filter: blur(34px) saturate(190%) !important;
+        -webkit-backdrop-filter: blur(34px) saturate(190%) !important;
+      }
+      html body[data-theme="light"] #multi-action-bar.multi-action-bar {
+        background: linear-gradient(162deg, rgba(255, 255, 255, 0.89) 0%, rgba(245, 249, 255, 0.92) 100%) !important;
+      }
+      @media (max-width: 768px) {
+        html body #multi-action-bar.multi-action-bar {
+          backdrop-filter: none !important;
+          -webkit-backdrop-filter: none !important;
+        }
+      }
+
+      /* 2. PHÁT SÁNG ĐẦY ĐỦ KHI DI CHUỘT (:hover) & NHẤN ĐÈ (:active / .tng-ios-active)
+            CHO TOÀN BỘ MỤC, THẺ, DÒNG & NÚT CÓ PHÁT SÁNG BẢN GỐC (TRONG SUỐT ĐỒNG BỘ BẢN 42) */
+
+      /* 2A. Thẻ danh sách & lưới: Thư viện, Tất cả sổ ghi chú, Tìm kiếm, Hoạt động, Câu hỏi thường gặp, Bộ lọc ảnh */
+      html body #my-content-body .mc-item-wrap:not(.select-mode):not(.mc-img-card):is(:active, .tng-ios-active),
+      html body #my-content-body .mc-learned-row:is(:active, .tng-ios-active),
+      html body #my-content-body .mc-file-square:is(:active, .tng-ios-active),
+      html body #all-notes-grid .note-card:not(.select-mode):is(:active, .tng-ios-active),
+      html body #search-view .sv-item:is(:active, .tng-ios-active) {
+        background: linear-gradient(155deg, rgba(255, 255, 255, 0.19) 0%, rgba(255, 255, 255, 0.085) 52%, rgba(168, 199, 250, 0.14) 100%), rgba(36, 42, 62, 0.86) !important;
+        border-color: rgba(168, 199, 250, 0.36) !important;
+        box-shadow:
+          0 8px 24px -6px rgba(0, 0, 0, 0.48),
+          0 0 22px rgba(168, 199, 250, 0.20),
+          inset 0 1.2px 0 rgba(255, 255, 255, 0.40) !important;
+      }
+      html body[data-theme="light"] #my-content-body .mc-item-wrap:not(.select-mode):not(.mc-img-card):is(:active, .tng-ios-active),
+      html body[data-theme="light"] #my-content-body .mc-learned-row:is(:active, .tng-ios-active),
+      html body[data-theme="light"] #my-content-body .mc-file-square:is(:active, .tng-ios-active),
+      html body[data-theme="light"] #all-notes-grid .note-card:not(.select-mode):is(:active, .tng-ios-active),
+      html body[data-theme="light"] #search-view .sv-item:is(:active, .tng-ios-active) {
+        background: linear-gradient(155deg, rgba(255, 255, 255, 0.98) 0%, rgba(224, 237, 255, 0.94) 100%) !important;
+        border-color: rgba(0, 91, 181, 0.32) !important;
+        box-shadow:
+          0 8px 20px -6px rgba(15, 23, 42, 0.14),
+          0 0 16px rgba(0, 91, 181, 0.12),
+          inset 0 1px 0 #ffffff !important;
+      }
+      html body #sp-body .qa-item:is(:active, .tng-ios-active),
+      html body #crop-modal-overlay .crop-filter-item:not(.active):is(:active, .tng-ios-active) {
+        background: linear-gradient(155deg, rgba(255, 255, 255, 0.17) 0%, rgba(255, 255, 255, 0.08) 55%, rgba(168, 199, 250, 0.12) 100%) !important;
+        border-color: rgba(168, 199, 250, 0.34) !important;
+        box-shadow: 0 6px 18px -6px rgba(0, 0, 0, 0.44), 0 0 18px rgba(168, 199, 250, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.32) !important;
+      }
+      html body[data-theme="light"] #sp-body .qa-item:is(:active, .tng-ios-active),
+      html body[data-theme="light"] #crop-modal-overlay .crop-filter-item:not(.active):is(:active, .tng-ios-active) {
+        background: linear-gradient(155deg, rgba(255, 255, 255, 0.96) 0%, rgba(228, 239, 255, 0.92) 100%) !important;
+        border-color: rgba(0, 91, 181, 0.28) !important;
+      }
+      html body #my-content-body .mc-img-card:not(.select-mode):is(:active, .tng-ios-active) {
+        border-color: rgba(168, 199, 250, 0.44) !important;
+        box-shadow: 0 10px 26px -6px rgba(0, 0, 0, 0.52), 0 0 22px rgba(168, 199, 250, 0.22) !important;
+      }
+
+      /* 2B. Các mục bên trong Cài đặt, Trí thông minh cá nhân, Hành động đã lên lịch, Quản lý Tài khoản, Quyền riêng tư, Cập nhật, Popup Tài khoản, Báo cáo */
+      @media (hover: hover) {
+        html body #sp-body .am-item:hover,
+        html body #sp-body .tng-priv-row:hover,
+        html body #sp-body .tng-upd-ios-row:hover,
+        html body #acc-modal .acc-collapse-header:hover,
+        html body #acc-modal .acc-row-btn:hover,
+        html body #acc-modal .acc-wrap-box:hover,
+        html body .tng-report-option:hover {
+          background-color: rgba(255, 255, 255, 0.11) !important;
+        }
+        html body[data-theme="light"] #sp-body .am-item:hover,
+        html body[data-theme="light"] #sp-body .tng-priv-row:hover,
+        html body[data-theme="light"] #sp-body .tng-upd-ios-row:hover,
+        html body[data-theme="light"] #acc-modal .acc-collapse-header:hover,
+        html body[data-theme="light"] #acc-modal .acc-row-btn:hover,
+        html body[data-theme="light"] #acc-modal .acc-wrap-box:hover,
+        html body[data-theme="light"] .tng-report-option:hover {
+          background-color: rgba(0, 91, 181, 0.07) !important;
+        }
+        html body #sp-body div[onclick*="tngOpenAppsPage"]:hover,
+        html body #sp-body div[onclick*="tngOpenInstructionsPage"]:hover,
+        html body #sp-body div:has(> div[onclick*="openHanhDongForm"]):hover,
+        html body #sp-body div[onclick*="trigFile"]:hover,
+        html body .tng-routine-box #hd-repeat-btn:hover,
+        html body .tng-routine-box div[onclick*="tngOpenCustomTimePicker"]:hover {
+          background: linear-gradient(155deg, rgba(255, 255, 255, 0.13) 0%, rgba(168, 199, 250, 0.08) 100%) !important;
+          border-color: rgba(168, 199, 250, 0.30) !important;
+          box-shadow: 0 10px 26px -8px rgba(0, 0, 0, 0.42), 0 0 18px rgba(168, 199, 250, 0.14) !important;
+        }
+        html body[data-theme="light"] #sp-body div[onclick*="tngOpenAppsPage"]:hover,
+        html body[data-theme="light"] #sp-body div[onclick*="tngOpenInstructionsPage"]:hover,
+        html body[data-theme="light"] #sp-body div:has(> div[onclick*="openHanhDongForm"]):hover,
+        html body[data-theme="light"] #sp-body div[onclick*="trigFile"]:hover,
+        html body[data-theme="light"] .tng-routine-box #hd-repeat-btn:hover,
+        html body[data-theme="light"] .tng-routine-box div[onclick*="tngOpenCustomTimePicker"]:hover {
+          background: linear-gradient(155deg, rgba(255, 255, 255, 0.96) 0%, rgba(232, 241, 255, 0.88) 100%) !important;
+          border-color: rgba(0, 91, 181, 0.26) !important;
+          box-shadow: 0 8px 20px -6px rgba(15, 23, 42, 0.11), 0 0 14px rgba(0, 91, 181, 0.08) !important;
+        }
+        html body .tng-ultimate-btn[onclick*="toggleHanhDongMenu"]:hover,
+        html body .header .icon-btn:hover,
+        html body .sb-header .icon-btn:hover,
+        html body #notebook-overlay .icon-btn:not(.active-tool):hover {
+          background-color: rgba(255, 255, 255, 0.14) !important;
+          box-shadow: 0 0 14px rgba(255, 255, 255, 0.12) !important;
+        }
+        html body[data-theme="light"] .tng-ultimate-btn[onclick*="toggleHanhDongMenu"]:hover,
+        html body[data-theme="light"] .header .icon-btn:hover,
+        html body[data-theme="light"] .sb-header .icon-btn:hover,
+        html body[data-theme="light"] #notebook-overlay .icon-btn:not(.active-tool):hover {
+          background-color: rgba(15, 23, 42, 0.09) !important;
+        }
+      }
+
+      /* Nhấn đè (:active / .tng-ios-active) cho các mục bên trong Cài đặt, Tài khoản, Hành động, Báo cáo & Icon */
+      html body #sp-body .am-item:is(:active, .tng-ios-active),
+      html body #sp-body .tng-priv-row:is(:active, .tng-ios-active),
+      html body #sp-body .tng-upd-ios-row:is(:active, .tng-ios-active),
+      html body #acc-modal .acc-collapse-header:is(:active, .tng-ios-active),
+      html body #acc-modal .acc-row-btn:is(:active, .tng-ios-active),
+      html body #acc-modal .acc-wrap-box:is(:active, .tng-ios-active),
+      html body .tng-report-option:is(:active, .tng-ios-active) {
+        background-color: rgba(255, 255, 255, 0.15) !important;
+      }
+      html body[data-theme="light"] #sp-body .am-item:is(:active, .tng-ios-active),
+      html body[data-theme="light"] #sp-body .tng-priv-row:is(:active, .tng-ios-active),
+      html body[data-theme="light"] #sp-body .tng-upd-ios-row:is(:active, .tng-ios-active),
+      html body[data-theme="light"] #acc-modal .acc-collapse-header:is(:active, .tng-ios-active),
+      html body[data-theme="light"] #acc-modal .acc-row-btn:is(:active, .tng-ios-active),
+      html body[data-theme="light"] #acc-modal .acc-wrap-box:is(:active, .tng-ios-active),
+      html body[data-theme="light"] .tng-report-option:is(:active, .tng-ios-active) {
+        background-color: rgba(0, 91, 181, 0.11) !important;
+      }
+      html body #sp-body div[onclick*="tngOpenAppsPage"]:is(:active, .tng-ios-active),
+      html body #sp-body div[onclick*="tngOpenInstructionsPage"]:is(:active, .tng-ios-active),
+      html body #sp-body div:has(> div[onclick*="openHanhDongForm"]):is(:active, .tng-ios-active),
+      html body #sp-body div[onclick*="trigFile"]:is(:active, .tng-ios-active),
+      html body .tng-routine-box #hd-repeat-btn:is(:active, .tng-ios-active),
+      html body .tng-routine-box div[onclick*="tngOpenCustomTimePicker"]:is(:active, .tng-ios-active) {
+        background: linear-gradient(155deg, rgba(255, 255, 255, 0.17) 0%, rgba(168, 199, 250, 0.11) 100%) !important;
+        border-color: rgba(168, 199, 250, 0.38) !important;
+        box-shadow: 0 6px 18px -6px rgba(0, 0, 0, 0.45), 0 0 20px rgba(168, 199, 250, 0.20) !important;
+      }
+      html body[data-theme="light"] #sp-body div[onclick*="tngOpenAppsPage"]:is(:active, .tng-ios-active),
+      html body[data-theme="light"] #sp-body div[onclick*="tngOpenInstructionsPage"]:is(:active, .tng-ios-active),
+      html body[data-theme="light"] #sp-body div:has(> div[onclick*="openHanhDongForm"]):is(:active, .tng-ios-active),
+      html body[data-theme="light"] #sp-body div[onclick*="trigFile"]:is(:active, .tng-ios-active),
+      html body[data-theme="light"] .tng-routine-box #hd-repeat-btn:is(:active, .tng-ios-active),
+      html body[data-theme="light"] .tng-routine-box div[onclick*="tngOpenCustomTimePicker"]:is(:active, .tng-ios-active) {
+        background: linear-gradient(155deg, rgba(255, 255, 255, 0.98) 0%, rgba(220, 235, 255, 0.92) 100%) !important;
+        border-color: rgba(0, 91, 181, 0.32) !important;
+      }
+      html body .tng-ultimate-btn[onclick*="toggleHanhDongMenu"]:is(:active, .tng-ios-active),
+      html body .header .icon-btn:is(:active, .tng-ios-active),
+      html body .sb-header .icon-btn:is(:active, .tng-ios-active),
+      html body #notebook-overlay .icon-btn:not(.active-tool):is(:active, .tng-ios-active) {
+        background-color: rgba(255, 255, 255, 0.20) !important;
+        box-shadow: 0 0 16px rgba(255, 255, 255, 0.16) !important;
+      }
+      html body[data-theme="light"] .tng-ultimate-btn[onclick*="toggleHanhDongMenu"]:is(:active, .tng-ios-active),
+      html body[data-theme="light"] .header .icon-btn:is(:active, .tng-ios-active),
+      html body[data-theme="light"] .sb-header .icon-btn:is(:active, .tng-ios-active),
+      html body[data-theme="light"] #notebook-overlay .icon-btn:not(.active-tool):is(:active, .tng-ios-active) {
+        background-color: rgba(15, 23, 42, 0.13) !important;
+      }
+
+      /* 2C. Phục hồi phát sáng khi nhấn đè (:active / .tng-ios-active) cho 7 thanh nút đáy bo 1–2 góc */
+      html body #custom-gender-modal button:is(:active, .tng-ios-active),
+      html body #custom-dob-modal button:is(:active, .tng-ios-active),
+      html body #custom-add-modal button:is(:active, .tng-ios-active),
+      html body #custom-manage-modal > div > div:last-child button:is(:active, .tng-ios-active),
+      html body #custom-child-add-modal button:is(:active, .tng-ios-active),
+      html body #custom-child-manage-modal > div > div:last-child button:is(:active, .tng-ios-active),
+      html body #liquid-color-modal button:is(:active, .tng-ios-active) {
+        background: rgba(255, 255, 255, 0.13) !important;
+      }
+      html body[data-theme="light"] #custom-gender-modal button:is(:active, .tng-ios-active),
+      html body[data-theme="light"] #custom-dob-modal button:is(:active, .tng-ios-active),
+      html body[data-theme="light"] #custom-add-modal button:is(:active, .tng-ios-active),
+      html body[data-theme="light"] #custom-manage-modal > div > div:last-child button:is(:active, .tng-ios-active),
+      html body[data-theme="light"] #custom-child-add-modal button:is(:active, .tng-ios-active),
+      html body[data-theme="light"] #custom-child-manage-modal > div > div:last-child button:is(:active, .tng-ios-active),
+      html body[data-theme="light"] #liquid-color-modal button:is(:active, .tng-ios-active) {
+        background: rgba(15, 23, 42, 0.09) !important;
+      }
+
+      /* 2D. Phục hồi phát sáng khi nhấn đè (:active PC & .tng-ios-active Mobile) cho TOÀN BỘ nút kính trung tính & nút màu */
+      html body :is(
+        .sp-back-btn,
+        .tng-routine-box > div:first-child > button,
+        .tng-subpage-box > div:first-child > button,
+        .tng-i27-gbtn:not(.is-active):not(#tng-cal-save-ev):not(#tng-tmr-repeat),
+        #tng-mailbox-modal .sp-header button,
+        .acc-manage-btn,
+        .acc-btn-del,
+        #acc-modal .acc-close,
+        .crop-mini-btn,
+        .crop-step-btn,
+        .crop-tool-btn:not(.active),
+        .crop-action-cancel,
+        #notebook-overlay .tool-select-btn,
+        #sp-body .sub-btn:not(.pro-btn):not(.ultra-btn):not(.primary),
+        #settings-page-overlay .sp-footer button[onclick*="closeSettingPage"]:not([style*="var(--btn-blue)"]),
+        .tng-routine-box > div:last-child button#btn-cancel-routine,
+        .tng-subpage-box button#btn-cancel-ins,
+        .tng-tp-box button.tng-tp-cancel,
+        #tng-alert-routine-v37 #btn-close-alert-rt,
+        #tng-copy-alert-modal #btn-close-copy-alert,
+        #tng-media-alert #btn-close-media-alert,
+        #tng-memory-ui-v27 .action-btn:not(.success),
+        #custom-detail-modal button:first-child,
+        #child-modal button[onclick*=".remove()"],
+        #sp-body button[onclick*="scheduleNightUpdate"],
+        #iw-home .input-bottom button.icon-btn[onclick*="toggleD"],
+        #iw-home .input-bottom button.icon-btn[onclick*="voice"],
+        #iw-chat .input-bottom button.icon-btn[onclick*="toggleD"],
+        #iw-chat .input-bottom button.icon-btn[onclick*="voice"],
+        #u-loc .tng-loc-refresh,
+        .tool-chip,
+        .chips .chip,
+        #tng-app-calendar #tng-cal-hdr-btn,
+        .multi-action-bar .mc-btn[onclick*="exitSelectMode"],
+        #custom-modal-overlay .cm-btn-cancel,
+        .tng-modal-box .cm-btn-cancel,
+        .tng-modal-box .tng-btn-cancel,
+        .tng-del-box .tng-btn-cancel,
+        .tng-del-hd-box #btn-cancel-del,
+        .tng-alert-box button,
+        #tng-alert-modal-v27 button,
+        #tng-mailbox-confirm-modal .confirm-modal-btn.btn-cancel,
+        #my-content-body .mc-item-wrap > .icon-btn,
+        #all-notes-grid .note-card .icon-btn,
+        .tng-slide-nav-btn,
+        .ai-msg pre button[onclick*="copyCode"],
+        .ai-msg pre button[onclick*="downloadCode"]
+      ):not([disabled]):is(:active, .tng-ios-active) {
+        background: var(--i27-btn-glass-hover) !important;
+        box-shadow: var(--i27-btn-glass-hover-shadow) !important;
+      }
+      html body :is(
+        #viewer-modal .viewer-close,
+        #viewer-modal #tng-slide-download-btn,
+        #viewer-modal button[onclick*="nextSlide"],
+        #viewer-modal #tng-bottom-actions .tng-pill-btn,
+        #tng-mailbox-reader-box > button[onclick*="closeMailboxReader"],
+        #live-screen > button
+      ):not([disabled]):is(:active, .tng-ios-active) {
+        background: var(--i27-btn-float-hover) !important;
+        box-shadow: var(--i27-btn-float-shadow), 0 0 22px rgba(255, 255, 255, 0.24) !important;
+      }
+      html body :is(
+        #crop-modal-overlay .crop-action-confirm,
+        #custom-modal-overlay .cm-btn-confirm,
+        .tng-modal-box #btn-submit-report,
+        .tng-modal-box #btn-close-success,
+        .tng-saved-btn,
+        .crop-tool-btn.active,
+        .tng-i27-gbtn.is-active,
+        #sp-body button.tng-upd-ios-btn,
+        #my-content-view .mc-btn,
+        #custom-manage-modal > div > div:first-child > button,
+        #custom-child-manage-modal > div > div:first-child > button,
+        #sp-body button[onclick*="tngAddInstructionModal"],
+        .tng-subpage-box button[onclick*="tngAddInstructionModal"],
+        #sp-body .sub-btn.primary,
+        #sp-body .sub-btn.pro-btn,
+        #sp-body .sub-btn.ultra-btn,
+        .acc-btn-login,
+        #notebook-overlay #save-note-btn,
+        .tng-modal-box .tng-btn.tng-btn-primary,
+        #custom-modal-overlay .custom-modal.cm-theme-danger #cm-confirm-btn,
+        .tng-modal-box.tng-confirm-card .cm-btn-danger,
+        .tng-del-box .tng-btn-danger,
+        .tng-del-hd-box #btn-confirm-del,
+        #tng-mailbox-confirm-modal .confirm-modal-btn.btn-danger,
+        #sp-body button.mc-btn[onclick*="logoutAll"],
+        .tng-modal-box .tng-btn.tng-btn-danger,
+        .header-right .upgrade-btn,
+        #tng-app-clock #tng-tmr-repeat,
+        #tng-app-clock .tng-clk-cbtn,
+        #tng-memory-ui-v27 .action-btn.success,
+        #sp-body .tng-upd-ios-screen.is-verified button.tng-upd-ios-btn
+      ):not([disabled]):is(:active, .tng-ios-active) {
+        filter: brightness(1.13) !important;
+      }
+
+      /* 3. CHỈ PHÁT SÁNG + GIỮ NGUYÊN TRẠNG THÁI LÚN KHI NHẤN DẤU 3 CHẤM (⋮) Ở
+            THƯ VIỆN & TẤT CẢ SỔ GHI CHÚ (KHÔNG PHÁT SÁNG MỤC THANH BÊN SIDEBAR) — V46 */
+      html body #my-content-body .mc-item-wrap.tng-ctx-item-glow:not(.select-mode),
+      html body #all-notes-grid .note-card.tng-ctx-item-glow:not(.select-mode) {
+        transform: scale(0.945) translateY(2px) !important;
+        background: linear-gradient(155deg, rgba(168, 199, 250, 0.22) 0%, rgba(255, 255, 255, 0.09) 55%, rgba(168, 199, 250, 0.15) 100%), rgba(36, 42, 62, 0.88) !important;
+        border-color: rgba(168, 199, 250, 0.58) !important;
+        box-shadow:
+          0 10px 28px -6px rgba(0, 0, 0, 0.52),
+          0 0 26px rgba(168, 199, 250, 0.30),
+          inset 0 1.25px 0 rgba(232, 244, 255, 0.48) !important;
+      }
+      html body #my-content-body .mc-item-wrap.mc-img-card.tng-ctx-item-glow:not(.select-mode) {
+        transform: scale(0.945) translateY(2px) !important;
+        background: transparent !important;
+        border-color: rgba(168, 199, 250, 0.72) !important;
+        box-shadow:
+          0 0 0 2px rgba(168, 199, 250, 0.58),
+          0 10px 28px -6px rgba(0, 0, 0, 0.52),
+          0 0 26px rgba(168, 199, 250, 0.32) !important;
+      }
+      html body[data-theme="light"] #my-content-body .mc-item-wrap.tng-ctx-item-glow:not(.select-mode),
+      html body[data-theme="light"] #all-notes-grid .note-card.tng-ctx-item-glow:not(.select-mode) {
+        background: linear-gradient(155deg, rgba(255, 255, 255, 0.98) 0%, rgba(220, 235, 255, 0.94) 100%) !important;
+        border-color: rgba(0, 91, 181, 0.50) !important;
+        box-shadow:
+          0 8px 22px -6px rgba(0, 91, 181, 0.22),
+          0 0 20px rgba(0, 91, 181, 0.16),
+          inset 0 1.25px 0 #ffffff !important;
+      }
+      html body[data-theme="light"] #my-content-body .mc-item-wrap.mc-img-card.tng-ctx-item-glow:not(.select-mode) {
+        background: transparent !important;
+        border-color: rgba(0, 91, 181, 0.58) !important;
+        box-shadow:
+          0 0 0 2px rgba(0, 91, 181, 0.46),
+          0 8px 22px -6px rgba(0, 91, 181, 0.20) !important;
+      }
+
+      /* Chính nút 3 chấm (⋮) trên thẻ Thư viện & Tất cả sổ ghi chú phát sáng + giữ lún cho đến khi tắt menu */
+      html body #my-content-body .tng-ctx-btn-glow,
+      html body #all-notes-grid .tng-ctx-btn-glow {
+        transform: scale(0.90) !important;
+        background: linear-gradient(164deg, rgba(168, 199, 250, 0.32) 0%, rgba(168, 199, 250, 0.15) 100%) !important;
+        color: #ffffff !important;
+        box-shadow: 0 0 16px rgba(168, 199, 250, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.48) !important;
+      }
+      html body[data-theme="light"] #my-content-body .tng-ctx-btn-glow,
+      html body[data-theme="light"] #all-notes-grid .tng-ctx-btn-glow {
+        background: linear-gradient(164deg, rgba(255, 255, 255, 0.96) 0%, rgba(212, 230, 255, 0.90) 100%) !important;
+        color: #005bb5 !important;
+        box-shadow: 0 0 14px rgba(0, 91, 181, 0.24), inset 0 1px 0 #ffffff !important;
+      }
     </style>
 
     <script id="tng-ios27-ambient-engine-v2">
@@ -69218,5 +69694,135 @@
       })();
     </script>
 
+    <script id="tng-3dot-item-glow-engine">
+      (function () {
+        if (window.__tng3DotGlowV46) return;
+        window.__tng3DotGlowV46 = true;
+
+        let activeItem = null;
+        let activeBtn = null;
+        let activeMenuId = null;
+        let pending = null;
+
+        const clearGlow = () => {
+          if (activeItem) activeItem.classList.remove("tng-ctx-item-glow");
+          if (activeBtn) activeBtn.classList.remove("tng-ctx-btn-glow");
+          activeItem = null;
+          activeBtn = null;
+          activeMenuId = null;
+        };
+
+        const setGlow = (item, btn, menuId) => {
+          if (activeItem && activeItem !== item) {
+            activeItem.classList.remove("tng-ctx-item-glow");
+          }
+          if (activeBtn && activeBtn !== btn) {
+            activeBtn.classList.remove("tng-ctx-btn-glow");
+          }
+          if (item) {
+            item.classList.add("tng-ctx-item-glow");
+            activeItem = item;
+          }
+          if (btn) {
+            btn.classList.add("tng-ctx-btn-glow");
+            activeBtn = btn;
+          }
+          activeMenuId = menuId;
+        };
+
+        const isMenuVisible = (menuId) => {
+          if (!menuId) return false;
+          const m = document.getElementById(menuId);
+          return !!(m && m.classList.contains("show"));
+        };
+
+        const DOT_SEL =
+          '#my-content-body [onclick*="openFileMenu"], #all-notes-grid [onclick*="openNoteMenu"]';
+
+        document.addEventListener(
+          "click",
+          (e) => {
+            if (!(e.target instanceof Element)) return;
+            if (e.target.closest("#sidebar")) return;
+
+            const btn = e.target.closest(DOT_SEL);
+            if (!btn || btn.closest(".select-mode")) return;
+
+            const oc = btn.getAttribute("onclick") || "";
+            let menuId = null;
+            let owner = null;
+            if (oc.includes("openFileMenu")) {
+              menuId = "file-options-menu";
+              owner = btn.closest("#my-content-body .mc-item-wrap");
+            } else if (oc.includes("openNoteMenu")) {
+              menuId = "note-options-menu";
+              owner = btn.closest("#all-notes-grid .note-card");
+            }
+
+            if (!menuId || !owner) return;
+
+            const wasSameAndOpen =
+              activeItem === owner &&
+              activeMenuId === menuId &&
+              isMenuVisible(menuId);
+
+            if (wasSameAndOpen) {
+              pending = null;
+              clearGlow();
+              return;
+            }
+
+            pending = { owner, btn, menuId, ts: performance.now() };
+            setGlow(owner, btn, menuId);
+
+            requestAnimationFrame(() => {
+              requestAnimationFrame(() => {
+                if (activeMenuId === menuId && !isMenuVisible(menuId)) {
+                  clearGlow();
+                } else if (
+                  pending &&
+                  pending.menuId === menuId &&
+                  isMenuVisible(menuId)
+                ) {
+                  setGlow(pending.owner, pending.btn, menuId);
+                }
+              });
+            });
+          },
+          true,
+        );
+
+        const watchMenu = (id) => {
+          const el = document.getElementById(id);
+          if (!el || el._tngGlowWatched46) return;
+          el._tngGlowWatched46 = true;
+          new MutationObserver(() => {
+            if (el.classList.contains("show")) {
+              if (
+                pending &&
+                pending.menuId === id &&
+                performance.now() - pending.ts < 800
+              ) {
+                setGlow(pending.owner, pending.btn, id);
+              }
+            } else if (activeMenuId === id) {
+              clearGlow();
+            }
+          }).observe(el, { attributes: true, attributeFilter: ["class"] });
+        };
+
+        const initWatchers = () => {
+          ["file-options-menu", "note-options-menu"].forEach(watchMenu);
+        };
+
+        if (document.readyState === "loading") {
+          document.addEventListener("DOMContentLoaded", initWatchers, {
+            once: true,
+          });
+        } else {
+          initWatchers();
+        }
+      })();
+    </script>
   </body>
 </html>
