@@ -22366,8 +22366,10 @@
             if (el !== m) el.classList.remove("show");
           });
         targetHistId = id;
-        m.style.left = Math.min(e.clientX, window.innerWidth - 260) + "px";
-        m.style.top = Math.min(e.clientY, window.innerHeight - 200) + "px";
+        const mw = Math.max(m.offsetWidth || 250, 250);
+        const mh = Math.max(m.offsetHeight || 190, 190);
+        m.style.left = Math.max(10, Math.min(e.clientX, window.innerWidth - mw - 12)) + "px";
+        m.style.top = Math.max(10, Math.min(e.clientY, window.innerHeight - mh - 12)) + "px";
         showWithOrigin("hist-options-menu");
       }
 
@@ -27320,10 +27322,11 @@
           const mHand = card.querySelector(".tng-clk-hand-m");
           const sHand = card.querySelector(".tng-clk-hand-s");
 
-          if (periodEl) periodEl.textContent = period;
-          if (hmEl) hmEl.textContent = `${hh}:${mm}`;
-          if (secEl) secEl.textContent = `:${ss}`;
-          if (dateEl) dateEl.textContent = dateLine;
+          if (periodEl && periodEl.textContent !== period) periodEl.textContent = period;
+          const hmStr = `${hh}:${mm}`, secStr = `:${ss}`;
+          if (hmEl && hmEl.textContent !== hmStr) hmEl.textContent = hmStr;
+          if (secEl && secEl.textContent !== secStr) secEl.textContent = secStr;
+          if (dateEl && dateEl.textContent !== dateLine) dateEl.textContent = dateLine;
           if (hHand)
             hHand.setAttribute("transform", `rotate(${degH.toFixed(1)} 24 24)`);
           if (mHand)
@@ -28374,8 +28377,10 @@
             if (el !== m) el.classList.remove("show");
           });
         targetNoteId = id;
-        m.style.left = Math.min(e.clientX, window.innerWidth - 260) + "px";
-        m.style.top = Math.min(e.clientY, window.innerHeight - 200) + "px";
+        const mw = Math.max(m.offsetWidth || 250, 250);
+        const mh = Math.max(m.offsetHeight || 190, 190);
+        m.style.left = Math.max(10, Math.min(e.clientX, window.innerWidth - mw - 12)) + "px";
+        m.style.top = Math.max(10, Math.min(e.clientY, window.innerHeight - mh - 12)) + "px";
         showWithOrigin("note-options-menu");
       }
 
@@ -28456,8 +28461,10 @@
         let rBtn = document.getElementById("file-rename-btn");
         if (hideRename) rBtn.style.display = "none";
         else rBtn.style.display = "flex";
-        m.style.left = Math.min(e.clientX, window.innerWidth - 260) + "px";
-        m.style.top = Math.min(e.clientY, window.innerHeight - 200) + "px";
+        const mw = Math.max(m.offsetWidth || 250, 250);
+        const mh = Math.max(m.offsetHeight || 190, 190);
+        m.style.left = Math.max(10, Math.min(e.clientX, window.innerWidth - mw - 12)) + "px";
+        m.style.top = Math.max(10, Math.min(e.clientY, window.innerHeight - mh - 12)) + "px";
         showWithOrigin("file-options-menu");
       };
 
@@ -28655,11 +28662,14 @@
             menu.style.display = "none";
           } else {
             menu.style.display = "block";
-            // Neo vị trí menu thả xuống lơ lửng bám theo đúng nút bấm
+            // Neo vị trí menu thả xuống bám khít dưới nút bấm (tự bù sai lệch nếu tổ tiên có transform/filter)
             let rect = btn.getBoundingClientRect();
             menu.style.position = "fixed";
-            menu.style.top = rect.bottom + 8 + "px";
-            menu.style.left = rect.left + "px";
+            menu.style.top = "0px";
+            menu.style.left = "0px";
+            let cbRect = menu.getBoundingClientRect();
+            menu.style.top = (rect.bottom + 8 - cbRect.top) + "px";
+            menu.style.left = (rect.left - cbRect.left) + "px";
           }
         }
       }
@@ -56522,7 +56532,17 @@
           el.classList.add("tng-zf-overlay");
           el.style.removeProperty("transition");
 
-          const box = el.firstElementChild;
+          let box = el.firstElementChild;
+          if (
+            box &&
+            box.nodeType === 1 &&
+            box.style &&
+            box.style.pointerEvents === "none" &&
+            box.firstElementChild &&
+            box.firstElementChild.nodeType === 1
+          ) {
+            box = box.firstElementChild;
+          }
           if (
             box &&
             box.nodeType === 1 &&
@@ -64366,7 +64386,7 @@
                 <div style="font-size:15.5px;font-weight:500;opacity:0.92;margin-top:2px;">${wx.loading && !cur ? "Đang tải dữ liệu..." : esc(info.label)}</div>
                 <div class="tng-wx-hero-hi-lo" style="font-size:13.5px;font-weight:500;opacity:0.78;margin-top:2px;font-variant-numeric:tabular-nums;">Cao: ${fTemp(dy?.temperature_2m_max?.[0])} &nbsp;•&nbsp; Thấp: ${fTemp(dy?.temperature_2m_min?.[0])}</div>
                 <div style="margin-top:11px;">
-                  <button type="button" class="tng-i27-gbtn" id="tng-wx-hero-act" style="height:30px;font-size:12px;">${isGps ? "📍 Định vị lại thực tế" : "★ Đặt làm vị trí Widget"}</button>
+                  <button type="button" class="tng-i27-gbtn" id="tng-wx-hero-act" style="height:30px;font-size:12px;">${isGps ? "📍 Cập nhật lại vị trí" : "★ Đặt làm vị trí Widget"}</button>
                 </div>
               </div>
 
@@ -64576,7 +64596,7 @@
               page.querySelector("#tng-wx-hero-act")?.addEventListener("click", (e) => {
                 const btn = e.currentTarget;
                 if (built.isGps) {
-                  btn.textContent = "Đang định vị thực tế...";
+                  btn.textContent = "Đang cập nhật vị trí...";
                   if (typeof getLoc === "function") getLoc();
                 } else {
                   if (typeof applyResolvedLocation === "function") {
@@ -65101,9 +65121,14 @@
           let tk = "";
           for (let i = 0; i < 60; i++) {
             const h = i % 5 === 0, q = i % 15 === 0;
-            tk += `<line x1="60" y1="${q ? 7 : h ? 8 : 9.5}" x2="60" y2="${q ? 16 : h ? 14.5 : 12.5}" stroke="currentColor" stroke-opacity="${q ? 0.92 : h ? 0.55 : 0.2}" stroke-width="${q ? 2.2 : h ? 1.5 : 1}" stroke-linecap="round" transform="rotate(${i * 6} 60 60)"/>`;
+            tk += `<line x1="60" y1="${q ? 7.5 : h ? 8.2 : 9.6}" x2="60" y2="${q ? 15.5 : h ? 14 : 12.2}" stroke="currentColor" stroke-opacity="${q ? 0.95 : h ? 0.62 : 0.22}" stroke-width="${q ? 2.2 : h ? 1.5 : 0.95}" stroke-linecap="round" transform="rotate(${i * 6} 60 60)"/>`;
           }
-          dialHost.innerHTML = `<svg class="tng-clk-big-svg" viewBox="0 0 120 120"><circle class="tng-clk-big-face" cx="60" cy="60" r="56"/>${tk}<line id="tng-cb-h" x1="60" y1="60" x2="60" y2="30" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><line id="tng-cb-m" x1="60" y1="60" x2="60" y2="18" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/><line id="tng-cb-s" x1="60" y1="71" x2="60" y2="15" stroke="#ff9f0a" stroke-width="1.6" stroke-linecap="round"/><circle cx="60" cy="60" r="4" fill="#ff9f0a"/><circle cx="60" cy="60" r="1.5" fill="#fff"/></svg>`;
+          const nums =
+            `<text x="60" y="27.5" text-anchor="middle" fill="currentColor" fill-opacity="0.72" font-size="9.5" font-weight="600" style="font-family:var(--ios27-num-font);">12</text>` +
+            `<text x="95.5" y="63.3" text-anchor="middle" fill="currentColor" fill-opacity="0.72" font-size="9.5" font-weight="600" style="font-family:var(--ios27-num-font);">3</text>` +
+            `<text x="60" y="99.5" text-anchor="middle" fill="currentColor" fill-opacity="0.72" font-size="9.5" font-weight="600" style="font-family:var(--ios27-num-font);">6</text>` +
+            `<text x="24.5" y="63.3" text-anchor="middle" fill="currentColor" fill-opacity="0.72" font-size="9.5" font-weight="600" style="font-family:var(--ios27-num-font);">9</text>`;
+          dialHost.innerHTML = `<svg class="tng-clk-big-svg" viewBox="0 0 120 120"><defs><linearGradient id="tngClkRimGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ffffff" stop-opacity="0.42"/><stop offset="48%" stop-color="#ffffff" stop-opacity="0.08"/><stop offset="100%" stop-color="#a8c7fa" stop-opacity="0.24"/></linearGradient><radialGradient id="tngClkFaceGrad" cx="35%" cy="22%" r="78%"><stop offset="0%" stop-color="#ffffff" stop-opacity="0.11"/><stop offset="55%" stop-color="#ffffff" stop-opacity="0.03"/><stop offset="100%" stop-color="#000000" stop-opacity="0.18"/></radialGradient></defs><circle class="tng-clk-big-face" cx="60" cy="60" r="56.5"/><circle cx="60" cy="60" r="56.5" fill="url(#tngClkFaceGrad)" stroke="url(#tngClkRimGrad)" stroke-width="1.35"/>${tk}${nums}<line id="tng-cb-h" x1="60" y1="60" x2="60" y2="31" stroke="currentColor" stroke-width="4.1" stroke-linecap="round"/><line id="tng-cb-m" x1="60" y1="60" x2="60" y2="18.5" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/><line id="tng-cb-s" x1="60" y1="71.5" x2="60" y2="14.5" stroke="#ff9f0a" stroke-width="1.55" stroke-linecap="round"/><circle cx="60" cy="60" r="4.2" fill="#ff9f0a"/><circle cx="60" cy="60" r="1.65" fill="#ffffff"/></svg>`;
         }
 
         const clkWorldCtrl = attachLiquidWaterZone(document.getElementById("tng-clk-world-list"), { mode: "vert", sticky: true, radius: "17px" });
@@ -65115,17 +65140,33 @@
           if (!clk.open) return;
           const now = new Date(), fp = tzParts(clk.focusTz, now), ff = fmtHM(fp.h, fp.m);
           const fi = WORLD_CITIES.find((c) => c.id === clk.focusTz) || WORLD_CITIES[0];
+          const readoutEl = document.getElementById("tng-clk-hero-readout");
+          if (readoutEl) {
+            const h24Flag = clk.h24 ? "1" : "0";
+            if (readoutEl.dataset.h24 !== h24Flag) readoutEl.dataset.h24 = h24Flag;
+          }
           const fn = document.getElementById("tng-clk-focus-name");
           const hm = document.getElementById("tng-clk-hm");
           const sc = document.getElementById("tng-clk-sec");
           const dt = document.getElementById("tng-clk-dt");
-          if (fn) fn.textContent = `${fi.name.toUpperCase()} • ${fi.region.toUpperCase()}`;
-          if (hm) hm.textContent = ff.hm;
-          if (sc) sc.textContent = `:${String(fp.s).padStart(2, "0")}${ff.ap ? " " + ff.ap : ""}`;
-          if (dt) dt.textContent = `${fp.h >= 6 && fp.h < 18 ? "☀️ Ban ngày" : "🌙 Ban đêm"} • ${String(fp.d).padStart(2, "0")}/${String(fp.mo).padStart(2, "0")}/${fp.y}`;
-          document.getElementById("tng-cb-h")?.setAttribute("transform", `rotate(${((fp.h % 12) * 30 + fp.m * 0.5).toFixed(1)} 60 60)`);
-          document.getElementById("tng-cb-m")?.setAttribute("transform", `rotate(${(fp.m * 6 + fp.s * 0.1).toFixed(1)} 60 60)`);
-          document.getElementById("tng-cb-s")?.setAttribute("transform", `rotate(${(fp.s * 6).toFixed(1)} 60 60)`);
+          const nextFn = `${fi.name.toUpperCase()} • ${fi.region.toUpperCase()}`;
+          const nextHm = ff.hm;
+          const nextSc = `:${String(fp.s).padStart(2, "0")}${ff.ap ? " " + ff.ap : ""}`;
+          const nextDt = `${fp.h >= 6 && fp.h < 18 ? "☀️ Ban ngày" : "🌙 Ban đêm"} • ${String(fp.d).padStart(2, "0")}/${String(fp.mo).padStart(2, "0")}/${fp.y}`;
+          if (fn && fn.textContent !== nextFn) fn.textContent = nextFn;
+          if (hm && hm.textContent !== nextHm) hm.textContent = nextHm;
+          if (sc && sc.textContent !== nextSc) sc.textContent = nextSc;
+          if (dt && dt.textContent !== nextDt) dt.textContent = nextDt;
+
+          const hRot = `rotate(${((fp.h % 12) * 30 + fp.m * 0.5).toFixed(1)} 60 60)`;
+          const mRot = `rotate(${(fp.m * 6 + fp.s * 0.1).toFixed(1)} 60 60)`;
+          const sRot = `rotate(${(fp.s * 6).toFixed(1)} 60 60)`;
+          const cbH = document.getElementById("tng-cb-h");
+          const cbM = document.getElementById("tng-cb-m");
+          const cbS = document.getElementById("tng-cb-s");
+          if (cbH && cbH._lastRot !== hRot) { cbH._lastRot = hRot; cbH.setAttribute("transform", hRot); }
+          if (cbM && cbM._lastRot !== mRot) { cbM._lastRot = mRot; cbM.setAttribute("transform", mRot); }
+          if (cbS && cbS._lastRot !== sRot) { cbS._lastRot = sRot; cbS.setAttribute("transform", sRot); }
 
           const vn = tzParts(initTz, now), vnM = vn.d * 1440 + vn.h * 60 + vn.m;
           document.querySelectorAll("#tng-clk-world-list .tng-clk-city-row").forEach((row) => {
@@ -65133,8 +65174,25 @@
             let dh = Math.round((p.d * 1440 + p.h * 60 + p.m - vnM) / 60);
             if (dh > 18) dh -= 24 * 28; if (dh < -18) dh += 24 * 28;
             const te = row.querySelector(".tng-ct"), de = row.querySelector(".tng-cd");
-            if (te) te.innerHTML = `${f.hm}<span style="font-size:12px;color:var(--text-sub);margin-left:3px;">${f.ap}</span>`;
-            if (de) de.textContent = `${p.h >= 6 && p.h < 18 ? "☀️" : "🌙"} ${dh === 0 ? "Giờ địa phương" : dh > 0 ? `+${dh} giờ` : `${dh} giờ`}`;
+            const timeKey = `${f.hm}|${f.ap}`;
+            if (te && te._lastKey !== timeKey) {
+              te._lastKey = timeKey;
+              let hmSp = te.querySelector(".tng-ct-hm"), apSp = te.querySelector(".tng-ct-ap");
+              if (!hmSp || !apSp) {
+                te.textContent = "";
+                hmSp = document.createElement("span");
+                hmSp.className = "tng-ct-hm";
+                apSp = document.createElement("span");
+                apSp.className = "tng-ct-ap";
+                apSp.style.cssText = "font-size:12px;color:var(--text-sub);margin-left:3px;";
+                te.appendChild(hmSp);
+                te.appendChild(apSp);
+              }
+              if (hmSp.textContent !== f.hm) hmSp.textContent = f.hm;
+              if (apSp.textContent !== f.ap) apSp.textContent = f.ap;
+            }
+            const descTxt = `${p.h >= 6 && p.h < 18 ? "☀️" : "🌙"} ${dh === 0 ? "Giờ địa phương" : dh > 0 ? `+${dh} giờ` : `${dh} giờ`}`;
+            if (de && de.textContent !== descTxt) de.textContent = descTxt;
           });
         };
 
@@ -65513,21 +65571,18 @@
 
     <style id="tng-ios27-master-v2">
       /* ====================================================================== */
-      /* TNG AI — ĐỒNG BỘ TOÀN CỤC IOS 27 SPATIAL LIQUID GLASS (V4 HOÀN THIỆN)  */
-      /* • Độ xuyên thấu kính vừa phải (mờ mịn, rõ chữ 100%, không bị lẫn nền)  */
-      /* • Khắc phục triệt để lỗi lệch vị trí menu thả xuống (Sổ ghi chú...)    */
-      /* • Giữ nguyên màu cần gạt cũ, hover gốc, tin nhắn bo 4 góc & màu thư lễ */
+      /* TNG AI — CHUẨN HÓA IOS 27 TỪ BẢN 28 (FIX LẰN KẺ THỪA + ĐỒNG HỒ + LAG)  */
       /* ====================================================================== */
 
       :root {
         --ios27-font: "Google Sans", -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", sans-serif;
         --text-main: #f3f6fd;
         --text-sub: #9aa4b6;
-        --glass-bg: rgba(24, 28, 41, 0.90);
+        --glass-bg: rgba(23, 27, 40, 0.85);
         --glass-border: rgba(255, 255, 255, 0.125);
         --glass-hover: rgba(255, 255, 255, 0.115);
         --glass-shadow: 0 24px 62px rgba(0, 0, 0, 0.54), 0 4px 16px rgba(0, 0, 0, 0.28);
-        --modal-bg: rgba(22, 25, 37, 0.93);
+        --modal-bg: rgba(21, 24, 36, 0.88);
         --inner-card-bg: rgba(255, 255, 255, 0.055);
         --chat-user-bg: rgba(124, 174, 255, 0.17);
         --chat-user-border: rgba(168, 199, 250, 0.30);
@@ -65535,19 +65590,19 @@
         --btn-blue-hover: #c6deff;
         --ios27-rim: inset 0 1px 0 rgba(255, 255, 255, 0.20), inset 0 -1px 0 rgba(0, 0, 0, 0.28);
         --ios27-card-sheen: linear-gradient(162deg, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0.008) 54%, rgba(255, 255, 255, 0.025) 100%);
-        --ios27-shell-grad: linear-gradient(162deg, rgba(28, 32, 47, 0.92) 0%, rgba(17, 20, 31, 0.96) 58%, rgba(21, 24, 37, 0.95) 100%);
-        --ios27-popover-grad: linear-gradient(162deg, rgba(29, 33, 49, 0.91) 0%, rgba(18, 21, 32, 0.95) 100%);
+        --ios27-shell-grad: linear-gradient(162deg, rgba(28, 32, 47, 0.87) 0%, rgba(17, 20, 31, 0.915) 58%, rgba(21, 24, 37, 0.90) 100%);
+        --ios27-popover-grad: linear-gradient(162deg, rgba(29, 33, 49, 0.87) 0%, rgba(18, 21, 32, 0.915) 100%);
         --ios27-shell-shadow: 0 32px 84px rgba(0, 0, 0, 0.64), 0 8px 24px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.22), inset 1px 0 0 rgba(255, 255, 255, 0.07), inset 0 -1px 0 rgba(0, 0, 0, 0.36);
       }
 
       [data-theme="light"] {
         --text-main: #0f172a;
         --text-sub: #586980;
-        --glass-bg: rgba(255, 255, 255, 0.90);
+        --glass-bg: rgba(255, 255, 255, 0.86);
         --glass-border: rgba(15, 23, 42, 0.095);
         --glass-hover: rgba(15, 23, 42, 0.06);
         --glass-shadow: 0 18px 46px rgba(15, 23, 42, 0.12), 0 3px 10px rgba(15, 23, 42, 0.05);
-        --modal-bg: rgba(251, 253, 255, 0.94);
+        --modal-bg: rgba(251, 253, 255, 0.895);
         --inner-card-bg: rgba(255, 255, 255, 0.72);
         --chat-user-bg: rgba(0, 112, 243, 0.10);
         --chat-user-border: rgba(0, 112, 243, 0.22);
@@ -65555,8 +65610,8 @@
         --btn-blue-hover: #00438a;
         --ios27-rim: inset 0 1px 0 rgba(255, 255, 255, 0.98), inset 0 -1px 0 rgba(15, 23, 42, 0.05);
         --ios27-card-sheen: linear-gradient(162deg, rgba(255, 255, 255, 0.52) 0%, rgba(255, 255, 255, 0.14) 100%);
-        --ios27-shell-grad: linear-gradient(162deg, rgba(255, 255, 255, 0.93) 0%, rgba(244, 248, 255, 0.96) 58%, rgba(248, 251, 255, 0.95) 100%);
-        --ios27-popover-grad: linear-gradient(162deg, rgba(255, 255, 255, 0.93) 0%, rgba(245, 249, 255, 0.96) 100%);
+        --ios27-shell-grad: linear-gradient(162deg, rgba(255, 255, 255, 0.885) 0%, rgba(244, 248, 255, 0.925) 58%, rgba(248, 251, 255, 0.91) 100%);
+        --ios27-popover-grad: linear-gradient(162deg, rgba(255, 255, 255, 0.89) 0%, rgba(245, 249, 255, 0.925) 100%);
         --ios27-shell-shadow: 0 28px 72px rgba(15, 23, 42, 0.16), 0 6px 18px rgba(15, 23, 42, 0.06), inset 0 1px 0 #ffffff, inset 0 -1px 0 rgba(15, 23, 42, 0.06);
       }
 
@@ -65567,10 +65622,10 @@
         text-rendering: optimizeLegibility;
       }
 
-      /* 1. NỀN KHÔNG GIAN ĐA LỚP THUẦN GPU (CHUYỂN MÀU MƯỢT 1.15S, 0% GIẬT) */
+      /* 1. NỀN KHÔNG GIAN TỐI ƯU GPU (ẨN CÁC LỚP KHÔNG HOẠT ĐỘNG ĐỂ KHÔNG NGỐN VRAM) */
       body {
         background: #070911 !important;
-        transition: background-color 0.65s cubic-bezier(0.22, 1, 0.36, 1), color 0.45s ease !important;
+        transition: background-color 0.55s cubic-bezier(0.22, 1, 0.36, 1), color 0.35s ease !important;
       }
       body[data-theme="light"] { background: #e9f0fa !important; }
 
@@ -65581,17 +65636,19 @@
         pointer-events: none;
         overflow: hidden;
         contain: strict;
-        transform: translateZ(0);
       }
       #tng-ios27-ambient-stage .tng-amb-layer {
         position: absolute;
         inset: 0;
         opacity: 0;
-        will-change: opacity;
-        transform: translateZ(0);
-        transition: opacity 1.15s cubic-bezier(0.22, 1, 0.36, 1);
+        visibility: hidden;
+        transition: opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0.85s;
       }
-      #tng-ios27-ambient-stage .tng-amb-layer.is-active { opacity: 1; }
+      #tng-ios27-ambient-stage .tng-amb-layer.is-active {
+        opacity: 1;
+        visibility: visible;
+        transition: opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0s;
+      }
 
       #tng-ios27-ambient-stage .amb-home {
         background:
@@ -65662,13 +65719,12 @@
           radial-gradient(circle at 50% 32%, #fffcf6 0%, #f1ede5 100%);
       }
 
-      /* 2. CHUYỂN MÀU BẦU TRỜI THỜI TIẾT 2 LỚP CROSSFADE + ĐỒNG HỒ + GÓI THUÊ BAO */
+      /* 2. CHUYỂN MÀU BẦU TRỜI THỜI TIẾT + ĐỒNG HỒ + GÓI THUÊ BAO (TỐI ƯU GPU) */
       #tng-app-weather .tng-wx-sky { background: #0c101b !important; }
       html body[data-theme="light"] #tng-app-weather .tng-wx-sky { background: #eaf2fc !important; }
       #tng-app-weather .tng-wx-sky-layer {
         position: absolute; inset: 0; opacity: 0; pointer-events: none;
-        will-change: opacity; transform: translateZ(0);
-        transition: opacity 1.05s cubic-bezier(0.22, 1, 0.36, 1);
+        transition: opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1);
       }
       #tng-app-weather .tng-wx-sky-layer.is-visible { opacity: 1; }
       #tng-app-weather .tng-wx-sky-layer.is-instant { transition: none !important; }
@@ -65691,11 +65747,13 @@
 
       #tng-app-clock .tng-clk-ambient { background: none !important; }
       #tng-app-clock .tng-clk-amb-layer {
-        position: absolute; inset: 0; opacity: 0; pointer-events: none;
-        will-change: opacity; transform: translateZ(0);
-        transition: opacity 0.95s cubic-bezier(0.22, 1, 0.36, 1);
+        position: absolute; inset: 0; opacity: 0; visibility: hidden; pointer-events: none;
+        transition: opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0.8s;
       }
-      #tng-app-clock .tng-clk-amb-layer.is-active { opacity: 1; }
+      #tng-app-clock .tng-clk-amb-layer.is-active {
+        opacity: 1; visibility: visible;
+        transition: opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0s;
+      }
       #tng-app-clock .tng-clk-amb-layer[data-ctab="world"]     { background: radial-gradient(58% 42% at 50% 0%, rgba(255, 159, 10, 0.18) 0%, transparent 72%), radial-gradient(48% 42% at 88% 82%, rgba(94, 162, 255, 0.11) 0%, transparent 72%); }
       #tng-app-clock .tng-clk-amb-layer[data-ctab="stopwatch"] { background: radial-gradient(58% 42% at 50% 0%, rgba(52, 199, 89, 0.16) 0%, transparent 72%), radial-gradient(48% 42% at 88% 82%, rgba(56, 189, 248, 0.12) 0%, transparent 72%); }
       #tng-app-clock .tng-clk-amb-layer[data-ctab="timer"]     { background: radial-gradient(58% 42% at 50% 0%, rgba(255, 104, 68, 0.18) 0%, transparent 72%), radial-gradient(48% 42% at 88% 82%, rgba(255, 179, 64, 0.13) 0%, transparent 72%); }
@@ -65704,8 +65762,14 @@
       html body[data-theme="light"] #tng-app-clock .tng-clk-amb-layer[data-ctab="timer"]     { background: radial-gradient(58% 42% at 50% 0%, rgba(234, 88, 12, 0.13) 0%, transparent 72%), radial-gradient(48% 42% at 88% 82%, rgba(245, 158, 11, 0.10) 0%, transparent 72%); }
 
       #tng-sp-ambient { position: absolute; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
-      #tng-sp-ambient .tng-sp-amb-layer { position: absolute; inset: 0; opacity: 0; will-change: opacity; transform: translateZ(0); transition: opacity 0.95s cubic-bezier(0.22, 1, 0.36, 1); }
-      #tng-sp-ambient .tng-sp-amb-layer.is-active { opacity: 1; }
+      #tng-sp-ambient .tng-sp-amb-layer {
+        position: absolute; inset: 0; opacity: 0; visibility: hidden;
+        transition: opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0.8s;
+      }
+      #tng-sp-ambient .tng-sp-amb-layer.is-active {
+        opacity: 1; visibility: visible;
+        transition: opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0s;
+      }
       #tng-sp-ambient .sp-amb-default { background: radial-gradient(58% 42% at 16% 0%, rgba(100, 165, 255, 0.12) 0%, transparent 72%), radial-gradient(48% 38% at 88% 12%, rgba(167, 139, 250, 0.09) 0%, transparent 72%); }
       #tng-sp-ambient .sp-amb-0       { background: radial-gradient(60% 44% at 18% 0%, rgba(96, 165, 250, 0.18) 0%, transparent 72%), radial-gradient(50% 42% at 86% 14%, rgba(167, 139, 250, 0.12) 0%, transparent 72%); }
       #tng-sp-ambient .sp-amb-1       { background: radial-gradient(60% 44% at 18% 0%, rgba(168, 85, 247, 0.18) 0%, transparent 72%), radial-gradient(50% 42% at 86% 14%, rgba(244, 114, 182, 0.12) 0%, transparent 72%); }
@@ -65715,7 +65779,60 @@
       html body[data-theme="light"] #tng-sp-ambient .sp-amb-1       { background: radial-gradient(60% 44% at 18% 0%, rgba(147, 51, 234, 0.12) 0%, transparent 72%), radial-gradient(50% 42% at 86% 14%, rgba(236, 72, 153, 0.08) 0%, transparent 72%); }
       html body[data-theme="light"] #tng-sp-ambient .sp-amb-2       { background: radial-gradient(60% 44% at 18% 0%, rgba(217, 119, 6, 0.12) 0%, transparent 72%), radial-gradient(50% 42% at 86% 14%, rgba(14, 165, 233, 0.08) 0%, transparent 72%); }
 
-      /* 3. SIDEBAR, HEADER & MÀN HÌNH CHÍNH (ĐỘ MỜ VỪA PHẢI, RÕ CHỮ) */
+      /* 3. APP ĐỒNG HỒ: ĐỒNG BỘ NẰM NGANG CHO MỌI THÀNH PHỐ (KỂ CẢ TP. HỒ CHÍ MINH) */
+      html body #tng-app-clock .tng-clk-hero {
+        flex-wrap: nowrap !important;
+        justify-content: center !important;
+        align-items: center !important;
+        gap: 24px !important;
+      }
+      html body #tng-app-clock #tng-clk-big-dial { flex-shrink: 0 !important; }
+      html body #tng-app-clock #tng-clk-hero-readout {
+        min-width: 0 !important;
+        flex: 0 1 auto !important;
+        text-align: left !important;
+      }
+      html body #tng-app-clock #tng-clk-focus-name {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      html body #tng-app-clock #tng-clk-hero-readout > div:nth-child(2) {
+        flex-wrap: nowrap !important;
+        white-space: nowrap !important;
+      }
+      @media (max-width: 640px) {
+        html body #tng-app-clock .tng-clk-hero {
+          gap: 14px !important;
+          padding: 16px 14px !important;
+          justify-content: center !important;
+        }
+        html body #tng-app-clock .tng-clk-big-svg {
+          width: 96px !important;
+          height: 96px !important;
+        }
+        html body #tng-app-clock #tng-clk-hero-readout {
+          flex: 0 1 auto !important;
+          min-width: 0 !important;
+        }
+        html body #tng-app-clock #tng-clk-focus-name {
+          font-size: 11px !important;
+          letter-spacing: 0.25px !important;
+        }
+        html body #tng-app-clock .tng-clk-dig {
+          font-size: clamp(26px, 8vw, 33px) !important;
+          letter-spacing: -1.2px !important;
+        }
+        html body #tng-app-clock #tng-clk-sec {
+          font-size: 15px !important;
+        }
+        html body #tng-app-clock #tng-clk-dt {
+          font-size: 12px !important;
+          white-space: nowrap;
+        }
+      }
+
+      /* 4. SIDEBAR, HEADER & MÀN HÌNH CHÍNH */
       html body .sidebar {
         background: linear-gradient(180deg, rgba(19, 23, 36, 0.86) 0%, rgba(12, 15, 24, 0.92) 100%) !important;
         backdrop-filter: blur(36px) saturate(185%) !important;
@@ -65735,14 +65852,14 @@
       html body[data-theme="light"] #sidebar .sb-title { color: rgba(71, 85, 105, 0.72) !important; }
 
       html body .header {
-        background: linear-gradient(180deg, rgba(19, 23, 36, 0.80) 0%, rgba(14, 17, 28, 0.66) 100%) !important;
+        background: linear-gradient(180deg, rgba(19, 23, 36, 0.82) 0%, rgba(14, 17, 28, 0.70) 100%) !important;
         backdrop-filter: blur(28px) saturate(180%) !important;
         -webkit-backdrop-filter: blur(28px) saturate(180%) !important;
         border-bottom: 1px solid rgba(255, 255, 255, 0.095) !important;
         box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.04);
       }
       html body[data-theme="light"] .header {
-        background: linear-gradient(180deg, rgba(255, 255, 255, 0.88) 0%, rgba(247, 250, 255, 0.76) 100%) !important;
+        background: linear-gradient(180deg, rgba(255, 255, 255, 0.90) 0%, rgba(247, 250, 255, 0.80) 100%) !important;
         border-bottom: 1px solid rgba(15, 23, 42, 0.08) !important;
         box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.92);
       }
@@ -65769,7 +65886,7 @@
         box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.96), 0 6px 16px rgba(15, 23, 42, 0.16);
       }
 
-      /* Khung nhập liệu + Chips + Thẻ */
+      /* Khung nhập liệu + Chips + Chat */
       html body .greeting h1 { font-size: clamp(34px, 5vw, 50px); font-weight: 600; letter-spacing: -1.4px; line-height: 1.12; }
       html body .greeting h2 { font-size: clamp(26px, 4vw, 40px); font-weight: 500; letter-spacing: -1px; line-height: 1.18; }
 
@@ -65777,8 +65894,8 @@
         border-radius: 30px !important;
         padding: 13px 18px !important;
         background: linear-gradient(164deg, rgba(30, 34, 49, 0.88) 0%, rgba(19, 22, 34, 0.93) 100%) !important;
-        backdrop-filter: blur(36px) saturate(185%) !important;
-        -webkit-backdrop-filter: blur(36px) saturate(185%) !important;
+        backdrop-filter: blur(34px) saturate(185%) !important;
+        -webkit-backdrop-filter: blur(34px) saturate(185%) !important;
         border: 1px solid rgba(255, 255, 255, 0.14) !important;
         box-shadow: 0 24px 60px rgba(0, 0, 0, 0.50), 0 6px 20px rgba(0, 0, 0, 0.28), var(--ios27-rim) !important;
       }
@@ -65804,32 +65921,29 @@
         border-radius: 999px !important;
         background-color: rgba(27, 31, 46, 0.78);
         background-image: var(--ios27-card-sheen);
-        backdrop-filter: blur(22px) saturate(175%) !important;
-        -webkit-backdrop-filter: blur(22px) saturate(175%) !important;
+        backdrop-filter: blur(20px) saturate(175%);
+        -webkit-backdrop-filter: blur(20px) saturate(175%);
         border: 1px solid rgba(255, 255, 255, 0.13) !important;
         box-shadow: 0 10px 26px rgba(0, 0, 0, 0.26), var(--ios27-rim);
         font-weight: 500;
       }
       html body[data-theme="light"] .chip {
-        background-color: rgba(255, 255, 255, 0.86);
+        background-color: rgba(255, 255, 255, 0.88);
         border-color: rgba(15, 23, 42, 0.09) !important;
         box-shadow: 0 8px 22px rgba(15, 23, 42, 0.07), inset 0 1px 0 #ffffff;
       }
 
-      /* Tin nhắn người dùng bo đều 4 góc 25px như cũ + bỏ hoàn toàn vỏ kính bọc thanh nút hành động AI */
       html body .user-msg {
         border-radius: 25px !important;
         padding: 14px 22px !important;
         background: linear-gradient(155deg, rgba(120, 175, 255, 0.24) 0%, rgba(98, 138, 245, 0.15) 100%) !important;
         border: 1px solid rgba(168, 199, 250, 0.30) !important;
-        box-shadow: 0 12px 28px rgba(0, 0, 0, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.22) !important;
-        backdrop-filter: blur(18px);
-        -webkit-backdrop-filter: blur(18px);
+        box-shadow: 0 10px 24px rgba(0, 0, 0, 0.20), inset 0 1px 0 rgba(255, 255, 255, 0.20) !important;
       }
       html body[data-theme="light"] .user-msg {
         background: linear-gradient(155deg, rgba(0, 112, 243, 0.14) 0%, rgba(59, 130, 246, 0.09) 100%) !important;
         border: 1px solid rgba(0, 112, 243, 0.22) !important;
-        box-shadow: 0 8px 22px rgba(0, 112, 243, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.85) !important;
+        box-shadow: 0 8px 20px rgba(0, 112, 243, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.85) !important;
         color: #0f172a;
       }
       html body .ai-msg pre {
@@ -65859,7 +65973,6 @@
         background: linear-gradient(164deg, rgba(30, 34, 49, 0.88) 0%, rgba(19, 22, 34, 0.93) 100%) !important;
         border: 1px solid rgba(255, 255, 255, 0.14) !important;
         box-shadow: 0 18px 44px rgba(0, 0, 0, 0.36), var(--ios27-rim) !important;
-        backdrop-filter: blur(28px) saturate(180%); -webkit-backdrop-filter: blur(28px) saturate(180%);
       }
       html body[data-theme="light"] .sv-input-wrapper {
         background: rgba(255, 255, 255, 0.92) !important;
@@ -65873,12 +65986,10 @@
       html body .mc-img-card,
       html body .note-card {
         border-radius: 22px !important;
-        background-color: rgba(27, 31, 46, 0.76);
+        background-color: rgba(27, 31, 46, 0.78);
         background-image: var(--ios27-card-sheen);
         border: 1px solid var(--glass-border) !important;
-        box-shadow: 0 10px 26px rgba(0, 0, 0, 0.22), var(--ios27-rim);
-        backdrop-filter: blur(20px) saturate(170%);
-        -webkit-backdrop-filter: blur(20px) saturate(170%);
+        box-shadow: 0 10px 24px rgba(0, 0, 0, 0.22), var(--ios27-rim);
       }
       html body[data-theme="light"] .sv-item,
       html body[data-theme="light"] .mc-empty-card,
@@ -65886,22 +65997,17 @@
       html body[data-theme="light"] .mc-file-square,
       html body[data-theme="light"] .mc-img-card,
       html body[data-theme="light"] .note-card {
-        background-color: rgba(255, 255, 255, 0.88);
-        box-shadow: 0 8px 22px rgba(15, 23, 42, 0.065), inset 0 1px 0 #ffffff;
+        background-color: rgba(255, 255, 255, 0.90);
+        box-shadow: 0 8px 20px rgba(15, 23, 42, 0.065), inset 0 1px 0 #ffffff;
       }
       html body .multi-action-bar {
         border-radius: 999px !important;
         background: var(--ios27-popover-grad) !important;
         border: 1px solid rgba(255, 255, 255, 0.16) !important;
         box-shadow: var(--ios27-shell-shadow) !important;
-        backdrop-filter: blur(32px) saturate(180%) !important;
-        -webkit-backdrop-filter: blur(32px) saturate(180%) !important;
       }
 
-      /* ====================================================================== */
-      /* 4. TẤT CẢ BẢNG LỚN CHUẨN IOS 27 (KHÔNG ĐẶT backdrop-filter LÊN VỎ     */
-      /*    ĐỂ KHÔNG LÀM LỆCH VỊ TRÍ CÁC MENU THẢ XUỐNG position: fixed!)      */
-      /* ====================================================================== */
+      /* 5. BẢNG LỚN (SẠCH LẰN KẺ THỪA, CĂN CHUẨN HEADER & GIỮ VỊ TRÍ DROPDOWN) */
       html body #settings-page-overlay .settings-page-content,
       html body #notebook-overlay .settings-page-content,
       html body #tng-mailbox-modal .tng-mailbox-box,
@@ -65930,12 +66036,23 @@
       html body #settings-page-overlay .sp-body,
       html body #settings-page-overlay .sp-footer { position: relative; z-index: 2; }
 
-      /* Header nổi kính lỏng thống nhất cho MỌI Bảng lớn */
+      /* Căn chuẩn .sp-header (hết chạm chữ giữa nút Trở lại và tiêu đề) */
+      html body #settings-page-overlay .sp-header {
+        gap: 10px !important;
+      }
+      html body #settings-page-overlay .sp-header .sp-title {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      /* Chỉ áp thanh Header cho đúng thanh tiêu đề thực sự (không khớp nhầm hộp nhập Chỉ dẫn) */
       html body #settings-page-overlay .sp-header,
       html body #tng-mailbox-modal .sp-header,
       html body #notebook-overlay .settings-page-content > div:first-child,
-      html body .tng-routine-box > div:first-child,
-      html body .tng-subpage-box > div:first-child {
+      html body .tng-routine-box > div:first-child:has(button),
+      html body .tng-subpage-box > div:first-child:has(button) {
         background: rgba(255, 255, 255, 0.04) !important;
         border-bottom: 1px solid rgba(255, 255, 255, 0.095) !important;
         box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.10) !important;
@@ -65943,20 +66060,21 @@
       html body[data-theme="light"] #settings-page-overlay .sp-header,
       html body[data-theme="light"] #tng-mailbox-modal .sp-header,
       html body[data-theme="light"] #notebook-overlay .settings-page-content > div:first-child,
-      html body[data-theme="light"] .tng-routine-box > div:first-child,
-      html body[data-theme="light"] .tng-subpage-box > div:first-child {
+      html body[data-theme="light"] .tng-routine-box > div:first-child:has(button),
+      html body[data-theme="light"] .tng-subpage-box > div:first-child:has(button) {
         background: rgba(255, 255, 255, 0.74) !important;
         border-bottom-color: rgba(15, 23, 42, 0.08) !important;
         box-shadow: inset 0 1px 0 #ffffff !important;
       }
 
-      /* Nút Quay lại viên nang kính lỏng chuẩn giống 3 App Thời tiết/Lịch/Đồng hồ */
       html body .sp-back-btn,
       html body .tng-routine-box > div:first-child > button,
       html body .tng-subpage-box > div:first-child > button {
         height: 34px !important;
-        padding: 0 14px !important;
+        padding: 0 13px !important;
         border-radius: 999px !important;
+        flex-shrink: 0 !important;
+        white-space: nowrap !important;
         background-color: rgba(255, 255, 255, 0.085) !important;
         background-image: linear-gradient(165deg, rgba(255, 255, 255, 0.10) 0%, rgba(255, 255, 255, 0.02) 100%);
         border: 1px solid rgba(255, 255, 255, 0.14) !important;
@@ -65972,28 +66090,25 @@
         box-shadow: inset 0 1px 0 #ffffff, 0 2px 8px rgba(15, 23, 42, 0.06) !important;
       }
 
-      /* Footer kính lỏng & Nút hành động viên nang cho Bảng lớn */
+      /* Chỉ áp Footer cho .sp-footer & thanh nút đáy thực sự của .tng-routine-box (KHÔNG chạm thân cuộn .tng-subpage-box!) */
       html body #settings-page-overlay .sp-footer,
-      html body .tng-routine-box > div:last-child,
-      html body .tng-subpage-box > div:last-child {
+      html body .tng-routine-box > div:last-child:has(button) {
         background: rgba(255, 255, 255, 0.035) !important;
         border-top: 1px solid rgba(255, 255, 255, 0.095) !important;
       }
       html body[data-theme="light"] #settings-page-overlay .sp-footer,
-      html body[data-theme="light"] .tng-routine-box > div:last-child,
-      html body[data-theme="light"] .tng-subpage-box > div:last-child {
+      html body[data-theme="light"] .tng-routine-box > div:last-child:has(button) {
         background: rgba(255, 255, 255, 0.68) !important;
         border-top-color: rgba(15, 23, 42, 0.08) !important;
       }
       html body #settings-page-overlay .sp-footer button { border-radius: 999px !important; }
 
-      /* Nền ruột #sp-body trong suốt trên cả Light Mode để đồng nhất với vỏ kính */
       html body[data-theme="light"] #sp-body,
       html body[data-theme="light"] #sp-body > div:not(.sub-panel) {
         background: transparent !important;
       }
 
-      /* Thẻ nội dung bên trong Bảng lớn (Tài khoản, Quyền riêng tư, Cập nhật, FAQ, Trí thông minh, VietQR...) */
+      /* Thẻ nội dung bên trong #sp-body — CHỈ khớp đúng thẻ có nền background: rgba(...), KHÔNG khớp border-bottom hay icon tròn! */
       html body #sp-body .am-group,
       html body #sp-body .tng-priv-card,
       html body #sp-body .tng-upd-ios-card,
@@ -66012,26 +66127,29 @@
         border-color: rgba(15, 23, 42, 0.085) !important;
         box-shadow: 0 8px 22px rgba(15, 23, 42, 0.06), inset 0 1px 0 #ffffff;
       }
-      html body #sp-body div[style*="rgba(255,255,255,0.04)"],
-      html body #sp-body div[style*="rgba(255, 255, 255, 0.04)"],
-      html body #sp-body div[style*="rgba(255,255,255,0.05)"],
-      html body #sp-body div[style*="rgba(255, 255, 255, 0.05)"],
-      html body #sp-body div[style*="rgba(255,255,255,0.03)"],
-      html body #sp-body div[style*="rgba(255, 255, 255, 0.03)"] {
+      html body #sp-body div[style*="background: rgba(255,255,255,0.04)"]:not([style*="border-radius: 50%"]),
+      html body #sp-body div[style*="background: rgba(255, 255, 255, 0.04)"]:not([style*="border-radius: 50%"]),
+      html body #sp-body div[style*="background: rgba(255,255,255,0.05)"]:not([style*="border-radius: 50%"]),
+      html body #sp-body div[style*="background: rgba(255, 255, 255, 0.05)"]:not([style*="border-radius: 50%"]),
+      html body #sp-body div[style*="background: rgba(255,255,255,0.03)"]:not([style*="border-radius: 50%"]),
+      html body #sp-body div[style*="background:rgba(255,255,255,0.03)"]:not([style*="border-radius: 50%"]),
+      html body #sp-body div[style*="background: rgba(255, 255, 255, 0.03)"]:not([style*="border-radius: 50%"]) {
         border-radius: 22px !important;
         border: 1px solid rgba(255, 255, 255, 0.11) !important;
         box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
       }
-      html body[data-theme="light"] #sp-body div[style*="rgba(255,255,255,0.04)"],
-      html body[data-theme="light"] #sp-body div[style*="rgba(255, 255, 255, 0.04)"],
-      html body[data-theme="light"] #sp-body div[style*="rgba(255,255,255,0.05)"],
-      html body[data-theme="light"] #sp-body div[style*="rgba(255, 255, 255, 0.05)"],
-      html body[data-theme="light"] #sp-body div[style*="rgba(255,255,255,0.03)"],
-      html body[data-theme="light"] #sp-body div[style*="rgba(255, 255, 255, 0.03)"] {
+      html body[data-theme="light"] #sp-body div[style*="background: rgba(255,255,255,0.04)"]:not([style*="border-radius: 50%"]),
+      html body[data-theme="light"] #sp-body div[style*="background: rgba(255, 255, 255, 0.04)"]:not([style*="border-radius: 50%"]),
+      html body[data-theme="light"] #sp-body div[style*="background: rgba(255,255,255,0.05)"]:not([style*="border-radius: 50%"]),
+      html body[data-theme="light"] #sp-body div[style*="background: rgba(255, 255, 255, 0.05)"]:not([style*="border-radius: 50%"]),
+      html body[data-theme="light"] #sp-body div[style*="background: rgba(255,255,255,0.03)"]:not([style*="border-radius: 50%"]),
+      html body[data-theme="light"] #sp-body div[style*="background:rgba(255,255,255,0.03)"]:not([style*="border-radius: 50%"]),
+      html body[data-theme="light"] #sp-body div[style*="background: rgba(255, 255, 255, 0.03)"]:not([style*="border-radius: 50%"]) {
         background: rgba(255, 255, 255, 0.84) !important;
         border-color: rgba(15, 23, 42, 0.085) !important;
         box-shadow: inset 0 1px 0 #ffffff, 0 6px 18px rgba(15, 23, 42, 0.05) !important;
       }
+
       html body #sp-body .plan-card { border-radius: 24px !important; }
       html body #sp-body .sub-btn,
       html body #sp-body button[onclick*="verifyMockPayment"],
@@ -66040,7 +66158,7 @@
       html body #notebook-overlay #save-note-btn { border-radius: 999px !important; }
       html body #sp-body .act-card { border-radius: 20px !important; }
 
-      /* Trình soạn thảo Sổ ghi chú & Menu Văn bản (#custom-dropdown-menu) */
+      /* Trình soạn thảo Sổ ghi chú & Menu Văn bản */
       html body #notebook-overlay .note-toolbar {
         background: rgba(255, 255, 255, 0.035) !important;
         border-bottom: 1px solid rgba(255, 255, 255, 0.09) !important;
@@ -66065,14 +66183,12 @@
         background: var(--ios27-popover-grad) !important;
         border: 1px solid rgba(255, 255, 255, 0.15) !important;
         box-shadow: var(--ios27-shell-shadow) !important;
-        backdrop-filter: blur(28px) saturate(175%) !important;
-        -webkit-backdrop-filter: blur(28px) saturate(175%) !important;
       }
       html body[data-theme="light"] #notebook-overlay #custom-dropdown-menu {
         border-color: rgba(15, 23, 42, 0.095) !important;
       }
 
-      /* Ô nhập liệu kính lõm bên trong các bảng */
+      /* Ô nhập liệu kính lõm */
       html body #sp-body textarea,
       html body #sp-body input[type="text"],
       html body #sp-body input[type="number"],
@@ -66102,17 +66218,16 @@
         color: #0f172a !important;
       }
 
-      /* ====================================================================== */
-      /* 5. TẤT CẢ BẢNG NHỎ, HỘP THOẠI & MENU NỔI (MỜ VỪA PHẢI, RÕ CHỮ 100%)    */
-      /* ====================================================================== */
+      /* 6. BẢNG NHỎ, HỘP THOẠI & MENU NỔI (SẠCH LẰN KẺ THỪA TRONG #acc-modal) */
       html body .account-modal,
       html body #custom-modal-overlay .custom-modal,
+      html body #child-modal > div,
       html body .tng-modal-box,
       html body .tng-del-box,
       html body .tng-del-hd-box,
       html body .tng-alert-box,
       html body .tng-saved-card,
-      html body .tng-zf-box,
+      html body .tng-zf-box:not([style*="pointer-events: none"]):not(:has(> .tng-del-box, > .tng-del-hd-box, > .tng-modal-box, > .tng-alert-box, > .tng-saved-card, > .tng-tp-box)),
       html body .tng-tp-box,
       html body #tng-alert-modal-v27 > div,
       html body #tng-mailbox-confirm-modal .holiday-letter-reader,
@@ -66128,17 +66243,18 @@
         background: var(--ios27-popover-grad) !important;
         border: 1px solid rgba(255, 255, 255, 0.15) !important;
         box-shadow: var(--ios27-shell-shadow) !important;
-        backdrop-filter: blur(32px) saturate(180%) !important;
-        -webkit-backdrop-filter: blur(32px) saturate(180%) !important;
+        backdrop-filter: blur(30px) saturate(180%) !important;
+        -webkit-backdrop-filter: blur(30px) saturate(180%) !important;
       }
       html body[data-theme="light"] .account-modal,
       html body[data-theme="light"] #custom-modal-overlay .custom-modal,
+      html body[data-theme="light"] #child-modal > div,
       html body[data-theme="light"] .tng-modal-box,
       html body[data-theme="light"] .tng-del-box,
       html body[data-theme="light"] div[style*="position: fixed"][style*="z-index"]:not(#viewer-modal) > .tng-del-hd-box,
       html body[data-theme="light"] div[style*="position: fixed"][style*="z-index"]:not(#viewer-modal) > .tng-alert-box,
       html body[data-theme="light"] .tng-saved-card,
-      html body[data-theme="light"] .tng-zf-box,
+      html body[data-theme="light"] .tng-zf-box:not([style*="pointer-events: none"]):not(:has(> .tng-del-box, > .tng-del-hd-box, > .tng-modal-box, > .tng-alert-box, > .tng-saved-card, > .tng-tp-box)),
       html body[data-theme="light"] .tng-tp-box,
       html body[data-theme="light"] #tng-alert-modal-v27 > div,
       html body[data-theme="light"] #tng-mailbox-confirm-modal .holiday-letter-reader,
@@ -66154,7 +66270,6 @@
         border-color: rgba(15, 23, 42, 0.10) !important;
       }
 
-      /* Gỡ dải nền trắng đặc cũ trên đầu các bảng nhỏ ở Light Mode để kính liền mạch */
       html body[data-theme="light"] #custom-gender-modal > div > div:first-child,
       html body[data-theme="light"] #custom-dob-modal > div > div:first-child,
       html body[data-theme="light"] #custom-detail-modal > div > div:first-child,
@@ -66163,11 +66278,11 @@
       html body[data-theme="light"] #custom-child-add-modal > div > div:first-child,
       html body[data-theme="light"] #custom-child-manage-modal > div > div:first-child,
       html body[data-theme="light"] #liquid-color-modal > div > div:first-child,
+      html body[data-theme="light"] #child-modal > div > div:first-child,
       html body[data-theme="light"] .tng-tp-box > div:first-child {
         background: transparent !important;
       }
 
-      /* Menu nổi (Drop menu, Cài đặt, Submenu PC, 3 chấm tin nhắn & lịch sử) — độ mờ vừa phải, rõ chữ 100% */
       html body .drop-menu,
       html body .hist-options-menu,
       html body .ai-options-menu,
@@ -66177,8 +66292,8 @@
         background: var(--ios27-popover-grad) !important;
         border: 1px solid rgba(255, 255, 255, 0.15) !important;
         box-shadow: var(--ios27-shell-shadow) !important;
-        backdrop-filter: blur(32px) saturate(180%) !important;
-        -webkit-backdrop-filter: blur(32px) saturate(180%) !important;
+        backdrop-filter: blur(30px) saturate(180%) !important;
+        -webkit-backdrop-filter: blur(30px) saturate(180%) !important;
       }
       html body[data-theme="light"] .drop-menu,
       html body[data-theme="light"] .hist-options-menu,
@@ -66193,13 +66308,13 @@
           background: var(--ios27-popover-grad) !important;
           border: 1px solid rgba(255, 255, 255, 0.15) !important;
           box-shadow: var(--ios27-shell-shadow) !important;
-          backdrop-filter: blur(32px) saturate(180%) !important;
-          -webkit-backdrop-filter: blur(32px) saturate(180%) !important;
+          backdrop-filter: blur(30px) saturate(180%) !important;
+          -webkit-backdrop-filter: blur(30px) saturate(180%) !important;
         }
         html body[data-theme="light"] .sub-menu { border-color: rgba(15, 23, 42, 0.095) !important; }
       }
 
-      /* Hộp thoại Tài khoản (#acc-modal) */
+      /* Hộp thoại Tài khoản (#acc-modal): gỡ lằn kẻ thừa cắt ngang dưới Đăng nhập/Xóa & cân chỉnh gọn */
       html body .acc-main-avt { box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.18), 0 12px 28px rgba(0, 0, 0, 0.38) !important; }
       html body .acc-manage-btn {
         border-radius: 999px !important;
@@ -66213,8 +66328,14 @@
       }
       html body .acc-wrap-container { border: 1px solid rgba(255, 255, 255, 0.10); border-radius: 22px !important; }
       html body[data-theme="light"] .acc-wrap-container { border-color: rgba(15, 23, 42, 0.085); }
+      html body #acc-modal .acc-wrap-box { margin: 2px 6px !important; border-radius: 16px !important; }
+      html body #acc-modal .acc-action-btns,
+      html body #acc-modal .acc-action-btns.show {
+        border-bottom: none !important;
+        margin-bottom: 0 !important;
+      }
 
-      /* Bảo toàn 100% màu gốc của lá thư lễ (chỉ bo góc reader, KHÔNG chạm background) */
+      /* Bảo toàn 100% màu gốc của lá thư lễ */
       html body #tng-mailbox-reader-box.holiday-letter-reader { border-radius: 30px !important; }
 
       /* Màn hình Live AI */
@@ -66222,32 +66343,2783 @@
       html body[data-theme="light"] #live-screen { background: radial-gradient(circle at 50% 42%, #f7faff 0%, #e6eef9 100%) !important; }
       html body #live-screen > button {
         border-radius: 999px !important;
-        backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
         box-shadow: var(--ios27-rim), 0 10px 26px rgba(0, 0, 0, 0.34);
       }
 
-      /* Tối ưu Mobile: giữ kính mờ vừa phải & không áp backdrop-filter lên các bảng lớn có menu thả xuống */
+      /* ====================================================================== */
+      /* 7. FIX LAG TRIỆT ĐỂ TRÊN ĐIỆN THOẠI (60/120FPS MƯỢT NHƯ BẢN GỐC)       */
+      /* ====================================================================== */
       @media (max-width: 768px) {
         html body .input-box { border-radius: 26px !important; padding: 11px 14px !important; }
         html body .input-box::after { border-radius: 26px !important; }
+
+        /* Cân header bảng cài đặt trên màn hình hẹp để tiêu đề không đụng nút Trở lại */
+        html body #settings-page-overlay .sp-header { padding: 12px 14px !important; gap: 8px !important; }
+        html body #settings-page-overlay .sp-header > div:last-child { width: 24px !important; flex-shrink: 0; }
+        html body #settings-page-overlay .sp-title { font-size: 16px !important; }
+        html body .sp-back-btn { height: 32px !important; padding: 0 11px !important; font-size: 13px !important; }
+
+        /* Gỡ toàn bộ backdrop-filter nặng GPU trên thanh cố định, thẻ cuộn & hộp thoại nền đậm ở Mobile */
+        html body .sidebar,
+        html body .header,
+        html body .input-box,
+        html body .chip,
+        html body .header-right .upgrade-btn,
+        html body .sv-input-wrapper,
+        html body .sv-item,
+        html body .mc-empty-card,
+        html body .mc-learned-row,
+        html body .mc-file-square,
+        html body .mc-img-card,
+        html body .note-card,
+        html body .multi-action-bar,
         html body .account-modal,
         html body #custom-modal-overlay .custom-modal,
+        html body #child-modal > div,
         html body .tng-modal-box,
         html body .tng-del-box,
         html body .tng-del-hd-box,
         html body .tng-alert-box,
         html body .tng-saved-card,
-        html body .tng-zf-box,
+        html body .tng-zf-box:not([style*="pointer-events: none"]):not(:has(> .tng-del-box, > .tng-del-hd-box, > .tng-modal-box, > .tng-alert-box, > .tng-saved-card, > .tng-tp-box)),
         html body .tng-tp-box,
         html body .drop-menu,
+        html body .sub-menu,
+        html body #set-menu.set-menu,
         html body .hist-options-menu,
-        html body .ai-options-menu {
-          backdrop-filter: blur(22px) saturate(170%) !important;
-          -webkit-backdrop-filter: blur(22px) saturate(170%) !important;
-        }
-        html body #set-menu.set-menu {
+        html body .ai-options-menu,
+        html body #notebook-overlay #custom-dropdown-menu,
+        html body .tng-i27-header,
+        html body #tng-hd-menu-overlay-v37 > div {
           backdrop-filter: none !important;
           -webkit-backdrop-filter: none !important;
+        }
+
+        /* Giảm tải lớp phủ nền toàn màn hình khi mở/đóng modal để hết giật khung hình */
+        html body .settings-page-overlay,
+        html body .custom-modal-overlay,
+        html body .tng-modal-overlay,
+        html body .tng-mailbox-overlay,
+        html body .tng-saved-overlay {
+          backdrop-filter: none !important;
+          -webkit-backdrop-filter: none !important;
+          background: rgba(5, 8, 16, 0.64) !important;
+        }
+        html body[data-theme="light"] .settings-page-overlay,
+        html body[data-theme="light"] .custom-modal-overlay,
+        html body[data-theme="light"] .tng-modal-overlay,
+        html body[data-theme="light"] .tng-mailbox-overlay,
+        html body[data-theme="light"] .tng-saved-overlay {
+          background: rgba(15, 23, 42, 0.34) !important;
+        }
+
+        /* Tắt 2 quả cầu blur(55px) cực nặng trong App Thời tiết (đã có nền bầu trời gradient sẵn) */
+        html body #tng-app-weather .tng-wx-orb {
+          display: none !important;
+          animation: none !important;
+        }
+      }
+    
+      /* ====================================================================== */
+      /* 8. FIX TRIỆT ĐỂ GIẬT HÌNH ĐỒNG HỒ (0.00PX DỊCH CHUYỂN MỖI GIÂY)       */
+      /*    (Dựa trên nền bản 30 — chỉ sửa giật đồng hồ + đồng bộ nằm ngang)    */
+      /* ====================================================================== */
+      :root {
+        --ios27-num-font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Rounded", "Helvetica Neue", "Segoe UI", Roboto, system-ui, sans-serif;
+      }
+
+      /* Khóa bảng số đẳng rộng tabular-nums cho toàn bộ số đồng hồ, bấm giờ, hẹn giờ */
+      html body #tng-app-clock .tng-clk-dig,
+      html body #tng-app-clock #tng-clk-hm,
+      html body #tng-app-clock #tng-clk-sec,
+      html body #tng-app-clock .tng-ct,
+      html body #tng-app-clock .tng-ct-hm,
+      html body #tng-app-clock .tng-sw-num,
+      html body #tng-app-clock #tng-tmr-display,
+      html body #tng-app-clock .tng-sw-lap-row,
+      html body #u-loc .tng-clk-hm,
+      html body #u-loc .tng-clk-sec {
+        font-family: var(--ios27-num-font) !important;
+        font-variant-numeric: tabular-nums !important;
+        font-feature-settings: "tnum" 1, "lnum" 1 !important;
+      }
+
+      /* Khóa kích thước cố định cho mặt đồng hồ & khung đọc giờ trên PC -> đứng yên tuyệt đối */
+      html body #tng-app-clock #tng-clk-big-dial {
+        flex: 0 0 144px !important;
+        width: 144px !important;
+        height: 144px !important;
+      }
+      html body #tng-app-clock .tng-clk-big-svg {
+        width: 144px !important;
+        height: 144px !important;
+      }
+      html body #tng-app-clock #tng-clk-hero-readout {
+        flex: 0 0 236px !important;
+        width: 236px !important;
+        min-width: 0 !important;
+        text-align: left !important;
+      }
+      html body #tng-app-clock #tng-clk-focus-name {
+        display: block;
+        width: 100%;
+        white-space: nowrap !important;
+        overflow: hidden !important;
+        text-overflow: ellipsis !important;
+      }
+      html body #tng-app-clock #tng-clk-hm {
+        display: inline-block !important;
+        min-width: 4.8ch;
+        text-align: left;
+      }
+      html body #tng-app-clock #tng-clk-sec {
+        display: inline-block !important;
+        min-width: 5.8ch;
+        text-align: left;
+      }
+      html body #tng-app-clock #tng-clk-dt {
+        white-space: nowrap !important;
+        overflow: hidden !important;
+        text-overflow: ellipsis !important;
+      }
+      html body #u-loc .tng-clk-hm { display: inline-block; min-width: 4.7ch; }
+      html body #u-loc .tng-clk-sec { display: inline-block; min-width: 2.8ch; }
+
+      /* Mobile: CSS Grid 2 cột cứng (96px + 1fr) -> TP. HCM luôn nằm ngang & 0.00px giật hình */
+      @media (max-width: 640px) {
+        html body #tng-app-clock .tng-clk-hero {
+          display: grid !important;
+          grid-template-columns: 96px minmax(0, 1fr) !important;
+          align-items: center !important;
+          column-gap: 14px !important;
+          padding: 16px 14px !important;
+        }
+        html body #tng-app-clock #tng-clk-big-dial,
+        html body #tng-app-clock .tng-clk-big-svg {
+          width: 96px !important;
+          height: 96px !important;
+          flex: none !important;
+        }
+        html body #tng-app-clock #tng-clk-hero-readout {
+          width: auto !important;
+          flex: none !important;
+          min-width: 0 !important;
+        }
+        html body #tng-app-clock #tng-clk-sec {
+          min-width: 5.6ch;
+        }
+      }
+
+      /* ====================================================================== */
+      /* 9. TÍCH HỢP SÂU IOS 27 LIQUID GLASS VÀO BÊN TRONG HỆ THỐNG             */
+      /*    (Giữ nguyên 100% giao diện ngoài & hiệu ứng bản 30 — chỉ làm sâu   */
+      /*     toàn bộ trang con, hộp thoại phụ, trình soạn thảo, hòm thư & chat) */
+      /* ====================================================================== */
+
+      /* 9.1. Trang Quản lý Tài khoản & Quyền riêng tư bên trong #sp-body */
+      html body #sp-body .am-divider {
+        height: 0.5px !important;
+        background: rgba(255, 255, 255, 0.085) !important;
+        margin: 0 20px !important;
+      }
+      html body[data-theme="light"] #sp-body .am-divider {
+        background: rgba(15, 23, 42, 0.075) !important;
+      }
+      html body #sp-body .am-item {
+        padding: 15px 20px !important;
+        letter-spacing: -0.01em;
+      }
+      html body #sp-body .am-right {
+        font-size: 14.5px;
+      }
+      html body #sp-body .tng-priv-row + .tng-priv-row::before {
+        height: 0.5px !important;
+        background: rgba(255, 255, 255, 0.085) !important;
+      }
+      html body[data-theme="light"] #sp-body .tng-priv-row + .tng-priv-row::before {
+        background: rgba(15, 23, 42, 0.075) !important;
+      }
+
+      /* 9.2. Các Hộp thoại phụ bên trong Quản lý Tài khoản & Bộ chọn Màu / Thời gian */
+      html body #custom-gender-modal > div,
+      html body #custom-dob-modal > div,
+      html body #custom-detail-modal > div,
+      html body #custom-add-modal > div,
+      html body #custom-manage-modal > div,
+      html body #custom-child-add-modal > div,
+      html body #custom-child-manage-modal > div,
+      html body #liquid-color-modal > div,
+      html body #child-modal > div {
+        overflow: hidden !important;
+      }
+      html body #custom-gender-modal input,
+      html body #custom-dob-modal input,
+      html body #custom-dob-modal select,
+      html body #custom-detail-modal input,
+      html body #custom-add-modal input,
+      html body #custom-child-add-modal input {
+        border-radius: 14px !important;
+        background: rgba(255, 255, 255, 0.065) !important;
+        border: 1px solid rgba(255, 255, 255, 0.12) !important;
+        transition: border-color 0.22s ease, box-shadow 0.22s ease, background-color 0.22s ease;
+      }
+      html body[data-theme="light"] #custom-gender-modal input,
+      html body[data-theme="light"] #custom-dob-modal input,
+      html body[data-theme="light"] #custom-dob-modal select,
+      html body[data-theme="light"] #custom-detail-modal input,
+      html body[data-theme="light"] #custom-add-modal input,
+      html body[data-theme="light"] #custom-child-add-modal input {
+        background: rgba(255, 255, 255, 0.94) !important;
+        border-color: rgba(15, 23, 42, 0.12) !important;
+        color: #0f172a !important;
+      }
+      html body #custom-gender-modal input:focus,
+      html body #custom-dob-modal input:focus,
+      html body #custom-dob-modal select:focus,
+      html body #custom-detail-modal input:focus,
+      html body #custom-add-modal input:focus,
+      html body #custom-child-add-modal input:focus {
+        border-color: rgba(168, 199, 250, 0.58) !important;
+        box-shadow: 0 0 0 3px rgba(168, 199, 250, 0.15) !important;
+        outline: none !important;
+      }
+      html body[data-theme="light"] #custom-gender-modal input:focus,
+      html body[data-theme="light"] #custom-dob-modal input:focus,
+      html body[data-theme="light"] #custom-dob-modal select:focus,
+      html body[data-theme="light"] #custom-detail-modal input:focus,
+      html body[data-theme="light"] #custom-add-modal input:focus,
+      html body[data-theme="light"] #custom-child-add-modal input:focus {
+        border-color: rgba(0, 91, 181, 0.50) !important;
+        box-shadow: 0 0 0 3px rgba(0, 91, 181, 0.12) !important;
+      }
+
+      /* Bộ chọn Thời gian (.tng-tp-box): con lăn kính lỏng & thanh chọn khúc xạ iOS 27 */
+      html body .tng-tp-box > div:nth-child(2) {
+        border-radius: 18px !important;
+        background: rgba(8, 10, 18, 0.36) !important;
+        border: 1px solid rgba(255, 255, 255, 0.09) !important;
+        box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.32) !important;
+      }
+      html body[data-theme="light"] .tng-tp-box > div:nth-child(2) {
+        background: rgba(15, 23, 42, 0.045) !important;
+        border-color: rgba(15, 23, 42, 0.09) !important;
+        box-shadow: inset 0 1px 6px rgba(15, 23, 42, 0.06) !important;
+      }
+      html body .tng-tp-box > div:nth-child(2) > div:first-child {
+        left: 6px !important;
+        right: 6px !important;
+        border-radius: 12px !important;
+        background: linear-gradient(160deg, rgba(168, 199, 250, 0.18) 0%, rgba(168, 199, 250, 0.08) 100%) !important;
+        border: 1px solid rgba(168, 199, 250, 0.24) !important;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.20) !important;
+      }
+      html body[data-theme="light"] .tng-tp-box > div:nth-child(2) > div:first-child {
+        background: rgba(255, 255, 255, 0.92) !important;
+        border-color: rgba(0, 91, 181, 0.18) !important;
+        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.07) !important;
+      }
+      html body .tng-tp-box button,
+      html body #tng-alert-modal-v27 #btn-close-alert-v27,
+      html body #tng-alert-routine-v37 #btn-close-alert-rt,
+      html body #tng-copy-alert-modal #btn-close-copy-alert,
+      html body #tng-media-alert #btn-close-media-alert {
+        border-radius: 999px !important;
+      }
+
+      /* 9.3. Trang con Trí thông minh cá nhân, Chỉ dẫn, Hành động & Các nút bên trong */
+      html body .tng-subpage-box button[id^="btn-cancel"],
+      html body .tng-subpage-box button[id^="btn-submit"],
+      html body .tng-routine-box button[id^="btn-cancel"],
+      html body .tng-routine-box button[id^="btn-save"] {
+        border-radius: 999px !important;
+      }
+      html body #tng-ins-input:focus,
+      html body #sp-body textarea:focus,
+      html body #sp-body input[type="text"]:focus,
+      html body #sp-body input[type="number"]:focus,
+      html body .tng-routine-box input[type="text"]:focus,
+      html body .tng-routine-box textarea:focus {
+        border-color: rgba(168, 199, 250, 0.58) !important;
+        box-shadow: 0 0 0 3.5px rgba(168, 199, 250, 0.15) !important;
+        outline: none !important;
+      }
+      html body[data-theme="light"] #tng-ins-input:focus,
+      html body[data-theme="light"] #sp-body textarea:focus,
+      html body[data-theme="light"] #sp-body input[type="text"]:focus,
+      html body[data-theme="light"] #sp-body input[type="number"]:focus,
+      html body[data-theme="light"] .tng-routine-box input[type="text"]:focus,
+      html body[data-theme="light"] .tng-routine-box textarea:focus {
+        border-color: rgba(0, 91, 181, 0.50) !important;
+        box-shadow: 0 0 0 3.5px rgba(0, 91, 181, 0.12) !important;
+      }
+
+      /* Thẻ chỉ dẫn & mục hành động đã lên lịch đồng bộ góc bo + ánh viền iOS 27 */
+      html body #tng-ins-list-container > div {
+        border-radius: 18px !important;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.10);
+      }
+      html body[data-theme="light"] #tng-ins-list-container > div {
+        box-shadow: inset 0 1px 0 #ffffff, 0 4px 12px rgba(15, 23, 42, 0.05);
+      }
+
+      /* 9.4. Trình soạn thảo Sổ ghi chú (#notebook-overlay) */
+      html body #notebook-overlay .icon-btn.active-tool {
+        background: linear-gradient(160deg, rgba(168, 199, 250, 0.24) 0%, rgba(168, 199, 250, 0.12) 100%) !important;
+        color: var(--btn-blue) !important;
+        border-radius: 10px !important;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.20), 0 0 0 1px rgba(168, 199, 250, 0.28) !important;
+      }
+      html body[data-theme="light"] #notebook-overlay .icon-btn.active-tool {
+        background: rgba(0, 91, 181, 0.12) !important;
+        box-shadow: 0 0 0 1px rgba(0, 91, 181, 0.22) !important;
+      }
+      html body #notebook-overlay #save-note-btn {
+        box-shadow: 0 6px 18px rgba(168, 199, 250, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+      }
+      html body #notebook-overlay #note-title {
+        letter-spacing: -0.02em;
+      }
+
+      /* 9.5. Hòm thư (#tng-mailbox-modal) — đồng bộ nút đóng & huy hiệu, giữ 100% màu gốc lá thư lễ */
+      html body #tng-mailbox-modal .sp-header button {
+        border-radius: 999px !important;
+        background: rgba(255, 255, 255, 0.085) !important;
+        border: 1px solid rgba(255, 255, 255, 0.14) !important;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.20) !important;
+      }
+      html body[data-theme="light"] #tng-mailbox-modal .sp-header button {
+        background: rgba(255, 255, 255, 0.90) !important;
+        border-color: rgba(15, 23, 42, 0.10) !important;
+        color: #0f172a !important;
+      }
+      html body #tng-mailbox-badge-inner {
+        border-radius: 999px !important;
+      }
+
+      /* 9.6. Thanh Tìm kiếm Spotlight focus ring & Khối Markdown/Code/Blockquote bên trong Chat */
+      html body .sv-input-wrapper:focus-within {
+        border-color: rgba(168, 199, 250, 0.56) !important;
+        box-shadow: 0 0 0 4px rgba(168, 199, 250, 0.15), 0 18px 44px rgba(0, 0, 0, 0.42), var(--ios27-rim) !important;
+      }
+      html body[data-theme="light"] .sv-input-wrapper:focus-within {
+        border-color: rgba(0, 91, 181, 0.46) !important;
+        box-shadow: 0 0 0 4px rgba(0, 91, 181, 0.12), 0 14px 36px rgba(15, 23, 42, 0.08) !important;
+      }
+      html body .ai-msg pre {
+        box-shadow: 0 12px 28px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+      }
+      html body .ai-msg code:not(pre code) {
+        border-radius: 8px !important;
+        padding: 2px 7px !important;
+        background: rgba(168, 199, 250, 0.12) !important;
+        border: 1px solid rgba(168, 199, 250, 0.16);
+      }
+      html body[data-theme="light"] .ai-msg code:not(pre code) {
+        background: rgba(0, 91, 181, 0.08) !important;
+        border-color: rgba(0, 91, 181, 0.14);
+        color: #c2392b !important;
+      }
+      html body .ai-msg blockquote {
+        margin: 12px 0;
+        padding: 12px 16px;
+        border-left: 3px solid var(--btn-blue);
+        border-radius: 0 16px 16px 0;
+        background: rgba(255, 255, 255, 0.045);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      }
+      html body[data-theme="light"] .ai-msg blockquote {
+        background: rgba(0, 91, 181, 0.055);
+      }
+
+      /* 9.7. Đồng bộ nút hành động & phản hồi bên trong Trang Liên kết công khai & Gửi phản hồi */
+      html body #sp-body .public-link-center button,
+      html body #sp-body button[onclick*="copyPublicLink"],
+      html body #sp-body button[onclick*="submitFeedback"] {
+        border-radius: 999px !important;
+      }
+      html body #sp-body .public-link-center input[readonly] {
+        border-radius: 16px !important;
+        box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.18);
+      }
+
+      /* 9.8. Đồng bộ chiều sâu thẻ & vỏ 3 App độc lập với hệ thống chính bản 30 */
+      html body .tng-i27-overlay .tng-i27-shell {
+        box-shadow: var(--ios27-shell-shadow) !important;
+      }
+      html body .tng-i27-card {
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 10px 26px rgba(0, 0, 0, 0.22) !important;
+      }
+      html body[data-theme="light"] .tng-i27-card {
+        box-shadow: inset 0 1px 0 #ffffff, 0 8px 22px rgba(15, 23, 42, 0.06) !important;
+      }
+
+    
+      /* ====================================================================== */
+      /* 10. APP ĐỒNG HỒ: BỐ CỤC DỌC CÂN ĐỐI CHUẨN APPLE IOS 27                 */
+      /*     • Mặt đồng hồ kim TO nổi bật ở trên (196px PC / 178px Mobile)      */
+      /*     • Cụm địa điểm + giờ số + ngày căn giữa phía dưới, 0.00px giật!    */
+      /* ====================================================================== */
+      html body #tng-app-clock .tng-clk-hero {
+        display: flex !important;
+        flex-direction: column !important;
+        flex-wrap: nowrap !important;
+        align-items: center !important;
+        justify-content: center !important;
+        text-align: center !important;
+        gap: 16px !important;
+        padding: 24px 20px 22px !important;
+      }
+
+      /* Vỏ kính nổi 3D ôm quanh mặt đồng hồ kim */
+      html body #tng-app-clock #tng-clk-big-dial {
+        flex: 0 0 196px !important;
+        width: 196px !important;
+        height: 196px !important;
+        border-radius: 50% !important;
+        padding: 3px;
+        background: linear-gradient(155deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.03) 52%, rgba(255, 180, 90, 0.12) 100%);
+        box-shadow:
+          0 20px 44px -10px rgba(0, 0, 0, 0.56),
+          0 4px 14px rgba(0, 0, 0, 0.30),
+          inset 0 1.25px 0 rgba(255, 255, 255, 0.34),
+          inset 0 -1px 0 rgba(0, 0, 0, 0.35);
+      }
+      html body[data-theme="light"] #tng-app-clock #tng-clk-big-dial {
+        background: linear-gradient(155deg, rgba(255, 255, 255, 0.98) 0%, rgba(235, 242, 254, 0.85) 100%);
+        box-shadow:
+          0 16px 36px -8px rgba(15, 23, 42, 0.16),
+          0 2px 8px rgba(15, 23, 42, 0.06),
+          inset 0 1.5px 0 #ffffff;
+      }
+      html body #tng-app-clock .tng-clk-big-svg {
+        width: 100% !important;
+        height: 100% !important;
+        display: block;
+        filter: none !important;
+      }
+      html body #tng-app-clock .tng-clk-big-face {
+        fill: rgba(18, 21, 32, 0.72) !important;
+        stroke: none !important;
+      }
+      html body[data-theme="light"] #tng-app-clock .tng-clk-big-face {
+        fill: rgba(255, 255, 255, 0.96) !important;
+      }
+
+      /* Cụm vị trí + đồng hồ số + ngày căn giữa tuyệt đối bên dưới */
+      html body #tng-app-clock #tng-clk-hero-readout {
+        flex: 0 0 auto !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: center !important;
+        justify-content: center !important;
+        text-align: center !important;
+        gap: 2px;
+      }
+      html body #tng-app-clock #tng-clk-focus-name {
+        display: inline-flex !important;
+        align-items: center;
+        justify-content: center;
+        width: auto !important;
+        max-width: 100% !important;
+        padding: 4px 12px !important;
+        border-radius: 999px !important;
+        background: rgba(255, 159, 10, 0.12) !important;
+        border: 1px solid rgba(255, 159, 10, 0.24) !important;
+        box-shadow: inset 0 1px 0 rgba(255, 230, 180, 0.22);
+        font-size: 11.5px !important;
+        font-weight: 700 !important;
+        letter-spacing: 0.65px !important;
+        color: #ffb340 !important;
+        text-align: center !important;
+      }
+      html body[data-theme="light"] #tng-app-clock #tng-clk-focus-name {
+        background: rgba(245, 158, 11, 0.12) !important;
+        border-color: rgba(217, 119, 6, 0.24) !important;
+        color: #b45309 !important;
+      }
+
+      /* Hàng giờ số căn giữa — khóa chặt chiều rộng chữ số theo 12h/24h -> 0.00px giật hình */
+      html body #tng-app-clock #tng-clk-hero-readout > div:nth-child(2) {
+        display: inline-flex !important;
+        align-items: baseline !important;
+        justify-content: center !important;
+        flex-wrap: nowrap !important;
+        white-space: nowrap !important;
+        margin: 6px 0 4px !important;
+      }
+      html body #tng-app-clock .tng-clk-dig {
+        font-size: 46px !important;
+        font-weight: 500 !important;
+        letter-spacing: -1.6px !important;
+        line-height: 1.04 !important;
+      }
+      html body #tng-app-clock #tng-clk-hm {
+        display: inline-block !important;
+        width: 4.85ch !important;
+        min-width: 4.85ch !important;
+        text-align: right !important;
+      }
+      html body #tng-app-clock #tng-clk-sec {
+        display: inline-block !important;
+        font-size: 20px !important;
+        width: 5.75ch !important;
+        min-width: 5.75ch !important;
+        text-align: left !important;
+        margin-left: 2px !important;
+      }
+      html body #tng-app-clock #tng-clk-hero-readout[data-h24="1"] #tng-clk-sec {
+        width: 2.85ch !important;
+        min-width: 2.85ch !important;
+      }
+      html body #tng-app-clock #tng-clk-dt {
+        text-align: center !important;
+        font-size: 13px !important;
+        opacity: 0.88;
+      }
+
+      @media (max-width: 640px) {
+        html body #tng-app-clock .tng-clk-hero {
+          display: flex !important;
+          flex-direction: column !important;
+          align-items: center !important;
+          justify-content: center !important;
+          gap: 14px !important;
+          padding: 20px 14px 18px !important;
+        }
+        html body #tng-app-clock #tng-clk-big-dial {
+          flex: 0 0 176px !important;
+          width: 176px !important;
+          height: 176px !important;
+        }
+        html body #tng-app-clock .tng-clk-big-svg {
+          width: 100% !important;
+          height: 100% !important;
+        }
+        html body #tng-app-clock #tng-clk-hero-readout {
+          width: 100% !important;
+          flex: 0 0 auto !important;
+        }
+        html body #tng-app-clock .tng-clk-dig {
+          font-size: 40px !important;
+          letter-spacing: -1.4px !important;
+        }
+        html body #tng-app-clock #tng-clk-sec {
+          font-size: 18px !important;
+        }
+        html body #tng-app-clock #tng-clk-dt {
+          font-size: 12.5px !important;
+        }
+      }
+
+      /* ====================================================================== */
+      /* 11. ĐỒNG BỘ TOÀN DIỆN IOS 27 LIQUID GLASS 1:1 (V39)                    */
+      /*     • Tăng độ trong kính thêm 1 chút xíu + blur 44px: nhìn thấy mờ mờ  */
+      /*       nền phía sau rất thật như kính iOS 27 mà không lẫn chữ           */
+      /*     • Khôi phục 100% độ lún lò xo iOS khi nhấn đè trên mọi nút tròn &  */
+      /*       nút bo đủ 4 góc (mở khóa transform: scale(1) cũ đè lên 42 nút)   */
+      /*     • Bảo toàn 100% màu gốc của mọi nút màu (Cập nhật, Đồng ý, Xóa,    */
+      /*       Ultra, Pro, < Trở lại, Lịch, Đồng hồ) + viền Fresnel ĐỒNG MÀU    */
+      /*     • Nâng cấp toàn bộ bề mặt 2D còn sót: Trình xem Lộ trình học &     */
+      /*       Báo cáo, Bộ lọc ảnh đại diện, Bộ nhớ AI, Hoạt động, Gói, Bảng    */
+      /*     • Giữ nguyên bản 7 thanh nút đáy bo 1–2 góc, cần gạt (.switch),    */
+      /*       thanh nút AI & lá thư lễ                                         */
+      /* ====================================================================== */
+      :root {
+        /* 1) Nút kính trung tính 1:1 iOS 27 (ruột trong veo, hết nhựa đục) */
+        --i27-btn-glass: linear-gradient(
+          164deg,
+          rgba(255, 255, 255, 0.068) 0%,
+          rgba(255, 255, 255, 0.011) 48%,
+          rgba(205, 232, 255, 0.038) 100%
+        );
+        --i27-btn-glass-hover: linear-gradient(
+          164deg,
+          rgba(255, 255, 255, 0.19) 0%,
+          rgba(255, 255, 255, 0.075) 50%,
+          rgba(196, 226, 255, 0.14) 100%
+        );
+        --i27-btn-glass-hover-shadow:
+          0 10px 26px -6px rgba(0, 0, 0, 0.48),
+          0 0 18px rgba(196, 224, 255, 0.16),
+          inset 0 1px 0 rgba(255, 255, 255, 0.44),
+          inset 0 -0.75px 0 rgba(0, 0, 0, 0.24),
+          inset 0 8px 16px -8px rgba(255, 255, 255, 0.26);
+        --i27-btn-glass-shadow:
+          0 10px 24px -6px rgba(0, 0, 0, 0.44),
+          0 2px 6px rgba(0, 0, 0, 0.22),
+          inset 0 0.75px 0 rgba(255, 255, 255, 0.28),
+          inset 0 -0.75px 0 rgba(0, 0, 0, 0.28),
+          inset 0 7px 14px -10px rgba(255, 255, 255, 0.18),
+          inset 0 -7px 14px -10px rgba(188, 226, 255, 0.18);
+        /* Viền khúc xạ Fresnel chéo 1px chuẩn iOS 27 theo từng nhóm màu */
+        --i27-btn-rim: linear-gradient(
+          138deg,
+          rgba(255, 255, 255, 0.72) 0%,
+          rgba(225, 240, 255, 0.22) 22%,
+          rgba(255, 255, 255, 0.04) 48%,
+          rgba(255, 255, 255, 0.05) 56%,
+          rgba(196, 226, 255, 0.22) 78%,
+          rgba(255, 255, 255, 0.50) 100%
+        );
+        --i27-rim-blue: linear-gradient(
+          138deg,
+          rgba(232, 243, 255, 0.88) 0%,
+          rgba(168, 199, 250, 0.40) 24%,
+          rgba(168, 199, 250, 0.10) 50%,
+          rgba(168, 199, 250, 0.36) 78%,
+          rgba(210, 232, 255, 0.74) 100%
+        );
+        --i27-rim-danger: linear-gradient(
+          138deg,
+          rgba(255, 212, 208, 0.85) 0%,
+          rgba(255, 88, 78, 0.40) 26%,
+          rgba(255, 59, 48, 0.10) 52%,
+          rgba(255, 96, 86, 0.38) 78%,
+          rgba(255, 195, 188, 0.70) 100%
+        );
+        --i27-rim-green: linear-gradient(
+          138deg,
+          rgba(215, 255, 225, 0.85) 0%,
+          rgba(52, 199, 89, 0.42) 26%,
+          rgba(52, 199, 89, 0.10) 52%,
+          rgba(52, 199, 89, 0.36) 78%,
+          rgba(195, 255, 210, 0.70) 100%
+        );
+        --i27-rim-amber: linear-gradient(
+          138deg,
+          rgba(255, 244, 214, 0.90) 0%,
+          rgba(255, 184, 70, 0.52) 26%,
+          rgba(255, 159, 10, 0.18) 52%,
+          rgba(255, 179, 64, 0.48) 78%,
+          rgba(255, 232, 180, 0.78) 100%
+        );
+
+        /* 2) Nút nổi trên Trình xem Ảnh / Video / Slide / Lộ trình / Live */
+        --i27-btn-float-bg:
+          radial-gradient(125% 110% at 22% 0%, rgba(255, 255, 255, 0.092) 0%, rgba(255, 255, 255, 0.014) 48%, rgba(196, 228, 255, 0.044) 100%),
+          rgba(12, 15, 24, 0.24);
+        --i27-btn-float-hover:
+          radial-gradient(125% 110% at 22% 0%, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.04) 48%, rgba(204, 232, 255, 0.085) 100%),
+          rgba(18, 22, 34, 0.32);
+        --i27-btn-float-shadow:
+          0 12px 30px -6px rgba(0, 0, 0, 0.56),
+          0 2px 8px rgba(0, 0, 0, 0.30),
+          inset 0 0.75px 0 rgba(255, 255, 255, 0.34),
+          inset 0 -0.75px 0 rgba(0, 0, 0, 0.34),
+          inset 0 8px 16px -11px rgba(255, 255, 255, 0.22),
+          inset 0 -8px 16px -11px rgba(190, 228, 255, 0.22);
+        --i27-btn-float-rim: linear-gradient(
+          138deg,
+          rgba(255, 255, 255, 0.80) 0%,
+          rgba(225, 240, 255, 0.26) 22%,
+          rgba(255, 255, 255, 0.045) 48%,
+          rgba(255, 255, 255, 0.06) 56%,
+          rgba(196, 226, 255, 0.26) 78%,
+          rgba(255, 255, 255, 0.56) 100%
+        );
+
+        /* Đổ khối 3D đồng màu */
+        --i27-depth-blue:
+          0 10px 24px -6px rgba(130, 180, 255, 0.34),
+          0 2px 6px rgba(0, 0, 0, 0.22),
+          inset 0 1px 0 rgba(226, 239, 255, 0.58),
+          inset 0 -1px 0 rgba(54, 96, 170, 0.30);
+        --i27-depth-soft:
+          0 8px 20px -6px rgba(0, 0, 0, 0.30),
+          inset 0 1px 0 rgba(255, 255, 255, 0.24),
+          inset 0 -1px 0 rgba(0, 0, 0, 0.22);
+
+        /* 3) Thẻ danh sách (Thư viện, Sổ ghi chú, Tìm kiếm, Lộ trình học, Cài đặt) — độ trong kính 0.78 thấy mờ mờ nền sau */
+        --i27-list-card-bg: linear-gradient(155deg, rgba(255, 255, 255, 0.078) 0%, rgba(255, 255, 255, 0.019) 48%, rgba(168, 199, 250, 0.045) 100%), rgba(23, 27, 40, 0.83);
+        --i27-list-card-border: rgba(255, 255, 255, 0.145);
+        --i27-list-card-shadow:
+          0 14px 32px -10px rgba(0, 0, 0, 0.44),
+          0 3px 10px rgba(0, 0, 0, 0.20),
+          inset 0 1.1px 0 rgba(255, 255, 255, 0.24),
+          inset 1px 0 0 rgba(255, 255, 255, 0.09),
+          inset 0 -1px 0 rgba(0, 0, 0, 0.28);
+
+        /* 4) Toàn bộ Menu xổ ra — độ trong kính 0.84–0.88 + blur 44px: mờ ảo sang trọng, tuyệt đối không lẫn chữ nền sau */
+        --i27-menu-bg: linear-gradient(152deg, rgba(255, 255, 255, 0.098) 0%, rgba(255, 255, 255, 0.019) 41%, rgba(168, 199, 250, 0.048) 100%), linear-gradient(162deg, rgba(26, 30, 46, 0.89) 0%, rgba(17, 20, 31, 0.925) 100%);
+        --i27-menu-border: rgba(255, 255, 255, 0.19);
+        --i27-menu-shadow:
+          0 28px 66px -10px rgba(0, 0, 0, 0.66),
+          0 6px 20px rgba(0, 0, 0, 0.34),
+          inset 0 1.25px 0 rgba(255, 255, 255, 0.34),
+          inset 1px 0 0 rgba(255, 255, 255, 0.14),
+          inset -1px 0 0 rgba(255, 255, 255, 0.06),
+          inset 0 -1px 0 rgba(0, 0, 0, 0.38);
+      }
+
+      [data-theme="light"] {
+        --i27-btn-glass: linear-gradient(
+          164deg,
+          rgba(255, 255, 255, 0.60) 0%,
+          rgba(255, 255, 255, 0.20) 50%,
+          rgba(232, 244, 255, 0.40) 100%
+        );
+        --i27-btn-glass-hover: linear-gradient(
+          164deg,
+          rgba(255, 255, 255, 0.88) 0%,
+          rgba(236, 244, 255, 0.58) 50%,
+          rgba(214, 232, 255, 0.72) 100%
+        );
+        --i27-btn-glass-hover-shadow:
+          0 8px 22px -6px rgba(15, 23, 42, 0.16),
+          0 0 14px rgba(0, 91, 181, 0.10),
+          inset 0 1px 0 #ffffff,
+          inset 0 -1px 0 rgba(15, 23, 42, 0.08);
+        --i27-btn-glass-shadow:
+          0 8px 20px -6px rgba(15, 23, 42, 0.13),
+          0 2px 5px rgba(15, 23, 42, 0.06),
+          inset 0 1px 0 rgba(255, 255, 255, 0.96),
+          inset 0 -1px 0 rgba(15, 23, 42, 0.08),
+          inset 0 6px 12px -8px rgba(255, 255, 255, 0.90),
+          inset 0 -6px 12px -8px rgba(15, 23, 42, 0.09);
+        --i27-btn-rim: linear-gradient(
+          138deg,
+          rgba(255, 255, 255, 0.98) 0%,
+          rgba(255, 255, 255, 0.56) 22%,
+          rgba(15, 23, 42, 0.12) 48%,
+          rgba(15, 23, 42, 0.09) 58%,
+          rgba(255, 255, 255, 0.64) 82%,
+          rgba(255, 255, 255, 0.96) 100%
+        );
+        --i27-rim-blue: linear-gradient(
+          138deg,
+          rgba(255, 255, 255, 0.96) 0%,
+          rgba(0, 91, 181, 0.36) 26%,
+          rgba(0, 91, 181, 0.12) 52%,
+          rgba(0, 91, 181, 0.34) 80%,
+          rgba(255, 255, 255, 0.90) 100%
+        );
+        --i27-rim-danger: linear-gradient(
+          138deg,
+          rgba(255, 255, 255, 0.94) 0%,
+          rgba(217, 48, 37, 0.36) 26%,
+          rgba(217, 48, 37, 0.12) 52%,
+          rgba(217, 48, 37, 0.34) 80%,
+          rgba(255, 255, 255, 0.88) 100%
+        );
+        --i27-rim-green: linear-gradient(
+          138deg,
+          rgba(255, 255, 255, 0.94) 0%,
+          rgba(24, 128, 56, 0.34) 26%,
+          rgba(24, 128, 56, 0.10) 52%,
+          rgba(24, 128, 56, 0.32) 80%,
+          rgba(255, 255, 255, 0.88) 100%
+        );
+        --i27-rim-amber: linear-gradient(
+          138deg,
+          rgba(255, 255, 255, 0.96) 0%,
+          rgba(217, 119, 6, 0.42) 26%,
+          rgba(217, 119, 6, 0.14) 52%,
+          rgba(217, 119, 6, 0.38) 80%,
+          rgba(255, 255, 255, 0.90) 100%
+        );
+        --i27-depth-blue:
+          0 8px 20px -6px rgba(0, 91, 181, 0.32),
+          0 2px 5px rgba(0, 91, 181, 0.15),
+          inset 0 1px 0 rgba(160, 210, 255, 0.50),
+          inset 0 -1px 0 rgba(0, 38, 86, 0.24);
+        --i27-depth-soft:
+          0 4px 12px -4px rgba(15, 23, 42, 0.10),
+          inset 0 1px 0 rgba(255, 255, 255, 0.88),
+          inset 0 -1px 0 rgba(15, 23, 42, 0.08);
+        --i27-list-card-bg: linear-gradient(155deg, rgba(255, 255, 255, 0.905) 0%, rgba(244, 248, 255, 0.86) 100%);
+        --i27-list-card-border: rgba(15, 23, 42, 0.095);
+        --i27-list-card-shadow:
+          0 10px 26px -8px rgba(15, 23, 42, 0.10),
+          0 2px 6px rgba(15, 23, 42, 0.045),
+          inset 0 1.25px 0 #ffffff,
+          inset 0 -1px 0 rgba(15, 23, 42, 0.05);
+        --i27-menu-bg: linear-gradient(152deg, rgba(255, 255, 255, 0.91) 0%, rgba(245, 249, 255, 0.935) 100%);
+        --i27-menu-border: rgba(15, 23, 42, 0.105);
+        --i27-menu-shadow:
+          0 22px 54px -10px rgba(15, 23, 42, 0.16),
+          0 4px 14px rgba(15, 23, 42, 0.07),
+          inset 0 1.25px 0 #ffffff,
+          inset 1px 0 0 rgba(255, 255, 255, 0.85),
+          inset 0 -1px 0 rgba(15, 23, 42, 0.06);
+      }
+
+      /* Kính mờ 40px cho các Modal nhỏ trên PC; giữ backdrop-filter: none trên 4 bảng lớn chứa menu dropdown fixed để KHÔNG bao giờ bị lệch tọa độ menu */
+      @media (min-width: 769px) {
+        html body #tng-mailbox-modal .tng-mailbox-box,
+        html body #crop-modal-overlay .custom-modal,
+        html body #custom-modal-overlay .custom-modal,
+        html body .account-modal,
+        html body .tng-modal-box,
+        html body .tng-tp-box,
+        html body .tng-del-box,
+        html body .tng-del-hd-box,
+        html body .tng-alert-box,
+        html body .tng-saved-card,
+        html body #tng-alert-modal-v27 > div,
+        html body #custom-gender-modal > div,
+        html body #custom-dob-modal > div,
+        html body #custom-detail-modal > div,
+        html body #custom-add-modal > div,
+        html body #custom-manage-modal > div,
+        html body #custom-child-add-modal > div,
+        html body #custom-child-manage-modal > div,
+        html body #liquid-color-modal > div,
+        html body #child-modal > div {
+          backdrop-filter: blur(40px) saturate(190%) !important;
+          -webkit-backdrop-filter: blur(40px) saturate(190%) !important;
+        }
+        html body #settings-page-overlay .settings-page-content,
+        html body #notebook-overlay .settings-page-content,
+        html body .tng-routine-box,
+        html body .tng-subpage-box {
+          backdrop-filter: none !important;
+          -webkit-backdrop-filter: none !important;
+        }
+      }
+
+      /* ---------------------------------------------------------------------- */
+      /* 11.1. TRẢ NGUYÊN BẢN 100% 7 THANH NÚT ĐÁY BO 1–2 GÓC (KHÔNG BỌC KÍNH) */
+      /*       (Giới tính, Ngày sinh, Thêm mới, Quản lý, Bảng chọn Màu)         */
+      /* ---------------------------------------------------------------------- */
+      html body #custom-gender-modal button,
+      html body #custom-dob-modal button,
+      html body #custom-add-modal button,
+      html body #custom-manage-modal > div > div:last-child button,
+      html body #custom-child-add-modal button,
+      html body #custom-child-manage-modal > div > div:last-child button,
+      html body #liquid-color-modal button {
+        -webkit-appearance: none !important;
+        appearance: none !important;
+        border-radius: 0 !important;
+        background: transparent !important;
+        background-image: none !important;
+        box-shadow: none !important;
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+        border: none !important;
+      }
+      html body #custom-gender-modal button::before,
+      html body #custom-gender-modal button::after,
+      html body #custom-dob-modal button::before,
+      html body #custom-dob-modal button::after,
+      html body #custom-add-modal button::before,
+      html body #custom-add-modal button::after,
+      html body #custom-manage-modal > div > div:last-child button::before,
+      html body #custom-manage-modal > div > div:last-child button::after,
+      html body #custom-child-add-modal button::before,
+      html body #custom-child-add-modal button::after,
+      html body #custom-child-manage-modal > div > div:last-child button::before,
+      html body #custom-child-manage-modal > div > div:last-child button::after,
+      html body #liquid-color-modal button::before,
+      html body #liquid-color-modal button::after {
+        content: none !important;
+        display: none !important;
+      }
+      html body #custom-gender-modal button:first-child:not(:last-child),
+      html body #custom-dob-modal button:first-child:not(:last-child),
+      html body #custom-add-modal button:first-child:not(:last-child),
+      html body #custom-child-add-modal button:first-child:not(:last-child) {
+        border-right: 0.5px solid rgba(255, 255, 255, 0.11) !important;
+      }
+      html body[data-theme="light"] #custom-gender-modal button:first-child:not(:last-child),
+      html body[data-theme="light"] #custom-dob-modal button:first-child:not(:last-child),
+      html body[data-theme="light"] #custom-add-modal button:first-child:not(:last-child),
+      html body[data-theme="light"] #custom-child-add-modal button:first-child:not(:last-child) {
+        border-right-color: rgba(15, 23, 42, 0.09) !important;
+      }
+      @media (hover: hover) {
+        html body #custom-gender-modal button:hover,
+        html body #custom-dob-modal button:hover,
+        html body #custom-add-modal button:hover,
+        html body #custom-manage-modal > div > div:last-child button:hover,
+        html body #custom-child-add-modal button:hover,
+        html body #custom-child-manage-modal > div > div:last-child button:hover,
+        html body #liquid-color-modal button:hover {
+          background: rgba(255, 255, 255, 0.06) !important;
+        }
+        html body[data-theme="light"] #custom-gender-modal button:hover,
+        html body[data-theme="light"] #custom-dob-modal button:hover,
+        html body[data-theme="light"] #custom-add-modal button:hover,
+        html body[data-theme="light"] #custom-manage-modal > div > div:last-child button:hover,
+        html body[data-theme="light"] #custom-child-add-modal button:hover,
+        html body[data-theme="light"] #custom-child-manage-modal > div > div:last-child button:hover,
+        html body[data-theme="light"] #liquid-color-modal button:hover {
+          background: rgba(15, 23, 42, 0.05) !important;
+        }
+      }
+
+      /* ---------------------------------------------------------------------- */
+      /* 11.2. NÚT NỔI TRÌNH XEM ẢNH / VIDEO / SLIDE / LỘ TRÌNH / LIVE AI       */
+      /*       (Kính trong suốt quang học 1:1 iOS 27 — viền Fresnel chéo 1px)   */
+      /* ---------------------------------------------------------------------- */
+      html body #viewer-modal .viewer-close,
+      html body #viewer-modal #tng-slide-download-btn,
+      html body #viewer-modal button[onclick*="nextSlide"] {
+        border-radius: 50% !important;
+        background: var(--i27-btn-float-bg) !important;
+        border: none !important;
+        box-shadow: var(--i27-btn-float-shadow) !important;
+        backdrop-filter: blur(18px) saturate(200%) brightness(1.08) !important;
+        -webkit-backdrop-filter: blur(18px) saturate(200%) brightness(1.08) !important;
+        color: #ffffff !important;
+      }
+      html body #viewer-modal .viewer-close,
+      html body #viewer-modal #tng-slide-download-btn {
+        width: 42px !important;
+        height: 42px !important;
+      }
+      html body #viewer-modal #tng-slide-download-btn {
+        right: 74px !important;
+      }
+      html body #viewer-modal #tng-top-actions,
+      html body #viewer-modal #tng-bottom-actions .tng-pill-btn,
+      html body #tng-mailbox-reader-box > button[onclick*="closeMailboxReader"] {
+        background: var(--i27-btn-float-bg) !important;
+        border: none !important;
+        box-shadow: var(--i27-btn-float-shadow) !important;
+        backdrop-filter: blur(18px) saturate(200%) brightness(1.08) !important;
+        -webkit-backdrop-filter: blur(18px) saturate(200%) brightness(1.08) !important;
+        border-radius: 999px !important;
+      }
+      html body #viewer-modal #tng-bottom-actions .tng-pill-btn {
+        position: relative !important;
+      }
+      html body #viewer-modal .viewer-close::before,
+      html body #viewer-modal #tng-slide-download-btn::before,
+      html body #viewer-modal button[onclick*="nextSlide"]::before,
+      html body #viewer-modal #tng-top-actions::before,
+      html body #viewer-modal #tng-bottom-actions .tng-pill-btn::before,
+      html body #tng-mailbox-reader-box > button[onclick*="closeMailboxReader"]::before,
+      html body #live-screen > button::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        padding: 1px;
+        background: var(--i27-btn-float-rim);
+        -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+        -webkit-mask-composite: xor;
+        mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+        mask-composite: exclude;
+        pointer-events: none;
+        z-index: 2;
+      }
+      @media (hover: hover) {
+        html body #viewer-modal .viewer-close:hover,
+        html body #viewer-modal #tng-slide-download-btn:hover,
+        html body #viewer-modal button[onclick*="nextSlide"]:hover,
+        html body #viewer-modal #tng-bottom-actions .tng-pill-btn:hover,
+        html body #tng-mailbox-reader-box > button[onclick*="closeMailboxReader"]:hover,
+        html body #live-screen > button:hover {
+          background: var(--i27-btn-float-hover) !important;
+        }
+      }
+      html body .tng-slide-nav-btn {
+        position: relative;
+        background: var(--i27-btn-glass) !important;
+        border: none !important;
+        box-shadow: var(--i27-btn-glass-shadow) !important;
+      }
+      html body #live-screen > button {
+        background: var(--i27-btn-float-bg) !important;
+        border: none !important;
+        box-shadow: var(--i27-btn-float-shadow) !important;
+        backdrop-filter: blur(18px) saturate(200%) brightness(1.08) !important;
+        -webkit-backdrop-filter: blur(18px) saturate(200%) brightness(1.08) !important;
+        color: #ffffff !important;
+        font-weight: 600 !important;
+      }
+      html body[data-theme="light"] #live-screen > button {
+        background: var(--i27-btn-glass) !important;
+        box-shadow: var(--i27-btn-glass-shadow) !important;
+        color: #0f172a !important;
+      }
+      html body[data-theme="light"] #live-screen > button::before {
+        background: var(--i27-btn-rim);
+      }
+
+      /* ---------------------------------------------------------------------- */
+      /* 11.3. BỌC KÍNH LIQUID GLASS 1:1 CHO NÚT TRÒN & BO ĐỦ 4 GÓC TRUNG TÍNH  */
+      /*       (Tuyệt đối KHÔNG ghi đè màu gốc của các nút xanh/đỏ/vàng/bạc!)   */
+      /* ---------------------------------------------------------------------- */
+      html body .sp-back-btn,
+      html body .tng-routine-box > div:first-child > button,
+      html body .tng-subpage-box > div:first-child > button,
+      html body .tng-i27-gbtn:not(.is-active):not(#tng-cal-save-ev):not(#tng-tmr-repeat),
+      html body #tng-mailbox-modal .sp-header button,
+      html body .acc-manage-btn,
+      html body .acc-btn-del,
+      html body .crop-mini-btn,
+      html body .crop-step-btn,
+      html body .crop-tool-btn:not(.active),
+      html body .crop-action-cancel,
+      html body #notebook-overlay .tool-select-btn,
+      html body #sp-body .sub-btn:not(.pro-btn):not(.ultra-btn):not(.primary),
+      html body #settings-page-overlay .sp-footer button[onclick*="closeSettingPage"]:not([style*="var(--btn-blue)"]),
+      html body .tng-routine-box > div:last-child button#btn-cancel-routine,
+      html body .tng-subpage-box button#btn-cancel-ins,
+      html body .tng-tp-box button.tng-tp-cancel,
+      html body #tng-alert-routine-v37 #btn-close-alert-rt,
+      html body #tng-copy-alert-modal #btn-close-copy-alert,
+      html body #tng-media-alert #btn-close-media-alert,
+      html body #tng-memory-ui-v27 .action-btn:not(.success),
+      html body #custom-detail-modal button:first-child,
+      html body #child-modal button[onclick*=".remove()"],
+      html body #sp-body button[onclick*="scheduleNightUpdate"],
+      html body #iw-home .input-bottom button.icon-btn[onclick*="toggleD"],
+      html body #iw-home .input-bottom button.icon-btn[onclick*="voice"],
+      html body #iw-chat .input-bottom button.icon-btn[onclick*="toggleD"],
+      html body #iw-chat .input-bottom button.icon-btn[onclick*="voice"],
+      html body #u-loc .tng-loc-refresh,
+      html body .tool-chip,
+      html body .multi-action-bar .mc-btn[onclick*="exitSelectMode"],
+      html body #custom-modal-overlay .cm-btn-cancel,
+      html body .tng-modal-box .cm-btn-cancel,
+      html body .tng-modal-box .tng-btn-cancel,
+      html body .tng-del-box .tng-btn-cancel,
+      html body .tng-del-hd-box #btn-cancel-del,
+      html body .tng-alert-box button,
+      html body #tng-alert-modal-v27 button,
+      html body #tng-mailbox-confirm-modal .confirm-modal-btn.btn-cancel {
+        position: relative;
+        -webkit-appearance: none !important;
+        appearance: none !important;
+        background: var(--i27-btn-glass) !important;
+        border: none !important;
+        box-shadow: var(--i27-btn-glass-shadow) !important;
+      }
+
+      /* Light Mode: CHỈ đặt chữ đậm cho nút trung tính thực sự — KHÔNG ghi đè nút xanh (.sp-back-btn) & nút có màu riêng! */
+      html body[data-theme="light"] #tng-mailbox-modal .sp-header button,
+      html body[data-theme="light"] .acc-manage-btn,
+      html body[data-theme="light"] .acc-btn-del,
+      html body[data-theme="light"] .crop-mini-btn,
+      html body[data-theme="light"] .crop-step-btn,
+      html body[data-theme="light"] .crop-tool-btn:not(.active),
+      html body[data-theme="light"] .crop-action-cancel,
+      html body[data-theme="light"] #notebook-overlay .tool-select-btn,
+      html body[data-theme="light"] #sp-body .sub-btn:not(.pro-btn):not(.ultra-btn):not(.primary),
+      html body[data-theme="light"] #settings-page-overlay .sp-footer button[onclick*="closeSettingPage"]:not([style*="var(--btn-blue)"]),
+      html body[data-theme="light"] .tng-routine-box > div:last-child button#btn-cancel-routine,
+      html body[data-theme="light"] .tng-subpage-box button#btn-cancel-ins,
+      html body[data-theme="light"] .tng-tp-box button.tng-tp-cancel,
+      html body[data-theme="light"] #tng-alert-routine-v37 #btn-close-alert-rt,
+      html body[data-theme="light"] #tng-copy-alert-modal #btn-close-copy-alert,
+      html body[data-theme="light"] #tng-media-alert #btn-close-media-alert,
+      html body[data-theme="light"] #tng-memory-ui-v27 .action-btn:not(.success),
+      html body[data-theme="light"] #custom-detail-modal button:first-child,
+      html body[data-theme="light"] #child-modal button[onclick*=".remove()"],
+      html body[data-theme="light"] #sp-body button[onclick*="scheduleNightUpdate"],
+      html body[data-theme="light"] #u-loc .tng-loc-refresh,
+      html body[data-theme="light"] .tng-i27-gbtn:not(.is-active):not(#tng-cal-save-ev):not(#tng-tmr-repeat):not([style*="color"]) {
+        color: #102a43 !important;
+      }
+      /* Bảo toàn tuyệt đối màu chữ xanh gốc cho nút < Trở lại & nút màu của Lịch/Đồng hồ ở cả Dark lẫn Light */
+      html body .sp-back-btn,
+      html body .tng-routine-box > div:first-child > button,
+      html body .tng-subpage-box > div:first-child > button {
+        color: var(--btn-blue) !important;
+      }
+      html body[data-theme="light"] #tng-app-calendar #tng-cal-today-btn,
+      html body[data-theme="light"] #tng-app-calendar #tng-cal-add-tog,
+      html body[data-theme="light"] #tng-app-calendar button[data-ed],
+      html body[data-theme="light"] #tng-app-clock button[data-dtz] {
+        color: #d93025 !important;
+      }
+      html body[data-theme="light"] #tng-app-clock #tng-clk-pick-tog {
+        color: #b45309 !important;
+      }
+
+      /* Viền khúc xạ Fresnel chéo 1px chuẩn iOS 27 cho toàn bộ nút kính trung tính */
+      html body .tng-slide-nav-btn::before,
+      html body .sp-back-btn::before,
+      html body .tng-routine-box > div:first-child > button::before,
+      html body .tng-subpage-box > div:first-child > button::before,
+      html body .tng-i27-gbtn:not(.is-active):not(#tng-cal-save-ev):not(#tng-tmr-repeat)::before,
+      html body #tng-mailbox-modal .sp-header button::before,
+      html body .acc-manage-btn::before,
+      html body .acc-btn-del::before,
+      html body #acc-modal .acc-close::before,
+      html body .crop-mini-btn::before,
+      html body .crop-step-btn::before,
+      html body .crop-tool-btn:not(.active)::before,
+      html body .crop-action-cancel::before,
+      html body #notebook-overlay .tool-select-btn::before,
+      html body #sp-body .sub-btn:not(.pro-btn):not(.ultra-btn):not(.primary)::before,
+      html body #settings-page-overlay .sp-footer button[onclick*="closeSettingPage"]:not([style*="var(--btn-blue)"])::before,
+      html body .tng-routine-box > div:last-child button#btn-cancel-routine::before,
+      html body .tng-subpage-box button#btn-cancel-ins::before,
+      html body .tng-tp-box button.tng-tp-cancel::before,
+      html body #tng-alert-routine-v37 #btn-close-alert-rt::before,
+      html body #tng-copy-alert-modal #btn-close-copy-alert::before,
+      html body #tng-media-alert #btn-close-media-alert::before,
+      html body #tng-memory-ui-v27 .action-btn:not(.success)::before,
+      html body #custom-detail-modal button:first-child::before,
+      html body #child-modal button[onclick*=".remove()"]::before,
+      html body #sp-body button[onclick*="scheduleNightUpdate"]::before,
+      html body #iw-home .input-bottom button.icon-btn[onclick*="toggleD"]::before,
+      html body #iw-home .input-bottom button.icon-btn[onclick*="voice"]::before,
+      html body #iw-chat .input-bottom button.icon-btn[onclick*="toggleD"]::before,
+      html body #iw-chat .input-bottom button.icon-btn[onclick*="voice"]::before,
+      html body #u-loc .tng-loc-refresh::before,
+      html body .tool-chip::before,
+      html body .multi-action-bar .mc-btn[onclick*="exitSelectMode"]::before,
+      html body #custom-modal-overlay .cm-btn-cancel::before,
+      html body .tng-modal-box .cm-btn-cancel::before,
+      html body .tng-modal-box .tng-btn-cancel::before,
+      html body .tng-del-box .tng-btn-cancel::before,
+      html body .tng-del-hd-box #btn-cancel-del::before,
+      html body .tng-alert-box button::before,
+      html body #tng-alert-modal-v27 button::before,
+      html body #tng-mailbox-confirm-modal .confirm-modal-btn.btn-cancel::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        padding: 1px;
+        background: var(--i27-btn-rim);
+        -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+        -webkit-mask-composite: xor;
+        mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+        mask-composite: exclude;
+        pointer-events: none;
+        z-index: 2;
+      }
+
+      @media (hover: hover) {
+        html body .sp-back-btn:hover,
+        html body .tng-routine-box > div:first-child > button:hover,
+        html body .tng-subpage-box > div:first-child > button:hover,
+        html body .tng-i27-gbtn:not(.is-active):not(#tng-cal-save-ev):not(#tng-tmr-repeat):hover,
+        html body #tng-mailbox-modal .sp-header button:hover,
+        html body .acc-manage-btn:hover,
+        html body .acc-btn-del:hover,
+        html body #acc-modal .acc-close:hover,
+        html body .crop-mini-btn:hover,
+        html body .crop-step-btn:hover,
+        html body .crop-tool-btn:not(.active):hover,
+        html body .crop-action-cancel:hover,
+        html body #notebook-overlay .tool-select-btn:hover,
+        html body .tng-routine-box > div:last-child button#btn-cancel-routine:hover,
+        html body .tng-subpage-box button#btn-cancel-ins:hover,
+        html body .tng-tp-box button.tng-tp-cancel:hover,
+        html body #tng-memory-ui-v27 .action-btn:not(.success):hover,
+        html body #custom-detail-modal button:first-child:hover,
+        html body #iw-home .input-bottom button.icon-btn[onclick*="toggleD"]:hover,
+        html body #iw-home .input-bottom button.icon-btn[onclick*="voice"]:hover,
+        html body #iw-chat .input-bottom button.icon-btn[onclick*="toggleD"]:hover,
+        html body #iw-chat .input-bottom button.icon-btn[onclick*="voice"]:hover,
+        html body #u-loc .tng-loc-refresh:hover,
+        html body .tool-chip:hover,
+        html body #custom-modal-overlay .cm-btn-cancel:hover,
+        html body .tng-modal-box .cm-btn-cancel:hover,
+        html body .tng-modal-box .tng-btn-cancel:hover,
+        html body .tng-del-box .tng-btn-cancel:hover,
+        html body .tng-del-hd-box #btn-cancel-del:hover,
+        html body .tng-alert-box button:hover,
+        html body #tng-alert-modal-v27 button:hover,
+        html body #tng-mailbox-confirm-modal .confirm-modal-btn.btn-cancel:hover {
+          background: var(--i27-btn-glass-hover) !important;
+        }
+      }
+
+      /* Giữ nền trong suốt tuyệt đối cho nút + SVG kính vàng trên tiêu đề "Tất cả sổ ghi chú" */
+      html body #all-notes-view > h1 button[onclick="createNewNote()"] {
+        background: transparent !important;
+        border: none !important;
+        box-shadow: none !important;
+      }
+
+      /* Nút đóng ✕ trên hộp thoại Tài khoản (#acc-modal .acc-close) & Thanh chọn nhiều */
+      html body #acc-modal .acc-close {
+        top: -4px !important;
+        right: -2px !important;
+        width: 32px !important;
+        height: 32px !important;
+        padding: 0 !important;
+        border-radius: 50% !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        font-size: 14px !important;
+        background: var(--i27-btn-glass) !important;
+        border: none !important;
+        box-shadow: var(--i27-btn-glass-shadow) !important;
+        color: var(--text-main) !important;
+      }
+      html body .multi-action-bar .mc-btn[onclick*="exitSelectMode"] {
+        width: 34px !important;
+        height: 34px !important;
+        padding: 0 !important;
+        border-radius: 50% !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        color: var(--text-main) !important;
+        font-size: 14px !important;
+      }
+
+      /* ---------------------------------------------------------------------- */
+      /* 11.4. KÍNH BỌC ĐỒNG MÀU 1:1 CHO MỌI NÚT CÓ MÀU (KHÔNG BAO GIỜ LỆCH MÀU)*/
+      /*       Mỗi màu nút giữ 100% sắc gốc + phủ viền khúc xạ Fresnel ĐỒNG MÀU */
+      /* ---------------------------------------------------------------------- */
+
+      /* A. Nút Kính Xanh Dương (Cập nhật ảnh đại diện, Đồng ý, Gửi báo cáo, Đóng lưu sổ, Cập nhật iOS, Active tools) */
+      html body #crop-modal-overlay .crop-action-confirm {
+        position: relative !important;
+        background: linear-gradient(164deg, rgba(168, 199, 250, 0.28) 0%, rgba(168, 199, 250, 0.13) 50%, rgba(130, 180, 255, 0.22) 100%) !important;
+        color: #dceaff !important;
+        border: none !important;
+        box-shadow:
+          0 10px 24px -6px rgba(66, 133, 244, 0.28),
+          0 2px 6px rgba(0, 0, 0, 0.24),
+          inset 0 0.75px 0 rgba(226, 239, 255, 0.42),
+          inset 0 -0.75px 0 rgba(20, 48, 98, 0.30) !important;
+      }
+      html body[data-theme="light"] #crop-modal-overlay .crop-action-confirm {
+        background: linear-gradient(164deg, rgba(0, 91, 181, 0.17) 0%, rgba(0, 91, 181, 0.09) 52%, rgba(0, 91, 181, 0.15) 100%) !important;
+        color: #005bb5 !important;
+        box-shadow:
+          0 8px 18px -6px rgba(0, 91, 181, 0.20),
+          inset 0 1px 0 rgba(255, 255, 255, 0.85) !important;
+      }
+      @media (hover: hover) {
+        html body #crop-modal-overlay .crop-action-confirm:hover {
+          background: linear-gradient(164deg, rgba(168, 199, 250, 0.38) 0%, rgba(168, 199, 250, 0.20) 50%, rgba(130, 180, 255, 0.30) 100%) !important;
+          color: #ffffff !important;
+        }
+        html body[data-theme="light"] #crop-modal-overlay .crop-action-confirm:hover {
+          background: linear-gradient(164deg, rgba(0, 91, 181, 0.24) 0%, rgba(0, 91, 181, 0.14) 52%, rgba(0, 91, 181, 0.20) 100%) !important;
+        }
+      }
+
+      html body #crop-modal-overlay .crop-action-confirm::before,
+      html body #custom-modal-overlay .cm-btn-confirm::before,
+      html body .tng-modal-box #btn-submit-report::before,
+      html body .tng-modal-box #btn-close-success::before,
+      html body .tng-saved-btn::before,
+      html body .crop-tool-btn.active::before,
+      html body .tng-i27-gbtn.is-active::before,
+      html body #sp-body button.tng-upd-ios-btn::before,
+      html body #my-content-view .mc-btn::before,
+      html body button[onclick*="promptAddChildAccount"]::before,
+      html body #sp-body .sub-btn.primary::before,
+      html body .acc-btn-login::before,
+      html body #notebook-overlay #save-note-btn::before,
+      html body #settings-page-overlay .sp-footer button[onclick*="tngSubmitMemV27"]::before,
+      html body #settings-page-overlay .sp-footer button#submit-fb-btn::before,
+      html body #settings-page-overlay .sp-footer button[style*="var(--btn-blue)"]::before,
+      html body .tng-routine-box > div:last-child button#btn-save-routine::before,
+      html body .tng-subpage-box button#btn-submit-ins::before,
+      html body .tng-tp-box button.tng-tp-ok::before,
+      html body #sp-body .tng-upd-restart-btn::before,
+      html body #sp-body button[onclick*="finishUpdate"]::before,
+      html body #sp-body button[onclick*="startSimulatedUpdate"]::before,
+      html body #sp-body button[onclick*="verifyMockPayment"]:not([style*="pointer-events"])::before,
+      html body #sp-body button[onclick*="openHanhDongForm"]::before,
+      html body #sp-body button[onclick*="copyPublicLink"]::before,
+      html body #tng-memory-ui-v27 .btn-add-zip::before,
+      html body #all-notes-view button.tng-ultimate-btn[onclick="createNewNote()"]::before,
+      html body button.mc-btn[onclick*="viewMediaById"]::before,
+      html body button.upgrade-btn[onclick*="viewMediaById"]::before,
+      html body #custom-detail-modal button:last-child::before,
+      html body #child-modal button[onclick*="saveChildAccount"]::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        padding: 1px;
+        background: var(--i27-rim-blue);
+        -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+        -webkit-mask-composite: xor;
+        mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+        mask-composite: exclude;
+        pointer-events: none;
+        z-index: 2;
+      }
+
+      /* B. Nút Ultra (Vàng-Cam) & Pro (Bạc kim loại): viền khúc xạ chạy đúng dải màu gốc */
+      html body #sp-body .sub-btn.ultra-btn,
+      html body #sp-body .sub-btn.pro-btn,
+      html body #sp-body .sub-btn.primary {
+        position: relative !important;
+        border-radius: 999px !important;
+        border: none !important;
+        overflow: hidden !important;
+      }
+      html body #sp-body .sub-btn.ultra-btn {
+        box-shadow:
+          0 10px 26px -6px rgba(255, 143, 0, 0.42),
+          0 2px 6px rgba(130, 48, 0, 0.24),
+          inset 0 1.25px 0 rgba(255, 245, 224, 0.72),
+          inset 0 -1.25px 0 rgba(168, 60, 0, 0.34) !important;
+      }
+      html body #sp-body .sub-btn.ultra-btn::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        padding: 1.25px;
+        background: linear-gradient(
+          135deg,
+          rgba(255, 250, 235, 0.90) 0%,
+          rgba(255, 224, 130, 0.76) 26%,
+          rgba(255, 193, 7, 0.72) 54%,
+          rgba(255, 143, 0, 0.80) 82%,
+          rgba(255, 109, 24, 0.86) 100%
+        );
+        -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+        -webkit-mask-composite: xor;
+        mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+        mask-composite: exclude;
+        pointer-events: none;
+        z-index: 2;
+      }
+      html body #sp-body .sub-btn.pro-btn {
+        box-shadow:
+          0 10px 26px -6px rgba(176, 190, 197, 0.34),
+          0 2px 6px rgba(0, 0, 0, 0.22),
+          inset 0 1.25px 0 rgba(255, 255, 255, 0.78),
+          inset 0 -1.25px 0 rgba(69, 90, 100, 0.36) !important;
+      }
+      html body #sp-body .sub-btn.pro-btn::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        padding: 1.25px;
+        background: linear-gradient(
+          135deg,
+          rgba(255, 255, 255, 0.90) 0%,
+          rgba(236, 239, 241, 0.72) 32%,
+          rgba(176, 190, 197, 0.68) 66%,
+          rgba(120, 144, 156, 0.82) 100%
+        );
+        -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+        -webkit-mask-composite: xor;
+        mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+        mask-composite: exclude;
+        pointer-events: none;
+        z-index: 2;
+      }
+
+      /* C. Toàn bộ nút Xanh chính (Primary Blue) — bảo toàn 100% nền & chữ gốc, thêm chiều sâu 3D đồng màu */
+      html body #custom-detail-modal button:last-child {
+        position: relative;
+        -webkit-appearance: none !important;
+        appearance: none !important;
+        background: var(--btn-blue) !important;
+        color: #000000 !important;
+        border: none !important;
+        border-radius: 999px !important;
+        box-shadow: var(--i27-depth-blue) !important;
+      }
+      html body[data-theme="light"] #custom-detail-modal button:last-child {
+        background: var(--btn-blue) !important;
+        color: #ffffff !important;
+      }
+      html body #custom-modal-overlay .cm-btn-confirm,
+      html body .tng-modal-box #btn-submit-report,
+      html body .tng-modal-box #btn-close-success,
+      html body .tng-saved-btn,
+      html body .crop-tool-btn.active,
+      html body .tng-i27-gbtn.is-active,
+      html body #sp-body button.tng-upd-ios-btn,
+      html body #my-content-view .mc-btn,
+      html body button[onclick*="promptAddChildAccount"],
+      html body #sp-body .sub-btn.primary,
+      html body .acc-btn-login,
+      html body #notebook-overlay #save-note-btn,
+      html body #settings-page-overlay .sp-footer button[onclick*="tngSubmitMemV27"],
+      html body #settings-page-overlay .sp-footer button#submit-fb-btn,
+      html body #settings-page-overlay .sp-footer button[style*="var(--btn-blue)"],
+      html body .tng-routine-box > div:last-child button#btn-save-routine,
+      html body .tng-subpage-box button#btn-submit-ins,
+      html body .tng-tp-box button.tng-tp-ok,
+      html body #sp-body .tng-upd-restart-btn,
+      html body #sp-body button[onclick*="finishUpdate"],
+      html body #sp-body button[onclick*="startSimulatedUpdate"],
+      html body #sp-body button[onclick*="verifyMockPayment"]:not([style*="pointer-events"]),
+      html body #sp-body button[onclick*="openHanhDongForm"],
+      html body #sp-body button[onclick*="copyPublicLink"],
+      html body #tng-memory-ui-v27 .btn-add-zip,
+      html body #all-notes-view button.tng-ultimate-btn[onclick="createNewNote()"],
+      html body button.mc-btn[onclick*="viewMediaById"],
+      html body button.upgrade-btn[onclick*="viewMediaById"],
+      html body #child-modal button[onclick*="saveChildAccount"] {
+        position: relative;
+        border-radius: 999px !important;
+        border: none !important;
+      }
+      html body #sp-body .sub-btn.primary,
+      html body .acc-btn-login,
+      html body #notebook-overlay #save-note-btn,
+      html body #settings-page-overlay .sp-footer button[onclick*="tngSubmitMemV27"],
+      html body #settings-page-overlay .sp-footer button#submit-fb-btn,
+      html body #settings-page-overlay .sp-footer button[style*="var(--btn-blue)"],
+      html body .tng-routine-box > div:last-child button#btn-save-routine,
+      html body .tng-subpage-box button#btn-submit-ins,
+      html body .tng-tp-box button.tng-tp-ok,
+      html body #sp-body .tng-upd-restart-btn,
+      html body #sp-body button[onclick*="finishUpdate"],
+      html body #sp-body button[onclick*="startSimulatedUpdate"],
+      html body #sp-body button[onclick*="verifyMockPayment"]:not([style*="pointer-events"]),
+      html body #sp-body button[onclick*="openHanhDongForm"],
+      html body #sp-body button[onclick*="copyPublicLink"],
+      html body #tng-memory-ui-v27 .btn-add-zip,
+      html body #all-notes-view button.tng-ultimate-btn[onclick="createNewNote()"],
+      html body button.mc-btn[onclick*="viewMediaById"],
+      html body button.upgrade-btn[onclick*="viewMediaById"],
+      html body #child-modal button[onclick*="saveChildAccount"] {
+        box-shadow: var(--i27-depth-blue) !important;
+      }
+
+      /* D. Nút Đỏ (Xóa / Lưu sự kiện Lịch), Nút Cam (Lặp lại hẹn giờ), Nút Xanh lá (Thành công) — viền Fresnel ĐỒNG MÀU */
+      html body #custom-modal-overlay .custom-modal.cm-theme-danger #cm-confirm-btn,
+      html body .tng-modal-box.tng-confirm-card .cm-btn-danger,
+      html body .tng-del-box .tng-btn-danger,
+      html body .tng-del-hd-box #btn-confirm-del,
+      html body #tng-mailbox-confirm-modal .confirm-modal-btn.btn-danger,
+      html body .multi-action-bar .mc-btn[onclick*="deleteSelected"],
+      html body #tng-app-calendar #tng-cal-save-ev,
+      html body button[onclick*="deleteChildAccount"],
+      html body button[onclick*="delManageItem"] {
+        position: relative;
+        border-radius: 999px !important;
+        border: none !important;
+        box-shadow: 0 8px 20px -6px rgba(255, 59, 48, 0.28), inset 0 1px 0 rgba(255, 196, 190, 0.36), inset 0 -1px 0 rgba(135, 16, 10, 0.26) !important;
+      }
+      html body #custom-modal-overlay .custom-modal.cm-theme-danger #cm-confirm-btn::before,
+      html body .tng-modal-box.tng-confirm-card .cm-btn-danger::before,
+      html body .tng-del-box .tng-btn-danger::before,
+      html body .tng-del-hd-box #btn-confirm-del::before,
+      html body #tng-mailbox-confirm-modal .confirm-modal-btn.btn-danger::before,
+      html body .multi-action-bar .mc-btn[onclick*="deleteSelected"]::before,
+      html body #tng-app-calendar #tng-cal-save-ev::before,
+      html body button[onclick*="deleteChildAccount"]::before,
+      html body button[onclick*="delManageItem"]::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        padding: 1px;
+        background: var(--i27-rim-danger);
+        -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+        -webkit-mask-composite: xor;
+        mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+        mask-composite: exclude;
+        pointer-events: none;
+        z-index: 2;
+      }
+
+      html body #tng-app-clock #tng-tmr-repeat {
+        position: relative;
+        border-radius: 999px !important;
+        border: none !important;
+        box-shadow: 0 8px 20px -6px rgba(255, 159, 10, 0.42), inset 0 1.1px 0 rgba(255, 236, 195, 0.68), inset 0 -1.1px 0 rgba(155, 72, 0, 0.34) !important;
+      }
+      html body #tng-app-clock #tng-tmr-repeat::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        padding: 1px;
+        background: var(--i27-rim-amber);
+        -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+        -webkit-mask-composite: xor;
+        mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+        mask-composite: exclude;
+        pointer-events: none;
+        z-index: 2;
+      }
+
+      html body #tng-memory-ui-v27 .action-btn.success,
+      html body #sp-body .tng-upd-ios-screen.is-verified button.tng-upd-ios-btn {
+        position: relative;
+        border: none !important;
+        box-shadow: 0 6px 16px -4px rgba(52, 199, 89, 0.24), inset 0 1px 0 rgba(195, 255, 210, 0.36), inset 0 -1px 0 rgba(16, 92, 38, 0.24) !important;
+      }
+      html body #tng-memory-ui-v27 .action-btn.success::before,
+      html body #sp-body .tng-upd-ios-screen.is-verified button.tng-upd-ios-btn::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        padding: 1px;
+        background: var(--i27-rim-green);
+        -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+        -webkit-mask-composite: xor;
+        mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+        mask-composite: exclude;
+        pointer-events: none;
+        z-index: 2;
+      }
+
+      html body .letter-detail-btn,
+      html body #tng-app-clock .tng-tmr-preset,
+      html body #tng-app-clock .tng-clk-pick-btn {
+        box-shadow: var(--i27-depth-soft) !important;
+      }
+      html body #tng-memory-ui-v27 .action-btn,
+      html body #sp-body button[onclick*="scheduleNightUpdate"],
+      html body #custom-detail-modal button,
+      html body #child-modal button {
+        border-radius: 999px !important;
+      }
+
+      /* Nút tròn Bấm giờ / Hẹn giờ (#tng-app-clock .tng-clk-cbtn) — ánh viền chạy đúng màu xanh lá/đỏ/cam */
+      html body #tng-app-clock .tng-clk-cbtn {
+        box-shadow:
+          0 0 0 3.5px rgba(255, 255, 255, 0.06),
+          0 12px 24px -6px rgba(0, 0, 0, 0.36),
+          inset 0 1.35px 0 rgba(255, 255, 255, 0.32),
+          inset 0 -1.25px 0 rgba(0, 0, 0, 0.24) !important;
+      }
+      html body[data-theme="light"] #tng-app-clock .tng-clk-cbtn {
+        box-shadow:
+          0 0 0 3.5px rgba(15, 23, 42, 0.045),
+          0 8px 18px -6px rgba(15, 23, 42, 0.14),
+          inset 0 1.35px 0 rgba(255, 255, 255, 0.85),
+          inset 0 -1px 0 rgba(15, 23, 42, 0.09) !important;
+      }
+      html body #tng-app-clock .tng-clk-cbtn.is-go {
+        box-shadow:
+          0 0 0 3.5px rgba(52, 199, 89, 0.14),
+          0 12px 24px -6px rgba(48, 209, 88, 0.28),
+          inset 0 1.35px 0 rgba(190, 255, 208, 0.42),
+          inset 0 -1.25px 0 rgba(12, 84, 32, 0.28) !important;
+      }
+      html body #tng-app-clock .tng-clk-cbtn.is-stop {
+        box-shadow:
+          0 0 0 3.5px rgba(255, 69, 58, 0.14),
+          0 12px 24px -6px rgba(255, 59, 48, 0.28),
+          inset 0 1.35px 0 rgba(255, 192, 188, 0.40),
+          inset 0 -1.25px 0 rgba(120, 12, 8, 0.28) !important;
+      }
+      html body #tng-app-clock .tng-clk-cbtn.is-warn {
+        box-shadow:
+          0 0 0 3.5px rgba(255, 159, 10, 0.14),
+          0 12px 24px -6px rgba(255, 159, 10, 0.26),
+          inset 0 1.35px 0 rgba(255, 224, 165, 0.42),
+          inset 0 -1.25px 0 rgba(120, 62, 0, 0.26) !important;
+      }
+
+      /* ---------------------------------------------------------------------- */
+      /* 11.5. NÂNG CẤP THƯ VIỆN, TẤT CẢ SỔ GHI CHÚ, TÌM KIẾM, TRÌNH XEM LỘ     */
+      /*       TRÌNH HỌC / BÁO CÁO & TOÀN BỘ THẺ CÒN PHẲNG 2D LÊN IOS 27 GLASS  */
+      /* ---------------------------------------------------------------------- */
+      html body #my-content-body .mc-item-wrap:not(.mc-img-card),
+      html body #my-content-body .mc-learned-row,
+      html body #my-content-body .mc-empty-card,
+      html body #my-content-body .mc-file-square,
+      html body #all-notes-grid .note-card,
+      html body #search-view .sv-item {
+        border-radius: 22px !important;
+        background: var(--i27-list-card-bg) !important;
+        border: 1px solid var(--i27-list-card-border) !important;
+        box-shadow: var(--i27-list-card-shadow) !important;
+        backdrop-filter: blur(28px) saturate(185%);
+        -webkit-backdrop-filter: blur(28px) saturate(185%);
+      }
+      html body #all-notes-grid .note-card {
+        border-radius: 24px !important;
+      }
+      html body #my-content-body .mc-img-card {
+        border-radius: 22px !important;
+        border: 1px solid var(--i27-list-card-border) !important;
+        box-shadow: var(--i27-list-card-shadow) !important;
+      }
+
+      /* Trình xem Lộ trình học, Báo cáo Nghiên cứu sâu & Tài liệu (#viewer-modal-body) -> Vỏ kính Liquid Glass 3D */
+      html body #viewer-modal-body:has(.tng-learn-list),
+      html body #viewer-modal-body:has(.tng-report-list),
+      html body #viewer-modal-body:not(:has(.tng-ios-music-card)):not(:has(img)):not(:has(video)):not(:has(.slide-page)) {
+        border-radius: 32px !important;
+        background: var(--ios27-shell-grad) !important;
+        border: 1px solid rgba(255, 255, 255, 0.16) !important;
+        box-shadow: var(--ios27-shell-shadow) !important;
+        backdrop-filter: blur(40px) saturate(190%) !important;
+        -webkit-backdrop-filter: blur(40px) saturate(190%) !important;
+      }
+      html body[data-theme="light"] #viewer-modal-body:has(.tng-learn-list),
+      html body[data-theme="light"] #viewer-modal-body:has(.tng-report-list),
+      html body[data-theme="light"] #viewer-modal-body:not(:has(.tng-ios-music-card)):not(:has(img)):not(:has(video)):not(:has(.slide-page)) {
+        border-color: rgba(15, 23, 42, 0.10) !important;
+      }
+      /* Gỡ lớp nền phẳng đặc var(--modal-bg) của thẻ bọc con bên trong để vỏ kính ngoài lộ chiều sâu thật */
+      html body #viewer-modal-body:has(.tng-learn-list) > div,
+      html body #viewer-modal-body:has(.tng-report-list) > div,
+      html body #viewer-modal-body:not(:has(.tng-ios-music-card)):not(:has(img)):not(:has(video)):not(:has(.slide-page)) > div {
+        background: transparent !important;
+      }
+      /* Thẻ Giai đoạn Lộ trình học (.tng-learn-stage) & Báo cáo (.tng-report-sec) — cả trong Trình xem lẫn trong Chat */
+      html body .tng-learn-stage,
+      html body .tng-report-sec {
+        border-radius: 20px !important;
+        background: linear-gradient(155deg, rgba(255, 255, 255, 0.082) 0%, rgba(255, 255, 255, 0.022) 52%, rgba(168, 199, 250, 0.048) 100%) !important;
+        border: 1px solid rgba(255, 255, 255, 0.13) !important;
+        box-shadow:
+          0 10px 26px -10px rgba(0, 0, 0, 0.42),
+          inset 0 1px 0 rgba(255, 255, 255, 0.22),
+          inset 1px 0 0 rgba(255, 255, 255, 0.08),
+          inset 0 -1px 0 rgba(0, 0, 0, 0.24) !important;
+      }
+      html body .tng-report-sec {
+        border-left: 3.5px solid var(--btn-blue) !important;
+      }
+      html body[data-theme="light"] .tng-learn-stage,
+      html body[data-theme="light"] .tng-report-sec {
+        background: linear-gradient(155deg, rgba(255, 255, 255, 0.90) 0%, rgba(244, 248, 255, 0.82) 100%) !important;
+        border-color: rgba(15, 23, 42, 0.09) !important;
+        box-shadow:
+          0 8px 22px -8px rgba(15, 23, 42, 0.09),
+          inset 0 1px 0 #ffffff,
+          inset 0 -1px 0 rgba(15, 23, 42, 0.05) !important;
+      }
+      html body[data-theme="light"] .tng-report-sec {
+        border-left: 3.5px solid var(--btn-blue) !important;
+      }
+
+      /* Studio Chỉnh sửa ảnh đại diện: rãnh Tab & 8 thẻ Bộ lọc lên kính lỏng iOS 27 */
+      html body #crop-modal-overlay #crop-tabs-bar.crop-tabs {
+        border-radius: 16px !important;
+        background: linear-gradient(160deg, rgba(255, 255, 255, 0.065) 0%, rgba(255, 255, 255, 0.025) 100%) !important;
+        border: 1px solid rgba(255, 255, 255, 0.12) !important;
+        box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.26), inset 0 -1px 0 rgba(255, 255, 255, 0.08) !important;
+      }
+      html body[data-theme="light"] #crop-modal-overlay #crop-tabs-bar.crop-tabs {
+        background: rgba(15, 23, 42, 0.055) !important;
+        border-color: rgba(15, 23, 42, 0.09) !important;
+        box-shadow: inset 0 1px 3px rgba(15, 23, 42, 0.06), inset 0 -1px 0 rgba(255, 255, 255, 0.90) !important;
+      }
+      html body #crop-modal-overlay .crop-filter-item {
+        border-radius: 18px !important;
+        background: linear-gradient(160deg, rgba(255, 255, 255, 0.07) 0%, rgba(255, 255, 255, 0.02) 100%) !important;
+        border: 1px solid rgba(255, 255, 255, 0.12) !important;
+        box-shadow: 0 6px 16px -6px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.18) !important;
+      }
+      html body #crop-modal-overlay .crop-filter-item.active {
+        background: linear-gradient(160deg, rgba(168, 199, 250, 0.20) 0%, rgba(168, 199, 250, 0.08) 100%) !important;
+        border-color: rgba(168, 199, 250, 0.56) !important;
+        box-shadow: 0 8px 20px -6px rgba(66, 133, 244, 0.28), inset 0 1px 0 rgba(226, 239, 255, 0.36) !important;
+      }
+      html body[data-theme="light"] #crop-modal-overlay .crop-filter-item {
+        background: linear-gradient(160deg, rgba(255, 255, 255, 0.86) 0%, rgba(244, 248, 255, 0.74) 100%) !important;
+        border-color: rgba(15, 23, 42, 0.09) !important;
+        box-shadow: 0 4px 12px -4px rgba(15, 23, 42, 0.08), inset 0 1px 0 #ffffff !important;
+      }
+      html body[data-theme="light"] #crop-modal-overlay .crop-filter-item.active {
+        background: linear-gradient(160deg, rgba(0, 91, 181, 0.14) 0%, rgba(0, 91, 181, 0.06) 100%) !important;
+        border-color: rgba(0, 91, 181, 0.44) !important;
+      }
+
+      /* Đồng bộ các thẻ còn phẳng bên trong #sp-body (Bộ nhớ AI, Hoạt động, Gói thuê bao, Chỉ dẫn, Bảng/Code chat) */
+      html body #tng-memory-ui-v27 .step-card,
+      html body #sp-body .act-card:not(.is-current),
+      html body #tng-ins-list-container > div {
+        border-radius: 22px !important;
+        background: linear-gradient(155deg, rgba(255, 255, 255, 0.075) 0%, rgba(255, 255, 255, 0.02) 52%, rgba(168, 199, 250, 0.04) 100%) !important;
+        border: 1px solid rgba(255, 255, 255, 0.125) !important;
+        box-shadow: 0 10px 26px -10px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.20) !important;
+      }
+      html body[data-theme="light"] #tng-memory-ui-v27 .step-card,
+      html body[data-theme="light"] #sp-body .act-card:not(.is-current),
+      html body[data-theme="light"] #tng-ins-list-container > div {
+        background: linear-gradient(155deg, rgba(255, 255, 255, 0.90) 0%, rgba(244, 248, 255, 0.82) 100%) !important;
+        border-color: rgba(15, 23, 42, 0.09) !important;
+        box-shadow: 0 8px 22px -8px rgba(15, 23, 42, 0.08), inset 0 1px 0 #ffffff !important;
+      }
+      html body #tng-memory-ui-v27 .inner-box {
+        border-radius: 16px !important;
+        border: 1px solid rgba(255, 255, 255, 0.10) !important;
+        box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.28) !important;
+      }
+      html body[data-theme="light"] #tng-memory-ui-v27 .inner-box {
+        border-color: rgba(15, 23, 42, 0.09) !important;
+        box-shadow: inset 0 1px 3px rgba(15, 23, 42, 0.05) !important;
+      }
+      html body #sp-body .plan-card {
+        border-radius: 26px !important;
+        box-shadow: 0 16px 38px -12px rgba(0, 0, 0, 0.44), inset 0 1.15px 0 rgba(255, 255, 255, 0.24) !important;
+      }
+      html body[data-theme="light"] #sp-body .plan-card {
+        box-shadow: 0 12px 30px -10px rgba(15, 23, 42, 0.10), inset 0 1.25px 0 #ffffff !important;
+      }
+      html body .ai-msg table,
+      html body .ai-msg pre {
+        border-radius: 18px !important;
+        box-shadow: 0 10px 26px -10px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.14) !important;
+      }
+
+      /* Bảo toàn trạng thái chọn nhiều & nhấn giữ cho Thư viện + Tất cả sổ ghi chú */
+      html body :is(#my-content-view, #all-notes-view).select-mode :is(.mc-item-wrap, .note-card).selected {
+        border-color: rgba(168, 199, 250, 0.72) !important;
+        box-shadow: 0 0 0 2px var(--btn-blue), 0 12px 30px rgba(66, 133, 244, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.35) !important;
+      }
+      html body[data-theme="light"] :is(#my-content-view, #all-notes-view).select-mode :is(.mc-item-wrap, .note-card).selected {
+        border-color: rgba(0, 91, 181, 0.60) !important;
+        box-shadow: 0 0 0 2px var(--btn-blue), 0 12px 28px rgba(0, 91, 181, 0.18), inset 0 1px 0 #ffffff !important;
+      }
+
+      /* Nút 3 chấm (⋮) tròn kính Liquid Glass 1:1 trên thẻ Thư viện & Sổ ghi chú */
+      html body #my-content-body .mc-item-wrap > .icon-btn,
+      html body #all-notes-grid .note-card .icon-btn {
+        position: relative;
+        width: 32px !important;
+        height: 32px !important;
+        border-radius: 50% !important;
+        background: var(--i27-btn-glass);
+        border: none;
+        box-shadow: var(--i27-btn-glass-shadow);
+        color: var(--text-main);
+      }
+      html body #my-content-body .mc-item-wrap > .icon-btn::before,
+      html body #all-notes-grid .note-card .icon-btn::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        padding: 1px;
+        background: var(--i27-btn-rim);
+        -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+        -webkit-mask-composite: xor;
+        mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+        mask-composite: exclude;
+        pointer-events: none;
+      }
+
+      /* Trạng thái trống của trang Tất cả sổ ghi chú: huy hiệu kính 1:1 + đồng bộ chữ Light Mode */
+      html body #all-notes-grid > div:not(.note-card) > div:first-child {
+        position: relative;
+        background: var(--i27-btn-glass) !important;
+        border: none !important;
+        box-shadow: var(--i27-btn-glass-shadow) !important;
+      }
+      html body #all-notes-grid > div:not(.note-card) > div:first-child::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        padding: 1px;
+        background: var(--i27-btn-rim);
+        -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+        -webkit-mask-composite: xor;
+        mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+        mask-composite: exclude;
+        pointer-events: none;
+      }
+      html body[data-theme="light"] #all-notes-grid > div:not(.note-card) > h3 {
+        color: #0f172a !important;
+      }
+      html body[data-theme="light"] #all-notes-grid > div:not(.note-card) > p {
+        color: #586980 !important;
+      }
+
+      /* ---------------------------------------------------------------------- */
+      /* 11.6. NÂNG CẤP TOÀN BỘ MENU XỔ RA (KÍNH MỜ 44PX + ĐỘ ĐỤC 0.84–0.88)    */
+      /*       Nền sau thấy mờ mờ đúng chất kính mà chữ menu luôn sắc nét 100%  */
+      /* ---------------------------------------------------------------------- */
+      html body .drop-menu,
+      html body .hist-options-menu,
+      html body .ai-options-menu,
+      html body #set-menu.set-menu,
+      html body #notebook-overlay #custom-dropdown-menu,
+      html body .tng-rp-list,
+      html body #tng-hd-menu-overlay-v37 > div {
+        border-radius: 24px !important;
+        background: var(--i27-menu-bg) !important;
+        border: 1px solid var(--i27-menu-border) !important;
+        box-shadow: var(--i27-menu-shadow) !important;
+        backdrop-filter: blur(40px) saturate(190%) !important;
+        -webkit-backdrop-filter: blur(40px) saturate(190%) !important;
+      }
+      @media (min-width: 769px) {
+        html body .sub-menu {
+          border-radius: 24px !important;
+          background: var(--i27-menu-bg) !important;
+          border: 1px solid var(--i27-menu-border) !important;
+          box-shadow: var(--i27-menu-shadow) !important;
+          backdrop-filter: blur(40px) saturate(190%) !important;
+          -webkit-backdrop-filter: blur(40px) saturate(190%) !important;
+        }
+      }
+      html body .drop-menu > .d-divider,
+      html body #set-menu > .d-divider,
+      html body .hist-options-menu > .d-divider {
+        height: 0.5px !important;
+        background: rgba(255, 255, 255, 0.11) !important;
+      }
+      html body[data-theme="light"] .drop-menu > .d-divider,
+      html body[data-theme="light"] #set-menu > .d-divider,
+      html body[data-theme="light"] .hist-options-menu > .d-divider {
+        background: rgba(15, 23, 42, 0.08) !important;
+      }
+
+      /* Mobile (<= 768px): tắt blur trên menu/danh sách để 60/120fps không lag -> giữ độ đục 0.91–0.94 để chữ không lẫn */
+      @media (max-width: 768px) {
+        html body #my-content-body .mc-item-wrap:not(.mc-img-card),
+        html body #my-content-body .mc-learned-row,
+        html body #my-content-body .mc-empty-card,
+        html body #my-content-body .mc-file-square,
+        html body #all-notes-grid .note-card,
+        html body #search-view .sv-item,
+        html body .drop-menu,
+        html body .hist-options-menu,
+        html body .ai-options-menu,
+        html body #set-menu.set-menu,
+        html body #notebook-overlay #custom-dropdown-menu,
+        html body .tng-rp-list,
+        html body #tng-hd-menu-overlay-v37 > div {
+          backdrop-filter: none !important;
+          -webkit-backdrop-filter: none !important;
+        }
+        html body .drop-menu,
+        html body .hist-options-menu,
+        html body .ai-options-menu,
+        html body #set-menu.set-menu,
+        html body #notebook-overlay #custom-dropdown-menu,
+        html body .tng-rp-list,
+        html body #tng-hd-menu-overlay-v37 > div {
+          background: linear-gradient(152deg, rgba(255, 255, 255, 0.095) 0%, rgba(255, 255, 255, 0.02) 42%, rgba(168, 199, 250, 0.045) 100%), linear-gradient(162deg, rgba(26, 30, 46, 0.935) 0%, rgba(17, 20, 31, 0.96) 100%) !important;
+        }
+        html body[data-theme="light"] .drop-menu,
+        html body[data-theme="light"] .hist-options-menu,
+        html body[data-theme="light"] .ai-options-menu,
+        html body[data-theme="light"] #set-menu.set-menu,
+        html body[data-theme="light"] #notebook-overlay #custom-dropdown-menu,
+        html body[data-theme="light"] .tng-rp-list,
+        html body[data-theme="light"] #tng-hd-menu-overlay-v37 > div {
+          background: linear-gradient(152deg, rgba(255, 255, 255, 0.96) 0%, rgba(245, 249, 255, 0.96) 100%) !important;
+        }
+      }
+
+      /* ---------------------------------------------------------------------- */
+      /* 11.7. HUY HIỆU, NÚT CODE, THANH CÔNG CỤ SỔ & THẺ THỜI TIẾT             */
+      /* ---------------------------------------------------------------------- */
+      html body .s-badge,
+      html body .badge-default,
+      html body .badge-logout,
+      html body #tng-mailbox-badge-inner,
+      html body #tng-app-weather .tng-wx-hero-src {
+        border-radius: 999px !important;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24), 0 3px 10px -3px rgba(0, 0, 0, 0.22);
+      }
+      html body[data-theme="light"] .s-badge,
+      html body[data-theme="light"] .badge-default,
+      html body[data-theme="light"] .badge-logout,
+      html body[data-theme="light"] #tng-mailbox-badge-inner,
+      html body[data-theme="light"] #tng-app-weather .tng-wx-hero-src {
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 2px 6px -2px rgba(15, 23, 42, 0.08);
+      }
+      html body .ai-msg pre button[onclick*="copyCode"],
+      html body .ai-msg pre button[onclick*="downloadCode"] {
+        position: relative;
+        padding: 4px 10px !important;
+        border-radius: 999px !important;
+        background: var(--i27-btn-glass) !important;
+        border: none !important;
+        box-shadow: inset 0 0.75px 0 rgba(255, 255, 255, 0.24) !important;
+        color: #e2e8f0 !important;
+      }
+      html body .ai-msg pre button[onclick*="copyCode"]::before,
+      html body .ai-msg pre button[onclick*="downloadCode"]::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        padding: 1px;
+        background: var(--i27-btn-rim);
+        -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+        -webkit-mask-composite: xor;
+        mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+        mask-composite: exclude;
+        pointer-events: none;
+      }
+      html body #notebook-overlay .tool-group-box {
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 4px 12px -4px rgba(0, 0, 0, 0.22);
+      }
+      html body[data-theme="light"] #notebook-overlay .tool-group-box {
+        box-shadow: inset 0 1px 0 #ffffff, 0 2px 8px -2px rgba(15, 23, 42, 0.08);
+      }
+      html body #tng-app-calendar .tng-cal-hdr-title {
+        border: 1px solid rgba(255, 255, 255, 0.10);
+        background: rgba(255, 255, 255, 0.045);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+      }
+      html body[data-theme="light"] #tng-app-calendar .tng-cal-hdr-title {
+        border-color: rgba(15, 23, 42, 0.08);
+        background: rgba(255, 255, 255, 0.72);
+        box-shadow: inset 0 1px 0 #ffffff, 0 2px 6px rgba(15, 23, 42, 0.05);
+      }
+      html body #tng-app-weather .tng-wx-bcard {
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 8px 20px -6px rgba(0, 0, 0, 0.22);
+      }
+      html body[data-theme="light"] #tng-app-weather .tng-wx-bcard {
+        box-shadow: inset 0 1px 0 #ffffff, 0 6px 16px -4px rgba(15, 23, 42, 0.07);
+      }
+
+      /* ---------------------------------------------------------------------- */
+      /* 11.8. KHÔI PHỤC ĐỘ LÚN LÒ XO IOS 27 CHO TOÀN BỘ NÚT TRÒN & BO 4 GÓC    */
+      /*       (Mở khóa quy tắc cũ `transform: scale(1) !important` vốn khóa    */
+      /*        chết mọi nút width:100% / flex:1 khiến nhấn đè không lún!)      */
+      /* ---------------------------------------------------------------------- */
+      html body :is(
+        #sp-body button,
+        #settings-page-overlay .sp-footer button,
+        #settings-page-overlay .sp-header button,
+        #tng-mailbox-modal .sp-header button,
+        #tng-mailbox-reader-box > button[onclick*="closeMailboxReader"],
+        #viewer-modal .tng-pill-btn,
+        #viewer-modal .tng-slide-nav-btn,
+        #viewer-modal button[onclick*="nextSlide"],
+        #live-screen > button,
+        .tng-routine-box button,
+        .tng-subpage-box button,
+        .tng-tp-box button,
+        .tng-del-box button,
+        .tng-del-hd-box button,
+        .tng-alert-box button,
+        .tng-saved-btn,
+        #tng-alert-modal-v27 button,
+        #tng-alert-routine-v37 button,
+        #tng-copy-alert-modal button,
+        #tng-media-alert button,
+        #custom-detail-modal button,
+        #child-modal button,
+        #crop-modal-overlay .crop-action-btn,
+        #crop-modal-overlay .crop-mini-btn,
+        #crop-modal-overlay .crop-step-btn,
+        #crop-modal-overlay .crop-tool-btn,
+        #crop-modal-overlay .crop-filter-item,
+        #custom-modal-overlay .cm-btn,
+        .tng-modal-box .cm-btn,
+        .tng-modal-box .tng-btn,
+        #tng-mailbox-confirm-modal .confirm-modal-btn,
+        .acc-manage-btn,
+        .acc-btn-login,
+        .acc-btn-del,
+        #acc-modal .acc-close,
+        .tng-i27-gbtn,
+        .tng-clk-cbtn,
+        .tool-chip,
+        #notebook-overlay .tool-select-btn,
+        #notebook-overlay #save-note-btn,
+        #u-loc .tng-loc-refresh,
+        .multi-action-bar .mc-btn,
+        #all-notes-view button.tng-ultimate-btn,
+        #my-content-view .mc-btn
+      ):not(.tng-sub-tab):not(.crop-tab-btn):not(.ai-option-item):not([onclick*="verifyMockPayment"]):not([disabled]) {
+        transform: scale(1) !important;
+        transition:
+          transform 0.42s cubic-bezier(0.34, 1.56, 0.64, 1),
+          background 0.22s ease,
+          background-color 0.22s ease,
+          box-shadow 0.36s cubic-bezier(0.34, 1.56, 0.64, 1),
+          opacity 0.2s ease,
+          filter 0.2s ease !important;
+      }
+
+      /* Ngăn chữ bên trong bị lún kép khi cả viên nang kính đã lún trọn khối */
+      html body :is(
+        #sp-body button,
+        #settings-page-overlay .sp-footer button,
+        .tng-routine-box button,
+        .tng-subpage-box button,
+        .tng-tp-box button,
+        .tng-del-box button,
+        .tng-del-hd-box button,
+        .tng-alert-box button,
+        #tng-alert-modal-v27 button,
+        #custom-detail-modal button,
+        #child-modal button,
+        #crop-modal-overlay .crop-action-btn,
+        #custom-modal-overlay .cm-btn,
+        .tng-modal-box .tng-btn,
+        #tng-mailbox-confirm-modal .confirm-modal-btn
+      ):not(.tng-sub-tab):not(.crop-tab-btn):not(.ai-option-item):not([onclick*="verifyMockPayment"]) > span:not([style*="animation"]) {
+        transform: none !important;
+      }
+
+      /* Lướt chuột trên PC: hạ nhẹ êm như lụa */
+      @media (hover: hover) {
+        html body :is(
+          #sp-body button,
+          #settings-page-overlay .sp-footer button,
+          #settings-page-overlay .sp-header button,
+          #tng-mailbox-modal .sp-header button,
+          #tng-mailbox-reader-box > button[onclick*="closeMailboxReader"],
+          #viewer-modal .tng-pill-btn,
+          #viewer-modal .tng-slide-nav-btn,
+          #live-screen > button,
+          .tng-routine-box button,
+          .tng-subpage-box button,
+          .tng-tp-box button,
+          .tng-del-box button,
+          .tng-del-hd-box button,
+          .tng-alert-box button,
+          .tng-saved-btn,
+          #tng-alert-modal-v27 button,
+          #tng-alert-routine-v37 button,
+          #tng-copy-alert-modal button,
+          #tng-media-alert button,
+          #custom-detail-modal button,
+          #child-modal button,
+          #crop-modal-overlay .crop-action-btn,
+          #crop-modal-overlay .crop-mini-btn,
+          #crop-modal-overlay .crop-step-btn,
+          #crop-modal-overlay .crop-tool-btn,
+          #crop-modal-overlay .crop-filter-item,
+          #custom-modal-overlay .cm-btn,
+          .tng-modal-box .cm-btn,
+          .tng-modal-box .tng-btn,
+          #tng-mailbox-confirm-modal .confirm-modal-btn,
+          .acc-manage-btn,
+          .acc-btn-login,
+          .acc-btn-del,
+          #acc-modal .acc-close,
+          .tng-i27-gbtn,
+          .tng-clk-cbtn,
+          .tool-chip,
+          #notebook-overlay .tool-select-btn,
+          #notebook-overlay #save-note-btn,
+          #u-loc .tng-loc-refresh,
+          .multi-action-bar .mc-btn,
+          #all-notes-view button.tng-ultimate-btn,
+          #my-content-view .mc-btn
+        ):not(.tng-sub-tab):not(.crop-tab-btn):not(.ai-option-item):not([onclick*="verifyMockPayment"]):not([disabled]):hover {
+          transform: scale(0.97) !important;
+        }
+      }
+
+      /* Nhấn đè (chuột & cảm ứng): lún sâu rõ rệt tức thì 0.06s, thả tay bật lò xo nảy mượt */
+      html body :is(
+        #sp-body button,
+        #settings-page-overlay .sp-footer button,
+        #settings-page-overlay .sp-header button,
+        #tng-mailbox-modal .sp-header button,
+        #tng-mailbox-reader-box > button[onclick*="closeMailboxReader"],
+        #viewer-modal .tng-pill-btn,
+        #viewer-modal .tng-slide-nav-btn,
+        #live-screen > button,
+        .tng-routine-box button,
+        .tng-subpage-box button,
+        .tng-tp-box button,
+        .tng-del-box button,
+        .tng-del-hd-box button,
+        .tng-alert-box button,
+        .tng-saved-btn,
+        #tng-alert-modal-v27 button,
+        #tng-alert-routine-v37 button,
+        #tng-copy-alert-modal button,
+        #tng-media-alert button,
+        #custom-detail-modal button,
+        #child-modal button,
+        #crop-modal-overlay .crop-action-btn,
+        #crop-modal-overlay .crop-mini-btn,
+        #crop-modal-overlay .crop-tool-btn,
+        #crop-modal-overlay .crop-filter-item,
+        #custom-modal-overlay .cm-btn,
+        .tng-modal-box .cm-btn,
+        .tng-modal-box .tng-btn,
+        #tng-mailbox-confirm-modal .confirm-modal-btn,
+        .acc-manage-btn,
+        .acc-btn-login,
+        .acc-btn-del,
+        .tng-i27-gbtn,
+        .tng-clk-cbtn,
+        .tool-chip,
+        #notebook-overlay .tool-select-btn,
+        #notebook-overlay #save-note-btn,
+        #u-loc .tng-loc-refresh,
+        .multi-action-bar .mc-btn,
+        #all-notes-view button.tng-ultimate-btn,
+        #my-content-view .mc-btn
+      ):not(.tng-sub-tab):not(.crop-tab-btn):not(.ai-option-item):not([onclick*="verifyMockPayment"]):not([disabled]):is(:active, .tng-ios-active) {
+        transition-duration: 0.06s !important;
+        transform: scale(0.92) !important;
+        opacity: 0.90 !important;
+      }
+
+      /* Nút tròn nhỏ: độ lún sâu và dứt khoát hơn (0.85) chuẩn cảm giác chạm kính Apple */
+      html body :is(
+        #acc-modal .acc-close,
+        #crop-modal-overlay .crop-step-btn,
+        #crop-modal-overlay .crop-mini-btn.icon-only,
+        #tng-mailbox-modal .sp-header button,
+        #tng-mailbox-reader-box > button[onclick*="closeMailboxReader"],
+        .tng-i27-gbtn.icon-only,
+        #u-loc .tng-loc-refresh,
+        .multi-action-bar .mc-btn[onclick*="exitSelectMode"],
+        #my-content-body .mc-item-wrap > .icon-btn,
+        #all-notes-grid .note-card .icon-btn
+      ):not([disabled]):is(:active, .tng-ios-active) {
+        transition-duration: 0.05s !important;
+        transform: scale(0.85) !important;
+        opacity: 0.86 !important;
+      }
+    
+      /* ---------------------------------------------------------------------- */
+      /* 11.9. PHỦ KÍNH LIQUID GLASS 1:1 + ĐỘ LÚN LÒ XO CHO MỌI NÚT BO 4 GÓC   */
+      /*       & NÚT TRÒN CÒN SÓT (QUÉT TOÀN BỘ 207 NÚT HỆ THỐNG — V40)         */
+      /*       • Nút "+ Thêm mới" (#custom-manage-modal) & "+ Thêm tài khoản"   */
+      /*       • Nút "Đăng xuất", "Đăng ký vào Danh sách chờ", "Nâng cấp ngay"  */
+      /*       • Nút "Thêm" (Chỉ dẫn), "Gửi báo cáo / Đóng / Xóa tin nhắn"      */
+      /*       • Nút chọn Tháng/Năm (Lịch) & 4 Chip gợi ý trang chủ             */
+      /*       • Giữ nguyên bản 7 thanh nút đáy bo 1–2 góc (Đóng / Hủy | Lưu)   */
+      /* ---------------------------------------------------------------------- */
+
+      /* 1. Nút "+ Thêm mới" (#custom-manage-modal) & "+ Thêm tài khoản mới" (#custom-child-manage-modal)
+            + Nút "Thêm" trong Chỉ dẫn (tngAddInstructionModal) + "Đăng ký vào Danh sách chờ"
+            -> Chuyển từ viền nét đứt 2D sang Kính xanh Liquid Glass 1:1 (viền Fresnel xanh dương + lún lò xo) */
+      html body #custom-manage-modal > div > div:first-child > button,
+      html body #custom-child-manage-modal > div > div:first-child > button,
+      html body #sp-body button[onclick*="tngAddInstructionModal"],
+      html body .tng-subpage-box button[onclick*="tngAddInstructionModal"],
+      html body #sp-body button.mc-btn:not([onclick*="logoutAll"]):not([style*="var(--btn-blue)"]),
+      html body #sp-body button#check-update-btn:not(.tng-upd-ios-btn) {
+        position: relative !important;
+        -webkit-appearance: none !important;
+        appearance: none !important;
+        border: none !important;
+        border-radius: 18px !important;
+        background: linear-gradient(
+          164deg,
+          rgba(168, 199, 250, 0.22) 0%,
+          rgba(168, 199, 250, 0.075) 50%,
+          rgba(140, 186, 255, 0.16) 100%
+        ) !important;
+        color: var(--btn-blue) !important;
+        box-shadow:
+          0 10px 24px -6px rgba(66, 133, 244, 0.24),
+          0 2px 6px rgba(0, 0, 0, 0.24),
+          inset 0 0.75px 0 rgba(226, 239, 255, 0.36),
+          inset 0 -0.75px 0 rgba(20, 48, 98, 0.28),
+          inset 0 7px 14px -10px rgba(255, 255, 255, 0.22),
+          inset 0 -7px 14px -10px rgba(168, 199, 250, 0.24) !important;
+        backdrop-filter: blur(16px) saturate(185%) !important;
+        -webkit-backdrop-filter: blur(16px) saturate(185%) !important;
+        transform: scale(1) !important;
+        transition:
+          transform 0.42s cubic-bezier(0.34, 1.56, 0.64, 1),
+          background 0.22s ease,
+          box-shadow 0.36s cubic-bezier(0.34, 1.56, 0.64, 1),
+          opacity 0.2s ease !important;
+      }
+      html body #sp-body button[onclick*="tngAddInstructionModal"],
+      html body .tng-subpage-box button[onclick*="tngAddInstructionModal"],
+      html body #sp-body button.mc-btn:not([onclick*="logoutAll"]):not([style*="var(--btn-blue)"]) {
+        border-radius: 999px !important;
+      }
+      html body[data-theme="light"] #custom-manage-modal > div > div:first-child > button,
+      html body[data-theme="light"] #custom-child-manage-modal > div > div:first-child > button,
+      html body[data-theme="light"] #sp-body button[onclick*="tngAddInstructionModal"],
+      html body[data-theme="light"] .tng-subpage-box button[onclick*="tngAddInstructionModal"],
+      html body[data-theme="light"] #sp-body button.mc-btn:not([onclick*="logoutAll"]):not([style*="var(--btn-blue)"]),
+      html body[data-theme="light"] #sp-body button#check-update-btn:not(.tng-upd-ios-btn) {
+        background: linear-gradient(
+          164deg,
+          rgba(0, 91, 181, 0.14) 0%,
+          rgba(0, 91, 181, 0.055) 52%,
+          rgba(0, 91, 181, 0.11) 100%
+        ) !important;
+        color: #005bb5 !important;
+        box-shadow:
+          0 8px 18px -6px rgba(0, 91, 181, 0.16),
+          inset 0 1px 0 rgba(255, 255, 255, 0.90),
+          inset 0 -1px 0 rgba(0, 91, 181, 0.10) !important;
+      }
+      @media (hover: hover) {
+        html body #custom-manage-modal > div > div:first-child > button:hover,
+        html body #custom-child-manage-modal > div > div:first-child > button:hover,
+        html body #sp-body button[onclick*="tngAddInstructionModal"]:hover,
+        html body .tng-subpage-box button[onclick*="tngAddInstructionModal"]:hover,
+        html body #sp-body button.mc-btn:not([onclick*="logoutAll"]):not([style*="var(--btn-blue)"]):hover,
+        html body #sp-body button#check-update-btn:not(.tng-upd-ios-btn):hover {
+          background: linear-gradient(
+            164deg,
+            rgba(168, 199, 250, 0.30) 0%,
+            rgba(168, 199, 250, 0.13) 50%,
+            rgba(140, 186, 255, 0.24) 100%
+          ) !important;
+          transform: scale(0.97) !important;
+        }
+        html body[data-theme="light"] #custom-manage-modal > div > div:first-child > button:hover,
+        html body[data-theme="light"] #custom-child-manage-modal > div > div:first-child > button:hover,
+        html body[data-theme="light"] #sp-body button[onclick*="tngAddInstructionModal"]:hover,
+        html body[data-theme="light"] .tng-subpage-box button[onclick*="tngAddInstructionModal"]:hover,
+        html body[data-theme="light"] #sp-body button.mc-btn:not([onclick*="logoutAll"]):not([style*="var(--btn-blue)"]):hover,
+        html body[data-theme="light"] #sp-body button#check-update-btn:not(.tng-upd-ios-btn):hover {
+          background: linear-gradient(
+            164deg,
+            rgba(0, 91, 181, 0.20) 0%,
+            rgba(0, 91, 181, 0.09) 52%,
+            rgba(0, 91, 181, 0.16) 100%
+          ) !important;
+        }
+      }
+      html body #custom-manage-modal > div > div:first-child > button:is(:active, .tng-ios-active),
+      html body #custom-child-manage-modal > div > div:first-child > button:is(:active, .tng-ios-active),
+      html body #sp-body button[onclick*="tngAddInstructionModal"]:is(:active, .tng-ios-active),
+      html body .tng-subpage-box button[onclick*="tngAddInstructionModal"]:is(:active, .tng-ios-active),
+      html body #sp-body button.mc-btn:not([onclick*="logoutAll"]):not([style*="var(--btn-blue)"]):is(:active, .tng-ios-active),
+      html body #sp-body button#check-update-btn:not(.tng-upd-ios-btn):is(:active, .tng-ios-active) {
+        transition-duration: 0.06s !important;
+        transform: scale(0.92) !important;
+        opacity: 0.90 !important;
+      }
+
+      /* Viền Fresnel xanh dương 1px cho nhóm nút xanh bổ sung + .tng-btn.tng-btn-primary */
+      html body #custom-manage-modal > div > div:first-child > button::before,
+      html body #custom-child-manage-modal > div > div:first-child > button::before,
+      html body #sp-body button[onclick*="tngAddInstructionModal"]::before,
+      html body .tng-subpage-box button[onclick*="tngAddInstructionModal"]::before,
+      html body #sp-body button.mc-btn:not([onclick*="logoutAll"]):not([style*="var(--btn-blue)"])::before,
+      html body #sp-body button#check-update-btn:not(.tng-upd-ios-btn)::before,
+      html body .tng-modal-box .tng-btn.tng-btn-primary::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        padding: 1px;
+        background: var(--i27-rim-blue);
+        -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+        -webkit-mask-composite: xor;
+        mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+        mask-composite: exclude;
+        pointer-events: none;
+        z-index: 2;
+      }
+      html body .tng-modal-box .tng-btn.tng-btn-primary {
+        position: relative;
+        border: none !important;
+        box-shadow: var(--i27-depth-blue) !important;
+      }
+
+      /* 2. Nút "Đăng xuất" (#sp-body) & "Xóa tin nhắn" (.tng-modal-box .tng-btn-danger) -> Kính Đỏ Ruby đồng màu */
+      html body #sp-body button.mc-btn[onclick*="logoutAll"],
+      html body .tng-modal-box .tng-btn.tng-btn-danger {
+        position: relative !important;
+        border: none !important;
+        border-radius: 999px !important;
+        background: linear-gradient(
+          164deg,
+          rgba(255, 69, 58, 0.22) 0%,
+          rgba(255, 59, 48, 0.08) 52%,
+          rgba(255, 69, 58, 0.16) 100%
+        ) !important;
+        color: #ff7b74 !important;
+        box-shadow:
+          0 10px 24px -6px rgba(255, 59, 48, 0.24),
+          0 2px 6px rgba(0, 0, 0, 0.24),
+          inset 0 0.75px 0 rgba(255, 206, 200, 0.36),
+          inset 0 -0.75px 0 rgba(120, 14, 10, 0.28) !important;
+      }
+      html body[data-theme="light"] #sp-body button.mc-btn[onclick*="logoutAll"],
+      html body[data-theme="light"] .tng-modal-box .tng-btn.tng-btn-danger {
+        background: linear-gradient(
+          164deg,
+          rgba(255, 59, 48, 0.14) 0%,
+          rgba(255, 59, 48, 0.06) 52%,
+          rgba(255, 59, 48, 0.11) 100%
+        ) !important;
+        color: #d93025 !important;
+        box-shadow:
+          0 8px 18px -6px rgba(255, 59, 48, 0.15),
+          inset 0 1px 0 rgba(255, 255, 255, 0.86) !important;
+      }
+      html body #sp-body button.mc-btn[onclick*="logoutAll"]::before,
+      html body .tng-modal-box .tng-btn.tng-btn-danger::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        padding: 1px;
+        background: var(--i27-rim-danger);
+        -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+        -webkit-mask-composite: xor;
+        mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+        mask-composite: exclude;
+        pointer-events: none;
+        z-index: 2;
+      }
+
+      /* 3. Thẻ trạng thái trống trong hộp Quản lý Liên hệ / Tài khoản con -> Kính 3D mềm mịn thay cho khung nét đứt 2D */
+      html body #custom-manage-modal > div > div:first-child > div[style*="overflow-y"] > div[style*="dashed"],
+      html body #custom-child-manage-modal > div > div:first-child > div[style*="overflow-y"] > div[style*="dashed"] {
+        border: 1px solid rgba(255, 255, 255, 0.13) !important;
+        border-radius: 22px !important;
+        background: linear-gradient(
+          158deg,
+          rgba(255, 255, 255, 0.075) 0%,
+          rgba(255, 255, 255, 0.018) 54%,
+          rgba(168, 199, 250, 0.042) 100%
+        ) !important;
+        box-shadow:
+          0 10px 26px -10px rgba(0, 0, 0, 0.36),
+          inset 0 1px 0 rgba(255, 255, 255, 0.20),
+          inset 0 -1px 0 rgba(0, 0, 0, 0.24) !important;
+      }
+      html body[data-theme="light"] #custom-manage-modal > div > div:first-child > div[style*="overflow-y"] > div[style*="dashed"],
+      html body[data-theme="light"] #custom-child-manage-modal > div > div:first-child > div[style*="overflow-y"] > div[style*="dashed"] {
+        border-color: rgba(15, 23, 42, 0.09) !important;
+        background: linear-gradient(
+          158deg,
+          rgba(255, 255, 255, 0.88) 0%,
+          rgba(244, 248, 255, 0.78) 100%
+        ) !important;
+        box-shadow:
+          0 8px 20px -8px rgba(15, 23, 42, 0.08),
+          inset 0 1px 0 #ffffff !important;
+      }
+
+      /* 4. Nút chọn Tháng/Năm trong Lịch (#tng-cal-hdr-btn) & 4 Chip gợi ý trang chủ (.chips .chip) -> Kính 1:1 iOS 27 */
+      html body #tng-app-calendar #tng-cal-hdr-btn,
+      html body .chips .chip {
+        position: relative !important;
+        border: none !important;
+        background: var(--i27-btn-glass) !important;
+        box-shadow: var(--i27-btn-glass-shadow) !important;
+        backdrop-filter: blur(18px) saturate(190%) !important;
+        -webkit-backdrop-filter: blur(18px) saturate(190%) !important;
+      }
+      html body #tng-app-calendar #tng-cal-hdr-btn::before,
+      html body .chips .chip::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        padding: 1px;
+        background: var(--i27-btn-rim);
+        -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+        -webkit-mask-composite: xor;
+        mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+        mask-composite: exclude;
+        pointer-events: none;
+        z-index: 2;
+      }
+      @media (hover: hover) {
+        html body #tng-app-calendar #tng-cal-hdr-btn:hover,
+        html body .chips .chip:hover {
+          background: var(--i27-btn-glass-hover) !important;
+        }
+      }
+    
+      /* Khóa trong suốt tuyệt đối cho khung định vị vô hình bọc ngoài hộp thoại Xác nhận xóa (fix lỗi vệt kính thừa ngang màn hình) */
+      html body div:has(> .tng-del-box),
+      html body div.tng-zf-box[style*="pointer-events: none"],
+      html body[data-theme="light"] div:has(> .tng-del-box),
+      html body[data-theme="light"] div.tng-zf-box[style*="pointer-events: none"] {
+        background: transparent !important;
+        background-image: none !important;
+        border: none !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+      }
+    
+      /* ---------------------------------------------------------------------- */
+      /* 11.10. KHÔI PHỤC 100% HIỆU ỨNG PHÁT SÁNG GỐC KHI DI CHUỘT (PC) &       */
+      /*        TRƯỢT NGÓN TAY (.tng-ios-active, MOBILE) — CHỈ ĐÚNG NHỮNG VỊ    */
+      /*        TRÍ BẢN GỐC CÓ PHÁT SÁNG (KHÔNG THIẾU, KHÔNG THÊM THỪA — V42)   */
+      /* ---------------------------------------------------------------------- */
+
+      /* 0. Giữ độ bo chuẩn 18px cho dropdown "Văn bản" gọn đẹp */
+      html body #notebook-overlay #custom-dropdown-menu {
+        border-radius: 18px !important;
+      }
+
+      /* 1. THẺ THƯ VIỆN, TẤT CẢ SỔ GHI CHÚ & TÌM KIẾM (bản gốc phát sáng nền var(--glass-hover)) */
+      @media (hover: hover) {
+        html body #my-content-body .mc-item-wrap:not(.select-mode):not(.mc-img-card):hover,
+        html body #my-content-body .mc-learned-row:hover,
+        html body #my-content-body .mc-file-square:hover,
+        html body #all-notes-grid .note-card:hover,
+        html body #search-view .sv-item:hover {
+          background: linear-gradient(155deg, rgba(255, 255, 255, 0.165) 0%, rgba(255, 255, 255, 0.068) 52%, rgba(168, 199, 250, 0.11) 100%), rgba(36, 42, 62, 0.84) !important;
+          border-color: rgba(255, 255, 255, 0.28) !important;
+          box-shadow:
+            0 16px 36px -8px rgba(0, 0, 0, 0.50),
+            0 0 22px rgba(168, 199, 250, 0.14),
+            inset 0 1.2px 0 rgba(255, 255, 255, 0.36) !important;
+        }
+        html body #my-content-body .mc-img-card:hover {
+          border-color: rgba(255, 255, 255, 0.32) !important;
+          box-shadow:
+            0 16px 36px -8px rgba(0, 0, 0, 0.52),
+            0 0 22px rgba(168, 199, 250, 0.16) !important;
+        }
+        html body[data-theme="light"] #my-content-body .mc-item-wrap:not(.select-mode):not(.mc-img-card):hover,
+        html body[data-theme="light"] #my-content-body .mc-learned-row:hover,
+        html body[data-theme="light"] #my-content-body .mc-file-square:hover,
+        html body[data-theme="light"] #all-notes-grid .note-card:hover,
+        html body[data-theme="light"] #search-view .sv-item:hover {
+          background: linear-gradient(155deg, rgba(255, 255, 255, 0.98) 0%, rgba(232, 241, 255, 0.92) 100%) !important;
+          border-color: rgba(0, 91, 181, 0.24) !important;
+          box-shadow:
+            0 12px 28px -8px rgba(15, 23, 42, 0.14),
+            0 0 16px rgba(0, 91, 181, 0.08),
+            inset 0 1.25px 0 #ffffff !important;
+        }
+        html body[data-theme="light"] #my-content-body .mc-img-card:hover {
+          border-color: rgba(0, 91, 181, 0.28) !important;
+          box-shadow: 0 12px 28px -8px rgba(15, 23, 42, 0.16) !important;
+        }
+      }
+      @media (hover: none), (pointer: coarse) {
+        html body #my-content-body .mc-item-wrap:not(.select-mode):not(.mc-img-card).tng-ios-active,
+        html body #my-content-body .mc-learned-row.tng-ios-active,
+        html body #my-content-body .mc-file-square.tng-ios-active,
+        html body #all-notes-grid .note-card:not(.select-mode).tng-ios-active,
+        html body #search-view .sv-item.tng-ios-active {
+          background: linear-gradient(155deg, rgba(255, 255, 255, 0.175) 0%, rgba(255, 255, 255, 0.075) 52%, rgba(168, 199, 250, 0.12) 100%), rgba(36, 42, 62, 0.86) !important;
+          border-color: rgba(255, 255, 255, 0.30) !important;
+          box-shadow:
+            0 12px 28px -8px rgba(0, 0, 0, 0.48),
+            0 0 20px rgba(168, 199, 250, 0.15),
+            inset 0 1.2px 0 rgba(255, 255, 255, 0.38) !important;
+        }
+        html body[data-theme="light"] #my-content-body .mc-item-wrap:not(.select-mode):not(.mc-img-card).tng-ios-active,
+        html body[data-theme="light"] #my-content-body .mc-learned-row.tng-ios-active,
+        html body[data-theme="light"] #my-content-body .mc-file-square.tng-ios-active,
+        html body[data-theme="light"] #all-notes-grid .note-card:not(.select-mode).tng-ios-active,
+        html body[data-theme="light"] #search-view .sv-item.tng-ios-active {
+          background: linear-gradient(155deg, rgba(255, 255, 255, 0.98) 0%, rgba(232, 241, 255, 0.94) 100%) !important;
+          border-color: rgba(0, 91, 181, 0.26) !important;
+          box-shadow: 0 10px 24px -8px rgba(15, 23, 42, 0.15), inset 0 1px 0 #ffffff !important;
+        }
+      }
+
+      /* 2. HOẠT ĐỘNG CỦA TÔI (.act-card), CÂU HỎI THƯỜNG GẶP (.qa-item) & 8 THẺ BỘ LỌC ẢNH (.crop-filter-item) */
+      @media (hover: hover) {
+        html body #sp-body .act-card:not(.is-current):hover {
+          background: linear-gradient(155deg, rgba(255, 255, 255, 0.15) 0%, rgba(255, 255, 255, 0.065) 55%, rgba(168, 199, 250, 0.09) 100%) !important;
+          border-color: rgba(255, 255, 255, 0.25) !important;
+          box-shadow: 0 10px 26px rgba(0, 0, 0, 0.36), 0 0 18px rgba(255, 255, 255, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.28) !important;
+        }
+        html body[data-theme="light"] #sp-body .act-card:not(.is-current):hover {
+          background: linear-gradient(155deg, #ffffff 0%, rgba(234, 242, 255, 0.92) 100%) !important;
+          border-color: rgba(0, 91, 181, 0.22) !important;
+          box-shadow: 0 8px 22px rgba(15, 23, 42, 0.11), inset 0 1px 0 #ffffff !important;
+        }
+        html body #sp-body .qa-item:hover {
+          background-color: rgba(255, 255, 255, 0.125) !important;
+          border-color: rgba(255, 255, 255, 0.24) !important;
+          box-shadow: 0 10px 26px rgba(0, 0, 0, 0.28), 0 0 16px rgba(255, 255, 255, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.26) !important;
+        }
+        html body[data-theme="light"] #sp-body .qa-item:hover {
+          background-color: rgba(255, 255, 255, 0.98) !important;
+          border-color: rgba(0, 91, 181, 0.20) !important;
+          box-shadow: 0 8px 22px rgba(15, 23, 42, 0.10), inset 0 1px 0 #ffffff !important;
+        }
+        html body #crop-modal-overlay .crop-filter-item:not(.active):hover {
+          background: linear-gradient(160deg, rgba(255, 255, 255, 0.15) 0%, rgba(255, 255, 255, 0.06) 100%) !important;
+          border-color: rgba(255, 255, 255, 0.24) !important;
+          color: var(--text-main) !important;
+          box-shadow: 0 8px 20px -6px rgba(0, 0, 0, 0.42), 0 0 14px rgba(255, 255, 255, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.28) !important;
+        }
+        html body[data-theme="light"] #crop-modal-overlay .crop-filter-item:not(.active):hover {
+          background: linear-gradient(160deg, #ffffff 0%, rgba(232, 241, 255, 0.90) 100%) !important;
+          border-color: rgba(0, 91, 181, 0.22) !important;
+          color: #0f172a !important;
+        }
+      }
+      html body #sp-body .act-card:not(.is-current):is(:active, .tng-ios-active) {
+        background: linear-gradient(155deg, rgba(255, 255, 255, 0.17) 0%, rgba(255, 255, 255, 0.08) 55%, rgba(168, 199, 250, 0.11) 100%) !important;
+        border-color: rgba(255, 255, 255, 0.28) !important;
+        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.44), 0 0 16px rgba(255, 255, 255, 0.11) !important;
+      }
+      html body[data-theme="light"] #sp-body .act-card:not(.is-current):is(:active, .tng-ios-active) {
+        background: rgba(232, 240, 252, 0.96) !important;
+        border-color: rgba(0, 91, 181, 0.26) !important;
+      }
+      html body #crop-modal-overlay .crop-filter-item:not(.active).tng-ios-active {
+        background: linear-gradient(160deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.07) 100%) !important;
+        border-color: rgba(255, 255, 255, 0.26) !important;
+        color: var(--text-main) !important;
+      }
+      html body[data-theme="light"] #crop-modal-overlay .crop-filter-item:not(.active).tng-ios-active {
+        background: rgba(232, 241, 255, 0.95) !important;
+        border-color: rgba(0, 91, 181, 0.26) !important;
+        color: #0f172a !important;
+      }
+
+      /* 3. TOÀN BỘ NÚT KÍNH TRUNG TÍNH (ĐỒNG BỘ PHÁT SÁNG KHI DI CHUỘT PC & TRƯỢT NGÓN TAY MOBILE) */
+      @media (hover: hover) {
+        html body .sp-back-btn:hover,
+        html body .tng-routine-box > div:first-child > button:hover,
+        html body .tng-subpage-box > div:first-child > button:hover,
+        html body .tng-i27-gbtn:not(.is-active):not(#tng-cal-save-ev):not(#tng-tmr-repeat):hover,
+        html body #tng-mailbox-modal .sp-header button:hover,
+        html body .acc-manage-btn:hover,
+        html body .acc-btn-del:hover,
+        html body #acc-modal .acc-close:hover,
+        html body .crop-mini-btn:hover,
+        html body .crop-step-btn:hover,
+        html body .crop-tool-btn:not(.active):hover,
+        html body .crop-action-cancel:hover,
+        html body #notebook-overlay .tool-select-btn:hover,
+        html body #sp-body .sub-btn:not(.pro-btn):not(.ultra-btn):not(.primary):hover,
+        html body #settings-page-overlay .sp-footer button[onclick*="closeSettingPage"]:not([style*="var(--btn-blue)"]):hover,
+        html body .tng-routine-box > div:last-child button#btn-cancel-routine:hover,
+        html body .tng-subpage-box button#btn-cancel-ins:hover,
+        html body .tng-tp-box button.tng-tp-cancel:hover,
+        html body #tng-alert-routine-v37 #btn-close-alert-rt:hover,
+        html body #tng-copy-alert-modal #btn-close-copy-alert:hover,
+        html body #tng-media-alert #btn-close-media-alert:hover,
+        html body #tng-memory-ui-v27 .action-btn:not(.success):hover,
+        html body #custom-detail-modal button:first-child:hover,
+        html body #child-modal button[onclick*=".remove()"]:hover,
+        html body #sp-body button[onclick*="scheduleNightUpdate"]:hover,
+        html body #iw-home .input-bottom button.icon-btn[onclick*="toggleD"]:hover,
+        html body #iw-home .input-bottom button.icon-btn[onclick*="voice"]:hover,
+        html body #iw-chat .input-bottom button.icon-btn[onclick*="toggleD"]:hover,
+        html body #iw-chat .input-bottom button.icon-btn[onclick*="voice"]:hover,
+        html body #u-loc .tng-loc-refresh:hover,
+        html body .tool-chip:hover,
+        html body .chips .chip:hover,
+        html body #tng-app-calendar #tng-cal-hdr-btn:hover,
+        html body .multi-action-bar .mc-btn[onclick*="exitSelectMode"]:hover,
+        html body #custom-modal-overlay .cm-btn-cancel:hover,
+        html body .tng-modal-box .cm-btn-cancel:hover,
+        html body .tng-modal-box .tng-btn-cancel:hover,
+        html body .tng-del-box .tng-btn-cancel:hover,
+        html body .tng-del-hd-box #btn-cancel-del:hover,
+        html body .tng-alert-box button:hover,
+        html body #tng-alert-modal-v27 button:hover,
+        html body #tng-mailbox-confirm-modal .confirm-modal-btn.btn-cancel:hover,
+        html body #my-content-body .mc-item-wrap > .icon-btn:hover,
+        html body #all-notes-grid .note-card .icon-btn:hover,
+        html body .tng-slide-nav-btn:hover,
+        html body .ai-msg pre button[onclick*="copyCode"]:hover,
+        html body .ai-msg pre button[onclick*="downloadCode"]:hover {
+          background: var(--i27-btn-glass-hover) !important;
+          box-shadow: var(--i27-btn-glass-hover-shadow) !important;
+        }
+        html body .chips .chip:hover,
+        html body .tool-chip:hover {
+          color: var(--text-main) !important;
+        }
+        html body #viewer-modal .viewer-close:hover,
+        html body #viewer-modal #tng-slide-download-btn:hover,
+        html body #viewer-modal button[onclick*="nextSlide"]:hover,
+        html body #viewer-modal #tng-bottom-actions .tng-pill-btn:hover,
+        html body #tng-mailbox-reader-box > button[onclick*="closeMailboxReader"]:hover,
+        html body #live-screen > button:hover {
+          background: var(--i27-btn-float-hover) !important;
+          box-shadow: var(--i27-btn-float-shadow), 0 0 20px rgba(255, 255, 255, 0.22) !important;
+        }
+        html body .header-right .upgrade-btn:hover {
+          background-color: rgba(255, 255, 255, 0.18) !important;
+          filter: brightness(1.08);
+        }
+        html body[data-theme="light"] .header-right .upgrade-btn:hover {
+          background-color: #ffffff !important;
+          filter: brightness(1.02);
+        }
+      }
+
+      /* Mobile touch-glide (.tng-ios-active) cho đúng nhóm nút kính trung tính */
+      @media (hover: none), (pointer: coarse) {
+        html body :is(
+          .sp-back-btn,
+          .tng-routine-box > div:first-child > button,
+          .tng-subpage-box > div:first-child > button,
+          .tng-i27-gbtn:not(.is-active):not(#tng-cal-save-ev):not(#tng-tmr-repeat),
+          #tng-mailbox-modal .sp-header button,
+          .acc-manage-btn,
+          .acc-btn-del,
+          #acc-modal .acc-close,
+          .crop-mini-btn,
+          .crop-step-btn,
+          .crop-tool-btn:not(.active),
+          .crop-action-cancel,
+          #notebook-overlay .tool-select-btn,
+          #sp-body .sub-btn:not(.pro-btn):not(.ultra-btn):not(.primary),
+          #settings-page-overlay .sp-footer button[onclick*="closeSettingPage"]:not([style*="var(--btn-blue)"]),
+          .tng-routine-box > div:last-child button#btn-cancel-routine,
+          .tng-subpage-box button#btn-cancel-ins,
+          .tng-tp-box button.tng-tp-cancel,
+          #tng-alert-routine-v37 #btn-close-alert-rt,
+          #tng-copy-alert-modal #btn-close-copy-alert,
+          #tng-media-alert #btn-close-media-alert,
+          #tng-memory-ui-v27 .action-btn:not(.success),
+          #custom-detail-modal button:first-child,
+          #child-modal button[onclick*=".remove()"],
+          #sp-body button[onclick*="scheduleNightUpdate"],
+          #iw-home .input-bottom button.icon-btn[onclick*="toggleD"],
+          #iw-home .input-bottom button.icon-btn[onclick*="voice"],
+          #iw-chat .input-bottom button.icon-btn[onclick*="toggleD"],
+          #iw-chat .input-bottom button.icon-btn[onclick*="voice"],
+          #u-loc .tng-loc-refresh,
+          .tool-chip,
+          .chips .chip,
+          #tng-app-calendar #tng-cal-hdr-btn,
+          .multi-action-bar .mc-btn[onclick*="exitSelectMode"],
+          #custom-modal-overlay .cm-btn-cancel,
+          .tng-modal-box .cm-btn-cancel,
+          .tng-modal-box .tng-btn-cancel,
+          .tng-del-box .tng-btn-cancel,
+          .tng-del-hd-box #btn-cancel-del,
+          .tng-alert-box button,
+          #tng-alert-modal-v27 button,
+          #tng-mailbox-confirm-modal .confirm-modal-btn.btn-cancel,
+          #my-content-body .mc-item-wrap > .icon-btn,
+          #all-notes-grid .note-card .icon-btn,
+          .tng-slide-nav-btn
+        ).tng-ios-active {
+          background: var(--i27-btn-glass-hover) !important;
+          box-shadow: var(--i27-btn-glass-hover-shadow) !important;
+        }
+        html body :is(.chips .chip, .tool-chip).tng-ios-active {
+          color: var(--text-main) !important;
+        }
+        html body :is(
+          #viewer-modal .viewer-close,
+          #viewer-modal #tng-slide-download-btn,
+          #viewer-modal button[onclick*="nextSlide"],
+          #viewer-modal #tng-bottom-actions .tng-pill-btn,
+          #tng-mailbox-reader-box > button[onclick*="closeMailboxReader"],
+          #live-screen > button
+        ).tng-ios-active {
+          background: var(--i27-btn-float-hover) !important;
+          box-shadow: var(--i27-btn-float-shadow), 0 0 18px rgba(255, 255, 255, 0.22) !important;
+        }
+      }
+
+      /* 4. NÚT KÍNH CÓ MÀU (PHÁT SÁNG ĐÚNG SẮC MÀU GỐC KHI DI CHUỘT & TRƯỢT NGÓN TAY) */
+      /* A. Nhóm Xanh Dương (Kính xanh + Primary Blue) */
+      @media (hover: hover) {
+        html body #crop-modal-overlay .crop-action-confirm:hover,
+        html body #custom-modal-overlay .cm-btn-confirm:hover,
+        html body .tng-modal-box #btn-submit-report:hover,
+        html body .tng-modal-box #btn-close-success:hover,
+        html body .tng-saved-btn:hover,
+        html body .crop-tool-btn.active:hover,
+        html body .tng-i27-gbtn.is-active:hover,
+        html body #sp-body button.tng-upd-ios-btn:hover,
+        html body #my-content-view .mc-btn:hover,
+        html body #custom-manage-modal > div > div:first-child > button:hover,
+        html body #custom-child-manage-modal > div > div:first-child > button:hover,
+        html body #sp-body button[onclick*="tngAddInstructionModal"]:hover,
+        html body .tng-subpage-box button[onclick*="tngAddInstructionModal"]:hover,
+        html body #sp-body button.mc-btn:not([onclick*="logoutAll"]):not([style*="var(--btn-blue)"]):hover {
+          box-shadow:
+            0 10px 26px -4px rgba(100, 165, 255, 0.36),
+            0 0 20px rgba(168, 199, 250, 0.24),
+            inset 0 1px 0 rgba(232, 244, 255, 0.56) !important;
+          filter: brightness(1.08);
+        }
+        html body #sp-body .sub-btn.primary:hover,
+        html body .acc-btn-login:hover,
+        html body #notebook-overlay #save-note-btn:hover,
+        html body #settings-page-overlay .sp-footer button[onclick*="tngSubmitMemV27"]:hover,
+        html body #settings-page-overlay .sp-footer button#submit-fb-btn:hover,
+        html body #settings-page-overlay .sp-footer button[style*="var(--btn-blue)"]:hover,
+        html body .tng-routine-box > div:last-child button#btn-save-routine:hover,
+        html body .tng-subpage-box button#btn-submit-ins:hover,
+        html body .tng-tp-box button.tng-tp-ok:hover,
+        html body #sp-body .tng-upd-restart-btn:hover,
+        html body #sp-body button[onclick*="finishUpdate"]:hover,
+        html body #sp-body button[onclick*="startSimulatedUpdate"]:hover,
+        html body #sp-body button[onclick*="openHanhDongForm"]:hover,
+        html body #sp-body button[onclick*="copyPublicLink"]:hover,
+        html body #tng-memory-ui-v27 .btn-add-zip:hover,
+        html body #all-notes-view button.tng-ultimate-btn[onclick="createNewNote()"]:hover,
+        html body button.mc-btn[onclick*="viewMediaById"]:hover,
+        html body button.upgrade-btn[onclick*="viewMediaById"]:hover,
+        html body #custom-detail-modal button:last-child:hover,
+        html body #child-modal button[onclick*="saveChildAccount"]:hover,
+        html body .tng-modal-box .tng-btn.tng-btn-primary:hover {
+          filter: brightness(1.09);
+          box-shadow:
+            0 12px 28px -4px rgba(130, 180, 255, 0.48),
+            0 0 22px rgba(168, 199, 250, 0.30),
+            inset 0 1px 0 rgba(255, 255, 255, 0.72) !important;
+        }
+        /* B. Pro (Bạc) & Ultra (Vàng-Cam) */
+        html body #sp-body .sub-btn.pro-btn:hover {
+          filter: brightness(1.06);
+          box-shadow:
+            0 12px 28px -4px rgba(210, 224, 232, 0.48),
+            0 0 22px rgba(255, 255, 255, 0.24),
+            inset 0 1.25px 0 rgba(255, 255, 255, 0.90) !important;
+        }
+        html body #sp-body .sub-btn.ultra-btn:hover {
+          filter: brightness(1.06);
+          box-shadow:
+            0 12px 30px -4px rgba(255, 170, 0, 0.56),
+            0 0 24px rgba(255, 193, 7, 0.34),
+            inset 0 1.25px 0 rgba(255, 250, 235, 0.86) !important;
+        }
+        /* C. Nhóm Đỏ Ruby (Xóa / Đăng xuất / Lưu sự kiện) */
+        html body #custom-modal-overlay .custom-modal.cm-theme-danger #cm-confirm-btn:hover,
+        html body .tng-modal-box.tng-confirm-card .cm-btn-danger:hover,
+        html body .tng-del-box .tng-btn-danger:hover,
+        html body .tng-del-hd-box #btn-confirm-del:hover,
+        html body #tng-mailbox-confirm-modal .confirm-modal-btn.btn-danger:hover,
+        html body .multi-action-bar .mc-btn[onclick*="deleteSelected"]:hover,
+        html body #tng-app-calendar #tng-cal-save-ev:hover,
+        html body button[onclick*="deleteChildAccount"]:hover,
+        html body button[onclick*="delManageItem"]:hover,
+        html body #sp-body button.mc-btn[onclick*="logoutAll"]:hover,
+        html body .tng-modal-box .tng-btn.tng-btn-danger:hover {
+          filter: brightness(1.10);
+          box-shadow:
+            0 10px 26px -4px rgba(255, 59, 48, 0.42),
+            0 0 20px rgba(255, 69, 58, 0.26),
+            inset 0 1px 0 rgba(255, 215, 210, 0.50) !important;
+        }
+        /* D. Nhóm Cam (Lặp lại hẹn giờ) & Xanh lá (Thành công) */
+        html body #tng-app-clock #tng-tmr-repeat:hover {
+          filter: brightness(1.08);
+          box-shadow: 0 10px 26px -4px rgba(255, 159, 10, 0.54), 0 0 20px rgba(255, 179, 64, 0.30) !important;
+        }
+        html body #tng-memory-ui-v27 .action-btn.success:hover,
+        html body #sp-body .tng-upd-ios-screen.is-verified button.tng-upd-ios-btn:hover {
+          filter: brightness(1.08);
+          box-shadow: 0 8px 22px -4px rgba(52, 199, 89, 0.36), 0 0 18px rgba(52, 199, 89, 0.22) !important;
+        }
+        /* E. Nút tròn Bấm giờ / Hẹn giờ trong App Đồng hồ */
+        html body #tng-app-clock .tng-clk-cbtn:hover {
+          filter: brightness(1.12);
+        }
+      }
+
+      /* Mobile touch-glide (.tng-ios-active) cho các nút màu */
+      @media (hover: none), (pointer: coarse) {
+        html body :is(
+          #crop-modal-overlay .crop-action-confirm,
+          #custom-modal-overlay .cm-btn-confirm,
+          .tng-modal-box #btn-submit-report,
+          .tng-modal-box #btn-close-success,
+          .tng-saved-btn,
+          .crop-tool-btn.active,
+          .tng-i27-gbtn.is-active,
+          #sp-body button.tng-upd-ios-btn,
+          #my-content-view .mc-btn,
+          #custom-manage-modal > div > div:first-child > button,
+          #custom-child-manage-modal > div > div:first-child > button,
+          #sp-body button[onclick*="tngAddInstructionModal"],
+          .tng-subpage-box button[onclick*="tngAddInstructionModal"],
+          #sp-body .sub-btn.primary,
+          #sp-body .sub-btn.pro-btn,
+          #sp-body .sub-btn.ultra-btn,
+          .acc-btn-login,
+          #notebook-overlay #save-note-btn,
+          .tng-modal-box .tng-btn.tng-btn-primary,
+          #custom-modal-overlay .custom-modal.cm-theme-danger #cm-confirm-btn,
+          .tng-modal-box.tng-confirm-card .cm-btn-danger,
+          .tng-del-box .tng-btn-danger,
+          .tng-del-hd-box #btn-confirm-del,
+          #tng-mailbox-confirm-modal .confirm-modal-btn.btn-danger,
+          #sp-body button.mc-btn[onclick*="logoutAll"],
+          .tng-modal-box .tng-btn.tng-btn-danger,
+          .header-right .upgrade-btn
+        ).tng-ios-active {
+          filter: brightness(1.12) !important;
         }
       }
     </style>
@@ -66296,7 +69168,7 @@
           const stage = document.getElementById("tng-ios27-ambient-stage");
           if (!stage) return;
           let view = "home";
-          if (isVis("chat-container")) view = "chat";
+          if (isVis("chat_container")) view = "chat";
           else if (isVis("search-view")) view = "search";
           else if (isVis("my-content-view")) view = "library";
           else if (isVis("all-notes-view")) view = "notes";
@@ -66325,7 +69197,7 @@
           syncViewMood();
           syncSubTabTint();
 
-          const targets = ["home", "chat-container", "search-view", "my-content-view", "all-notes-view"]
+          const targets = ["home", "chat_container", "search-view", "my-content-view", "all-notes-view"]
             .map((id) => document.getElementById(id))
             .filter(Boolean);
           const viewObs = new MutationObserver(syncViewMood);
