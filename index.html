@@ -11584,7 +11584,10 @@
     />
 
     <div class="live-overlay" id="live-screen">
+      <div id="tng-live-portal" class="tng-live-portal" aria-hidden="true"></div>
+      <div id="tng-siri-edge-glow" class="tng-siri-edge-glow" aria-hidden="true"></div>
       <button
+        id="tng-stop-live-btn"
         style="
           position: absolute;
           top: 30px;
@@ -11597,23 +11600,22 @@
           cursor: pointer;
           z-index: 10;
         "
-        onclick="stopLive()"
+        onclick="stopLive(event)"
       >
         ✕ Dừng Live
       </button>
       <div
         id="live-sphere"
-        style="
-          width: 180px;
-          height: 180px;
-          border-radius: 50%;
-          background: radial-gradient(circle, #4285f4, #9b72cb);
-          filter: blur(30px);
-          animation: fade 2s infinite alternate;
-          margin-bottom: 40px;
-          transition: transform 0.1s ease-out;
-        "
-      ></div>
+        class="tng-siri-orb"
+        role="button"
+        tabindex="0"
+        aria-label="Vòng tròn TNG AI Live Siri 1:1"
+      >
+        <div class="tng-siri-ambient-halo" aria-hidden="true"></div>
+        <div class="tng-siri-ring-pulse" aria-hidden="true"></div>
+        <div class="tng-siri-ring-pulse tng-siri-ring-pulse-2" aria-hidden="true"></div>
+        <canvas id="tng-siri-canvas" class="tng-siri-canvas"></canvas>
+      </div>
       <div
         style="
           font-size: 24px;
@@ -14588,7 +14590,7 @@
                   <button
                     class="icon-btn"
                     id="live-btn-home"
-                    onclick="startLive()"
+                    onclick="startLive(event)"
                     style="
                       position: absolute;
                       width: 36px;
@@ -14685,7 +14687,7 @@
         <!-- BẠN CHỈ CẦN GÕ THÊM DÒNG NÀY VÀO ĐÂY LÀ XONG: -->
         <div class="chips">
           <!-- 1. TNG Live Mới (Giữ nét mảnh, bỏ nháy sáng) -->
-          <div class="chip" onclick="startLive()">
+          <div class="chip" onclick="startLive(event)">
             <span
               class="si-ic"
               style="
@@ -16481,7 +16483,7 @@
                   <button
                     class="icon-btn"
                     id="live-btn-chat"
-                    onclick="startLive()"
+                    onclick="startLive(event)"
                     style="
                       position: absolute;
                       width: 36px;
@@ -19831,12 +19833,8 @@
       window.currentSphereScale = 1;
       window.targetSphereScale = 1;
       window.triggerSphereBump = function (isAI = false) {
-        let sphere = document.getElementById("live-sphere");
-        if (sphere && isLive) {
-          sphere.style.transform = `scale(${isAI ? 1.15 : 1.25})`;
-          setTimeout(() => {
-            if (sphere) sphere.style.transform = "scale(1)";
-          }, 150);
+        if (window.__tngSiriOrbPulse && isLive) {
+          window.__tngSiriOrbPulse(isAI ? 0.85 : 1.12, !!isAI);
         }
       };
 
@@ -21927,19 +21925,38 @@
         }
       }
 
+      window.__tngCloseAllFloatingMenus = function (exceptEl) {
+        const keep = exceptEl || null;
+        document
+          .querySelectorAll(
+            ".drop-menu.show, .sub-menu.show, .ai-options-menu.show, .hist-options-menu.show, #set-menu.show, #acc-modal.show",
+          )
+          .forEach((el) => {
+            if (keep && (el === keep || el.contains(keep) || keep.contains(el)))
+              return;
+            el.classList.remove("show");
+          });
+        const hdOv = document.getElementById("tng-hd-menu-overlay-v37");
+        if (hdOv && (!keep || (hdOv !== keep && !hdOv.contains(keep)))) {
+          hdOv.remove();
+        }
+      };
+
       function toggleAcc() {
         let am = document.getElementById("acc-modal");
-        if (am.classList.contains("show")) am.classList.remove("show");
+        let isOpen = am.classList.contains("show");
+        window.__tngCloseAllFloatingMenus(isOpen ? null : am);
+        if (isOpen) am.classList.remove("show");
         else showWithOrigin("acc-modal");
-        document.getElementById("set-menu").classList.remove("show");
       }
 
       function toggleSet(e) {
         e.stopPropagation();
         let sm = document.getElementById("set-menu");
-        if (sm.classList.contains("show")) sm.classList.remove("show");
+        let isOpen = sm.classList.contains("show");
+        window.__tngCloseAllFloatingMenus(isOpen ? null : sm);
+        if (isOpen) sm.classList.remove("show");
         else showWithOrigin("set-menu");
-        document.getElementById("acc-modal").classList.remove("show");
         document
           .querySelectorAll(".sub-menu")
           .forEach((x) => x.classList.remove("show"));
@@ -21948,14 +21965,18 @@
       function toggleD(id, e) {
         if (e) e.stopPropagation();
         let m = document.getElementById(id),
-          s = m.classList.contains("show");
+          s = m && m.classList.contains("show");
+        window.__tngCloseAllFloatingMenus(m);
         document
           .querySelectorAll(".drop-menu, .sub-menu")
-          .forEach((x) => x.classList.remove("show"));
-        if (!s) {
+          .forEach((x) => {
+            if (x !== m) x.classList.remove("show");
+          });
+        if (s && m) {
+          m.classList.remove("show");
+        } else if (m) {
           if (
             window.innerWidth <= 768 &&
-            m &&
             m.classList.contains("sub-menu")
           ) {
             m.style.transition = "";
@@ -22360,11 +22381,15 @@
           m.classList.remove("show");
           return;
         }
-        document
-          .querySelectorAll(".hist-options-menu, .ai-options-menu")
-          .forEach((el) => {
-            if (el !== m) el.classList.remove("show");
-          });
+        if (typeof window.__tngCloseAllFloatingMenus === "function") {
+          window.__tngCloseAllFloatingMenus(m);
+        } else {
+          document
+            .querySelectorAll(".hist-options-menu, .ai-options-menu, .drop-menu")
+            .forEach((el) => {
+              if (el !== m) el.classList.remove("show");
+            });
+        }
         targetHistId = id;
         const btnEl =
           (e.currentTarget && e.currentTarget.nodeType === 1 ? e.currentTarget : null) ||
@@ -22377,8 +22402,9 @@
               m.style.left = Math.round(rect.right + 8) + "px";
               m.style.top = Math.round(rect.top) + "px";
             } else {
-              m.style.left = Math.round(Math.max(10, rect.right - mw)) + "px";
-              m.style.top = Math.round(rect.bottom + 6) + "px";
+              const mh = Math.max(m.offsetHeight || 200, 200);
+              m.style.left = Math.round(Math.max(10, Math.min(rect.right + 8, window.innerWidth - mw - 10))) + "px";
+              m.style.top = Math.round(Math.max(10, Math.min(rect.top, window.innerHeight - mh - 12))) + "px";
             }
           } else {
             const leftPx =
@@ -28393,11 +28419,15 @@
           m.classList.remove("show");
           return;
         }
-        document
-          .querySelectorAll(".hist-options-menu, .ai-options-menu")
-          .forEach((el) => {
-            if (el !== m) el.classList.remove("show");
-          });
+        if (typeof window.__tngCloseAllFloatingMenus === "function") {
+          window.__tngCloseAllFloatingMenus(m);
+        } else {
+          document
+            .querySelectorAll(".hist-options-menu, .ai-options-menu, .drop-menu")
+            .forEach((el) => {
+              if (el !== m) el.classList.remove("show");
+            });
+        }
         targetNoteId = id;
         const btnEl =
           (e.currentTarget && e.currentTarget.nodeType === 1 ? e.currentTarget : null) ||
@@ -28410,8 +28440,9 @@
               m.style.left = Math.round(rect.right + 8) + "px";
               m.style.top = Math.round(rect.top) + "px";
             } else {
-              m.style.left = Math.round(Math.max(10, rect.right - mw)) + "px";
-              m.style.top = Math.round(rect.bottom + 6) + "px";
+              const mh = Math.max(m.offsetHeight || 200, 200);
+              m.style.left = Math.round(Math.max(10, Math.min(rect.right + 8, window.innerWidth - mw - 10))) + "px";
+              m.style.top = Math.round(Math.max(10, Math.min(rect.top, window.innerHeight - mh - 12))) + "px";
             }
           } else {
             const leftPx =
@@ -28496,11 +28527,15 @@
           m.classList.remove("show");
           return;
         }
-        document
-          .querySelectorAll(".hist-options-menu, .ai-options-menu")
-          .forEach((el) => {
-            if (el !== m) el.classList.remove("show");
-          });
+        if (typeof window.__tngCloseAllFloatingMenus === "function") {
+          window.__tngCloseAllFloatingMenus(m);
+        } else {
+          document
+            .querySelectorAll(".hist-options-menu, .ai-options-menu, .drop-menu")
+            .forEach((el) => {
+              if (el !== m) el.classList.remove("show");
+            });
+        }
         targetFileId = id.toString();
         let rBtn = document.getElementById("file-rename-btn");
         if (hideRename) rBtn.style.display = "none";
@@ -28516,8 +28551,9 @@
               m.style.left = Math.round(rect.right + 8) + "px";
               m.style.top = Math.round(rect.top) + "px";
             } else {
-              m.style.left = Math.round(Math.max(10, rect.right - mw)) + "px";
-              m.style.top = Math.round(rect.bottom + 6) + "px";
+              const mh = Math.max(m.offsetHeight || 200, 200);
+              m.style.left = Math.round(Math.max(10, Math.min(rect.right + 8, window.innerWidth - mw - 10))) + "px";
+              m.style.top = Math.round(Math.max(10, Math.min(rect.top, window.innerHeight - mh - 12))) + "px";
             }
           } else {
             const leftPx =
@@ -30410,7 +30446,15 @@
         });
 
         if (type === "toggle-options") {
-          btn.nextElementSibling.classList.toggle("show");
+          const optMenu = btn.nextElementSibling;
+          const willOpen = optMenu && !optMenu.classList.contains("show");
+          if (typeof window.__tngCloseAllFloatingMenus === "function") {
+            window.__tngCloseAllFloatingMenus(willOpen ? optMenu : null);
+          }
+          if (optMenu) {
+            if (willOpen) optMenu.classList.add("show");
+            else optMenu.classList.remove("show");
+          }
         } else if (type === "like") {
           btn.classList.toggle("active");
           actionBar.querySelector(".btn-dislike").classList.remove("active");
@@ -32015,6 +32059,9 @@
             let btn = e.currentTarget;
             let rect = btn.getBoundingClientRect();
 
+            if (typeof window.__tngCloseAllFloatingMenus === "function") {
+              window.__tngCloseAllFloatingMenus(null);
+            }
             let existing = document.getElementById("tng-hd-menu-overlay-v37");
             if (existing) existing.remove();
 
@@ -36954,6 +37001,7 @@
       let startTouchX = 0;
       let startTouchY = 0;
       let touchInScrollArea = false;
+      let touchDelayTimer = 0;
       const scrollAreaSel =
         "#cb, .chat-view, #my-content-view, #all-notes-view, #search-view, #sp-body, #history-list, .history-group, #tng-mailbox-list, #home, .home-view";
 
@@ -36985,7 +37033,19 @@
               ".drop-menu, .sub-menu, #set-menu, .hist-options-menu, .ai-options-menu, .tng-rp-list, .tng-sub-tabs, #crop-tabs-bar",
             )
           );
-          setActiveTouchHover(resolveTouchHoverEl(e.target));
+          if (touchDelayTimer) {
+            clearTimeout(touchDelayTimer);
+            touchDelayTimer = 0;
+          }
+          const initialTarget = resolveTouchHoverEl(e.target);
+          if (touchInScrollArea) {
+            touchDelayTimer = setTimeout(() => {
+              touchDelayTimer = 0;
+              if (isTouchTracking) setActiveTouchHover(initialTarget);
+            }, 55);
+          } else {
+            setActiveTouchHover(initialTarget);
+          }
         },
         { passive: true },
       );
@@ -36998,7 +37058,7 @@
           const y = e.touches[0].clientY;
           if (
             touchInScrollArea &&
-            (Math.abs(y - startTouchY) > 7 || Math.abs(x - startTouchX) > 10)
+            (Math.abs(y - startTouchY) > 6 || Math.abs(x - startTouchX) > 8)
           ) {
             clearTouch();
             return;
@@ -37023,6 +37083,10 @@
       );
 
       const clearTouch = () => {
+        if (touchDelayTimer) {
+          clearTimeout(touchDelayTimer);
+          touchDelayTimer = 0;
+        }
         isTouchTracking = false;
         lastRawUnder = null;
         lastCheckedX = -999;
@@ -69771,22 +69835,6 @@
         overscroll-behavior-y: contain;
       }
 
-      /* 4. Tạm nghỉ hoạt ảnh nền vô hạn đúng lúc ngón tay/bánh xe ĐANG CUỘN (tự chạy tiếp ngay khi dừng) */
-      html.tng-is-scrolling .greeting h1,
-      html.tng-is-scrolling .header-right .upgrade-btn,
-      html.tng-is-scrolling .header-right .upgrade-btn svg,
-      html.tng-is-scrolling .chips .chip:first-child .si-ic svg,
-      html.tng-is-scrolling #live-btn-home,
-      html.tng-is-scrolling #live-btn-chat,
-      html.tng-is-scrolling #send-btn-home,
-      html.tng-is-scrolling #send-btn-chat,
-      html.tng-is-scrolling .input-box:focus-within::after,
-      html.tng-is-scrolling .tng-lg-drop,
-      html.tng-is-scrolling .tng-lg-flow,
-      html.tng-is-scrolling #tng-app-weather .tng-wx-orb {
-        animation-play-state: paused !important;
-      }
-
       /* 5. Cân bằng bán kính blur GPU trên PC (blur 18-22px đẹp tương đương 40px nhưng nhẹ GPU gấp ~3 lần) */
       @media (min-width: 769px) {
         html body .sidebar {
@@ -69799,9 +69847,6 @@
         }
         html body .input-box,
         html body .drop-menu,
-        html body .hist-options-menu,
-        html body .ai-options-menu,
-        html body #tng-hd-menu-overlay-v37 > div,
         html body #multi-action-bar.multi-action-bar {
           backdrop-filter: blur(20px) saturate(180%) !important;
           -webkit-backdrop-filter: blur(20px) saturate(180%) !important;
@@ -69847,9 +69892,696 @@
           backdrop-filter: none !important;
           -webkit-backdrop-filter: none !important;
         }
+        /* Tắt triệt để các lớp backdrop-filter nặng GPU còn sót trên Mobile (sb-overlay toàn màn hình,
+           checkbox trên từng thẻ, pill menu, modal overlay, trình xem ảnh/nhạc, header app) */
+        html body .sb-overlay,
+        html body .sb-overlay.show,
+        html body #custom-modal-overlay.custom-modal-overlay,
+        html body #crop-modal-overlay.custom-modal-overlay,
+        html body .tng-modal-overlay,
+        html body .tng-saved-overlay,
+        html body .tng-mailbox-overlay,
+        html body .letter-glass-overlay,
+        html body #viewer-modal:has(.tng-ios-music-card),
+        html body .tng-ios-music-card,
+        html body #viewer-modal button.tng-mp-output-pill,
+        html body .tng-mp-output-pill,
+        html body #viewer-modal .viewer-close,
+        html body #viewer-modal #tng-slide-download-btn,
+        html body #viewer-modal #tng-top-actions,
+        html body #viewer-modal #tng-bottom-actions .tng-pill-btn,
+        html body #live-screen > button,
+        html body .tng-slide-card-item,
+        html body .tng-slide-nav-bar,
+        html body .notif-empty-icon,
+        html body .tng-i27-header,
+        html body .tng-glow-pill,
+        html body .tng-rp-list > .tng-rp-glass-pill,
+        html body :is(#my-content-view, #all-notes-view) :is(.mc-item-wrap, .note-card) .mc-checkbox {
+          backdrop-filter: none !important;
+          -webkit-backdrop-filter: none !important;
+        }
+
+        /* Tắt các vòng lặp @keyframes vẽ lại CPU 60-120fps (box-shadow / filter: drop-shadow / background-position)
+           trên điện thoại, thay bằng hào quang tĩnh đẹp mắt y nguyên để GPU đạt 120fps tuyệt đối */
+        html body .greeting h1 {
+          animation: none !important;
+          background-position: 35% 50% !important;
+          filter: none !important;
+        }
+        html body .header-right .upgrade-btn,
+        html body .header-right .upgrade-btn svg,
+        html body .chips .chip:first-child .si-ic svg {
+          animation: none !important;
+        }
+        html body #live-btn-home,
+        html body #live-btn-chat {
+          animation: none !important;
+          box-shadow:
+            0 0 12px rgba(155, 114, 203, 0.48),
+            0 0 18px rgba(66, 133, 244, 0.34),
+            inset 0 1.5px 1px rgba(255, 255, 255, 0.32),
+            inset 0 -1.5px 1px rgba(0, 0, 0, 0.22) !important;
+        }
+        html body #send-btn-home,
+        html body #send-btn-chat {
+          animation: none !important;
+          box-shadow:
+            0 0 12px rgba(168, 199, 250, 0.48),
+            0 0 18px rgba(168, 199, 250, 0.32),
+            inset 0 1.5px 1px rgba(255, 255, 255, 0.78),
+            inset 0 -1.5px 1px rgba(0, 0, 0, 0.14) !important;
+        }
+        html body .input-box:focus-within::after {
+          animation: none !important;
+          background-position: 50% 50% !important;
+          filter: none !important;
+        }
+        /* Tắt dao động vô hạn khi đứng yên của giọt kính trên Mobile (vẫn giữ trọn hiệu ứng lướt/nhấn/va chạm) */
+        html body .tng-lg-drop:not(.tng-lg-sliding):not(.tng-lg-sliding-x):not(.tng-lg-release):not(.tng-hit-top):not(.tng-hit-bottom):not(.tng-hit-left):not(.tng-hit-right),
+        html body .tng-lg-flow {
+          animation: none !important;
+        }
+
+        /* Loại bỏ lớp mặt nạ offscreen (-webkit-mask-composite: xor) trên hàng loạt nút/chip ở Mobile,
+           thay bằng viền gốc 1px sắc nét -> giảm ~80% tải GPU mà giao diện kính vẫn đẹp 1:1 */
+        html body .tng-slide-nav-btn::before,
+        html body .sp-back-btn::before,
+        html body .tng-routine-box > div:first-child > button::before,
+        html body .tng-subpage-box > div:first-child > button::before,
+        html body .tng-i27-gbtn::before,
+        html body #tng-mailbox-modal .sp-header button::before,
+        html body .acc-manage-btn::before,
+        html body .acc-btn-del::before,
+        html body #acc-modal .acc-close::before,
+        html body .crop-mini-btn::before,
+        html body .crop-step-btn::before,
+        html body .crop-tool-btn::before,
+        html body .crop-action-cancel::before,
+        html body .crop-action-confirm::before,
+        html body #notebook-overlay .tool-select-btn::before,
+        html body #sp-body .sub-btn::before,
+        html body #iw-home .input-bottom button.icon-btn::before,
+        html body #iw-chat .input-bottom button.icon-btn::before,
+        html body .tool-chip::before,
+        html body .chips .chip::before,
+        html body #tng-app-calendar #tng-cal-hdr-btn::before,
+        html body .multi-action-bar .mc-btn::before,
+        html body #my-content-body .mc-item-wrap > .icon-btn::before,
+        html body #all-notes-grid .note-card .icon-btn::before,
+        html body #custom-modal-overlay .cm-btn::before,
+        html body .tng-modal-box .cm-btn::before,
+        html body .tng-modal-box .tng-btn::before,
+        html body .tng-del-box button::before,
+        html body .tng-del-hd-box button::before,
+        html body .tng-alert-box button::before,
+        html body .tng-saved-btn::before,
+        html body #my-content-view .mc-btn::before,
+        html body #viewer-modal .viewer-close::before,
+        html body #viewer-modal #tng-top-actions::before,
+        html body #viewer-modal #tng-bottom-actions .tng-pill-btn::before,
+        html body #live-screen > button::before,
+        html body .ai-msg pre button::before {
+          display: none !important;
+          content: none !important;
+        }
+        html body .sp-back-btn,
+        html body .tool-chip,
+        html body .chips .chip,
+        html body .acc-manage-btn,
+        html body .acc-btn-del,
+        html body #acc-modal .acc-close,
+        html body #iw-home .input-bottom button.icon-btn[onclick*="toggleD"],
+        html body #iw-home .input-bottom button.icon-btn[onclick*="voice"],
+        html body #iw-chat .input-bottom button.icon-btn[onclick*="toggleD"],
+        html body #iw-chat .input-bottom button.icon-btn[onclick*="voice"],
+        html body #my-content-body .mc-item-wrap > .icon-btn,
+        html body #all-notes-grid .note-card .icon-btn,
+        html body .multi-action-bar .mc-btn[onclick*="exitSelectMode"] {
+          border: 1px solid rgba(255, 255, 255, 0.17) !important;
+        }
+        html body[data-theme="light"] .sp-back-btn,
+        html body[data-theme="light"] .tool-chip,
+        html body[data-theme="light"] .chips .chip,
+        html body[data-theme="light"] .acc-manage-btn,
+        html body[data-theme="light"] .acc-btn-del,
+        html body[data-theme="light"] #acc-modal .acc-close,
+        html body[data-theme="light"] #iw-home .input-bottom button.icon-btn[onclick*="toggleD"],
+        html body[data-theme="light"] #iw-home .input-bottom button.icon-btn[onclick*="voice"],
+        html body[data-theme="light"] #iw-chat .input-bottom button.icon-btn[onclick*="toggleD"],
+        html body[data-theme="light"] #iw-chat .input-bottom button.icon-btn[onclick*="voice"],
+        html body[data-theme="light"] #my-content-body .mc-item-wrap > .icon-btn,
+        html body[data-theme="light"] #all-notes-grid .note-card .icon-btn,
+        html body[data-theme="light"] .multi-action-bar .mc-btn[onclick*="exitSelectMode"] {
+          border: 1px solid rgba(15, 23, 42, 0.12) !important;
+        }
+
+        /* Gỡ bộ lọc SVG feDropShadow chạy CPU trên 28 icon thanh bên & chip ở Mobile (vẫn giữ 100% màu 3D gradient) */
+        html body .ios27-art svg [filter*="ios-extreme-pop"],
+        html body .ios27-art svg [filter*="ios-drop-"] {
+          filter: none !important;
+        }
+
         /* Giảm nhẹ blur trên 2 hạt nền thời tiết để điện thoại không tụt FPS khi mở widget */
         html body #tng-app-weather .tng-wx-orb {
-          filter: blur(30px) !important;
+          filter: blur(24px) !important;
+          animation: none !important;
+        }
+      }
+
+      /* ---------------------------------------------------------------------- */
+      /* 11.13. FIX CHỒNG CHÉO TẦNG MENU + TINH CHỈNH ĐỘ TRONG SUỐT (V55)      */
+      /*        • Nâng tầng .input-wrapper cao hơn #cb .msg-row để nội dung     */
+      /*          tin nhắn / bảng báo cáo KHÔNG BAO GIỜ đè lên menu thanh chat  */
+      /*        • Tăng nhẹ độ trong suốt cho cả menu thanh chat (.drop-menu)    */
+      /*          và toàn bộ menu dấu 3 chấm thêm 1 chút xíu: vẫn nhìn rõ nét,  */
+      /*          tuyệt đối không bị lẫn với nội dung phía sau                  */
+      /* ---------------------------------------------------------------------- */
+
+      /* 1. Khóa phân tầng z-index chuẩn: tin nhắn (60) < thanh chat & menu (80-85) < sb-overlay (90) < sidebar (100) */
+      html body .input-wrapper,
+      html body .input-wrapper.bottom,
+      html body .input-wrapper.centered {
+        z-index: 80 !important;
+      }
+      html body .input-wrapper:has(.drop-menu.show) {
+        z-index: 85 !important;
+      }
+
+      /* 2. Toàn bộ menu dấu 3 chấm: trong suốt xuyên thấu thêm 1 chút xíu (không blur nền sau) */
+      html body .hist-options-menu,
+      html body .ai-options-menu,
+      html body #tng-hd-menu-overlay-v37 > div {
+        background:
+          linear-gradient(
+            152deg,
+            rgba(255, 255, 255, 0.11) 0%,
+            rgba(255, 255, 255, 0.022) 44%,
+            rgba(168, 199, 250, 0.062) 100%
+          ),
+          linear-gradient(
+            162deg,
+            rgba(20, 24, 38, 0.67) 0%,
+            rgba(13, 16, 26, 0.73) 100%
+          ) !important;
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+        border: 1px solid rgba(255, 255, 255, 0.22) !important;
+        box-shadow:
+          0 24px 56px -10px rgba(0, 0, 0, 0.56),
+          0 6px 18px rgba(0, 0, 0, 0.26),
+          inset 0 1.25px 0 rgba(255, 255, 255, 0.36),
+          inset 1px 0 0 rgba(255, 255, 255, 0.14),
+          inset 0 -1px 0 rgba(0, 0, 0, 0.28) !important;
+      }
+
+      html body[data-theme="light"] .hist-options-menu,
+      html body[data-theme="light"] .ai-options-menu,
+      html body[data-theme="light"] #tng-hd-menu-overlay-v37 > div {
+        background:
+          linear-gradient(
+            152deg,
+            rgba(255, 255, 255, 0.76) 0%,
+            rgba(244, 249, 255, 0.71) 52%,
+            rgba(238, 246, 255, 0.77) 100%
+          ) !important;
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+        border: 1px solid rgba(15, 23, 42, 0.12) !important;
+        box-shadow:
+          0 20px 48px -10px rgba(15, 23, 42, 0.15),
+          0 4px 12px rgba(15, 23, 42, 0.07),
+          inset 0 1.25px 0 rgba(255, 255, 255, 0.96),
+          inset 1px 0 0 rgba(255, 255, 255, 0.78) !important;
+      }
+
+      /* 3. Các menu ở thanh chat (.drop-menu: +, Công cụ, Nhanh/Tư duy/Pro): tăng nhẹ độ trong thêm 1 chút xíu */
+      @media (min-width: 769px) {
+        html body .drop-menu {
+          background:
+            linear-gradient(
+              152deg,
+              rgba(255, 255, 255, 0.105) 0%,
+              rgba(255, 255, 255, 0.02) 42%,
+              rgba(168, 199, 250, 0.055) 100%
+            ),
+            linear-gradient(
+              162deg,
+              rgba(24, 28, 44, 0.81) 0%,
+              rgba(15, 18, 29, 0.86) 100%
+            ) !important;
+          backdrop-filter: blur(18px) saturate(185%) !important;
+          -webkit-backdrop-filter: blur(18px) saturate(185%) !important;
+        }
+        html body[data-theme="light"] .drop-menu {
+          background:
+            linear-gradient(
+              152deg,
+              rgba(255, 255, 255, 0.85) 0%,
+              rgba(244, 249, 255, 0.88) 100%
+            ) !important;
+        }
+      }
+
+      @media (max-width: 768px) {
+        html body .drop-menu {
+          background:
+            linear-gradient(
+              152deg,
+              rgba(255, 255, 255, 0.10) 0%,
+              rgba(255, 255, 255, 0.02) 42%,
+              rgba(168, 199, 250, 0.05) 100%
+            ),
+            linear-gradient(
+              162deg,
+              rgba(24, 28, 44, 0.85) 0%,
+              rgba(15, 18, 29, 0.89) 100%
+            ) !important;
+          backdrop-filter: none !important;
+          -webkit-backdrop-filter: none !important;
+        }
+        html body[data-theme="light"] .drop-menu {
+          background:
+            linear-gradient(
+              152deg,
+              rgba(255, 255, 255, 0.89) 0%,
+              rgba(245, 249, 255, 0.91) 100%
+            ) !important;
+        }
+      }
+
+      /* 4. Giữ chữ & biểu tượng trong cả menu thanh chat & menu 3 chấm luôn nổi rõ, không lẫn nền sau */
+      html body .drop-menu .d-item,
+      html body .drop-menu .m-name,
+      html body .hist-options-menu .d-item,
+      html body .ai-options-menu .ai-option-item,
+      html body #tng-hd-menu-overlay-v37 .tng-hd-opt {
+        text-shadow: 0 1px 2px rgba(0, 0, 0, 0.48);
+      }
+      html body[data-theme="light"] .drop-menu .d-item,
+      html body[data-theme="light"] .drop-menu .m-name,
+      html body[data-theme="light"] .hist-options-menu .d-item,
+      html body[data-theme="light"] .ai-options-menu .ai-option-item,
+      html body[data-theme="light"] #tng-hd-menu-overlay-v37 .tng-hd-opt {
+        text-shadow: 0 1px 1px rgba(255, 255, 255, 0.72);
+      }
+
+      /* ---------------------------------------------------------------------- */
+      /* 11.14. VÒNG TRÒN AI LIVE SIRI CRYSTAL 1:1 (V68 - THỦY TINH MỜ MẢNH 3D)*/
+      /*        - Ánh sáng bên trong tỏa rực đến tận viền quả cầu pha lê        */
+      /*        - 6 lát ánh sáng lụa mềm 3D + nổi khối thuần ánh sáng (0% viền) */
+      /*        - Hào quang bên ngoài & viền màn hình đổi màu 1:1 theo quả cầu  */
+      /*        - Khởi động Hội Tụ Ánh Sáng + Âm Thanh Pha Lê Không Gian iOS 27 */
+      /* ---------------------------------------------------------------------- */
+
+      @keyframes tngSiriEdgeOrbit {
+        0% {
+          transform: translate(-50%, -50%) rotate(0deg);
+        }
+        100% {
+          transform: translate(-50%, -50%) rotate(360deg);
+        }
+      }
+
+      @keyframes tngLiveBtnBurst {
+        0% {
+          opacity: 0.96;
+          transform: translate(-50%, -50%) scale(0.3);
+        }
+        100% {
+          opacity: 0;
+          transform: translate(-50%, -50%) scale(3.8);
+        }
+      }
+
+      /* Vệt lóe sáng bung ra từ đúng nút AI LIVE lúc vừa bấm */
+      .tng-live-btn-burst {
+        position: fixed;
+        width: 58px;
+        height: 58px;
+        border-radius: 50%;
+        pointer-events: none;
+        z-index: 1000001;
+        background: radial-gradient(
+          circle,
+          rgba(255, 255, 255, 0.96) 0%,
+          rgba(72, 246, 224, 0.78) 26%,
+          rgba(132, 92, 255, 0.52) 52%,
+          rgba(255, 58, 146, 0) 76%
+        );
+        filter: blur(2.5px);
+        will-change: transform, opacity;
+        animation: tngLiveBtnBurst 0.58s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      }
+
+      /* Đẩy chiều sâu 3D mượt cho giao diện chính khi mở AI LIVE */
+      html body.tng-live-active .main,
+      html body.tng-live-active .sidebar {
+        transform: scale(0.948) translateZ(0) !important;
+        filter: blur(12px) brightness(0.72) !important;
+        opacity: 0.72 !important;
+        transition:
+          transform 0.58s cubic-bezier(0.22, 1, 0.36, 1),
+          filter 0.52s cubic-bezier(0.22, 1, 0.36, 1),
+          opacity 0.48s ease !important;
+      }
+      html body.tng-live-returning .main,
+      html body.tng-live-returning .sidebar {
+        transition:
+          transform 0.54s cubic-bezier(0.22, 1, 0.36, 1),
+          filter 0.48s cubic-bezier(0.22, 1, 0.36, 1),
+          opacity 0.44s ease !important;
+      }
+
+      /* Nền màn hình AI LIVE: sắc xanh đêm sâu chuẩn ảnh mẫu + biến màu đồng bộ động */
+      html body #live-screen {
+        --live-ox: 50%;
+        --live-oy: 84%;
+        --siri-c1: 244, 62, 138;
+        --siri-c2: 46, 238, 184;
+        --siri-c3: 48, 132, 255;
+        --siri-c4: 158, 86, 255;
+        background: radial-gradient(
+          circle at 50% 45%,
+          #0a1342 0%,
+          #050a28 46%,
+          #020515 100%
+        ) !important;
+        opacity: 0 !important;
+        visibility: hidden !important;
+        pointer-events: none !important;
+        transform: scale(1.038) translateZ(0);
+        transition:
+          opacity 0.48s cubic-bezier(0.22, 1, 0.36, 1),
+          transform 0.58s cubic-bezier(0.22, 1, 0.36, 1),
+          visibility 0s linear 0.48s !important;
+      }
+      html body[data-theme="light"] #live-screen {
+        background: radial-gradient(
+          circle at 50% 45%,
+          #f4f7ff 0%,
+          #e4ecfc 56%,
+          #d4e0f7 100%
+        ) !important;
+      }
+      html body #live-screen.show {
+        opacity: 1 !important;
+        visibility: visible !important;
+        pointer-events: auto !important;
+        transform: scale(1) translateZ(0);
+        transition:
+          opacity 0.46s cubic-bezier(0.22, 1, 0.36, 1),
+          transform 0.60s cubic-bezier(0.16, 1, 0.3, 1),
+          visibility 0s linear 0s !important;
+      }
+      html body #live-screen.show.tng-live-closing {
+        opacity: 0 !important;
+        pointer-events: none !important;
+        transform: scale(0.972) translateZ(0);
+        transition:
+          opacity 0.36s cubic-bezier(0.32, 0, 0.2, 1) 0.1s,
+          transform 0.44s cubic-bezier(0.32, 0, 0.2, 1),
+          visibility 0s linear 0.46s !important;
+      }
+
+      /* Lớp ánh sáng lan tỏa (Portal) bùng lên từ đúng vị trí nút AI LIVE vừa bấm */
+      html body #live-screen .tng-live-portal {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        z-index: 0;
+        opacity: 0;
+        background: radial-gradient(
+          circle at var(--live-ox, 50%) var(--live-oy, 84%),
+          rgba(var(--siri-c2), 0.34) 0%,
+          rgba(var(--siri-c3), 0.24) 24%,
+          rgba(var(--siri-c1), 0.16) 46%,
+          rgba(8, 12, 40, 0) 72%
+        );
+        transform-origin: var(--live-ox, 50%) var(--live-oy, 84%);
+        transform: scale(0.16);
+        will-change: transform, opacity;
+        transition:
+          transform 0.78s cubic-bezier(0.16, 1, 0.3, 1),
+          opacity 0.70s ease;
+      }
+      html body #live-screen.show .tng-live-portal {
+        opacity: 0.42;
+        transform: scale(1.24);
+      }
+      html body #live-screen.show.tng-live-closing .tng-live-portal {
+        opacity: 0;
+        transform: scale(0.24);
+        transition:
+          transform 0.38s cubic-bezier(0.4, 0, 0.2, 1),
+          opacity 0.32s ease;
+      }
+
+      /* Viền hào quang 4 cạnh màn hình đổi màu 1:1 theo sự chuyển sắc của quả cầu */
+      html body #live-screen .tng-siri-edge-glow {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        z-index: 1;
+        opacity: 0;
+        overflow: hidden;
+        padding: 4px;
+        -webkit-mask:
+          linear-gradient(#fff 0 0) content-box,
+          linear-gradient(#fff 0 0);
+        -webkit-mask-composite: xor;
+        mask:
+          linear-gradient(#fff 0 0) content-box,
+          linear-gradient(#fff 0 0);
+        mask-composite: exclude;
+        filter: blur(11px);
+        will-change: opacity;
+        transition: opacity 0.45s ease;
+      }
+      html body #live-screen .tng-siri-edge-glow::before {
+        content: "";
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        width: 190vmax;
+        height: 190vmax;
+        background: conic-gradient(
+          from 0deg,
+          rgba(var(--siri-c1), 0.92),
+          rgba(var(--siri-c2), 0.90),
+          rgba(var(--siri-c3), 0.92),
+          rgba(var(--siri-c4), 0.90),
+          rgba(var(--siri-c1), 0.92)
+        );
+        animation: tngSiriEdgeOrbit 11s linear infinite;
+        animation-play-state: paused;
+      }
+      html body #live-screen.show .tng-siri-edge-glow::before {
+        animation-play-state: running;
+      }
+      html body #live-screen.show.tng-live-closing .tng-siri-edge-glow {
+        opacity: 0 !important;
+        transition: opacity 0.26s ease !important;
+      }
+
+      /* Hiệu ứng xuất hiện / ẩn đi cho nút "✕ Dừng Live" */
+      html body #live-screen > button#tng-stop-live-btn {
+        opacity: 0;
+        transform: translate3d(0, -16px, 0) scale(0.86);
+        transition:
+          opacity 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+          transform 0.48s cubic-bezier(0.16, 1, 0.3, 1),
+          background-color 0.2s ease,
+          box-shadow 0.25s ease !important;
+      }
+      html body #live-screen.show > button#tng-stop-live-btn {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+        transition-delay: 0.12s, 0.12s, 0s, 0s !important;
+      }
+      html body #live-screen.show.tng-live-closing > button#tng-stop-live-btn {
+        opacity: 0;
+        transform: translate3d(0, -14px, 0) scale(0.86);
+        transition-delay: 0s !important;
+        transition-duration: 0.22s !important;
+      }
+      html body #live-screen.show > button#tng-stop-live-btn:active {
+        transform: translate3d(0, 0, 0) scale(0.9) !important;
+        transition-delay: 0s !important;
+        transition-duration: 0.08s !important;
+      }
+
+      /* Khung quả cầu Siri Crystal 3D */
+      html body #live-screen #live-sphere.tng-siri-orb {
+        position: relative !important;
+        width: 234px;
+        height: 234px;
+        margin-bottom: 42px;
+        border-radius: 50% !important;
+        background: transparent !important;
+        filter: none !important;
+        animation: none !important;
+        overflow: visible !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        cursor: grab;
+        z-index: 4;
+        user-select: none;
+        -webkit-user-select: none;
+        touch-action: none;
+        outline: none;
+        will-change: transform, opacity;
+        transform: perspective(780px) translate3d(0, 0, 0) scale(1);
+        transition: none !important;
+      }
+      html body #live-screen #live-sphere.tng-siri-orb.is-dragging {
+        cursor: grabbing;
+      }
+
+      /* QUẦNG HÀO QUANG PHÁT QUANG BÊN NGOÀI ĐỒNG BỘ 1:1 THEO MÀU ĐỘNG CỦA QUẢ CẦU */
+      html body #live-screen #live-sphere .tng-siri-ambient-halo {
+        position: absolute;
+        inset: -44%;
+        border-radius: 50%;
+        pointer-events: none;
+        z-index: 0;
+        opacity: 0.72;
+        background:
+          radial-gradient(
+            circle at 56% 24%,
+            rgba(var(--siri-c1), 0.56) 0%,
+            rgba(var(--siri-c1), 0.16) 38%,
+            rgba(var(--siri-c1), 0) 68%
+          ),
+          radial-gradient(
+            circle at 76% 62%,
+            rgba(var(--siri-c2), 0.52) 0%,
+            rgba(var(--siri-c2), 0.15) 38%,
+            rgba(var(--siri-c2), 0) 68%
+          ),
+          radial-gradient(
+            circle at 32% 72%,
+            rgba(var(--siri-c3), 0.56) 0%,
+            rgba(var(--siri-c3), 0.18) 40%,
+            rgba(var(--siri-c3), 0) 68%
+          ),
+          radial-gradient(
+            circle at 24% 38%,
+            rgba(var(--siri-c4), 0.50) 0%,
+            rgba(var(--siri-c4), 0.14) 38%,
+            rgba(var(--siri-c4), 0) 68%
+          );
+        filter: blur(36px);
+        transform: translate3d(0, 0, 0) scale(1);
+        will-change: transform, opacity;
+      }
+      html body[data-theme="light"] #live-screen #live-sphere .tng-siri-ambient-halo {
+        opacity: 0.46;
+        filter: blur(28px);
+      }
+
+      /* 2 Vòng sóng khúc xạ màu động lan rộng khi quả cầu xuất hiện / chạm */
+      @keyframes tngSiriRingExpand {
+        0% {
+          opacity: 0.90;
+          transform: translate3d(0, 0, 0) scale(0.72);
+        }
+        100% {
+          opacity: 0;
+          transform: translate3d(0, 0, 0) scale(1.56);
+        }
+      }
+      @keyframes tngSiriRingExpand2 {
+        0% {
+          opacity: 0.72;
+          transform: translate3d(0, 0, 0) scale(0.82);
+        }
+        100% {
+          opacity: 0;
+          transform: translate3d(0, 0, 0) scale(1.80);
+        }
+      }
+      html body #live-screen #live-sphere .tng-siri-ring-pulse {
+        position: absolute;
+        inset: -2px;
+        border-radius: 50%;
+        pointer-events: none;
+        z-index: 0;
+        opacity: 0;
+        border: 1.8px solid rgba(var(--siri-c2), 0.78);
+        box-shadow:
+          0 0 24px rgba(var(--siri-c2), 0.54),
+          0 0 36px rgba(var(--siri-c3), 0.36),
+          inset 0 0 14px rgba(255, 255, 255, 0.30);
+        will-change: transform, opacity;
+      }
+      html body #live-screen #live-sphere .tng-siri-ring-pulse.is-pulsing {
+        animation: tngSiriRingExpand 0.80s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      }
+      html body #live-screen #live-sphere .tng-siri-ring-pulse.tng-siri-ring-pulse-2 {
+        border-color: rgba(var(--siri-c1), 0.62);
+        box-shadow:
+          0 0 28px rgba(var(--siri-c1), 0.46),
+          0 0 42px rgba(var(--siri-c4), 0.36);
+      }
+      html body #live-screen #live-sphere .tng-siri-ring-pulse.tng-siri-ring-pulse-2.is-pulsing {
+        animation: tngSiriRingExpand2 0.98s cubic-bezier(0.16, 1, 0.3, 1) 0.12s forwards;
+      }
+
+      /* Canvas HiDPI tràn 168% để vẽ trọn vẹn quầng phát quang động & 3 tia hội tụ khởi động */
+      html body #live-screen #live-sphere .tng-siri-canvas {
+        position: absolute;
+        inset: -34%;
+        width: 168%;
+        height: 168%;
+        display: block;
+        pointer-events: none;
+        z-index: 1;
+      }
+
+      /* Nhãn trạng thái #live-text */
+      html body #live-screen #live-text {
+        position: relative;
+        z-index: 4;
+        font-weight: 500;
+        letter-spacing: -0.015em;
+        color: rgba(244, 248, 255, 0.96);
+        text-shadow: 0 2px 22px rgba(0, 0, 0, 0.56);
+        opacity: 0;
+        transform: translate3d(0, 22px, 0) scale(0.95);
+        filter: blur(6px);
+        transition:
+          opacity 0.44s cubic-bezier(0.22, 1, 0.36, 1),
+          transform 0.54s cubic-bezier(0.16, 1, 0.3, 1),
+          filter 0.44s ease;
+      }
+      html body #live-screen.show #live-text {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+        filter: blur(0px);
+        transition-delay: 0.22s;
+      }
+      html body #live-screen.show.tng-live-closing #live-text {
+        opacity: 0;
+        transform: translate3d(0, 14px, 0) scale(0.95);
+        filter: blur(5px);
+        transition-delay: 0s;
+        transition-duration: 0.22s;
+      }
+      html body[data-theme="light"] #live-screen #live-text {
+        color: #102a43;
+        text-shadow: 0 1px 10px rgba(255, 255, 255, 0.85);
+      }
+
+      @media (max-width: 768px) {
+        html body #live-screen #live-sphere.tng-siri-orb {
+          width: 204px;
+          height: 204px;
+          margin-bottom: 34px;
+        }
+        html body #live-screen #live-sphere .tng-siri-ambient-halo {
+          filter: blur(28px);
         }
       }
 </style>
@@ -70072,6 +70804,55 @@
           }).observe(el, { attributes: true, attributeFilter: ["class"] });
         };
 
+        const closeActiveGridMenu = () => {
+          ["file-options-menu", "note-options-menu"].forEach((id) => {
+            const m = document.getElementById(id);
+            if (m && m.classList.contains("show")) {
+              m.classList.remove("show");
+            }
+          });
+          pending = null;
+          clearGlow();
+        };
+
+        // 1. Trên PC: di chuột sang mục khác trong Thư viện / Tất cả sổ ghi chú -> tự đóng menu 3 chấm ngay
+        document.addEventListener(
+          "pointerover",
+          (e) => {
+            if (e.pointerType === "touch") return;
+            if (!activeMenuId || !isMenuVisible(activeMenuId)) return;
+            if (!(e.target instanceof Element)) return;
+            if (e.target.closest(".hist-options-menu")) return;
+            const hoveredCard = e.target.closest(
+              "#my-content-body .mc-item-wrap, #all-notes-grid .note-card",
+            );
+            if (hoveredCard && hoveredCard !== activeItem) {
+              closeActiveGridMenu();
+            }
+          },
+          { passive: true },
+        );
+
+        // 2. Khi nhấn/chạm vào bất kỳ mục nào khác (hoặc vùng ngoài menu 3 chấm) -> tự đóng ngay ở pha capture
+        const onOutsidePress = (e) => {
+          if (!(e.target instanceof Element)) return;
+          const fileMenu = document.getElementById("file-options-menu");
+          const noteMenu = document.getElementById("note-options-menu");
+          const hasOpen =
+            (fileMenu && fileMenu.classList.contains("show")) ||
+            (noteMenu && noteMenu.classList.contains("show"));
+          if (!hasOpen) return;
+          if (e.target.closest("#file-options-menu, #note-options-menu")) return;
+          if (e.target.closest(DOT_SEL)) return;
+          if (e.target.closest(".hist-dots")) return;
+          closeActiveGridMenu();
+        };
+        document.addEventListener("pointerdown", onOutsidePress, {
+          capture: true,
+          passive: true,
+        });
+        document.addEventListener("click", onOutsidePress, true);
+
         const initWatchers = () => {
           ["file-options-menu", "note-options-menu"].forEach(watchMenu);
         };
@@ -70085,29 +70866,1697 @@
         }
       })();
     </script>
-      <script id="tng-scroll-perf-engine">
+    <script id="tng-ios27-siri-orb-engine">
       (function () {
-        if (window.__tngScrollPerfV49) return;
-        window.__tngScrollPerfV49 = true;
-        const root = document.documentElement;
-        let scrollTimer = 0;
-        let active = false;
-        const onScrollActivity = () => {
-          if (!active) {
-            active = true;
-            root.classList.add("tng-is-scrolling");
+        if (window.__tngSiriOrbV68) return;
+        window.__tngSiriOrbV68 = true;
+
+        const screenEl = document.getElementById("live-screen");
+        const orbEl = document.getElementById("live-sphere");
+        const canvas = document.getElementById("tng-siri-canvas");
+        const haloEl = orbEl ? orbEl.querySelector(".tng-siri-ambient-halo") : null;
+        const ringEl1 = orbEl ? orbEl.querySelector(".tng-siri-ring-pulse:not(.tng-siri-ring-pulse-2)") : null;
+        const ringEl2 = orbEl ? orbEl.querySelector(".tng-siri-ring-pulse-2") : null;
+        const edgeGlowEl = document.getElementById("tng-siri-edge-glow");
+        if (!screenEl || !orbEl || !canvas) return;
+
+        const ctx = canvas.getContext("2d", { alpha: true });
+        if (!ctx) return;
+
+        // Offscreen 96x96 cho GPU bilinear bloom siêu mịn (~0.05ms/frame)
+        const bloomCanvas = document.createElement("canvas");
+        bloomCanvas.width = 96;
+        bloomCanvas.height = 96;
+        const bloomCtx = bloomCanvas.getContext("2d", { alpha: true });
+
+        // Offscreen HiDPI riêng cho lòng quả cầu để tạo mặt nạ tan mềm 3D (0% viền cắt cứng!)
+        const orbCanvas = document.createElement("canvas");
+        const orbCtx = orbCanvas.getContext("2d", { alpha: true });
+
+        const isMobile =
+          /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) ||
+          window.innerWidth <= 768;
+
+        // ====================================================================
+        // 1. ÂM THANH KHỞI ĐỘNG "SPATIAL CRYSTAL BLOOM" (CHUẨN IOS 27)
+        // ====================================================================
+        let sfxCtx = null;
+        let noiseBuf = null;
+        const ensureSfxCtx = () => {
+          try {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (!AC) return null;
+            if (!sfxCtx) sfxCtx = new AC();
+            if (sfxCtx.state === "suspended") {
+              sfxCtx.resume().catch(() => {});
+            }
+            if (!noiseBuf && sfxCtx) {
+              const len = Math.floor(sfxCtx.sampleRate * 0.5);
+              noiseBuf = sfxCtx.createBuffer(1, len, sfxCtx.sampleRate);
+              const ch = noiseBuf.getChannelData(0);
+              for (let i = 0; i < len; i++) ch[i] = Math.random() * 2 - 1;
+            }
+            return sfxCtx;
+          } catch (_) {
+            return null;
           }
-          if (scrollTimer) clearTimeout(scrollTimer);
-          scrollTimer = setTimeout(() => {
-            scrollTimer = 0;
-            active = false;
-            root.classList.remove("tng-is-scrolling");
-          }, 140);
         };
-        document.addEventListener("scroll", onScrollActivity, {
-          capture: true,
-          passive: true,
+
+        const createSpatialBus = (ac, now, cutoffStart, cutoffEnd, sweepDur) => {
+          const input = ac.createGain();
+          input.gain.setValueAtTime(1.0, now);
+
+          const lp = ac.createBiquadFilter();
+          lp.type = "lowpass";
+          lp.frequency.setValueAtTime(cutoffStart, now);
+          if (cutoffEnd && sweepDur) {
+            lp.frequency.exponentialRampToValueAtTime(cutoffEnd, now + sweepDur);
+          }
+          lp.Q.setValueAtTime(0.85, now);
+
+          input.connect(lp);
+          lp.connect(ac.destination);
+
+          try {
+            const dL = ac.createDelay(0.25);
+            const dR = ac.createDelay(0.25);
+            dL.delayTime.setValueAtTime(0.062, now);
+            dR.delayTime.setValueAtTime(0.096, now);
+
+            const fbLp = ac.createBiquadFilter();
+            fbLp.type = "lowpass";
+            fbLp.frequency.setValueAtTime(2800, now);
+
+            const wetL = ac.createGain();
+            const wetR = ac.createGain();
+            wetL.gain.setValueAtTime(0.18, now);
+            wetR.gain.setValueAtTime(0.16, now);
+
+            lp.connect(fbLp);
+            fbLp.connect(dL);
+            fbLp.connect(dR);
+
+            if (typeof ac.createStereoPanner === "function") {
+              const pL = ac.createStereoPanner();
+              const pR = ac.createStereoPanner();
+              pL.pan.setValueAtTime(-0.55, now);
+              pR.pan.setValueAtTime(0.55, now);
+              dL.connect(wetL);
+              wetL.connect(pL);
+              pL.connect(ac.destination);
+              dR.connect(wetR);
+              wetR.connect(pR);
+              pR.connect(ac.destination);
+            } else {
+              dL.connect(wetL);
+              wetL.connect(ac.destination);
+              dR.connect(wetR);
+              wetR.connect(ac.destination);
+            }
+          } catch (_) {}
+
+          return input;
+        };
+
+        const playCrystalTone = (ac, dest, t0, freq, dur, gain, panVal, glideFrom, shimmerRatio) => {
+          let target = dest;
+          if (panVal && typeof ac.createStereoPanner === "function") {
+            const p = ac.createStereoPanner();
+            p.pan.setValueAtTime(panVal, t0);
+            p.connect(dest);
+            target = p;
+          }
+
+          const o1 = ac.createOscillator();
+          const g1 = ac.createGain();
+          o1.type = "sine";
+          if (glideFrom) {
+            o1.frequency.setValueAtTime(glideFrom, t0);
+            o1.frequency.exponentialRampToValueAtTime(freq, t0 + 0.032);
+          } else {
+            o1.frequency.setValueAtTime(freq, t0);
+          }
+          g1.gain.setValueAtTime(0.0001, t0);
+          g1.gain.linearRampToValueAtTime(gain, t0 + 0.015);
+          g1.gain.exponentialRampToValueAtTime(gain * 0.36, t0 + dur * 0.44);
+          g1.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+          o1.connect(g1);
+          g1.connect(target);
+          o1.start(t0);
+          o1.stop(t0 + dur + 0.03);
+
+          const o2 = ac.createOscillator();
+          const g2 = ac.createGain();
+          o2.type = "sine";
+          o2.frequency.setValueAtTime(freq * 2.0 + 1.8, t0);
+          g2.gain.setValueAtTime(0.0001, t0);
+          g2.gain.linearRampToValueAtTime(gain * (shimmerRatio || 0.22), t0 + 0.012);
+          g2.gain.exponentialRampToValueAtTime(0.0001, t0 + dur * 0.68);
+          o2.connect(g2);
+          g2.connect(target);
+          o2.start(t0);
+          o2.stop(t0 + dur * 0.72);
+
+          const o3 = ac.createOscillator();
+          const g3 = ac.createGain();
+          o3.type = "triangle";
+          o3.frequency.setValueAtTime(freq * 3.0, t0);
+          g3.gain.setValueAtTime(0.0001, t0);
+          g3.gain.linearRampToValueAtTime(gain * 0.045, t0 + 0.006);
+          g3.gain.exponentialRampToValueAtTime(0.0001, t0 + dur * 0.24);
+          o3.connect(g3);
+          g3.connect(target);
+          o3.start(t0);
+          o3.stop(t0 + dur * 0.28);
+        };
+
+        const playAirSwirl = (ac, dest, t0, dur, fStart, fEnd, peak) => {
+          if (!noiseBuf) return;
+          try {
+            const src = ac.createBufferSource();
+            src.buffer = noiseBuf;
+            const bp = ac.createBiquadFilter();
+            bp.type = "bandpass";
+            bp.frequency.setValueAtTime(fStart, t0);
+            bp.frequency.exponentialRampToValueAtTime(fEnd, t0 + dur);
+            bp.Q.setValueAtTime(3.2, t0);
+
+            const g = ac.createGain();
+            g.gain.setValueAtTime(0.0001, t0);
+            g.gain.linearRampToValueAtTime(peak, t0 + dur * 0.45);
+            g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+
+            src.connect(bp);
+            bp.connect(g);
+            g.connect(dest);
+            src.start(t0);
+            src.stop(t0 + dur + 0.02);
+          } catch (_) {}
+        };
+
+        let tapNoteIdx = 0;
+        const TAP_SCALE = [587.33, 659.25, 739.99, 880.0, 987.77];
+
+        const siriSound = {
+          playOpen() {
+            const ac = ensureSfxCtx();
+            if (!ac) return;
+            try {
+              const now = ac.currentTime + 0.012;
+              const bus = createSpatialBus(ac, now, 1300, 5600, 0.34);
+
+              const sub = ac.createOscillator();
+              const subG = ac.createGain();
+              sub.type = "sine";
+              sub.frequency.setValueAtTime(146.83, now);
+              sub.frequency.exponentialRampToValueAtTime(220.0, now + 0.16);
+              subG.gain.setValueAtTime(0.0001, now);
+              subG.gain.linearRampToValueAtTime(0.15, now + 0.022);
+              subG.gain.exponentialRampToValueAtTime(0.0001, now + 0.28);
+              sub.connect(subG);
+              subG.connect(bus);
+              sub.start(now);
+              sub.stop(now + 0.32);
+
+              playAirSwirl(ac, bus, now, 0.30, 880, 3800, 0.042);
+
+              playCrystalTone(ac, bus, now + 0.075, 587.33, 0.30, 0.145, -0.22, 565, 0.18);
+              playCrystalTone(ac, bus, now + 0.115, 739.99, 0.36, 0.085, 0.18, 720, 0.20);
+
+              playCrystalTone(ac, bus, now + 0.185, 880.0, 0.64, 0.185, 0.0, 856, 0.26);
+              playCrystalTone(ac, bus, now + 0.198, 1108.73, 0.56, 0.062, 0.42, null, 0.16);
+              playCrystalTone(ac, bus, now + 0.208, 1318.51, 0.52, 0.048, -0.42, null, 0.14);
+              playCrystalTone(ac, bus, now + 0.185, 293.66, 0.50, 0.075, 0.0, null, 0.10);
+            } catch (_) {}
+          },
+          playClose() {
+            const ac = ensureSfxCtx();
+            if (!ac) return;
+            try {
+              const now = ac.currentTime + 0.01;
+              const bus = createSpatialBus(ac, now, 4200, 720, 0.38);
+
+              playAirSwirl(ac, bus, now, 0.26, 2800, 620, 0.032);
+
+              playCrystalTone(ac, bus, now, 880.0, 0.22, 0.115, 0.20, null, 0.16);
+              playCrystalTone(ac, bus, now + 0.068, 739.99, 0.24, 0.10, -0.18, null, 0.14);
+              playCrystalTone(ac, bus, now + 0.140, 587.33, 0.42, 0.135, 0.0, 608, 0.12);
+            } catch (_) {}
+          },
+          playTap() {
+            const ac = ensureSfxCtx();
+            if (!ac) return;
+            try {
+              const now = ac.currentTime + 0.008;
+              const bus = createSpatialBus(ac, now, 4200, 2600, 0.22);
+              const f = TAP_SCALE[tapNoteIdx % TAP_SCALE.length];
+              tapNoteIdx++;
+              playCrystalTone(ac, bus, now, f, 0.24, 0.095, (tapNoteIdx % 2 ? 0.18 : -0.18), f * 0.96, 0.22);
+            } catch (_) {}
+          },
+        };
+        window.__tngSiriSound = siriSound;
+
+        // ====================================================================
+        // 2. HỆ 4 VÒM CHUYỂN SẮC ĐỘNG (ĐỒNG BỘ TRONG CẦU <-> VIỀN <-> NGOÀI CẦU)
+        // ====================================================================
+        const hslToRgb = (h, s, l) => {
+          h = ((h % 360) + 360) % 360;
+          const c = (1 - Math.abs(2 * l - 1)) * s;
+          const x = c * (1 - Math.abs(((h / 60) % 2) - 1));
+          const m = l - c * 0.5;
+          let r = 0, g = 0, b = 0;
+          if (h < 60)      { r = c; g = x; b = 0; }
+          else if (h < 120){ r = x; g = c; b = 0; }
+          else if (h < 180){ r = 0; g = c; b = x; }
+          else if (h < 240){ r = 0; g = x; b = c; }
+          else if (h < 300){ r = x; g = 0; b = c; }
+          else             { r = c; g = 0; b = x; }
+          return [
+            Math.round((r + m) * 255),
+            Math.round((g + m) * 255),
+            Math.round((b + m) * 255),
+          ];
+        };
+
+        const DOMES = [
+          { baseAng: -1.18, dist: 0.62, rad: 1.08, baseHue: 334, hueRange: 26, hueSpd: 0.34, s: 0.94, l: 0.58, alpha: 0.84, band: "bass" },
+          { baseAng: 0.42,  dist: 0.64, rad: 1.04, baseHue: 162, hueRange: 28, hueSpd: 0.30, s: 0.90, l: 0.56, alpha: 0.74, band: "mid"  },
+          { baseAng: 2.18,  dist: 0.62, rad: 1.08, baseHue: 214, hueRange: 24, hueSpd: 0.28, s: 0.94, l: 0.58, alpha: 0.80, band: "high" },
+          { baseAng: -2.62, dist: 0.64, rad: 1.02, baseHue: 268, hueRange: 24, hueSpd: 0.32, s: 0.88, l: 0.60, alpha: 0.72, band: "mid"  },
+        ];
+
+        const liveDomeRgb = [
+          [244, 62, 138],
+          [46, 238, 184],
+          [48, 132, 255],
+          [158, 86, 255],
+        ];
+        const liveDomeAng = [-1.18, 0.42, 2.18, -2.62];
+
+        // ====================================================================
+        // 3. 8 LUỒNG LỤA ÁNH SÁNG 3D CỠ LỚN PHỦ ĐẦY LÒNG CẦU & UỐN LƯỢN MỀM MẠI
+        //    - Phủ kín 82–89% lòng cầu (ôm sát đường cong mặt kính, không thừa trống!)
+        //    - Trục giữa uốn chữ S đa hài (living centerline) + độ xoắn lụa 3D
+        //      truyền sóng (traveling twist wave) giúp dải lụa thực sự phập phồng,
+        //      cuộn gấp eo lụa và xòe cánh bay bổng như lụa trong nước — 0% cứng nhựa!
+        // ====================================================================
+        const SLICES = [
+          // --- 2 MÀN LỤA ÁNH SÁNG RỘNG MỀM MẠI (TẠO NỀN LỤA SÂU NHƯ VIDEO SIRI GỐC) ---
+          {
+            kind: "canopy",
+            domeIdx: 0,           // 1. Màn Hồng-Magenta mềm uốn rộng góc trên / trên-trái
+            tintWhite: 0.14,
+            rotZ: -0.45,
+            rotX: 0.24,
+            rotY: 0.18,
+            spinZ: 0.13,
+            len: 1.12,
+            wTop: 0.84,
+            wBot: 0.26,
+            billow: 0.20,
+            bendA: 0.24,
+            bendB: 0.10,
+            twRate: 0.48,
+            twWave: 0.34,
+            envPow: 0.66,
+            phase: 0.25,
+            speed: 0.82,
+            alpha: 0.38,
+            sheenAlpha: 0.26,
+            sheenWidth: 0.009,
+            band: "bass",
+          },
+          {
+            kind: "canopy",
+            domeIdx: 1,           // 2. Màn Xanh Ngọc-Bạc Hà bung mềm đối xứng góc phải / dưới
+            tintWhite: 0.18,
+            rotZ: 2.62,
+            rotX: -0.22,
+            rotY: 0.22,
+            spinZ: -0.12,
+            len: 1.12,
+            wTop: 0.80,
+            wBot: 0.26,
+            billow: 0.19,
+            bendA: 0.24,
+            bendB: 0.11,
+            twRate: 0.50,
+            twWave: 0.36,
+            envPow: 0.68,
+            phase: 2.35,
+            speed: -0.78,
+            alpha: 0.35,
+            sheenAlpha: 0.26,
+            sheenWidth: 0.009,
+            band: "mid",
+          },
+
+          // --- 4 DẢI LỤA XOẮN 3D UỐN LƯỢN MỀM XUYÊN TÂM (TỔNG ĐÚNG 6 LÁT TINH GỌN) ---
+          {
+            kind: "silk",
+            domeIdx: 1,           // 3. Dải lụa Xanh Ngọc-Băng uốn sóng ngang qua lõi
+            tintWhite: 0.44,
+            rotZ: 0.12,
+            rotX: 0.20,
+            rotY: -0.24,
+            spinZ: 0.15,
+            len: 1.12,
+            wTop: 0.44,
+            wBot: 0.25,
+            billow: 0.16,
+            bendA: 0.26,
+            bendB: 0.12,
+            twRate: 1.46,
+            twWave: 0.60,
+            envPow: 0.84,
+            phase: 1.10,
+            speed: 0.98,
+            alpha: 0.44,
+            sheenAlpha: 0.46,
+            sheenWidth: 0.010,
+            band: "mid",
+          },
+          {
+            kind: "silk",
+            domeIdx: 2,           // 4. Dải lụa Xanh Sapphire-Băng chéo từ dưới-trái qua tâm
+            tintWhite: 0.48,
+            rotZ: -0.72,
+            rotX: -0.22,
+            rotY: 0.22,
+            spinZ: -0.14,
+            len: 1.11,
+            wTop: 0.42,
+            wBot: 0.24,
+            billow: 0.15,
+            bendA: 0.24,
+            bendB: 0.11,
+            twRate: 1.66,
+            twWave: 0.64,
+            envPow: 0.86,
+            phase: 2.75,
+            speed: -1.04,
+            alpha: 0.44,
+            sheenAlpha: 0.48,
+            sheenWidth: 0.010,
+            band: "high",
+          },
+          {
+            kind: "silk",
+            domeIdx: 0,           // 5. Dải lụa Hồng Lan xoắn eo mềm vắt đứng chéo
+            tintWhite: 0.36,
+            rotZ: 1.28,
+            rotX: 0.28,
+            rotY: -0.18,
+            spinZ: 0.15,
+            len: 1.10,
+            wTop: 0.43,
+            wBot: 0.25,
+            billow: 0.15,
+            bendA: 0.24,
+            bendB: 0.12,
+            twRate: 1.82,
+            twWave: 0.66,
+            envPow: 0.85,
+            phase: 4.15,
+            speed: 0.94,
+            alpha: 0.44,
+            sheenAlpha: 0.44,
+            sheenWidth: 0.010,
+            band: "bass",
+          },
+          {
+            kind: "silk",
+            domeIdx: 3,           // 6. Dải lụa Tím-Trắng Ngọc mềm uốn xoáy giao thoa tại tâm
+            tintWhite: 0.56,
+            rotZ: -1.68,
+            rotX: 0.18,
+            rotY: 0.22,
+            spinZ: -0.16,
+            len: 1.08,
+            wTop: 0.38,
+            wBot: 0.22,
+            billow: 0.14,
+            bendA: 0.22,
+            bendB: 0.10,
+            twRate: 1.72,
+            twWave: 0.58,
+            envPow: 0.88,
+            phase: 5.20,
+            speed: 1.08,
+            alpha: 0.40,
+            sheenAlpha: 0.50,
+            sheenWidth: 0.009,
+            band: "high",
+          },
+        ];
+
+        const mixWhite = (rgb, amt) => [
+          Math.round(rgb[0] + (255 - rgb[0]) * amt),
+          Math.round(rgb[1] + (255 - rgb[1]) * amt),
+          Math.round(rgb[2] + (255 - rgb[2]) * amt),
+        ];
+
+        // ====================================================================
+        // 4. BỘ PHÂN TÍCH MICRO 3 BĂNG TẦN (BASS / MID / HIGH FFT)
+        // ====================================================================
+        let audioCtx = null;
+        let analyser = null;
+        let micSource = null;
+        let boundStream = null;
+        let freqData = null;
+
+        const detachMicAnalyser = () => {
+          try {
+            if (micSource) micSource.disconnect();
+          } catch (_) {}
+          micSource = null;
+          analyser = null;
+          boundStream = null;
+          freqData = null;
+        };
+
+        const ensureMicAnalyser = () => {
+          const stream = window.currentMicStream;
+          if (!stream || stream === boundStream) return;
+          const tracks = stream.getAudioTracks ? stream.getAudioTracks() : [];
+          if (!tracks.length || tracks[0].readyState !== "live") return;
+          detachMicAnalyser();
+          try {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (!AC) return;
+            if (!audioCtx) audioCtx = new AC();
+            if (audioCtx.state === "suspended") {
+              audioCtx.resume().catch(() => {});
+            }
+            analyser = audioCtx.createAnalyser();
+            analyser.fftSize = 256;
+            analyser.smoothingTimeConstant = 0.80;
+            micSource = audioCtx.createMediaStreamSource(stream);
+            micSource.connect(analyser);
+            freqData = new Uint8Array(analyser.frequencyBinCount);
+            boundStream = stream;
+          } catch (_) {
+            detachMicAnalyser();
+          }
+        };
+
+        const sampleMicBands = () => {
+          if (!analyser || !freqData) return { b: 0, m: 0, h: 0 };
+          if (!window.currentMicStream) {
+            detachMicAnalyser();
+            return { b: 0, m: 0, h: 0 };
+          }
+          try {
+            analyser.getByteFrequencyData(freqData);
+            const avgRange = (s, e) => {
+              let sum = 0;
+              const end = Math.min(freqData.length, e);
+              for (let i = s; i < end; i++) sum += freqData[i];
+              return sum / Math.max(1, end - s) / 255;
+            };
+            const b = Math.min(1, Math.max(0, (avgRange(1, 6) - 0.04) * 2.1));
+            const m = Math.min(1, Math.max(0, (avgRange(6, 22) - 0.035) * 2.4));
+            const h = Math.min(1, Math.max(0, (avgRange(22, 52) - 0.03) * 2.6));
+            return { b, m, h };
+          } catch (_) {
+            return { b: 0, m: 0, h: 0 };
+          }
+        };
+
+        // ====================================================================
+        // 5. VẬT LÝ KHỞI ĐỘNG "LIQUID LIGHT CONVERGENCE" & TƯƠNG TÁC 3D
+        // ====================================================================
+        let rafId = 0;
+        let lastTs = 0;
+        let lastCssSyncTs = 0;
+
+        let openElapsed = 1.0;
+        let birthScale = 1, birthVel = 0;
+        let birthY = 0, birthYVel = 0;
+        let wakeBloom = 0;
+        let wakeRingsFired = true;
+
+        let isClosing = false;
+        let closeProgress = 0;
+        let closeFinishTimer = 0;
+        let returnClassTimer = 0;
+
+        let waveTime = 0;
+        let spinTime = 0;
+        let hueTime = 0;
+
+        let bass = 0.08, mid = 0.08, high = 0.06, energy = 0.08;
+        let pulseBoost = 0;
+        let pulseWave = 0;
+        let speakMix = 0;
+        let thinkMix = 0;
+        let lightMix = document.body.getAttribute("data-theme") === "light" ? 1 : 0;
+
+        let pressVal = 0, pressTarget = 0, pressVel = 0;
+
+        let dragOffX = 0, dragOffY = 0;
+        let dragVelX = 0, dragVelY = 0;
+        let dragTargetX = 0, dragTargetY = 0;
+
+        let userRotY = 0, userRotX = 0;
+        let velRotY = 0, velRotX = 0;
+
+        let pullX = 0, pullY = 0;
+        let targetPullX = 0, targetPullY = 0;
+        let pullAmt = 0, targetPullAmt = 0;
+
+        let isPointerDown = false;
+        let activePointerId = null;
+        let downX = 0, downY = 0;
+        let prevX = 0, prevY = 0;
+        let totalDragDist = 0;
+
+        let cachedRect = null;
+        const refreshCachedRect = () => {
+          cachedRect = orbEl.getBoundingClientRect();
+        };
+
+        const fireRingPulse = () => {
+          [ringEl1, ringEl2].forEach((el) => {
+            if (!el) return;
+            el.classList.remove("is-pulsing");
+            void el.offsetWidth;
+            el.classList.add("is-pulsing");
+          });
+        };
+
+        const spawnLiveButtonBurst = (ev) => {
+          let ox = window.innerWidth * 0.5;
+          let oy = window.innerHeight * 0.85;
+          try {
+            const target =
+              ev && ev.currentTarget
+                ? ev.currentTarget
+                : ev && ev.target && ev.target.closest
+                  ? ev.target.closest("button, .chip")
+                  : null;
+            if (target && target.getBoundingClientRect) {
+              const r = target.getBoundingClientRect();
+              if (r.width > 0 && r.height > 0) {
+                ox = r.left + r.width * 0.5;
+                oy = r.top + r.height * 0.5;
+              }
+            } else if (ev && typeof ev.clientX === "number" && ev.clientX > 0) {
+              ox = ev.clientX;
+              oy = ev.clientY;
+            }
+          } catch (_) {}
+
+          screenEl.style.setProperty("--live-ox", `${Math.round(ox)}px`);
+          screenEl.style.setProperty("--live-oy", `${Math.round(oy)}px`);
+
+          const burst = document.createElement("div");
+          burst.className = "tng-live-btn-burst";
+          burst.style.left = `${ox}px`;
+          burst.style.top = `${oy}px`;
+          document.body.appendChild(burst);
+          setTimeout(() => {
+            if (burst.parentNode) burst.remove();
+          }, 620);
+        };
+
+        const updatePullFromClient = (clientX, clientY, boostAmt) => {
+          const rect = cachedRect || orbEl.getBoundingClientRect();
+          if (!rect || !rect.width) return;
+          const cx = rect.left + rect.width * 0.5;
+          const cy = rect.top + rect.height * 0.5;
+          const nx = (clientX - cx) / (rect.width * 0.68);
+          const ny = (clientY - cy) / (rect.height * 0.68);
+          const dist = Math.hypot(nx, ny);
+          if (dist < 2.2 || isPointerDown) {
+            const clamped = Math.min(1, dist);
+            const scale = dist > 0.001 ? clamped / dist : 0;
+            targetPullX = nx * scale;
+            targetPullY = -ny * scale;
+            targetPullAmt = boostAmt ? 1.0 : Math.max(0, 1 - dist * 0.45);
+          } else {
+            targetPullX = 0;
+            targetPullY = 0;
+            targetPullAmt = 0;
+          }
+        };
+
+        const handleSiriTapAction = () => {
+          if (isClosing) return;
+          pulseWave = 1.0;
+          wakeBloom = 0.62;
+          pulseBoost = Math.max(pulseBoost, 0.94);
+          velRotY += (Math.random() > 0.5 ? 1 : -1) * 1.35;
+          fireRingPulse();
+          siriSound.playTap();
+
+          const speakingNow = !!(
+            (typeof isAiSpeaking !== "undefined" && isAiSpeaking) ||
+            window.currentAudio ||
+            (window.speechSynthesis && window.speechSynthesis.speaking)
+          );
+          const ltEl = document.getElementById("live-text");
+
+          if (speakingNow) {
+            if (typeof stopAudio === "function") stopAudio();
+            if (window.speechSynthesis) window.speechSynthesis.cancel();
+            if (typeof isAiSpeaking !== "undefined") isAiSpeaking = false;
+            if (ltEl) ltEl.innerText = "Đang lắng nghe...";
+            try {
+              if (typeof recog !== "undefined" && recog) recog.start();
+            } catch (_) {}
+          } else {
+            try {
+              if (typeof recog !== "undefined" && recog) recog.start();
+            } catch (_) {}
+            if (ltEl && /dừng|từ chối/i.test(ltEl.innerText || "")) {
+              ltEl.innerText = "Đang lắng nghe...";
+            }
+          }
+        };
+
+        orbEl.addEventListener("pointerdown", (e) => {
+          if (isClosing || (e.button && e.button !== 0)) return;
+          refreshCachedRect();
+          isPointerDown = true;
+          activePointerId = e.pointerId;
+          downX = prevX = e.clientX;
+          downY = prevY = e.clientY;
+          totalDragDist = 0;
+          pressTarget = 1.0;
+          orbEl.classList.add("is-dragging");
+          try {
+            orbEl.setPointerCapture(e.pointerId);
+          } catch (_) {}
+          updatePullFromClient(e.clientX, e.clientY, true);
         });
+
+        orbEl.addEventListener("pointermove", (e) => {
+          if (!isPointerDown || e.pointerId !== activePointerId) return;
+          const dx = e.clientX - prevX;
+          const dy = e.clientY - prevY;
+          prevX = e.clientX;
+          prevY = e.clientY;
+          totalDragDist += Math.hypot(dx, dy);
+
+          const rawX = e.clientX - downX;
+          const rawY = e.clientY - downY;
+          const rawDist = Math.hypot(rawX, rawY);
+          const damped = 18 * Math.tanh(rawDist / 60);
+          const ratio = rawDist > 0.001 ? damped / rawDist : 0;
+          dragTargetX = rawX * ratio;
+          dragTargetY = rawY * ratio;
+
+          velRotY = velRotY * 0.56 + dx * 0.034;
+          velRotX = velRotX * 0.56 + dy * 0.034;
+          userRotY += dx * 0.0095;
+          userRotX += dy * 0.0095;
+          pulseBoost = Math.min(1.0, pulseBoost + Math.hypot(dx, dy) * 0.0055);
+          updatePullFromClient(e.clientX, e.clientY, true);
+        });
+
+        const releaseOrbPointer = (e, allowTap) => {
+          if (!isPointerDown) return;
+          if (activePointerId !== null && e && e.pointerId !== activePointerId) return;
+          isPointerDown = false;
+          activePointerId = null;
+          pressTarget = 0;
+          dragTargetX = 0;
+          dragTargetY = 0;
+          orbEl.classList.remove("is-dragging");
+          if (e && e.pointerType === "touch") {
+            targetPullX = 0;
+            targetPullY = 0;
+            targetPullAmt = 0;
+          }
+          if (allowTap && totalDragDist < 12) {
+            handleSiriTapAction();
+          } else if (!isClosing) {
+            pulseWave = Math.max(pulseWave, 0.46);
+            fireRingPulse();
+          }
+        };
+
+        orbEl.addEventListener("pointerup", (e) => releaseOrbPointer(e, true));
+        orbEl.addEventListener("pointercancel", (e) => releaseOrbPointer(e, false));
+
+        screenEl.addEventListener(
+          "pointermove",
+          (e) => {
+            if (!screenEl.classList.contains("show") || isClosing || e.pointerType === "touch") return;
+            if (isPointerDown) return;
+            updatePullFromClient(e.clientX, e.clientY, false);
+          },
+          { passive: true },
+        );
+        screenEl.addEventListener(
+          "pointerleave",
+          () => {
+            if (!isPointerDown) {
+              targetPullX = 0;
+              targetPullY = 0;
+              targetPullAmt = 0;
+            }
+          },
+          { passive: true },
+        );
+
+        orbEl.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            handleSiriTapAction();
+          }
+        });
+
+        // ====================================================================
+        // 6. ĐO KÍCH THƯỚC CANVAS HIDPI & BỘ ĐỆM ĐỈNH LỤA 42 ĐOẠN (0 GC!)
+        // ====================================================================
+        let canvasCss = 394;
+        let dpr = 1;
+        const resizeCanvas = () => {
+          const baseCss = Math.max(86, orbEl.offsetWidth || (isMobile ? 204 : 234));
+          canvasCss = Math.round(baseCss * 1.68);
+          dpr = Math.min(window.devicePixelRatio || 1, 2);
+          const targetPx = Math.round(canvasCss * dpr);
+          if (canvas.width !== targetPx || canvas.height !== targetPx) {
+            canvas.width = targetPx;
+            canvas.height = targetPx;
+          }
+          if (orbCanvas.width !== targetPx || orbCanvas.height !== targetPx) {
+            orbCanvas.width = targetPx;
+            orbCanvas.height = targetPx;
+          }
+          refreshCachedRect();
+        };
+
+        const SEGS = 42;
+        const slTopX = SLICES.map(() => new Float32Array(SEGS + 1));
+        const slTopY = SLICES.map(() => new Float32Array(SEGS + 1));
+        const slBotX = SLICES.map(() => new Float32Array(SEGS + 1));
+        const slBotY = SLICES.map(() => new Float32Array(SEGS + 1));
+        const slCrestX = new Float32Array(SLICES.length);
+        const slCrestY = new Float32Array(SLICES.length);
+        const slBaseX = new Float32Array(SLICES.length);
+        const slBaseY = new Float32Array(SLICES.length);
+        const slDepth = new Float32Array(SLICES.length);
+        const slFoldSheen = new Float32Array(SLICES.length);
+
+        const traceSmoothSlice = (c, txArr, tyArr, bxArr, byArr, n) => {
+          const total = (n + 1) * 2;
+          const getX = (idx) => (idx <= n ? txArr[idx] : bxArr[n - (idx - n - 1)]);
+          const getY = (idx) => (idx <= n ? tyArr[idx] : byArr[n - (idx - n - 1)]);
+
+          const x0 = getX(0), y0 = getY(0);
+          const xLast = getX(total - 1), yLast = getY(total - 1);
+          c.beginPath();
+          c.moveTo((xLast + x0) * 0.5, (yLast + y0) * 0.5);
+          for (let i = 0; i < total; i++) {
+            const xA = getX(i);
+            const yA = getY(i);
+            const next = i + 1 === total ? 0 : i + 1;
+            const xB = getX(next);
+            const yB = getY(next);
+            c.quadraticCurveTo(xA, yA, (xA + xB) * 0.5, (yA + yB) * 0.5);
+          }
+          c.closePath();
+        };
+
+        const traceSilkEdge = (c, xArr, yArr, n) => {
+          c.beginPath();
+          c.moveTo(xArr[0], yArr[0]);
+          for (let i = 1; i < n; i++) {
+            const mx = (xArr[i] + xArr[i + 1]) * 0.5;
+            const my = (yArr[i] + yArr[i + 1]) * 0.5;
+            c.quadraticCurveTo(xArr[i], yArr[i], mx, my);
+          }
+          c.lineTo(xArr[n], yArr[n]);
+        };
+
+        // ====================================================================
+        // 7. VẼ QUẢ CẦU PHA LÊ SÁNG ĐẾN TẬN VIỀN + 8 LUỒNG LỤA MỀM CỠ LỚN
+        // ====================================================================
+        const drawCrystalSiriOrb = (ts) => {
+          const W = canvasCss;
+          const cx = W * 0.5;
+          const cy = W * 0.5;
+          const R = (W / 3.36) * (1 + bass * 0.02 - pressVal * 0.018 + pulseWave * 0.012);
+
+          // 1) Cập nhật 4 vòm màu chuyển sắc liên tục (đồng bộ Trong Cầu <-> Viền <-> Ngoài Cầu)
+          const globalColorOrbit = spinTime * 0.16 + userRotY * 0.55;
+          for (let i = 0; i < DOMES.length; i++) {
+            const d = DOMES[i];
+            const bandAmp = d.band === "bass" ? bass : d.band === "high" ? high : mid;
+            const hue =
+              d.baseHue +
+              Math.sin(hueTime * d.hueSpd + i * 1.65) * d.hueRange +
+              Math.sin(hueTime * 0.14) * 14 +
+              speakMix * 10;
+            const lit = Math.min(0.68, d.l + bandAmp * 0.08 + wakeBloom * 0.06);
+            liveDomeRgb[i] = hslToRgb(hue, d.s, lit);
+            liveDomeAng[i] = d.baseAng + globalColorOrbit + Math.sin(spinTime * 0.35 + i * 1.4) * 0.22;
+          }
+
+          if (ts - lastCssSyncTs > 65) {
+            lastCssSyncTs = ts;
+            screenEl.style.setProperty("--siri-c1", `${liveDomeRgb[0][0]}, ${liveDomeRgb[0][1]}, ${liveDomeRgb[0][2]}`);
+            screenEl.style.setProperty("--siri-c2", `${liveDomeRgb[1][0]}, ${liveDomeRgb[1][1]}, ${liveDomeRgb[1][2]}`);
+            screenEl.style.setProperty("--siri-c3", `${liveDomeRgb[2][0]}, ${liveDomeRgb[2][1]}, ${liveDomeRgb[2][2]}`);
+            screenEl.style.setProperty("--siri-c4", `${liveDomeRgb[3][0]}, ${liveDomeRgb[3][1]}, ${liveDomeRgb[3][2]}`);
+          }
+
+          // 2) Tính mô phỏng lụa lỏng 3D (S-curve centerline + traveling twist wave + spherical glass hug)
+          const gRotY = userRotY + pullX * pullAmt * 0.30;
+          const gRotX = userRotX - pullY * pullAmt * 0.30;
+          const cosGY = Math.cos(gRotY), sinGY = Math.sin(gRotY);
+          const cosGX = Math.cos(gRotX), sinGX = Math.sin(gRotX);
+
+          // Quán tính xoáy gió khi người dùng vuốt quả cầu làm các dải lụa uốn theo cực mềm!
+          const swirlLag = Math.max(-0.45, Math.min(0.45, velRotY * 0.14));
+
+          const closeGather = isClosing ? Math.min(1, closeProgress * 1.45) : 0;
+          const thinkTight = (1 - thinkMix * 0.14) * (1 - closeGather * 0.30);
+          const pressTaut = 1 - pressVal * 0.05;
+
+          for (let s = 0; s < SLICES.length; s++) {
+            const sl = SLICES[s];
+            const bandAmp = sl.band === "bass" ? bass : sl.band === "high" ? high : mid;
+            const ph = waveTime * sl.speed + sl.phase;
+
+            // Xoay tổng mềm mại đa trục (không quay cứng như trục bánh xe)
+            const rz =
+              sl.rotZ +
+              spinTime * sl.spinZ +
+              Math.sin(spinTime * 0.42 + sl.phase) * 0.18 +
+              thinkMix * spinTime * 0.55 * (s % 2 ? 1 : -1) +
+              closeGather * (s % 2 ? 0.65 : -0.65);
+            const rx = sl.rotX + Math.sin(spinTime * 0.56 + sl.phase) * 0.24;
+            const ry = sl.rotY + Math.cos(spinTime * 0.48 + sl.phase * 1.15) * 0.24;
+
+            const cZ = Math.cos(rz), sZ = Math.sin(rz);
+            const cX = Math.cos(rx), sX = Math.sin(rx);
+            const cY = Math.cos(ry), sY = Math.sin(ry);
+
+            const lenScale = sl.len * thinkTight * pressTaut * (1 + bandAmp * 0.05);
+            const silkBreath = (1 + bandAmp * 0.34 + speakMix * 0.14 + pulseWave * 0.12) * (1 - closeGather * 0.24);
+            const bendBoost = 1 + bandAmp * 0.55 + speakMix * 0.24 + pulseWave * 0.22;
+            const flutterAmp = (0.028 + bandAmp * 0.055 + high * 0.035) * silkBreath;
+
+            const txArr = slTopX[s], tyArr = slTopY[s];
+            const bxArr = slBotX[s], byArr = slBotY[s];
+            let avgZ = 0;
+            let foldAccum = 0;
+
+            for (let i = 0; i <= SEGS; i++) {
+              const u = (i / SEGS) * 2 - 1; // -1 .. +1
+              const cosH = Math.max(0, Math.cos(u * Math.PI * 0.5));
+              const env = Math.pow(cosH, sl.envPow);
+
+              // TRỤC LỤA UỐN CHỮ S SỐNG ĐỘNG (không bao giờ là thanh thẳng cứng!)
+              const sx0 = u * lenScale + (0.09 + bandAmp * 0.04) * Math.sin(u * Math.PI + ph * 0.74) * cosH;
+              const sy0 =
+                (sl.bendA * bendBoost * Math.sin(u * 1.72 - ph * 0.96) +
+                  sl.bendB * bendBoost * Math.sin(u * 3.05 + ph * 1.32) +
+                  swirlLag * Math.sin(u * 2.2) +
+                  flutterAmp * Math.sin(u * 4.5 - ph * 1.95)) *
+                env;
+              const sz0 =
+                (0.22 * Math.cos(u * 1.85 - ph * 0.86) +
+                  0.11 * Math.sin(u * 2.95 + ph * 1.12)) *
+                env;
+
+              // ĐỘ XOẮN LỤA 3D TRUYỀN SÓNG (tự động tạo nếp gấp eo lụa & bung xòe mềm mại!)
+              const tw =
+                sl.twRate * u +
+                sl.twWave * Math.sin(u * 1.55 - ph * 0.88) +
+                ph * 0.34 +
+                swirlLag * u * 1.2;
+              const ny = Math.cos(tw);
+              const nz = Math.sin(tw);
+              foldAccum += Math.abs(nz);
+
+              // SÓNG PHẬP PHỒNG ĐỘC LẬP TRÊN 2 BIÊN TRÊN & DƯỚI CỦA DẢI LỤA
+              const wt =
+                (sl.wTop * (0.88 + 0.28 * Math.sin(u * 1.85 - ph * 1.08)) +
+                  sl.billow * Math.cos(u * 2.55 + ph * 0.82) +
+                  flutterAmp * Math.cos(u * 4.1 + ph * 1.7)) *
+                silkBreath *
+                env;
+              const wb =
+                (sl.wBot * (0.84 + 0.28 * Math.cos(u * 1.65 + ph * 0.96)) +
+                  sl.billow * 0.65 * Math.sin(u * 2.35 - ph * 0.76) +
+                  flutterAmp * 0.8 * Math.sin(u * 3.9 - ph * 1.6)) *
+                silkBreath *
+                env;
+
+              for (let side = 0; side < 2; side++) {
+                const wOff = side === 0 ? wt : -wb;
+                const lx = sx0;
+                const ly = sy0 + ny * wOff;
+                const lz = sz0 + nz * wOff;
+
+                const x1 = lx * cZ - ly * sZ;
+                const y1 = lx * sZ + ly * cZ;
+                const y2 = y1 * cX - lz * sX;
+                const z2 = y1 * sX + lz * cX;
+                const x3 = x1 * cY + z2 * sY;
+                const z3 = -x1 * sY + z2 * cY;
+
+                const gx1 = x3 * cosGY + z3 * sinGY;
+                const gz1 = -x3 * sinGY + z3 * cosGY;
+                const gy2 = y2 * cosGX - gz1 * sinGX;
+                const gz2 = y2 * sinGX + gz1 * cosGX;
+
+                // Phối cảnh 3D + khúc xạ cầu mềm giúp màn lụa ôm sát theo vòm kính trong!
+                const persp = 1 / (1 - gz2 * 0.20);
+                let px = gx1 * persp;
+                let py = gy2 * persp;
+                const pr = Math.hypot(px, py);
+                if (pr > 0.0001) {
+                  const prDome = (pr * 0.96) / (1 + 0.12 * pr * pr);
+                  const k = prDome / pr;
+                  px *= k;
+                  py *= k;
+                }
+
+                const sx = cx + px * R;
+                const sy = cy + py * R;
+
+                if (side === 0) {
+                  txArr[i] = sx;
+                  tyArr[i] = sy;
+                } else {
+                  bxArr[i] = sx;
+                  byArr[i] = sy;
+                }
+                avgZ += gz2;
+              }
+            }
+
+            const midIdx = SEGS >> 1;
+            slCrestX[s] = txArr[midIdx];
+            slCrestY[s] = tyArr[midIdx];
+            slBaseX[s] = bxArr[midIdx];
+            slBaseY[s] = byArr[midIdx];
+            slDepth[s] = avgZ / ((SEGS + 1) * 2);
+            slFoldSheen[s] = 0.65 + 0.55 * (foldAccum / (SEGS + 1));
+          }
+
+          // 3) Offscreen GPU Bloom 96x96 cho 8 luồng lụa (tạo độ mượt pha sương không góc cạnh)
+          if (bloomCtx) {
+            const bS = 96;
+            const scaleToBloom = bS / W;
+            bloomCtx.setTransform(scaleToBloom, 0, 0, scaleToBloom, 0, 0);
+            bloomCtx.clearRect(0, 0, W, W);
+            bloomCtx.globalCompositeOperation = "lighter";
+
+            for (let s = 0; s < SLICES.length; s++) {
+              const sl = SLICES[s];
+              const col = mixWhite(liveDomeRgb[sl.domeIdx], sl.tintWhite * 0.45);
+              traceSmoothSlice(bloomCtx, slTopX[s], slTopY[s], slBotX[s], slBotY[s], SEGS);
+              bloomCtx.fillStyle = `rgba(${col[0]}, ${col[1]}, ${col[2]}, ${(sl.alpha * 0.62).toFixed(3)})`;
+              bloomCtx.fill();
+            }
+          }
+
+          // 4) BẮT ĐẦU VẼ LÊN CANVAS CHÍNH HIDPI
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          ctx.clearRect(0, 0, W, W);
+
+          // ------------------------------------------------------------------
+          // LỚP 0: ÁNH SÁNG PHÁT QUANG BÊN NGOÀI ĐỔI MÀU 1:1 THEO QUẢ CẦU
+          // ------------------------------------------------------------------
+          ctx.save();
+          ctx.globalCompositeOperation = "screen";
+          const outerStrength = (lightMix > 0.5 ? 0.56 : 1.0) * (1 - closeGather * 0.55);
+
+          for (let i = 0; i < DOMES.length; i++) {
+            const rgb = liveDomeRgb[i];
+            const ang = liveDomeAng[i];
+
+            const hx = cx + Math.cos(ang) * R * 0.50;
+            const hy = cy + Math.sin(ang) * R * 0.50;
+            const hr = R * (1.14 + energy * 0.14 + pulseWave * 0.10);
+            const ha = Math.min(0.62, (0.34 + energy * 0.22 + pulseWave * 0.16) * outerStrength);
+            const hg = ctx.createRadialGradient(hx, hy, R * 0.16, hx, hy, hr);
+            hg.addColorStop(0, `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${ha.toFixed(3)})`);
+            hg.addColorStop(0.52, `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${(ha * 0.36).toFixed(3)})`);
+            hg.addColorStop(1, `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, 0)`);
+            ctx.fillStyle = hg;
+            ctx.beginPath();
+            ctx.arc(hx, hy, hr, 0, Math.PI * 2);
+            ctx.fill();
+
+            const rx = cx + Math.cos(ang) * R * 0.78;
+            const ry = cy + Math.sin(ang) * R * 0.78;
+            const rr = R * (0.58 + energy * 0.08);
+            const ra = Math.min(0.68, (0.38 + energy * 0.20 + wakeBloom * 0.18) * outerStrength);
+            const rg = ctx.createRadialGradient(rx, ry, 0, rx, ry, rr);
+            rg.addColorStop(0, `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${ra.toFixed(3)})`);
+            rg.addColorStop(0.55, `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${(ra * 0.32).toFixed(3)})`);
+            rg.addColorStop(1, `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, 0)`);
+            ctx.fillStyle = rg;
+            ctx.beginPath();
+            ctx.arc(rx, ry, rr, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+
+          // ------------------------------------------------------------------
+          // LỚP 0.5: 3 DẢI ÁNH SÁNG XOẮN ỐC HỘI TỤ KHI MỚI KHỞI ĐỘNG
+          // ------------------------------------------------------------------
+          if (!isClosing && openElapsed < 0.34) {
+            const p = Math.min(1, openElapsed / 0.30);
+            const inv = 1 - p;
+            const easeIn = inv * inv;
+            ctx.save();
+            ctx.globalCompositeOperation = "lighter";
+            for (let k = 0; k < 3; k++) {
+              const rgb = liveDomeRgb[k];
+              const baseA = k * ((Math.PI * 2) / 3) - 0.6;
+              const headA = baseA + p * 2.55;
+              const tailA = headA - 1.15 * inv;
+              const rHead = R * (0.10 + easeIn * 1.38);
+              const rTail = R * (0.28 + easeIn * 1.56);
+              const xH = cx + Math.cos(headA) * rHead;
+              const yH = cy + Math.sin(headA) * rHead;
+              const xT = cx + Math.cos(tailA) * rTail;
+              const yT = cy + Math.sin(tailA) * rTail;
+              const midA = (headA + tailA) * 0.5 + 0.25;
+              const rMid = (rHead + rTail) * 0.52;
+              const xM = cx + Math.cos(midA) * rMid;
+              const yM = cy + Math.sin(midA) * rMid;
+
+              const sg = ctx.createLinearGradient(xT, yT, xH, yH);
+              sg.addColorStop(0, `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, 0)`);
+              sg.addColorStop(0.65, `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${(0.65 * inv).toFixed(3)})`);
+              sg.addColorStop(1, `rgba(255, 255, 255, ${(0.95 * inv).toFixed(3)})`);
+
+              ctx.strokeStyle = sg;
+              ctx.lineCap = "round";
+              ctx.lineWidth = Math.max(2.5, R * 0.055 * (0.35 + inv * 0.65));
+              ctx.beginPath();
+              ctx.moveTo(xT, yT);
+              ctx.quadraticCurveTo(xM, yM, xH, yH);
+              ctx.stroke();
+            }
+            ctx.restore();
+          }
+
+          // ------------------------------------------------------------------
+          // LỚP 1..4: QUẢ CẦU THỦY TINH MỜ TRẮNG CỰC MẢNH NỔI KHỐI 3D (V68)
+          //           - 6 lát lụa ánh sáng mềm nằm gọn trong lòng cầu (không thò ra ngoài)
+          //           - Bọc vỏ thủy tinh mờ trắng siêu mảnh (Fresnel + bóng vòm cầu 3D)
+          // ------------------------------------------------------------------
+          const oc = orbCtx || ctx;
+          oc.setTransform(dpr, 0, 0, dpr, 0, 0);
+          if (orbCtx) oc.clearRect(0, 0, W, W);
+
+          // 1A) Nền chiều sâu dịu bên trong lòng cầu (không tối đặc, giúp lớp kính mờ nổi bật)
+          oc.globalCompositeOperation = "source-over";
+          const depthAlpha = lightMix > 0.5 ? 0.36 : 0.28;
+          const softCoreDepth = oc.createRadialGradient(
+            cx - R * 0.12 + pullX * pullAmt * R * 0.05,
+            cy - R * 0.12 - pullY * pullAmt * R * 0.05,
+            R * 0.05,
+            cx,
+            cy,
+            R,
+          );
+          softCoreDepth.addColorStop(0, `rgba(18, 22, 64, ${depthAlpha.toFixed(3)})`);
+          softCoreDepth.addColorStop(0.58, `rgba(12, 16, 48, ${(depthAlpha * 0.78).toFixed(3)})`);
+          softCoreDepth.addColorStop(0.88, `rgba(10, 14, 42, ${(depthAlpha * 0.34).toFixed(3)})`);
+          softCoreDepth.addColorStop(1, "rgba(10, 14, 42, 0)");
+          oc.fillStyle = softCoreDepth;
+          oc.beginPath();
+          oc.arc(cx, cy, R, 0, Math.PI * 2);
+          oc.fill();
+
+          // 1B) 4 khối ánh sáng thể tích bên trong quả cầu
+          oc.globalCompositeOperation = "screen";
+          for (let i = 0; i < DOMES.length; i++) {
+            const d = DOMES[i];
+            const rgb = liveDomeRgb[i];
+            const ang = liveDomeAng[i];
+            const wx = cx + Math.cos(ang) * R * (d.dist * 0.80);
+            const wy = cy + Math.sin(ang) * R * (d.dist * 0.80);
+            const wr = R * (d.rad * 0.88) * (1 + energy * 0.10);
+            const wa = Math.min(0.92, d.alpha * (0.86 + energy * 0.22 + pressVal * 0.12));
+            const wg = oc.createRadialGradient(wx, wy, 0, wx, wy, wr);
+            wg.addColorStop(0, `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${wa.toFixed(3)})`);
+            wg.addColorStop(0.44, `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${(wa * 0.56).toFixed(3)})`);
+            wg.addColorStop(0.78, `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${(wa * 0.18).toFixed(3)})`);
+            wg.addColorStop(1, `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, 0)`);
+            oc.fillStyle = wg;
+            oc.beginPath();
+            oc.arc(wx, wy, wr, 0, Math.PI * 2);
+            oc.fill();
+          }
+
+          // Phủ lớp mềm từ offscreen GPU bloom
+          if (bloomCtx) {
+            oc.globalCompositeOperation = "screen";
+            oc.globalAlpha = Math.min(0.84, 0.54 + energy * 0.20);
+            oc.drawImage(bloomCanvas, 0, 0, W, W);
+            oc.globalAlpha = 1;
+          }
+
+          // ------------------------------------------------------------------
+          // LỚP 2: 6 LUỒNG LỤA ÁNH SÁNG MỀM MẠI UỐN LƯỢN TRONG LÒNG CẦU 3D
+          // ------------------------------------------------------------------
+          oc.globalCompositeOperation = "lighter";
+
+          for (let s = 0; s < SLICES.length; s++) {
+            const sl = SLICES[s];
+            const domeRgb = liveDomeRgb[sl.domeIdx];
+            const cBody = mixWhite(domeRgb, sl.tintWhite * 0.42);
+            const cCrest = mixWhite(domeRgb, Math.min(0.88, sl.tintWhite + 0.22));
+            const cSheen = mixWhite(domeRgb, 0.74);
+
+            const depthFactor = 0.80 + 0.20 * Math.max(-1, Math.min(1, slDepth[s] + 0.25));
+            const aFill = Math.min(0.68, sl.alpha * depthFactor * (0.88 + energy * 0.20));
+
+            const gx0 = slCrestX[s], gy0 = slCrestY[s];
+            const gx1 = slBaseX[s], gy1 = slBaseY[s];
+            const gDist = Math.hypot(gx0 - gx1, gy0 - gy1);
+
+            let fillStyle;
+            if (gDist > 4) {
+              const fGrad = oc.createLinearGradient(gx0, gy0, gx1, gy1);
+              fGrad.addColorStop(0, `rgba(${cCrest[0]}, ${cCrest[1]}, ${cCrest[2]}, ${(aFill * 0.84).toFixed(3)})`);
+              fGrad.addColorStop(0.32, `rgba(${cBody[0]}, ${cBody[1]}, ${cBody[2]}, ${(aFill * 0.58).toFixed(3)})`);
+              fGrad.addColorStop(0.74, `rgba(${domeRgb[0]}, ${domeRgb[1]}, ${domeRgb[2]}, ${(aFill * 0.24).toFixed(3)})`);
+              fGrad.addColorStop(1, `rgba(${cCrest[0]}, ${cCrest[1]}, ${cCrest[2]}, ${(aFill * 0.10).toFixed(3)})`);
+              fillStyle = fGrad;
+            } else {
+              fillStyle = `rgba(${cBody[0]}, ${cBody[1]}, ${cBody[2]}, ${(aFill * 0.50).toFixed(3)})`;
+            }
+
+            traceSmoothSlice(oc, slTopX[s], slTopY[s], slBotX[s], slBotY[s], SEGS);
+            oc.fillStyle = fillStyle;
+            oc.fill();
+
+            // Ánh óng tơ lụa mảnh tự sáng tại nếp gấp xoắn
+            const txArr = slTopX[s], tyArr = slTopY[s];
+            const rSpan = Math.hypot(txArr[SEGS] - txArr[0], tyArr[SEGS] - tyArr[0]);
+            if (rSpan > 10) {
+              const rg = oc.createLinearGradient(txArr[0], tyArr[0], txArr[SEGS], tyArr[SEGS]);
+              const rA = Math.min(
+                0.62,
+                sl.sheenAlpha * slFoldSheen[s] * depthFactor * (0.74 + high * 0.22 + pressVal * 0.12),
+              );
+              rg.addColorStop(0, `rgba(${cSheen[0]}, ${cSheen[1]}, ${cSheen[2]}, 0)`);
+              rg.addColorStop(0.28, `rgba(${cCrest[0]}, ${cCrest[1]}, ${cCrest[2]}, ${(rA * 0.44).toFixed(3)})`);
+              rg.addColorStop(0.50, `rgba(${cSheen[0]}, ${cSheen[1]}, ${cSheen[2]}, ${rA.toFixed(3)})`);
+              rg.addColorStop(0.72, `rgba(${cCrest[0]}, ${cCrest[1]}, ${cCrest[2]}, ${(rA * 0.44).toFixed(3)})`);
+              rg.addColorStop(1, `rgba(${cSheen[0]}, ${cSheen[1]}, ${cSheen[2]}, 0)`);
+              traceSilkEdge(oc, txArr, tyArr, SEGS);
+              oc.lineCap = "round";
+              oc.lineWidth = Math.max(0.85, R * sl.sheenWidth);
+              oc.strokeStyle = rg;
+              oc.stroke();
+            }
+          }
+
+          // ------------------------------------------------------------------
+          // LỚP 3: LÕI SÁNG TINH KHIẾT TẠI ĐIỂM GIAO THOA 6 LÁT LỤA
+          // ------------------------------------------------------------------
+          const coreShiftX = pullX * pullAmt * R * 0.04;
+          const coreShiftY = -pullY * pullAmt * R * 0.04;
+          const coreR = R * (0.36 + energy * 0.10 + pulseWave * 0.08 + wakeBloom * 0.12);
+          const coreGrad = oc.createRadialGradient(
+            cx + coreShiftX,
+            cy + coreShiftY,
+            0,
+            cx + coreShiftX,
+            cy + coreShiftY,
+            coreR,
+          );
+          const cStr = Math.min(0.96, 0.86 + energy * 0.10 + wakeBloom * 0.14);
+          coreGrad.addColorStop(0, `rgba(255, 255, 255, ${cStr.toFixed(3)})`);
+          coreGrad.addColorStop(0.24, `rgba(255, 252, 255, ${(cStr * 0.72).toFixed(3)})`);
+          coreGrad.addColorStop(0.54, `rgba(218, 246, 255, ${(cStr * 0.24).toFixed(3)})`);
+          coreGrad.addColorStop(1, "rgba(255, 255, 255, 0)");
+          oc.fillStyle = coreGrad;
+          oc.beginPath();
+          oc.arc(cx + coreShiftX, cy + coreShiftY, coreR, 0, Math.PI * 2);
+          oc.fill();
+
+          if (pulseWave > 0.02) {
+            oc.globalCompositeOperation = "lighter";
+            const waveR = R * (0.12 + (1 - pulseWave) * 0.84);
+            oc.lineWidth = Math.max(1.4, R * 0.036 * pulseWave);
+            oc.strokeStyle = `rgba(224, 252, 255, ${(pulseWave * 0.46).toFixed(3)})`;
+            oc.beginPath();
+            oc.arc(cx, cy, waveR, 0, Math.PI * 2);
+            oc.stroke();
+          }
+
+          // Cắt tròn khử răng cưa siêu mịn đúng bán kính R cho phần nội dung bên trong quả cầu
+          if (orbCtx) {
+            oc.globalCompositeOperation = "destination-in";
+            const innerSphereMask = oc.createRadialGradient(cx, cy, R * 0.88, cx, cy, R);
+            innerSphereMask.addColorStop(0, "rgba(255, 255, 255, 1)");
+            innerSphereMask.addColorStop(0.76, "rgba(255, 255, 255, 0.94)");
+            innerSphereMask.addColorStop(0.94, "rgba(255, 255, 255, 0.45)");
+            innerSphereMask.addColorStop(1, "rgba(255, 255, 255, 0)");
+            oc.fillStyle = innerSphereMask;
+            oc.fillRect(0, 0, W, W);
+
+            // Ghép phần lõi ánh sáng + 6 lát lụa lên Canvas chính
+            ctx.save();
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            ctx.globalCompositeOperation = "source-over";
+            ctx.drawImage(orbCanvas, 0, 0, W, W);
+            ctx.restore();
+          }
+
+          // ------------------------------------------------------------------
+          // LỚP 4: BỌC VỎ THỦY TINH MỜ TRẮNG CỰC MẢNH TẠO KHỐI CẦU 3D
+          //        (Lớp sương trắng mờ + Fresnel cong + ánh phản chiếu vòm cầu +
+          //         mép thủy tinh siêu mảnh 1px -> nhìn rõ ngay hình khối cầu 3D!)
+          // ------------------------------------------------------------------
+          ctx.save();
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          const lxOff = pullX * pullAmt * R * 0.08;
+          const lyOff = -pullY * pullAmt * R * 0.08;
+
+          // 4A) Lớp sương thủy tinh mờ trắng cực mỏng phủ đều lòng cầu & dày dần ở mép cong (Fresnel 3D)
+          ctx.globalCompositeOperation = "screen";
+          const frostedShell = ctx.createRadialGradient(
+            cx - R * 0.16 + lxOff,
+            cy - R * 0.18 + lyOff,
+            R * 0.12,
+            cx,
+            cy,
+            R,
+          );
+          const frostBoost = 1 + energy * 0.16 + pressVal * 0.14;
+          frostedShell.addColorStop(0, `rgba(255, 255, 255, ${(0.035 * frostBoost).toFixed(3)})`);
+          frostedShell.addColorStop(0.58, `rgba(240, 248, 255, ${(0.055 * frostBoost).toFixed(3)})`);
+          frostedShell.addColorStop(0.84, `rgba(244, 250, 255, ${(0.14 * frostBoost).toFixed(3)})`);
+          frostedShell.addColorStop(0.955, `rgba(255, 255, 255, ${(0.25 * frostBoost).toFixed(3)})`);
+          frostedShell.addColorStop(0.992, `rgba(255, 255, 255, ${(0.34 * frostBoost).toFixed(3)})`);
+          frostedShell.addColorStop(1, "rgba(255, 255, 255, 0)");
+          ctx.fillStyle = frostedShell;
+          ctx.beginPath();
+          ctx.arc(cx, cy, R, 0, Math.PI * 2);
+          ctx.fill();
+
+          // 4B) Ánh phản chiếu vòm thủy tinh mờ mềm ở góc trên-trái (tạo cảm giác mặt cầu lồi 3D)
+          const domeSpecX = cx - R * 0.30 + lxOff;
+          const domeSpecY = cy - R * 0.32 + lyOff;
+          const domeSpec = ctx.createRadialGradient(
+            domeSpecX,
+            domeSpecY,
+            0,
+            domeSpecX,
+            domeSpecY,
+            R * 0.46,
+          );
+          domeSpec.addColorStop(0, "rgba(255, 255, 255, 0.22)");
+          domeSpec.addColorStop(0.42, "rgba(236, 246, 255, 0.08)");
+          domeSpec.addColorStop(1, "rgba(255, 255, 255, 0)");
+          ctx.fillStyle = domeSpec;
+          ctx.beginPath();
+          ctx.arc(domeSpecX, domeSpecY, R * 0.46, 0, Math.PI * 2);
+          ctx.fill();
+
+          // 4C) Vầng khúc xạ thủy tinh mờ rất dịu ôm quanh mép cầu (tăng chiều dày thành kính ảo)
+          const glassRimGrad = ctx.createLinearGradient(
+            cx - R * 0.72 + lxOff,
+            cy - R * 0.72 + lyOff,
+            cx + R * 0.72,
+            cy + R * 0.72,
+          );
+          glassRimGrad.addColorStop(0, "rgba(255, 255, 255, 0.56)");
+          glassRimGrad.addColorStop(0.32, "rgba(232, 244, 255, 0.26)");
+          glassRimGrad.addColorStop(0.68, "rgba(226, 238, 255, 0.16)");
+          glassRimGrad.addColorStop(1, "rgba(255, 255, 255, 0.36)");
+
+          ctx.lineWidth = Math.max(2.0, R * 0.028);
+          ctx.strokeStyle = glassRimGrad;
+          ctx.globalAlpha = 0.26;
+          ctx.beginPath();
+          ctx.arc(cx, cy, R - ctx.lineWidth * 0.48, 0, Math.PI * 2);
+          ctx.stroke();
+
+          // 4D) Đường viền thủy tinh mờ trắng CỰC MẢNH (~1px) định hình rõ nét quả cầu 3D
+          ctx.lineWidth = Math.max(0.9, R * 0.0105);
+          ctx.strokeStyle = glassRimGrad;
+          ctx.globalAlpha = Math.min(0.86, 0.68 + energy * 0.14 + pressVal * 0.12);
+          ctx.beginPath();
+          ctx.arc(cx, cy, R - ctx.lineWidth * 0.5, 0, Math.PI * 2);
+          ctx.stroke();
+
+          // 4E) Cung phản chiếu thủy tinh cực mảnh góc trên-trái + ánh hắt ngược nhẹ góc dưới-phải
+          const arcTopGrad = ctx.createLinearGradient(
+            cx - R * 0.85,
+            cy - R * 0.15,
+            cx + R * 0.35,
+            cy - R * 0.92,
+          );
+          arcTopGrad.addColorStop(0, "rgba(255, 255, 255, 0)");
+          arcTopGrad.addColorStop(0.45, "rgba(255, 255, 255, 0.52)");
+          arcTopGrad.addColorStop(1, "rgba(255, 255, 255, 0)");
+          ctx.lineCap = "round";
+          ctx.lineWidth = Math.max(1.1, R * 0.015);
+          ctx.strokeStyle = arcTopGrad;
+          ctx.globalAlpha = 0.78;
+          ctx.beginPath();
+          ctx.arc(cx, cy, R - R * 0.020, -Math.PI * 0.86, -Math.PI * 0.16);
+          ctx.stroke();
+
+          const arcBotGrad = ctx.createLinearGradient(
+            cx + R * 0.90,
+            cy + R * 0.10,
+            cx - R * 0.10,
+            cy + R * 0.95,
+          );
+          arcBotGrad.addColorStop(0, "rgba(255, 255, 255, 0)");
+          arcBotGrad.addColorStop(0.50, "rgba(240, 248, 255, 0.24)");
+          arcBotGrad.addColorStop(1, "rgba(255, 255, 255, 0)");
+          ctx.lineWidth = Math.max(0.85, R * 0.011);
+          ctx.strokeStyle = arcBotGrad;
+          ctx.globalAlpha = 0.70;
+          ctx.beginPath();
+          ctx.arc(cx, cy, R - R * 0.022, Math.PI * 0.12, Math.PI * 0.56);
+          ctx.stroke();
+
+          ctx.globalAlpha = 1;
+          ctx.restore();
+        };
+
+        // ====================================================================
+        // 8. VÒNG LẶP 120FPS (CHỈ CHẠY KHI #live-screen.show HOẶC ĐANG ĐÓNG)
+        // ====================================================================
+        const renderFrame = (ts) => {
+          if (!screenEl.classList.contains("show") && !isClosing) {
+            rafId = 0;
+            lastTs = 0;
+            detachMicAnalyser();
+            return;
+          }
+
+          const dt = lastTs ? Math.min(0.033, Math.max(0.001, (ts - lastTs) / 1000)) : 0.016;
+          lastTs = ts;
+
+          if (!isClosing) {
+            openElapsed = Math.min(2.0, openElapsed + dt);
+            if (!wakeRingsFired && openElapsed >= 0.165) {
+              wakeRingsFired = true;
+              birthVel = 3.2;
+              birthYVel = -220;
+              wakeBloom = 1.0;
+              pulseWave = 0.96;
+              fireRingPulse();
+            }
+          } else {
+            closeProgress = Math.min(1, closeProgress + dt / 0.42);
+          }
+
+          const speakingNow = !isClosing && !!(
+            (typeof isAiSpeaking !== "undefined" && isAiSpeaking) ||
+            window.currentAudio ||
+            (window.speechSynthesis && window.speechSynthesis.speaking)
+          );
+          const thinkingNow = !isClosing && !!(window.isAiThinking && !speakingNow);
+          const isLightNow = document.body.getAttribute("data-theme") === "light" ? 1 : 0;
+
+          speakMix += ((speakingNow ? 1 : 0) - speakMix) * (1 - Math.exp(-dt * 5.0));
+          thinkMix += ((thinkingNow ? 1 : 0) - thinkMix) * (1 - Math.exp(-dt * 4.2));
+          lightMix += (isLightNow - lightMix) * (1 - Math.exp(-dt * 6.0));
+
+          if (!speakingNow && !isClosing) ensureMicAnalyser();
+          const mic = !speakingNow && !isClosing ? sampleMicBands() : { b: 0, m: 0, h: 0 };
+
+          pulseBoost *= Math.exp(-dt * 3.4);
+          pulseWave *= Math.exp(-dt * 2.4);
+          wakeBloom *= Math.exp(-dt * 3.6);
+
+          if (!isClosing) {
+            const targetBirthScale = openElapsed < 0.165 ? 0.18 : 1.0;
+            const targetBirthY = openElapsed < 0.165 ? 46 : 0;
+            const bAcc = (targetBirthScale - birthScale) * 210 - birthVel * 13.8;
+            birthVel += bAcc * dt;
+            birthScale = Math.max(0.04, birthScale + birthVel * dt);
+
+            const yAcc = (targetBirthY - birthY) * 185 - birthYVel * 15.0;
+            birthYVel += yAcc * dt;
+            birthY += birthYVel * dt;
+          }
+
+          const spB = speakMix * (0.28 + 0.22 * Math.sin(ts * 0.0072) + 0.12 * Math.cos(ts * 0.0114 + 0.7));
+          const spM = speakMix * (0.36 + 0.25 * Math.sin(ts * 0.0104 + 1.1) + 0.14 * Math.sin(ts * 0.0164));
+          const spH = speakMix * (0.24 + 0.22 * Math.abs(Math.sin(ts * 0.0138 + 2.0)));
+
+          const breath = 0.08 + 0.032 * Math.sin(ts * 0.0020);
+          const tBass = Math.min(1.15, breath + mic.b * 0.95 + spB + thinkMix * 0.20 + pulseBoost * 0.45);
+          const tMid  = Math.min(1.15, breath + mic.m * 1.02 + spM + thinkMix * 0.28 + pulseBoost * 0.54);
+          const tHigh = Math.min(1.15, 0.06   + mic.h * 0.95 + spH + thinkMix * 0.24 + pulseBoost * 0.42);
+
+          const smoothBand = (cur, tgt) => {
+            const rate = tgt > cur ? 10.8 : 5.2;
+            return cur + (tgt - cur) * (1 - Math.exp(-dt * rate));
+          };
+          bass = smoothBand(bass, tBass);
+          mid  = smoothBand(mid, tMid);
+          high = smoothBand(high, tHigh);
+          energy = Math.min(1.2, bass * 0.36 + mid * 0.42 + high * 0.24);
+
+          waveTime += dt * (1.16 + energy * 1.08 + speakMix * 0.48 + thinkMix * 0.95 + (isClosing ? 1.5 : 0));
+          spinTime += dt * (0.64 + energy * 0.52 + speakMix * 0.26 + thinkMix * 1.08 + (isClosing ? 1.9 : 0));
+          hueTime  += dt * (0.85 + energy * 0.55 + speakMix * 0.35);
+
+          const pAcc = (pressTarget - pressVal) * 210 - pressVel * 15.5;
+          pressVel += pAcc * dt;
+          pressVal += pressVel * dt;
+
+          const dAx = (dragTargetX - dragOffX) * 195 - dragVelX * 15.5;
+          const dAy = (dragTargetY - dragOffY) * 195 - dragVelY * 15.5;
+          dragVelX += dAx * dt;
+          dragVelY += dAy * dt;
+          dragOffX += dragVelX * dt;
+          dragOffY += dragVelY * dt;
+
+          if (!isPointerDown) {
+            userRotY += velRotY * dt * 2.1;
+            userRotX += velRotX * dt * 2.1;
+            const visc = Math.exp(-dt * 2.4);
+            velRotY *= visc;
+            velRotX *= visc;
+          }
+
+          const pLerp = 1 - Math.exp(-dt * 8.5);
+          pullX += (targetPullX - pullX) * pLerp;
+          pullY += (targetPullY - pullY) * pLerp;
+          pullAmt += (targetPullAmt - pullAmt) * pLerp;
+
+          drawCrystalSiriOrb(ts);
+
+          let exitScale = 1;
+          let exitY = 0;
+          let orbOpacity = 1;
+          if (isClosing) {
+            if (closeProgress < 0.28) {
+              exitScale = 1 + Math.sin((closeProgress / 0.28) * Math.PI) * 0.04;
+            } else {
+              const tOut = (closeProgress - 0.28) / 0.72;
+              const eased = tOut * tOut * (2.2 - 1.2 * tOut);
+              exitScale = Math.max(0.02, 1 - eased * 0.98);
+              exitY = eased * 52;
+              orbOpacity = Math.max(0, 1 - tOut * 1.25);
+            }
+          }
+
+          const liveScale =
+            birthScale *
+            exitScale *
+            (1 +
+              Math.sin(ts * 0.0020) * 0.011 +
+              (energy - 0.08) * 0.075 -
+              pressVal * 0.078 +
+              pulseWave * 0.032);
+          const shiftX = dragOffX + pullX * pullAmt * 4.4;
+          const shiftY = birthY + exitY + dragOffY - pullY * pullAmt * 4.4;
+          const tiltY = pullX * pullAmt * 7.2 + dragOffX * 0.32;
+          const tiltX = pullY * pullAmt * 7.2 - dragOffY * 0.32;
+          orbEl.style.transform =
+            `perspective(780px) translate3d(${shiftX.toFixed(2)}px, ${shiftY.toFixed(2)}px, 0) ` +
+            `rotateX(${tiltX.toFixed(2)}deg) rotateY(${tiltY.toFixed(2)}deg) scale(${liveScale.toFixed(4)})`;
+          orbEl.style.opacity = orbOpacity.toFixed(3);
+
+          if (haloEl) {
+            const hScale =
+              (0.95 + energy * 0.26 + pulseWave * 0.16 - pressVal * 0.05) *
+              (isClosing ? Math.max(0.18, 1 - closeProgress * 0.92) : 1);
+            const hRotDeg = ((spinTime * 0.16 + userRotY * 0.55) * 180) / Math.PI;
+            const hOp =
+              Math.min(0.96, (lightMix > 0.5 ? 0.40 : 0.68) + energy * 0.28 + pulseWave * 0.16) *
+              orbOpacity;
+            haloEl.style.transform = `translate3d(0, 0, 0) rotate(${hRotDeg.toFixed(1)}deg) scale(${hScale.toFixed(4)})`;
+            haloEl.style.opacity = hOp.toFixed(3);
+          }
+
+          if (edgeGlowEl && !isClosing) {
+            const eOp = Math.min(0.84, (lightMix > 0.5 ? 0.22 : 0.32) + energy * 0.38 + pulseWave * 0.24 + wakeBloom * 0.24);
+            edgeGlowEl.style.opacity = eOp.toFixed(3);
+          }
+
+          rafId = requestAnimationFrame(renderFrame);
+        };
+
+        // ====================================================================
+        // 9. ĐIỀU PHỐI MỞ / ĐÓNG AI LIVE + ÂM THANH PHA LÊ KHÔNG GIAN IOS 27
+        // ====================================================================
+        const triggerOpenOrbShowcase = (ev) => {
+          if (closeFinishTimer) {
+            clearTimeout(closeFinishTimer);
+            closeFinishTimer = 0;
+          }
+          if (returnClassTimer) {
+            clearTimeout(returnClassTimer);
+            returnClassTimer = 0;
+          }
+          isClosing = false;
+          closeProgress = 0;
+
+          screenEl.classList.remove("tng-live-closing");
+          document.body.classList.remove("tng-live-returning");
+          document.body.classList.add("tng-live-active");
+
+          if (ev) spawnLiveButtonBurst(ev);
+
+          siriSound.playOpen();
+
+          openElapsed = 0;
+          wakeRingsFired = false;
+          birthScale = 0.08;
+          birthVel = 0.5;
+          birthY = 54;
+          birthYVel = -40;
+          wakeBloom = 0.45;
+          pulseWave = 0.35;
+          orbEl.style.opacity = "1";
+
+          resizeCanvas();
+
+          if (!rafId) {
+            lastTs = 0;
+            rafId = requestAnimationFrame(renderFrame);
+          }
+        };
+
+        const _origStartLive = typeof window.startLive === "function" ? window.startLive : null;
+        if (_origStartLive) {
+          window.startLive = function (ev) {
+            const clickEv = ev || window.event;
+            triggerOpenOrbShowcase(clickEv);
+            return _origStartLive.apply(this, arguments);
+          };
+        }
+
+        const _origStopLive = typeof window.stopLive === "function" ? window.stopLive : null;
+        if (_origStopLive) {
+          window.stopLive = function () {
+            if (!screenEl.classList.contains("show") || isClosing) {
+              return _origStopLive.apply(this, arguments);
+            }
+
+            siriSound.playClose();
+
+            if (typeof isLive !== "undefined") isLive = false;
+            if (typeof currentReqId !== "undefined") currentReqId++;
+            if (typeof stopAudio === "function") stopAudio();
+            if (typeof isAiSpeaking !== "undefined") isAiSpeaking = false;
+            if (window.speechSynthesis) window.speechSynthesis.cancel();
+            try {
+              if (typeof recog !== "undefined" && recog) recog.stop();
+            } catch (_) {}
+            if (window.currentMicStream) {
+              try {
+                window.currentMicStream.getTracks().forEach((tr) => tr.stop());
+              } catch (_) {}
+              window.currentMicStream = null;
+            }
+            detachMicAnalyser();
+
+            isClosing = true;
+            closeProgress = 0;
+            screenEl.classList.add("tng-live-closing");
+            document.body.classList.add("tng-live-returning");
+            document.body.classList.remove("tng-live-active");
+
+            if (!rafId) {
+              lastTs = 0;
+              rafId = requestAnimationFrame(renderFrame);
+            }
+
+            if (closeFinishTimer) clearTimeout(closeFinishTimer);
+            closeFinishTimer = setTimeout(() => {
+              closeFinishTimer = 0;
+              isClosing = false;
+              closeProgress = 0;
+              screenEl.classList.remove("show", "tng-live-closing");
+              orbEl.style.opacity = "1";
+              if (rafId) {
+                cancelAnimationFrame(rafId);
+                rafId = 0;
+              }
+              lastTs = 0;
+              isPointerDown = false;
+              pressTarget = pressVal = pressVel = 0;
+              dragTargetX = dragTargetY = dragOffX = dragOffY = dragVelX = dragVelY = 0;
+              cachedRect = null;
+            }, 450);
+
+            if (returnClassTimer) clearTimeout(returnClassTimer);
+            returnClassTimer = setTimeout(() => {
+              returnClassTimer = 0;
+              document.body.classList.remove("tng-live-returning");
+            }, 600);
+          };
+        }
+
+        const syncOrbLoop = () => {
+          if (screenEl.classList.contains("show") && !isClosing) {
+            if (!rafId) {
+              triggerOpenOrbShowcase(null);
+            }
+          } else if (!screenEl.classList.contains("show") && !isClosing) {
+            if (rafId) {
+              cancelAnimationFrame(rafId);
+              rafId = 0;
+            }
+            document.body.classList.remove("tng-live-active");
+            lastTs = 0;
+            isPointerDown = false;
+            pressTarget = pressVal = pressVel = 0;
+            dragTargetX = dragTargetY = dragOffX = dragOffY = dragVelX = dragVelY = 0;
+            cachedRect = null;
+            detachMicAnalyser();
+          }
+        };
+
+        window.__tngSiriOrbPulse = (strength = 0.85, isAI = false) => {
+          pulseBoost = Math.min(1.2, Math.max(pulseBoost, strength * 0.92));
+          if (!isAI) pulseWave = Math.max(pulseWave, 0.28);
+        };
+
+        new MutationObserver(syncOrbLoop).observe(screenEl, {
+          attributes: true,
+          attributeFilter: ["class"],
+        });
+
+        window.addEventListener(
+          "resize",
+          () => {
+            if (screenEl.classList.contains("show")) resizeCanvas();
+          },
+          { passive: true },
+        );
+
+        syncOrbLoop();
       })();
     </script>
 </body>
