@@ -2940,7 +2940,7 @@
 
       /* Tự động bo cong 4 góc 28px đồng bộ cho khối Báo cáo & Lộ trình học bên trong */
       #viewer-modal-body:not(:has(.tng-ios-music-card)):not(
-          :has(img.chat-img)
+          :has(img)
         ):not(:has(video)) {
         border-radius: 28px !important;
         overflow: hidden !important;
@@ -2952,7 +2952,7 @@
       @media (max-width: 768px) {
         .media-viewer-content,
         #viewer-modal-body:not(:has(.tng-ios-music-card)):not(
-            :has(img.chat-img)
+            :has(img)
           ):not(:has(video)),
         #viewer-modal-body:not(:has(.tng-ios-music-card)) > div {
           border-radius: 24px !important;
@@ -3461,10 +3461,10 @@
         opacity: 0;
         visibility: hidden;
         pointer-events: none;
-        transform: scale(0.4) translateY(10px) translateX(-10px);
-        transform-origin: bottom left;
+        transform: translate3d(0, 0, 0) scale3d(0.02, 0.02, 1);
+        transform-origin: 16px calc(100% + 24px);
 
-        /* --- ĐÃ ĐỒNG BỘ THỜI GIAN 0.85s --- */
+        /* --- ĐÃ ĐỒNG BỘ THỜI GIAN 0.85s CHUẨN IOS 18 --- */
         transition: all 0.85s cubic-bezier(0.16, 1, 0.3, 1);
         will-change: transform, opacity;
       }
@@ -3472,7 +3472,7 @@
         opacity: 1;
         visibility: visible;
         pointer-events: auto;
-        transform: scale(1) translateY(0) translateX(0);
+        transform: translate3d(0, 0, 0) scale3d(1, 1, 1);
       }
       /* Tách biệt class để không bị lỗi giao diện như hình 1 */
       .ai-option-item {
@@ -3530,7 +3530,7 @@
         box-shadow: 0 15px 40px rgba(0, 0, 0, 0.6);
 
         /* Cấu hình Hiệu ứng bung/thu đồng bộ 0.85s */
-        transform: scale(0.02);
+        transform: translate3d(0, 0, 0) scale3d(0.02, 0.02, 1);
         opacity: 0;
         transition: all 0.85s cubic-bezier(0.16, 1, 0.3, 1);
         will-change: transform, opacity;
@@ -14642,7 +14642,7 @@
                       padding: 0;
                       border-radius: 50%;
                       background: #a8c7fa;
-                      color: #1e1f26;
+                      color: #ffffff;
                       border: none;
                       box-shadow:
                         0 4px 12px rgba(168, 199, 250, 0.4),
@@ -16535,7 +16535,7 @@
                       padding: 0;
                       border-radius: 50%;
                       background: #a8c7fa;
-                      color: #1e1f26;
+                      color: #ffffff;
                       border: none;
                       box-shadow:
                         0 4px 12px rgba(168, 199, 250, 0.4),
@@ -30523,8 +30523,35 @@
             window.__tngCloseAllFloatingMenus(willOpen ? optMenu : null);
           }
           if (optMenu) {
-            if (willOpen) optMenu.classList.add("show");
-            else optMenu.classList.remove("show");
+            if (optMenu._tngOriginRaf) {
+              cancelAnimationFrame(optMenu._tngOriginRaf);
+              optMenu._tngOriginRaf = 0;
+            }
+            if (willOpen) {
+              optMenu.classList.remove("tng-ios-closing");
+              optMenu.style.transition = "none";
+              optMenu.style.opacity = "0";
+              optMenu.style.transformOrigin = "16px calc(100% + 24px)";
+              optMenu.style.transform =
+                "translate3d(0, 0, 0) scale3d(0.02, 0.02, 1)";
+              void optMenu.offsetWidth;
+              optMenu.style.transition = "";
+              const token = (optMenu._tngOriginToken || 0) + 1;
+              optMenu._tngOriginToken = token;
+              optMenu._tngOriginRaf = requestAnimationFrame(() => {
+                optMenu._tngOriginRaf = 0;
+                if (optMenu._tngOriginToken !== token || !optMenu.isConnected)
+                  return;
+                optMenu.style.transform = "";
+                optMenu.style.opacity = "";
+                optMenu.classList.add("show");
+              });
+            } else {
+              optMenu.style.transition = "";
+              optMenu.style.transform = "";
+              optMenu.style.opacity = "";
+              optMenu.classList.remove("show");
+            }
           }
         } else if (type === "like") {
           btn.classList.toggle("active");
@@ -32638,17 +32665,107 @@
       // ============================================================
       try {
         (function () {
-          // 1. Phục hồi và vá lỗi hàm Xác Nhận Xóa Tin Nhắn (Liquid Glass đồng bộ)
+          // Bộ định vị tọa độ & bung/thu 2-rAF đồng bộ 1:1 với openModalWithOrigin & tng-ios18-morph-engine (V87)
+          const resolveAiModalOrigin = (e) => {
+            let ev = e || window.event || null;
+            let cx =
+              typeof lastClickX === "number" && (lastClickX > 0 || lastClickY > 0)
+                ? lastClickX
+                : window.innerWidth / 2;
+            let cy =
+              typeof lastClickY === "number" && (lastClickX > 0 || lastClickY > 0)
+                ? lastClickY
+                : window.innerHeight / 2;
+
+            if (ev) {
+              if (ev.touches && ev.touches.length > 0) {
+                cx = ev.touches[0].clientX;
+                cy = ev.touches[0].clientY;
+              } else if (ev.changedTouches && ev.changedTouches.length > 0) {
+                cx = ev.changedTouches[0].clientX;
+                cy = ev.changedTouches[0].clientY;
+              } else if (
+                typeof ev.clientX === "number" &&
+                typeof ev.clientY === "number" &&
+                (ev.clientX !== 0 || ev.clientY !== 0)
+              ) {
+                cx = ev.clientX;
+                cy = ev.clientY;
+              } else {
+                let tgt =
+                  (ev.currentTarget && ev.currentTarget.getBoundingClientRect
+                    ? ev.currentTarget
+                    : null) ||
+                  (ev.target && ev.target.getBoundingClientRect
+                    ? ev.target
+                    : null);
+                if (tgt) {
+                  let r = tgt.getBoundingClientRect();
+                  if (r.width > 0 && r.height > 0) {
+                    cx = r.left + r.width / 2;
+                    cy = r.top + r.height / 2;
+                  }
+                }
+              }
+            }
+            return {
+              dx: Math.round(cx - window.innerWidth / 2),
+              dy: Math.round(cy - window.innerHeight / 2),
+            };
+          };
+
+          const mountSyncedAiModal = (overlay, dx, dy) => {
+            document.body.appendChild(overlay);
+            let box = overlay.querySelector(".tng-modal-box");
+            if (box) {
+              box.style.transition = "none";
+              box.style.opacity = "0";
+              box.style.setProperty(
+                "transform-origin",
+                `calc(50% + ${dx}px) calc(50% + ${dy}px)`,
+                "important",
+              );
+              box.style.transform = "translate3d(0, 0, 0) scale3d(0.02, 0.02, 1)";
+            }
+            void overlay.offsetWidth;
+
+            requestAnimationFrame(() => {
+              if (!overlay.isConnected || overlay.dataset.closing === "1") return;
+              requestAnimationFrame(() => {
+                if (!overlay.isConnected || overlay.dataset.closing === "1")
+                  return;
+                if (box) {
+                  box.style.transition = "";
+                  box.style.transform = "";
+                  box.style.opacity = "";
+                }
+                overlay.classList.add("show");
+              });
+            });
+
+            return () => {
+              if (!overlay.isConnected || overlay.dataset.closing === "1") return;
+              overlay.dataset.closing = "1";
+              overlay.style.pointerEvents = "none";
+              if (box) {
+                box.style.setProperty(
+                  "transform-origin",
+                  `calc(50% + ${dx}px) calc(50% + ${dy}px)`,
+                  "important",
+                );
+              }
+              overlay.classList.remove("show");
+              setTimeout(() => {
+                if (overlay.isConnected) overlay.remove();
+              }, 500);
+            };
+          };
+
+          // 1. Phục hồi và vá lỗi hàm Xác Nhận Xóa Tin Nhắn (Liquid Glass đồng bộ V87)
           window.tngConfirmUI = function (e, message, onConfirm) {
             let overlay = document.createElement("div");
             overlay.className = "tng-modal-overlay";
-
-            let cx =
-              e && e.clientX !== undefined ? e.clientX : window.innerWidth / 2;
-            let cy =
-              e && e.clientY !== undefined ? e.clientY : window.innerHeight / 2;
-            let dx = cx - window.innerWidth / 2;
-            let dy = cy - window.innerHeight / 2;
+            let { dx, dy } = resolveAiModalOrigin(e);
 
             overlay.innerHTML = `
                       <div class="tng-modal-box tng-confirm-card">
@@ -32664,27 +32781,7 @@
                       </div>
                   `;
 
-            document.body.appendChild(overlay);
-            void overlay.offsetWidth;
-
-            let box = overlay.querySelector(".tng-modal-box");
-            box.style.setProperty(
-              "transform-origin",
-              `calc(50% + ${dx}px) calc(50% + ${dy}px)`,
-              "important",
-            );
-
-            overlay.classList.add("show");
-
-            const closeModal = () => {
-              box.style.setProperty(
-                "transform-origin",
-                `calc(50% + ${dx}px) calc(50% + ${dy}px)`,
-                "important",
-              );
-              overlay.classList.remove("show");
-              setTimeout(() => overlay.remove(), 850);
-            };
+            const closeModal = mountSyncedAiModal(overlay, dx, dy);
 
             overlay.onclick = (ev) => {
               if (ev.target === overlay) closeModal();
@@ -32697,18 +32794,11 @@
             };
           };
 
-          // 2. Phục hồi và vá lỗi hàm Báo Cáo Vấn Đề (+ Đổi màu nút Xanh)
+          // 2. Phục hồi và vá lỗi hàm Báo Cáo Vấn Đề (+ Đồng bộ bung/thu V87)
           window.tngReportUI = function (e) {
             let overlay = document.createElement("div");
             overlay.className = "tng-modal-overlay";
-
-            // Bắt tọa độ chuẩn xác
-            let cx =
-              e && e.clientX !== undefined ? e.clientX : window.innerWidth / 2;
-            let cy =
-              e && e.clientY !== undefined ? e.clientY : window.innerHeight / 2;
-            let dx = cx - window.innerWidth / 2;
-            let dy = cy - window.innerHeight / 2;
+            let { dx, dy } = resolveAiModalOrigin(e);
 
             overlay.innerHTML = `
                       <div class="tng-modal-box">
@@ -32734,31 +32824,15 @@
                       </div>
                   `;
 
-            document.body.appendChild(overlay);
-            void overlay.offsetWidth;
+            const closeModal = mountSyncedAiModal(overlay, dx, dy);
 
-            let box = overlay.querySelector(".tng-modal-box");
-            box.style.setProperty(
-              "transform-origin",
-              `calc(50% + ${dx}px) calc(50% + ${dy}px)`,
-              "important",
-            );
-            overlay.classList.add("show");
-
-            const closeModal = () => {
-              box.style.setProperty(
-                "transform-origin",
-                `calc(50% + ${dx}px) calc(50% + ${dy}px)`,
-                "important",
-              );
-              overlay.classList.remove("show");
-              setTimeout(() => overlay.remove(), 850);
+            overlay.onclick = (ev) => {
+              if (ev.target === overlay) closeModal();
             };
-
             overlay.querySelector("#btn-cancel-rep").onclick = () =>
               closeModal();
 
-            // Xử lý gửi báo cáo và bung bảng Cảm ơn mượt mà
+            // Xử lý gửi báo cáo và bung bảng Cảm ơn đồng bộ đúng nhịp thu 460ms
             overlay.querySelector("#btn-submit-report").onclick = function () {
               let otherInput = overlay.querySelector("#tng-report-other-input");
               let selectedOption = overlay.querySelector(
@@ -32777,9 +32851,8 @@
                 return;
               }
 
-              closeModal(); // Đóng bảng 1 hiện tại
+              closeModal();
 
-              // Đợi bảng 1 đóng xong thì bung bảng 2 ra từ đúng ngón tay
               setTimeout(() => {
                 let successOverlay = document.createElement("div");
                 successOverlay.className = "tng-modal-overlay";
@@ -32796,28 +32869,14 @@
                               </div>
                           `;
 
-                document.body.appendChild(successOverlay);
-                void successOverlay.offsetWidth;
+                const closeSuccess = mountSyncedAiModal(successOverlay, dx, dy);
 
-                let sBox = successOverlay.querySelector(".tng-modal-box");
-                sBox.style.setProperty(
-                  "transform-origin",
-                  `calc(50% + ${dx}px) calc(50% + ${dy}px)`,
-                  "important",
-                );
-                successOverlay.classList.add("show");
-
+                successOverlay.onclick = (ev) => {
+                  if (ev.target === successOverlay) closeSuccess();
+                };
                 successOverlay.querySelector("#btn-close-success").onclick =
-                  () => {
-                    sBox.style.setProperty(
-                      "transform-origin",
-                      `calc(50% + ${dx}px) calc(50% + ${dy}px)`,
-                      "important",
-                    );
-                    successOverlay.classList.remove("show");
-                    setTimeout(() => successOverlay.remove(), 850);
-                  };
-              }, 850);
+                  () => closeSuccess();
+              }, 440);
             };
           };
         })();
@@ -58877,7 +58936,7 @@
           :is(
             .chip,
             .tool-chip,
-            .icon-btn,
+            .icon-btn:not(#send-btn-home):not(#send-btn-chat):not(#live-btn-home):not(#live-btn-chat),
             .acc-manage-btn,
             .crop-mini-btn,
             .crop-tool-btn
@@ -59418,7 +59477,7 @@
         const LARGE_SEL =
           ".settings-page-overlay, .tng-mailbox-overlay, .tng-routine-box, .tng-subpage-box, #notebook-overlay, #crop-modal-overlay, #viewer-modal";
         const HOST_SEL =
-          ".drop-menu, #set-menu, .hist-options-menu, .account-modal, .ai-options-menu, .sub-menu, #tng-hd-menu-overlay-v37 > .tng-rp-menu, #custom-manage-modal > div, #custom-child-manage-modal > div, #custom-add-modal > div, #custom-child-add-modal > div, #custom-detail-modal > div";
+          ".drop-menu, #set-menu, .hist-options-menu, .account-modal, .ai-options-menu, .sub-menu, .tng-modal-overlay, #tng-hd-menu-overlay-v37 > .tng-rp-menu, #custom-manage-modal > div, #custom-child-manage-modal > div, #custom-add-modal > div, #custom-child-add-modal > div, #custom-detail-modal > div";
 
         let lastTriggerSnap = null;
         let lastTriggerTs = 0;
@@ -66425,7 +66484,7 @@
       html body .tng-routine-box,
       html body .tng-subpage-box,
       html body #crop-modal-overlay .custom-modal.crop-studio-modal,
-      html body #viewer-modal .media-viewer-content:not(:has(.tng-ios-music-card)):not(:has(img.chat-img)):not(:has(video)) {
+      html body #viewer-modal .media-viewer-content:not(:has(.tng-ios-music-card)):not(:has(img)):not(:has(video)) {
         position: relative;
         border-radius: 32px !important;
         background: var(--ios27-shell-grad) !important;
@@ -66440,7 +66499,7 @@
       html body[data-theme="light"] .tng-routine-box,
       html body[data-theme="light"] .tng-subpage-box,
       html body[data-theme="light"] #crop-modal-overlay .custom-modal.crop-studio-modal,
-      html body[data-theme="light"] #viewer-modal .media-viewer-content:not(:has(.tng-ios-music-card)):not(:has(img.chat-img)):not(:has(video)) {
+      html body[data-theme="light"] #viewer-modal .media-viewer-content:not(:has(.tng-ios-music-card)):not(:has(img)):not(:has(video)) {
         border-color: rgba(15, 23, 42, 0.095) !important;
       }
       html body #settings-page-overlay .sp-header,
@@ -69637,7 +69696,7 @@
       html body #custom-child-add-modal > div,
       html body #custom-child-manage-modal > div,
       html body #liquid-color-modal > div,
-      html body #viewer-modal .media-viewer-content:not(:has(.tng-ios-music-card)):not(:has(img.chat-img)):not(:has(video)),
+      html body #viewer-modal .media-viewer-content:not(:has(.tng-ios-music-card)):not(:has(img)):not(:has(video)),
       html body #viewer-modal-body:has(.tng-learn-list),
       html body #viewer-modal-body:has(.tng-report-list),
       html body #viewer-modal-body:not(:has(.tng-ios-music-card)):not(:has(img)):not(:has(video)):not(:has(.slide-page)) {
@@ -70419,8 +70478,8 @@
       /* 5. Cân bằng bán kính blur GPU trên PC (blur 18-22px đẹp tương đương 40px nhưng nhẹ GPU gấp ~3 lần) */
       @media (min-width: 769px) {
         html body .sidebar {
-          backdrop-filter: blur(22px) saturate(175%) !important;
-          -webkit-backdrop-filter: blur(22px) saturate(175%) !important;
+          backdrop-filter: blur(11.5px) saturate(145%) !important;
+          -webkit-backdrop-filter: blur(11.5px) saturate(145%) !important;
         }
         html body .header {
           backdrop-filter: blur(18px) saturate(170%) !important;
@@ -70612,21 +70671,21 @@
         z-index: 85 !important;
       }
 
-      /* 2. Toàn bộ menu dấu 3 chấm: trong suốt xuyên thấu thêm 1 chút xíu (không blur nền sau) */
+      /* 2. Menu dấu 3 chấm ở Sidebar / Thư viện / Tất cả sổ ghi chú / Hành động:
+            Mức trung bình (TB) giữa bản trước và menu thanh chat (.drop-menu) — V86 */
       html body .hist-options-menu,
-      html body .ai-options-menu,
       html body #tng-hd-menu-overlay-v37 > div {
         background:
           linear-gradient(
             152deg,
-            rgba(255, 255, 255, 0.11) 0%,
-            rgba(255, 255, 255, 0.022) 44%,
-            rgba(168, 199, 250, 0.062) 100%
+            rgba(255, 255, 255, 0.108) 0%,
+            rgba(255, 255, 255, 0.021) 43%,
+            rgba(168, 199, 250, 0.058) 100%
           ),
           linear-gradient(
             162deg,
-            rgba(20, 24, 38, 0.67) 0%,
-            rgba(13, 16, 26, 0.73) 100%
+            rgba(22, 26, 41, 0.74) 0%,
+            rgba(14, 17, 28, 0.795) 100%
           ) !important;
         backdrop-filter: none !important;
         -webkit-backdrop-filter: none !important;
@@ -70640,14 +70699,13 @@
       }
 
       html body[data-theme="light"] .hist-options-menu,
-      html body[data-theme="light"] .ai-options-menu,
       html body[data-theme="light"] #tng-hd-menu-overlay-v37 > div {
         background:
           linear-gradient(
             152deg,
-            rgba(255, 255, 255, 0.76) 0%,
-            rgba(244, 249, 255, 0.71) 52%,
-            rgba(238, 246, 255, 0.77) 100%
+            rgba(255, 255, 255, 0.805) 0%,
+            rgba(244, 249, 255, 0.79) 52%,
+            rgba(241, 247, 255, 0.825) 100%
           ) !important;
         backdrop-filter: none !important;
         -webkit-backdrop-filter: none !important;
@@ -70659,9 +70717,11 @@
           inset 1px 0 0 rgba(255, 255, 255, 0.78) !important;
       }
 
-      /* 3. Các menu ở thanh chat (.drop-menu: +, Công cụ, Nhanh/Tư duy/Pro): tăng nhẹ độ trong thêm 1 chút xíu */
+      /* 3. Các menu ở thanh chat (.drop-menu: +, Công cụ, Nhanh/Tư duy/Pro) & menu 3 chấm ở câu trả lời AI (.ai-options-menu):
+            Đồng bộ cùng độ trong (0.81–0.86 Dark / 0.85–0.88 Light) + kính mờ blur để dễ quan sát trên nền văn bản — V85 */
       @media (min-width: 769px) {
-        html body .drop-menu {
+        html body .drop-menu,
+        html body .ai-options-menu {
           background:
             linear-gradient(
               152deg,
@@ -70677,7 +70737,8 @@
           backdrop-filter: blur(18px) saturate(185%) !important;
           -webkit-backdrop-filter: blur(18px) saturate(185%) !important;
         }
-        html body[data-theme="light"] .drop-menu {
+        html body[data-theme="light"] .drop-menu,
+        html body[data-theme="light"] .ai-options-menu {
           background:
             linear-gradient(
               152deg,
@@ -70688,7 +70749,8 @@
       }
 
       @media (max-width: 768px) {
-        html body .drop-menu {
+        html body .drop-menu,
+        html body .ai-options-menu {
           background:
             linear-gradient(
               152deg,
@@ -70704,7 +70766,8 @@
           backdrop-filter: blur(16px) saturate(180%) !important;
           -webkit-backdrop-filter: blur(16px) saturate(180%) !important;
         }
-        html body[data-theme="light"] .drop-menu {
+        html body[data-theme="light"] .drop-menu,
+        html body[data-theme="light"] .ai-options-menu {
           background:
             linear-gradient(
               152deg,
@@ -70712,6 +70775,10 @@
               rgba(244, 249, 255, 0.88) 100%
             ) !important;
         }
+      }
+
+      html body[data-theme="light"] .ai-options-menu .ai-option-item:not([onclick*="delete"]) {
+        color: var(--text-main);
       }
 
       /* 4. Giữ chữ & biểu tượng trong cả menu thanh chat & menu 3 chấm luôn nổi rõ, không lẫn nền sau */
@@ -70769,9 +70836,9 @@
         animation: tngLiveBtnBurst 0.58s cubic-bezier(0.16, 1, 0.3, 1) forwards;
       }
 
-      /* Đẩy chiều sâu 3D mượt cho giao diện chính khi mở AI LIVE */
-      html body.tng-live-active .main,
-      html body.tng-live-active .sidebar {
+      /* Đẩy chiều sâu 3D mượt cho giao diện chính khi mở AI LIVE
+         (Chỉ đẩy .sidebar khi đang mở; tránh ghi đè translate3d(-100%,0,0) làm thanh bên bật ra trên điện thoại — V86) */
+      html body.tng-live-active .main {
         transform: scale(0.948) translateZ(0) !important;
         filter: blur(9.5px) brightness(0.75) !important;
         opacity: 0.72 !important;
@@ -70780,12 +70847,28 @@
           filter 0.52s cubic-bezier(0.22, 1, 0.36, 1),
           opacity 0.48s ease !important;
       }
-      html body.tng-live-returning .main,
-      html body.tng-live-returning .sidebar {
+      html body.tng-live-returning .main {
         transition:
           transform 0.54s cubic-bezier(0.22, 1, 0.36, 1),
           filter 0.48s cubic-bezier(0.22, 1, 0.36, 1),
           opacity 0.44s ease !important;
+      }
+      @media (min-width: 769px) {
+        html body.tng-live-active .sidebar:not(.collapsed) {
+          transform: scale(0.948) translateZ(0) !important;
+          filter: blur(9.5px) brightness(0.75) !important;
+          opacity: 0.72 !important;
+          transition:
+            transform 0.58s cubic-bezier(0.22, 1, 0.36, 1),
+            filter 0.52s cubic-bezier(0.22, 1, 0.36, 1),
+            opacity 0.48s ease !important;
+        }
+        html body.tng-live-returning .sidebar:not(.collapsed) {
+          transition:
+            transform 0.54s cubic-bezier(0.22, 1, 0.36, 1),
+            filter 0.48s cubic-bezier(0.22, 1, 0.36, 1),
+            opacity 0.44s ease !important;
+        }
       }
 
       /* Nền màn hình AI LIVE: sắc xanh đêm sâu chuẩn ảnh mẫu + biến màu đồng bộ động */
@@ -71092,13 +71175,27 @@
             opacity 0.34s ease 0.24s,
             visibility 0s linear 0.58s !important;
         }
-        /* Giữ nguyên nền mờ nhẹ khi chuyển vào AI LIVE & khôi phục viền hào quang xoay quang phổ chuẩn PC (V80) */
+        /* Giữ nguyên nền mờ nhẹ khi chuyển vào AI LIVE & khóa chặt thanh bên đang đóng ngoài màn hình (V86) */
         html body.tng-live-active .main,
-        html body.tng-live-active .sidebar {
+        html body.tng-live-active .sidebar.open {
           filter: blur(8px) brightness(0.75) !important;
           transform: scale(0.96) translateZ(0) !important;
           opacity: 0.65 !important;
           transition: opacity 0.32s ease, transform 0.38s cubic-bezier(0.22, 1, 0.36, 1) !important;
+        }
+        html body.tng-live-returning .sidebar.open {
+          transition:
+            transform 0.54s cubic-bezier(0.22, 1, 0.36, 1),
+            filter 0.48s cubic-bezier(0.22, 1, 0.36, 1),
+            opacity 0.44s ease !important;
+        }
+        html body.tng-live-active .sidebar:not(.open),
+        html body.tng-live-returning .sidebar:not(.open) {
+          transform: translate3d(-100%, 0, 0) !important;
+          filter: none !important;
+          opacity: 1 !important;
+          transition: none !important;
+          pointer-events: none !important;
         }
         html body.tng-live-opaque .main,
         html body.tng-live-opaque .sidebar,
@@ -73645,8 +73742,9 @@
         background-color: transparent !important;
       }
       html.tng-touch-device body :is(
-        .icon-btn, .ai-action-btn, .tng-u-act-btn, .tng-ultimate-btn
-      ):hover:not(.tng-ios-active):not(.active):not(.active-tool):not(.active-edit):not(.tng-att-open):not(.tng-ctx-btn-pop):not(.tng-ctx-btn-glow):not(.tng-ctx-btn-unpop) {
+        .header .icon-btn, .sb-header .icon-btn, #notebook-overlay .icon-btn,
+        .ai-action-btn, .tng-u-act-btn, .tng-ultimate-btn[onclick*="toggleHanhDongMenu"]
+      ):hover:not(.tng-ios-active):not(.active):not(.active-tool):not(.active-edit):not(.tng-att-open) {
         background-color: transparent !important;
         box-shadow: none !important;
       }
@@ -73849,5 +73947,108 @@
         document.addEventListener("mouseout", blockSyntheticTouchHover, true);
       })();
     </script>
+
+    <style id="tng-fix-send-and-img-viewer-v84">
+      /* ====================================================================== */
+      /* V84:                                                                   */
+      /* 1. Khóa màu trắng (#ffffff) cho mũi tên gửi & hình vuông tiến trình    */
+      /* 2. Bảo vệ nền xanh #a8c7fa & hào quang nút gửi ở mọi trạng thái        */
+      /* 3. Xóa triệt để khung kính to đùng bọc quanh ảnh trong trình xem ảnh   */
+      /* ====================================================================== */
+
+      html body #send-btn-home,
+      html body #send-btn-chat,
+      html body #send-btn-home:hover,
+      html body #send-btn-chat:hover,
+      html body #send-btn-home:active,
+      html body #send-btn-chat:active,
+      html body #send-btn-home.tng-ios-active,
+      html body #send-btn-chat.tng-ios-active,
+      html.tng-touch-device body #send-btn-home:hover,
+      html.tng-touch-device body #send-btn-chat:hover,
+      html.tng-touch-device body #send-btn-home:active,
+      html.tng-touch-device body #send-btn-chat:active,
+      html.tng-touch-device body #send-btn-home.tng-ios-active,
+      html.tng-touch-device body #send-btn-chat.tng-ios-active {
+        background: #a8c7fa !important;
+        background-color: #a8c7fa !important;
+        color: #ffffff !important;
+      }
+
+      html body #send-btn-home .tng-icon-arrow,
+      html body #send-btn-chat .tng-icon-arrow,
+      html body #send-btn-home > svg,
+      html body #send-btn-chat > svg {
+        color: #ffffff !important;
+        stroke: #ffffff !important;
+      }
+
+      html body #send-btn-home .tng-icon-square,
+      html body #send-btn-chat .tng-icon-square {
+        color: #ffffff !important;
+        fill: #ffffff !important;
+      }
+
+      /* Khung xem Ảnh/Video thuần trong suốt hoàn toàn — không còn khung kính to bọc ngoài */
+      html body #viewer-modal .media-viewer-content:has(img):not(:has(.tng-ios-music-card)):not(:has(.slide-page)):not(:has(.tng-report-list)):not(:has(.tng-learn-list)),
+      html body #viewer-modal #viewer-modal-body:has(img):not(:has(.tng-ios-music-card)):not(:has(.slide-page)):not(:has(.tng-report-list)):not(:has(.tng-learn-list)),
+      html body #viewer-modal .media-viewer-content:has(video):not(:has(.tng-ios-music-card)):not(:has(.slide-page)):not(:has(.tng-report-list)):not(:has(.tng-learn-list)),
+      html body #viewer-modal #viewer-modal-body:has(video):not(:has(.tng-ios-music-card)):not(:has(.slide-page)):not(:has(.tng-report-list)):not(:has(.tng-learn-list)) {
+        background: transparent !important;
+        background-color: transparent !important;
+        border: none !important;
+        box-shadow: none !important;
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+        border-radius: 0 !important;
+      }
+    </style>
+
+    <style id="tng-sidebar-local-blur-v87">
+      /* ====================================================================== */
+      /* V87: LÀM MỜ NỀN PHÍA SAU THANH BÊN (.sidebar) — CHỈ PHẦN THANH BÊN     */
+      /* PHỦ LÊN, ĐỘ LÀM MỜ ĐỒNG BỘ 1:1 VỚI CÁC BẢNG (KHÔNG BLUR .sb-overlay)  */
+      /* ====================================================================== */
+
+      /* Lớp phủ ngoài thanh bên (.sb-overlay) tuyệt đối không blur phần nền còn lại */
+      html body .sb-overlay,
+      html body .sb-overlay.show {
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+      }
+
+      /* PC (>= 769px): đồng bộ độ mờ 11.5px với các bảng */
+      @media (min-width: 769px) {
+        html body .sidebar {
+          backdrop-filter: blur(11.5px) saturate(145%) !important;
+          -webkit-backdrop-filter: blur(11.5px) saturate(145%) !important;
+        }
+        html body .sidebar.collapsed {
+          backdrop-filter: none !important;
+          -webkit-backdrop-filter: none !important;
+        }
+      }
+
+      /* Điện thoại (<= 768px): chỉ làm mờ đúng vùng 280px thanh bên phủ lên,
+         độ mờ 8.5px saturate(135%) đồng bộ 1:1 với các bảng mở trên màn hình */
+      @media (max-width: 768px) {
+        html body .sidebar {
+          background: linear-gradient(
+            180deg,
+            rgba(19, 23, 36, 0.74) 0%,
+            rgba(12, 15, 24, 0.82) 100%
+          ) !important;
+          backdrop-filter: blur(8.5px) saturate(135%) !important;
+          -webkit-backdrop-filter: blur(8.5px) saturate(135%) !important;
+        }
+        html body[data-theme="light"] .sidebar {
+          background: linear-gradient(
+            180deg,
+            rgba(255, 255, 255, 0.76) 0%,
+            rgba(244, 248, 255, 0.84) 100%
+          ) !important;
+        }
+      }
+    </style>
 </body>
 </html>
