@@ -26279,12 +26279,77 @@
         recog.continuous = !1;
         recog.interimResults = !0;
 
-        // Cơ chế tự động nối lại Micro cho điện thoại
+        // Cơ chế quản lý trạng thái Micro chuẩn (chống vòng lặp restart gây chớp màn hình trên iOS/Android)
+        let _recogRestartTimer = 0;
+        let _recogLastEndTs = 0;
+        let _recogRapidCount = 0;
+        window.__tngRecogActive = false;
+        window.__tngRecogBlocked = false;
+        window.__tngRecogLastStartTs = 0;
+
+        recog.onstart = () => {
+          window.__tngRecogActive = true;
+          window.__tngRecogBlocked = false;
+          window.__tngRecogLastStartTs = Date.now();
+        };
+
+        recog.onerror = (ev) => {
+          window.__tngRecogActive = false;
+          const errCode = ev && ev.error ? String(ev.error) : "";
+          if (
+            errCode === "not-allowed" ||
+            errCode === "service-not-allowed" ||
+            errCode === "audio-capture"
+          ) {
+            window.__tngRecogBlocked = true;
+            if (isLive && typeof lt !== "undefined" && lt) {
+              lt.innerText = "Vui lòng cấp quyền Micro để trò chuyện.";
+            }
+          }
+        };
+
         recog.onend = () => {
-          if (isLive && !isAiSpeaking && !window.currentAudio) {
-            try {
-              recog.start();
-            } catch (e) {}
+          window.__tngRecogActive = false;
+          if (_recogRestartTimer) {
+            clearTimeout(_recogRestartTimer);
+            _recogRestartTimer = 0;
+          }
+          if (
+            isLive &&
+            !window.__tngRecogBlocked &&
+            !isAiSpeaking &&
+            !window.currentAudio &&
+            !(window.speechSynthesis && window.speechSynthesis.speaking)
+          ) {
+            const now = Date.now();
+            if (now - _recogLastEndTs < 650) {
+              _recogRapidCount = Math.min(8, _recogRapidCount + 1);
+            } else {
+              _recogRapidCount = 0;
+            }
+            _recogLastEndTs = now;
+            if (_recogRapidCount >= 5) {
+              // Ngừng lặp nếu thiết bị từ chối/ngắt Micro liên tục (chạm vào quả cầu để kích hoạt lại)
+              window.__tngRecogBlocked = true;
+              return;
+            }
+            const delayMs = _recogRapidCount >= 2 ? 1500 : 420;
+            _recogRestartTimer = setTimeout(() => {
+              _recogRestartTimer = 0;
+              if (
+                isLive &&
+                !window.__tngRecogActive &&
+                !window.__tngRecogBlocked &&
+                !isAiSpeaking &&
+                !window.currentAudio &&
+                !(window.speechSynthesis && window.speechSynthesis.speaking)
+              ) {
+                try {
+                  window.__tngRecogLastStartTs = Date.now();
+                  recog.start();
+                } catch (e) {}
+              }
+            }, delayMs);
           }
         };
 
@@ -26408,21 +26473,27 @@
         };
       }
 
-      // --- VÒNG LẶP KIỂM TRA TAI NGHE ---
+      // --- VÒNG LẶP KIỂM TRA TAI NGHE (CHỈ KHÔI PHỤC KHI MICRO THỰC SỰ DỪNG & KHÔNG BỊ CHẶN) ---
       setInterval(() => {
         if (
+          document.visibilityState === "visible" &&
           isLive &&
+          recog &&
+          !window.__tngRecogActive &&
+          !window.__tngRecogBlocked &&
           !isAiSpeaking &&
           !window.currentAudio &&
-          !(window.speechSynthesis && window.speechSynthesis.speaking)
+          !(window.speechSynthesis && window.speechSynthesis.speaking) &&
+          Date.now() - (window.__tngRecogLastStartTs || 0) > 2600
         ) {
           try {
             let m = document.querySelector('meta[name="referrer"]');
             if (m) m.remove();
+            window.__tngRecogLastStartTs = Date.now();
             recog.start();
           } catch (e) {}
         }
-      }, 2500);
+      }, 3000);
 
       // --- HÀM KHỞI ĐỘNG MICRO (SỬA LỖI ĐIỆN THOẠI BẰNG GỌI TỨC THÌ) ---
       function startMic(isLiveMode) {
@@ -26437,8 +26508,10 @@
           if (m) m.remove();
 
           // LỆNH SINH TỬ CHO MOBILE: Bật Micro lập tức không qua trung gian
+          window.__tngRecogBlocked = false;
           if (recog) {
             try {
+              window.__tngRecogLastStartTs = Date.now();
               recog.start();
             } catch (e) {}
             if (isLiveMode) {
@@ -29651,8 +29724,10 @@
         };
         runTierEngineTick();
         window.tngEngineInterval = setInterval(() => {
-          if (document.visibilityState === "visible") runTierEngineTick();
-        }, 2500);
+          if (document.visibilityState === "visible" && !(typeof isLive !== "undefined" && isLive)) {
+            runTierEngineTick();
+          }
+        }, 3500);
       }
 
       // 3. GIAO DIỆN BẢNG QUẢN LÝ GÓI THUÊ BAO
@@ -31226,9 +31301,10 @@
 
         setInterval(() => {
           if (document.visibilityState !== "visible") return;
+          if (typeof isLive !== "undefined" && isLive) return;
           window.checkAndApplyUpdateState();
           normalizeUpdateLogoWeight();
-        }, 4000);
+        }, 5000);
 
         // 2. VÁ LỖI QUÊN LƯU PHIÊN BẢN (Sửa lỗi lùi về 1.5.1)
         let originalStartSimulatedUpdate = window.startSimulatedUpdate;
@@ -36836,7 +36912,10 @@
           const added = mutations[i].addedNodes;
           for (let j = 0; j < added.length; j++) {
             const n = added[j];
-            if (n && n.nodeType === 1) pendingWrapRoots.add(n);
+            if (!n || n.nodeType !== 1) continue;
+            const cls = n.className;
+            if (typeof cls === "string" && (cls.includes("tng-vapor") || cls.includes("tng-live-btn-burst") || cls.includes("tng-lg-"))) continue;
+            pendingWrapRoots.add(n);
           }
         }
         if (!pendingWrapRoots.size || wrapRafId) return;
@@ -37012,7 +37091,7 @@
           if (
             e.target &&
             e.target.closest &&
-            e.target.closest(touchIgnoreSel)
+            (e.target.closest("#live-screen") || e.target.closest(touchIgnoreSel))
           ) {
             isTouchTracking = false;
             return;
@@ -37201,9 +37280,10 @@
       // Quét dự phòng nhẹ (sự kiện input đã xử lý tức thì 0ms)
       setInterval(() => {
         if (document.visibilityState !== "visible") return;
+        if (typeof isLive !== "undefined" && isLive) return;
         updateButtonState("ui-home", "live-btn-home", "send-btn-home");
         updateButtonState("ui-chat", "live-btn-chat", "send-btn-chat");
-      }, 600);
+      }, 2400);
 
       // Bắt sự kiện gõ phím tức thời (Độ trễ 0ms)
       let iHome = document.getElementById("ui-home");
@@ -38592,8 +38672,10 @@
         };
 
         setInterval(() => {
+          if (document.visibilityState !== "visible") return;
+          if (typeof isLive !== "undefined" && isLive) return;
           window.processMailboxUserChange();
-        }, 1500);
+        }, 3000);
         setTimeout(() => {
           window.processMailboxUserChange();
         }, 300);
@@ -48502,24 +48584,41 @@
             .forEach(bindMenuWatcher);
         };
 
+        const MENU_WATCH_SEL =
+          ".tng-glow-menu, .drop-menu, .sub-menu, .set-menu, .hist-options-menu, .ai-options-menu, #custom-dropdown-menu, #sp-body .tng-sub-tabs";
+        const scanMenusInRoot = (root) => {
+          if (!root || root.nodeType !== 1) return;
+          if (root.matches && root.matches(".tng-rp-list")) bindRepeatDropdown(root);
+          if (root.matches && root.matches(MENU_WATCH_SEL)) bindMenuWatcher(root);
+          if (root.querySelectorAll) {
+            root.querySelectorAll(".tng-rp-list").forEach(bindRepeatDropdown);
+            root.querySelectorAll(MENU_WATCH_SEL).forEach(bindMenuWatcher);
+          }
+        };
+
         scanMenus();
+        const pendingMenuRoots = new Set();
         let scanMenusRaf = 0;
         new MutationObserver((mutations) => {
-          let hasAddedEl = false;
           for (let i = 0; i < mutations.length; i++) {
             const added = mutations[i].addedNodes;
             for (let j = 0; j < added.length; j++) {
-              if (added[j] && added[j].nodeType === 1) {
-                hasAddedEl = true;
-                break;
-              }
+              const n = added[j];
+              if (!n || n.nodeType !== 1) continue;
+              const cls = n.className;
+              if (typeof cls === "string" && (cls.includes("tng-vapor") || cls.includes("tng-live-btn-burst") || cls.includes("tng-lg-"))) continue;
+              if (n.tagName === "SPAN" || n.tagName === "BR" || n.tagName === "CODE" || n.tagName === "STRONG") continue;
+              pendingMenuRoots.add(n);
             }
-            if (hasAddedEl) break;
           }
-          if (!hasAddedEl || scanMenusRaf) return;
+          if (!pendingMenuRoots.size || scanMenusRaf) return;
           scanMenusRaf = requestAnimationFrame(() => {
             scanMenusRaf = 0;
-            scanMenus();
+            const batch = Array.from(pendingMenuRoots);
+            pendingMenuRoots.clear();
+            for (let i = 0; i < batch.length; i++) {
+              if (batch[i].isConnected) scanMenusInRoot(batch[i]);
+            }
           });
         }).observe(document.body, {
           childList: true,
@@ -49484,6 +49583,7 @@
         document.addEventListener(
           "pointerover",
           (e) => {
+            if (e.pointerType === "touch") return;
             const item =
               e.target && e.target.closest ? e.target.closest(ITEM_SEL) : null;
             if (item) handleItemEnter(item, e.clientX, e.clientY);
@@ -53770,23 +53870,31 @@
         };
 
         scanAll();
+        const pendingSilkRoots = new Set();
         let scanAllRaf = 0;
         new MutationObserver((mutations) => {
-          let hasAddedEl = false;
           for (let i = 0; i < mutations.length; i++) {
             const added = mutations[i].addedNodes;
             for (let j = 0; j < added.length; j++) {
-              if (added[j] && added[j].nodeType === 1) {
-                hasAddedEl = true;
-                break;
-              }
+              const n = added[j];
+              if (!n || n.nodeType !== 1) continue;
+              const cls = n.className;
+              if (typeof cls === "string" && (cls.includes("tng-vapor") || cls.includes("tng-live-btn-burst") || cls.includes("tng-lg-"))) continue;
+              if (n.tagName === "SPAN" || n.tagName === "BR" || n.tagName === "CODE" || n.tagName === "STRONG") continue;
+              pendingSilkRoots.add(n);
             }
-            if (hasAddedEl) break;
           }
-          if (!hasAddedEl || scanAllRaf) return;
+          if (!pendingSilkRoots.size || scanAllRaf) return;
           scanAllRaf = requestAnimationFrame(() => {
             scanAllRaf = 0;
-            scanAll();
+            const batch = Array.from(pendingSilkRoots);
+            pendingSilkRoots.clear();
+            for (let i = 0; i < batch.length; i++) {
+              const root = batch[i];
+              if (!root.isConnected) continue;
+              if (root.matches && root.matches(MENU_SEL)) bindMenu(root);
+              if (root.querySelectorAll) root.querySelectorAll(MENU_SEL).forEach(bindMenu);
+            }
           });
         }).observe(document.body, {
           childList: true,
@@ -56303,7 +56411,7 @@
           transform: translate3d(0, 0, 0) !important;
         }
 
-        /* 5. Khôi phục làm mờ 1 tầng nhẹ & chuẩn ở đúng các lớp phủ modal/sidebar (KHÔNG đè nền đen lên dropdown trong suốt) */
+        /* 5. Phủ nền mờ mượt thuần alpha ở các lớp phủ modal/sidebar trên Mobile (tắt full-screen backdrop-filter gây lag GPU) */
         html body .sb-overlay,
         html body .settings-page-overlay,
         html body .custom-modal-overlay:not(#viewer-modal),
@@ -56323,9 +56431,9 @@
         html body #tng-alert-modal-v27,
         html body #tng-copy-alert-modal,
         html body #tng-media-alert {
-          backdrop-filter: blur(10px) !important;
-          -webkit-backdrop-filter: blur(10px) !important;
-          background-color: rgba(6, 8, 14, 0.48) !important;
+          backdrop-filter: none !important;
+          -webkit-backdrop-filter: none !important;
+          background-color: rgba(5, 8, 16, 0.62) !important;
         }
         html body[data-theme="light"] .sb-overlay,
         html body[data-theme="light"] .settings-page-overlay,
@@ -56346,7 +56454,7 @@
         html body[data-theme="light"] #tng-alert-modal-v27,
         html body[data-theme="light"] #tng-copy-alert-modal,
         html body[data-theme="light"] #tng-media-alert {
-          background-color: rgba(15, 23, 42, 0.28) !important;
+          background-color: rgba(15, 23, 42, 0.34) !important;
         }
 
         /* Bảo vệ tuyệt đối các lớp bắt chạm trong suốt của menu xổ xuống (Lặp lại, Quyền riêng tư, 3 chấm Hành động) */
@@ -56397,30 +56505,7 @@
           -webkit-backdrop-filter: none !important;
         }
 
-        /* Tạm dừng hoạt ảnh hắt sáng nền khi mở BẤT KỲ menu, Sidebar hoặc hộp thoại nào để GPU không vẽ lại nền 60fps */
-        html
-          body:has(
-            .drop-menu.show,
-            #set-menu.show,
-            #sidebar.open,
-            #acc-modal.show,
-            .settings-page-overlay.show,
-            .custom-modal-overlay.show,
-            .tng-modal-overlay.show,
-            .tng-mailbox-overlay.show
-          )
-          :is(
-            .greeting h1,
-            #live-btn-home,
-            #live-btn-chat,
-            #send-btn-home,
-            #send-btn-chat,
-            .chips .chip:first-child .si-ic svg,
-            .header-right .upgrade-btn,
-            .header-right .upgrade-btn svg
-          ) {
-          animation-play-state: paused !important;
-        }
+        /* Đã gỡ bộ chọn toàn cục body:has(...) để loại bỏ quét lại toàn bộ cây DOM mỗi khi đổi class trên điện thoại */
 
         /* Ổn định bề mặt vẽ #set-menu trên điện thoại: 0% mất hàng, 0% chớp tile */
         html body #set-menu.set-menu {
@@ -58264,6 +58349,7 @@
           (e) => {
             if (!e.touches || e.touches.length !== 1) return;
             const raw = e.target && e.target.closest ? e.target : null;
+            if (raw && raw.closest("#live-screen")) return;
             activeWaterMenu = raw ? raw.closest(WATER_ZONE_SEL) : null;
             const t = e.touches[0];
             startX = t.clientX;
@@ -70187,7 +70273,7 @@
       }
 
       /* ---------------------------------------------------------------------- */
-      /* 11.14. VÒNG TRÒN AI LIVE SIRI CRYSTAL 1:1 (V68 - THỦY TINH MỜ MẢNH 3D)*/
+      /* 11.14. VÒNG TRÒN AI LIVE SIRI CRYSTAL 1:1 (V73 - VỎ TRẮNG TRONG + 0% CHỚP)*/
       /*        - Ánh sáng bên trong tỏa rực đến tận viền quả cầu pha lê        */
       /*        - 6 lát ánh sáng lụa mềm 3D + nổi khối thuần ánh sáng (0% viền) */
       /*        - Hào quang bên ngoài & viền màn hình đổi màu 1:1 theo quả cầu  */
@@ -70257,15 +70343,17 @@
       html body #live-screen {
         --live-ox: 50%;
         --live-oy: 84%;
-        --siri-c1: 244, 62, 138;
-        --siri-c2: 46, 238, 184;
-        --siri-c3: 48, 132, 255;
-        --siri-c4: 158, 86, 255;
+        --siri-c1: 224, 28, 112;
+        --siri-c2: 18, 206, 166;
+        --siri-c3: 24, 102, 242;
+        --siri-c4: 132, 52, 236;
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
         background: radial-gradient(
           circle at 50% 45%,
-          #0a1342 0%,
-          #050a28 46%,
-          #020515 100%
+          #070f38 0%,
+          #030820 48%,
+          #01030e 100%
         ) !important;
         opacity: 0 !important;
         visibility: hidden !important;
@@ -70297,11 +70385,11 @@
       html body #live-screen.show.tng-live-closing {
         opacity: 0 !important;
         pointer-events: none !important;
-        transform: scale(0.972) translateZ(0);
+        transform: scale(0.968) translateZ(0);
         transition:
-          opacity 0.36s cubic-bezier(0.32, 0, 0.2, 1) 0.1s,
-          transform 0.44s cubic-bezier(0.32, 0, 0.2, 1),
-          visibility 0s linear 0.46s !important;
+          opacity 0.38s cubic-bezier(0.32, 0, 0.2, 1) 0.20s,
+          transform 0.52s cubic-bezier(0.32, 0, 0.2, 1) 0.06s,
+          visibility 0s linear 0.58s !important;
       }
 
       /* Lớp ánh sáng lan tỏa (Portal) bùng lên từ đúng vị trí nút AI LIVE vừa bấm */
@@ -70446,11 +70534,11 @@
         border-radius: 50%;
         pointer-events: none;
         z-index: 0;
-        opacity: 0.72;
+        opacity: 0.56;
         background:
           radial-gradient(
             circle at 56% 24%,
-            rgba(var(--siri-c1), 0.56) 0%,
+            rgba(var(--siri-c1), 0.52) 0%,
             rgba(var(--siri-c1), 0.16) 38%,
             rgba(var(--siri-c1), 0) 68%
           ),
@@ -70575,13 +70663,82 @@
       }
 
       @media (max-width: 768px) {
+        /* Khóa ổn định toàn màn hình AI LIVE trên iOS/Android: 0% rớt tile, 0% chớp khung hình */
+        html body #live-screen,
+        html body #live-screen.show,
+        html body #live-screen.show.tng-live-closing {
+          position: fixed !important;
+          inset: 0 !important;
+          width: 100% !important;
+          height: 100% !important;
+          transform: none !important;
+          will-change: auto !important;
+          contain: layout paint style !important;
+        }
+        html body #live-screen {
+          transition:
+            opacity 0.34s ease,
+            visibility 0s linear 0.34s !important;
+        }
+        html body #live-screen.show {
+          transition:
+            opacity 0.34s ease,
+            visibility 0s linear 0s !important;
+        }
+        html body #live-screen.show.tng-live-closing {
+          transition:
+            opacity 0.34s ease 0.24s,
+            visibility 0s linear 0.58s !important;
+        }
+        /* Tắt blur nền chồng lớp phía sau #live-screen; khi màn Live đã phủ kín hoàn toàn thì ẩn hẳn nền sau khỏi GPU */
+        html body.tng-live-active .main,
+        html body.tng-live-active .sidebar {
+          filter: none !important;
+          transform: none !important;
+          opacity: 0.35 !important;
+          transition: opacity 0.26s ease !important;
+        }
+        html body.tng-live-opaque .main,
+        html body.tng-live-opaque .sidebar,
+        html body.tng-live-opaque #tng-ios27-ambient-stage {
+          visibility: hidden !important;
+        }
+        /* Viền hào quang nhẹ ổn định, giữ hiệu ứng portal khởi động mượt không chớp */
+        html body #live-screen .tng-siri-edge-glow {
+          padding: 0 !important;
+          -webkit-mask: none !important;
+          mask: none !important;
+          filter: none !important;
+          opacity: 0.52 !important;
+          will-change: auto !important;
+          box-shadow:
+            inset 0 0 26px rgba(48, 132, 255, 0.32),
+            inset 0 0 52px rgba(158, 86, 255, 0.18);
+        }
+        html body #live-screen .tng-siri-edge-glow::before {
+          display: none !important;
+          animation: none !important;
+        }
+        html body #live-screen .tng-live-portal {
+          will-change: opacity !important;
+          transform: scale(1) !important;
+          transition: opacity 0.45s ease !important;
+        }
+        /* Giữ nguyên khung tĩnh trên DOM; toàn bộ dịch chuyển, nhịp thở, bung/tắt được vẽ trực tiếp trong 1 Canvas duy nhất -> 0% chớp! */
         html body #live-screen #live-sphere.tng-siri-orb {
           width: 204px;
           height: 204px;
           margin-bottom: 34px;
+          will-change: auto !important;
+          transform: none !important;
+          opacity: 1 !important;
         }
+        /* Hào quang động đã do Canvas Lớp 0 vẽ trực tiếp, bỏ div chồng phía sau để tránh lỗi pha lớp WebKit */
         html body #live-screen #live-sphere .tng-siri-ambient-halo {
-          filter: blur(28px);
+          display: none !important;
+        }
+        html body #live-screen #live-text {
+          filter: none !important;
         }
       }
 </style>
@@ -70868,8 +71025,8 @@
     </script>
     <script id="tng-ios27-siri-orb-engine">
       (function () {
-        if (window.__tngSiriOrbV68) return;
-        window.__tngSiriOrbV68 = true;
+        if (window.__tngSiriOrbV73) return;
+        window.__tngSiriOrbV73 = true;
 
         const screenEl = document.getElementById("live-screen");
         const orbEl = document.getElementById("live-sphere");
@@ -70883,25 +71040,31 @@
         const ctx = canvas.getContext("2d", { alpha: true });
         if (!ctx) return;
 
-        // Offscreen 96x96 cho GPU bilinear bloom siêu mịn (~0.05ms/frame)
-        const bloomCanvas = document.createElement("canvas");
-        bloomCanvas.width = 96;
-        bloomCanvas.height = 96;
-        const bloomCtx = bloomCanvas.getContext("2d", { alpha: true });
-
-        // Offscreen HiDPI riêng cho lòng quả cầu để tạo mặt nạ tan mềm 3D (0% viền cắt cứng!)
-        const orbCanvas = document.createElement("canvas");
-        const orbCtx = orbCanvas.getContext("2d", { alpha: true });
-
         const isMobile =
           /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) ||
           window.innerWidth <= 768;
 
+        // Trên PC dùng offscreen bloom + mặt nạ HiDPI; trên mobile vẽ trực tiếp 1-pass bằng ctx.clip() để triệt tiêu 100% lỗi chớp WebKit/Chrome!
+        const bloomCanvas = !isMobile ? document.createElement("canvas") : null;
+        if (bloomCanvas) {
+          bloomCanvas.width = 96;
+          bloomCanvas.height = 96;
+        }
+        const bloomCtx = bloomCanvas ? bloomCanvas.getContext("2d", { alpha: true }) : null;
+
+        const orbCanvas = !isMobile ? document.createElement("canvas") : null;
+        const orbCtx = orbCanvas ? orbCanvas.getContext("2d", { alpha: true }) : null;
+
         // ====================================================================
-        // 1. ÂM THANH KHỞI ĐỘNG "SPATIAL CRYSTAL BLOOM" (CHUẨN IOS 27)
+        // 1. ÂM THANH KHỞI ĐỘNG, TẮT & TƯƠNG TÁC "SPATIAL CRYSTAL BLOOM" (V72)
+        //    - Cân chỉnh âm lượng vừa vặn, ấm mượt (bỏ dải cao gắt, hết chói tai)
+        //    - Đầy đủ âm khởi động, âm tắt, âm chạm, nhấn giữ và vuốt xoay cầu
         // ====================================================================
         let sfxCtx = null;
         let noiseBuf = null;
+        let masterComp = null;
+        let masterOut = null;
+
         const ensureSfxCtx = () => {
           try {
             const AC = window.AudioContext || window.webkitAudioContext;
@@ -70910,8 +71073,24 @@
             if (sfxCtx.state === "suspended") {
               sfxCtx.resume().catch(() => {});
             }
+            if (!masterOut && sfxCtx) {
+              masterOut = sfxCtx.createGain();
+              masterOut.gain.setValueAtTime(1.12, sfxCtx.currentTime);
+              if (typeof sfxCtx.createDynamicsCompressor === "function") {
+                masterComp = sfxCtx.createDynamicsCompressor();
+                masterComp.threshold.setValueAtTime(-10.0, sfxCtx.currentTime);
+                masterComp.knee.setValueAtTime(18, sfxCtx.currentTime);
+                masterComp.ratio.setValueAtTime(3.2, sfxCtx.currentTime);
+                masterComp.attack.setValueAtTime(0.005, sfxCtx.currentTime);
+                masterComp.release.setValueAtTime(0.16, sfxCtx.currentTime);
+                masterOut.connect(masterComp);
+                masterComp.connect(sfxCtx.destination);
+              } else {
+                masterOut.connect(sfxCtx.destination);
+              }
+            }
             if (!noiseBuf && sfxCtx) {
-              const len = Math.floor(sfxCtx.sampleRate * 0.5);
+              const len = Math.floor(sfxCtx.sampleRate * 0.6);
               noiseBuf = sfxCtx.createBuffer(1, len, sfxCtx.sampleRate);
               const ch = noiseBuf.getChannelData(0);
               for (let i = 0; i < len; i++) ch[i] = Math.random() * 2 - 1;
@@ -70923,6 +71102,7 @@
         };
 
         const createSpatialBus = (ac, now, cutoffStart, cutoffEnd, sweepDur) => {
+          const outNode = masterOut || ac.destination;
           const input = ac.createGain();
           input.gain.setValueAtTime(1.0, now);
 
@@ -70932,20 +71112,20 @@
           if (cutoffEnd && sweepDur) {
             lp.frequency.exponentialRampToValueAtTime(cutoffEnd, now + sweepDur);
           }
-          lp.Q.setValueAtTime(0.85, now);
+          lp.Q.setValueAtTime(0.70, now);
 
           input.connect(lp);
-          lp.connect(ac.destination);
+          lp.connect(outNode);
 
           try {
             const dL = ac.createDelay(0.25);
             const dR = ac.createDelay(0.25);
-            dL.delayTime.setValueAtTime(0.062, now);
-            dR.delayTime.setValueAtTime(0.096, now);
+            dL.delayTime.setValueAtTime(0.058, now);
+            dR.delayTime.setValueAtTime(0.092, now);
 
             const fbLp = ac.createBiquadFilter();
             fbLp.type = "lowpass";
-            fbLp.frequency.setValueAtTime(2800, now);
+            fbLp.frequency.setValueAtTime(2100, now);
 
             const wetL = ac.createGain();
             const wetR = ac.createGain();
@@ -70959,19 +71139,19 @@
             if (typeof ac.createStereoPanner === "function") {
               const pL = ac.createStereoPanner();
               const pR = ac.createStereoPanner();
-              pL.pan.setValueAtTime(-0.55, now);
-              pR.pan.setValueAtTime(0.55, now);
+              pL.pan.setValueAtTime(-0.52, now);
+              pR.pan.setValueAtTime(0.52, now);
               dL.connect(wetL);
               wetL.connect(pL);
-              pL.connect(ac.destination);
+              pL.connect(outNode);
               dR.connect(wetR);
               wetR.connect(pR);
-              pR.connect(ac.destination);
+              pR.connect(outNode);
             } else {
               dL.connect(wetL);
-              wetL.connect(ac.destination);
+              wetL.connect(outNode);
               dR.connect(wetR);
-              wetR.connect(ac.destination);
+              wetR.connect(outNode);
             }
           } catch (_) {}
 
@@ -70992,13 +71172,13 @@
           o1.type = "sine";
           if (glideFrom) {
             o1.frequency.setValueAtTime(glideFrom, t0);
-            o1.frequency.exponentialRampToValueAtTime(freq, t0 + 0.032);
+            o1.frequency.exponentialRampToValueAtTime(freq, t0 + 0.038);
           } else {
             o1.frequency.setValueAtTime(freq, t0);
           }
           g1.gain.setValueAtTime(0.0001, t0);
-          g1.gain.linearRampToValueAtTime(gain, t0 + 0.015);
-          g1.gain.exponentialRampToValueAtTime(gain * 0.36, t0 + dur * 0.44);
+          g1.gain.linearRampToValueAtTime(gain, t0 + 0.018);
+          g1.gain.exponentialRampToValueAtTime(gain * 0.38, t0 + dur * 0.46);
           g1.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
           o1.connect(g1);
           g1.connect(target);
@@ -71008,26 +71188,26 @@
           const o2 = ac.createOscillator();
           const g2 = ac.createGain();
           o2.type = "sine";
-          o2.frequency.setValueAtTime(freq * 2.0 + 1.8, t0);
+          o2.frequency.setValueAtTime(freq * 2.0 + 1.2, t0);
           g2.gain.setValueAtTime(0.0001, t0);
-          g2.gain.linearRampToValueAtTime(gain * (shimmerRatio || 0.22), t0 + 0.012);
-          g2.gain.exponentialRampToValueAtTime(0.0001, t0 + dur * 0.68);
+          g2.gain.linearRampToValueAtTime(gain * (shimmerRatio || 0.14), t0 + 0.016);
+          g2.gain.exponentialRampToValueAtTime(0.0001, t0 + dur * 0.62);
           o2.connect(g2);
           g2.connect(target);
           o2.start(t0);
-          o2.stop(t0 + dur * 0.72);
+          o2.stop(t0 + dur * 0.66);
 
           const o3 = ac.createOscillator();
           const g3 = ac.createGain();
-          o3.type = "triangle";
+          o3.type = "sine";
           o3.frequency.setValueAtTime(freq * 3.0, t0);
           g3.gain.setValueAtTime(0.0001, t0);
-          g3.gain.linearRampToValueAtTime(gain * 0.045, t0 + 0.006);
-          g3.gain.exponentialRampToValueAtTime(0.0001, t0 + dur * 0.24);
+          g3.gain.linearRampToValueAtTime(gain * 0.022, t0 + 0.010);
+          g3.gain.exponentialRampToValueAtTime(0.0001, t0 + dur * 0.22);
           o3.connect(g3);
           g3.connect(target);
           o3.start(t0);
-          o3.stop(t0 + dur * 0.28);
+          o3.stop(t0 + dur * 0.26);
         };
 
         const playAirSwirl = (ac, dest, t0, dur, fStart, fEnd, peak) => {
@@ -71039,54 +71219,59 @@
             bp.type = "bandpass";
             bp.frequency.setValueAtTime(fStart, t0);
             bp.frequency.exponentialRampToValueAtTime(fEnd, t0 + dur);
-            bp.Q.setValueAtTime(3.2, t0);
+            bp.Q.setValueAtTime(2.6, t0);
 
             const g = ac.createGain();
             g.gain.setValueAtTime(0.0001, t0);
-            g.gain.linearRampToValueAtTime(peak, t0 + dur * 0.45);
+            g.gain.linearRampToValueAtTime(peak, t0 + dur * 0.44);
             g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
 
             src.connect(bp);
             bp.connect(g);
             g.connect(dest);
             src.start(t0);
-            src.stop(t0 + dur + 0.02);
+            src.stop(t0 + dur + 0.03);
           } catch (_) {}
         };
 
         let tapNoteIdx = 0;
-        const TAP_SCALE = [587.33, 659.25, 739.99, 880.0, 987.77];
+        let lastMicroSfxTs = 0;
+        const TAP_SCALE = [523.25, 587.33, 659.25, 739.99, 783.99];
 
         const siriSound = {
           playOpen() {
             const ac = ensureSfxCtx();
             if (!ac) return;
             try {
-              const now = ac.currentTime + 0.012;
-              const bus = createSpatialBus(ac, now, 1300, 5600, 0.34);
+              const now = ac.currentTime + 0.01;
+              const bus = createSpatialBus(ac, now, 1150, 3600, 0.36);
 
+              // Bass nền ấm dịu nâng dần đồng bộ pha hội tụ
               const sub = ac.createOscillator();
               const subG = ac.createGain();
               sub.type = "sine";
               sub.frequency.setValueAtTime(146.83, now);
-              sub.frequency.exponentialRampToValueAtTime(220.0, now + 0.16);
+              sub.frequency.exponentialRampToValueAtTime(220.0, now + 0.19);
               subG.gain.setValueAtTime(0.0001, now);
-              subG.gain.linearRampToValueAtTime(0.15, now + 0.022);
-              subG.gain.exponentialRampToValueAtTime(0.0001, now + 0.28);
+              subG.gain.linearRampToValueAtTime(0.24, now + 0.028);
+              subG.gain.exponentialRampToValueAtTime(0.0001, now + 0.36);
               sub.connect(subG);
               subG.connect(bus);
               sub.start(now);
-              sub.stop(now + 0.32);
+              sub.stop(now + 0.40);
 
-              playAirSwirl(ac, bus, now, 0.30, 880, 3800, 0.042);
+              // Luồng gió pha lê êm dịu xoáy vào tâm
+              playAirSwirl(ac, bus, now, 0.34, 680, 2600, 0.048);
 
-              playCrystalTone(ac, bus, now + 0.075, 587.33, 0.30, 0.145, -0.22, 565, 0.18);
-              playCrystalTone(ac, bus, now + 0.115, 739.99, 0.36, 0.085, 0.18, 720, 0.20);
+              // Chuỗi hợp âm pha lê ấm, trong, không gắt tai
+              playCrystalTone(ac, bus, now + 0.065, 587.33, 0.34, 0.21, -0.22, 562, 0.14);
+              playCrystalTone(ac, bus, now + 0.110, 739.99, 0.40, 0.15, 0.18, 718, 0.15);
 
-              playCrystalTone(ac, bus, now + 0.185, 880.0, 0.64, 0.185, 0.0, 856, 0.26);
-              playCrystalTone(ac, bus, now + 0.198, 1108.73, 0.56, 0.062, 0.42, null, 0.16);
-              playCrystalTone(ac, bus, now + 0.208, 1318.51, 0.52, 0.048, -0.42, null, 0.14);
-              playCrystalTone(ac, bus, now + 0.185, 293.66, 0.50, 0.075, 0.0, null, 0.10);
+              // Khoảnh khắc bung sáng (0.175s)
+              playCrystalTone(ac, bus, now + 0.175, 880.0, 0.70, 0.24, 0.0, 855, 0.16);
+              playCrystalTone(ac, bus, now + 0.192, 1108.73, 0.56, 0.085, 0.38, null, 0.12);
+              playCrystalTone(ac, bus, now + 0.205, 1318.51, 0.50, 0.062, -0.38, null, 0.10);
+              playCrystalTone(ac, bus, now + 0.175, 293.66, 0.56, 0.14, 0.0, null, 0.08);
             } catch (_) {}
           },
           playClose() {
@@ -71094,24 +71279,82 @@
             if (!ac) return;
             try {
               const now = ac.currentTime + 0.01;
-              const bus = createSpatialBus(ac, now, 4200, 720, 0.38);
+              const bus = createSpatialBus(ac, now, 3200, 580, 0.46);
 
-              playAirSwirl(ac, bus, now, 0.26, 2800, 620, 0.032);
+              // Luồng hút ngược nhẹ nhàng
+              playAirSwirl(ac, bus, now, 0.36, 2200, 480, 0.044);
 
-              playCrystalTone(ac, bus, now, 880.0, 0.22, 0.115, 0.20, null, 0.16);
-              playCrystalTone(ac, bus, now + 0.068, 739.99, 0.24, 0.10, -0.18, null, 0.14);
-              playCrystalTone(ac, bus, now + 0.140, 587.33, 0.42, 0.135, 0.0, 608, 0.12);
+              // Hợp âm pha lê khép dần êm tai
+              playCrystalTone(ac, bus, now, 880.0, 0.24, 0.17, 0.20, null, 0.12);
+              playCrystalTone(ac, bus, now + 0.068, 739.99, 0.28, 0.16, -0.18, null, 0.12);
+              playCrystalTone(ac, bus, now + 0.145, 587.33, 0.46, 0.22, 0.0, 608, 0.10);
+
+              // Nốt trầm lắng gọn tại điểm sao tan biến
+              const sub = ac.createOscillator();
+              const subG = ac.createGain();
+              sub.type = "sine";
+              sub.frequency.setValueAtTime(220.0, now + 0.14);
+              sub.frequency.exponentialRampToValueAtTime(110.0, now + 0.44);
+              subG.gain.setValueAtTime(0.0001, now + 0.14);
+              subG.gain.linearRampToValueAtTime(0.18, now + 0.19);
+              subG.gain.exponentialRampToValueAtTime(0.0001, now + 0.46);
+              sub.connect(subG);
+              subG.connect(bus);
+              sub.start(now + 0.14);
+              sub.stop(now + 0.48);
             } catch (_) {}
           },
           playTap() {
             const ac = ensureSfxCtx();
             if (!ac) return;
             try {
-              const now = ac.currentTime + 0.008;
-              const bus = createSpatialBus(ac, now, 4200, 2600, 0.22);
+              const now = ac.currentTime + 0.006;
+              const bus = createSpatialBus(ac, now, 3200, 1750, 0.26);
               const f = TAP_SCALE[tapNoteIdx % TAP_SCALE.length];
               tapNoteIdx++;
-              playCrystalTone(ac, bus, now, f, 0.24, 0.095, (tapNoteIdx % 2 ? 0.18 : -0.18), f * 0.96, 0.22);
+              playCrystalTone(ac, bus, now, f, 0.28, 0.18, (tapNoteIdx % 2 ? 0.18 : -0.18), f * 0.96, 0.16);
+              playCrystalTone(ac, bus, now + 0.015, f * 1.5, 0.22, 0.062, (tapNoteIdx % 2 ? -0.22 : 0.22), null, 0.10);
+
+              const thump = ac.createOscillator();
+              const thG = ac.createGain();
+              thump.type = "sine";
+              thump.frequency.setValueAtTime(195, now);
+              thump.frequency.exponentialRampToValueAtTime(120, now + 0.085);
+              thG.gain.setValueAtTime(0.0001, now);
+              thG.gain.linearRampToValueAtTime(0.14, now + 0.010);
+              thG.gain.exponentialRampToValueAtTime(0.0001, now + 0.11);
+              thump.connect(thG);
+              thG.connect(bus);
+              thump.start(now);
+              thump.stop(now + 0.13);
+            } catch (_) {}
+          },
+          playPress() {
+            const nowMs = performance.now();
+            if (nowMs - lastMicroSfxTs < 95) return;
+            lastMicroSfxTs = nowMs;
+            const ac = ensureSfxCtx();
+            if (!ac) return;
+            try {
+              const now = ac.currentTime + 0.004;
+              const bus = createSpatialBus(ac, now, 2400, 1250, 0.14);
+              playCrystalTone(ac, bus, now, 415.30, 0.14, 0.115, 0.0, 388, 0.12);
+            } catch (_) {}
+          },
+          playDragFlick(speedMag) {
+            const nowMs = performance.now();
+            if (nowMs - lastMicroSfxTs < 120) return;
+            lastMicroSfxTs = nowMs;
+            const ac = ensureSfxCtx();
+            if (!ac) return;
+            try {
+              const now = ac.currentTime + 0.005;
+              const k = Math.min(1, Math.max(0.35, speedMag || 0.6));
+              const bus = createSpatialBus(ac, now, 3000, 1400, 0.24);
+              playAirSwirl(ac, bus, now, 0.20, 900, 2200, 0.036 * k);
+              const f = TAP_SCALE[tapNoteIdx % TAP_SCALE.length];
+              tapNoteIdx++;
+              playCrystalTone(ac, bus, now + 0.015, f * 1.08, 0.22, 0.125 * k, 0.14, f * 0.94, 0.14);
             } catch (_) {}
           },
         };
@@ -71140,17 +71383,17 @@
         };
 
         const DOMES = [
-          { baseAng: -1.18, dist: 0.62, rad: 1.08, baseHue: 334, hueRange: 26, hueSpd: 0.34, s: 0.94, l: 0.58, alpha: 0.84, band: "bass" },
-          { baseAng: 0.42,  dist: 0.64, rad: 1.04, baseHue: 162, hueRange: 28, hueSpd: 0.30, s: 0.90, l: 0.56, alpha: 0.74, band: "mid"  },
-          { baseAng: 2.18,  dist: 0.62, rad: 1.08, baseHue: 214, hueRange: 24, hueSpd: 0.28, s: 0.94, l: 0.58, alpha: 0.80, band: "high" },
-          { baseAng: -2.62, dist: 0.64, rad: 1.02, baseHue: 268, hueRange: 24, hueSpd: 0.32, s: 0.88, l: 0.60, alpha: 0.72, band: "mid"  },
+          { baseAng: -1.18, dist: 0.60, rad: 1.04, baseHue: 332, hueRange: 22, hueSpd: 0.32, s: 0.96, l: 0.46, alpha: 0.68, band: "bass" },
+          { baseAng: 0.42,  dist: 0.62, rad: 1.00, baseHue: 168, hueRange: 24, hueSpd: 0.28, s: 0.94, l: 0.43, alpha: 0.62, band: "mid"  },
+          { baseAng: 2.18,  dist: 0.60, rad: 1.04, baseHue: 218, hueRange: 22, hueSpd: 0.26, s: 0.96, l: 0.47, alpha: 0.68, band: "high" },
+          { baseAng: -2.62, dist: 0.62, rad: 0.98, baseHue: 266, hueRange: 22, hueSpd: 0.30, s: 0.92, l: 0.47, alpha: 0.58, band: "mid"  },
         ];
 
         const liveDomeRgb = [
-          [244, 62, 138],
-          [46, 238, 184],
-          [48, 132, 255],
-          [158, 86, 255],
+          [224, 28, 112],
+          [18, 206, 166],
+          [24, 102, 242],
+          [132, 52, 236],
         ];
         const liveDomeAng = [-1.18, 0.42, 2.18, -2.62];
 
@@ -71162,11 +71405,11 @@
         //      cuộn gấp eo lụa và xòe cánh bay bổng như lụa trong nước — 0% cứng nhựa!
         // ====================================================================
         const SLICES = [
-          // --- 2 MÀN LỤA ÁNH SÁNG RỘNG MỀM MẠI (TẠO NỀN LỤA SÂU NHƯ VIDEO SIRI GỐC) ---
+          // --- 2 MÀN LỤA ÁNH SÁNG RỘNG MỀM MẠI (TẠO NỀN LỤA SÂU MÀU CHUẨN SIRI) ---
           {
             kind: "canopy",
-            domeIdx: 0,           // 1. Màn Hồng-Magenta mềm uốn rộng góc trên / trên-trái
-            tintWhite: 0.14,
+            domeIdx: 0,           // 1. Màn Hồng-Magenta đậm mềm uốn rộng góc trên / trên-trái
+            tintWhite: 0.08,
             rotZ: -0.45,
             rotX: 0.24,
             rotY: 0.18,
@@ -71182,15 +71425,15 @@
             envPow: 0.66,
             phase: 0.25,
             speed: 0.82,
-            alpha: 0.38,
-            sheenAlpha: 0.26,
-            sheenWidth: 0.009,
+            alpha: 0.31,
+            sheenAlpha: 0.20,
+            sheenWidth: 0.0085,
             band: "bass",
           },
           {
             kind: "canopy",
-            domeIdx: 1,           // 2. Màn Xanh Ngọc-Bạc Hà bung mềm đối xứng góc phải / dưới
-            tintWhite: 0.18,
+            domeIdx: 1,           // 2. Màn Xanh Ngọc-Lục Bảo bung mềm đối xứng góc phải / dưới
+            tintWhite: 0.10,
             rotZ: 2.62,
             rotX: -0.22,
             rotY: 0.22,
@@ -71206,17 +71449,17 @@
             envPow: 0.68,
             phase: 2.35,
             speed: -0.78,
-            alpha: 0.35,
-            sheenAlpha: 0.26,
-            sheenWidth: 0.009,
+            alpha: 0.29,
+            sheenAlpha: 0.20,
+            sheenWidth: 0.0085,
             band: "mid",
           },
 
-          // --- 4 DẢI LỤA XOẮN 3D UỐN LƯỢN MỀM XUYÊN TÂM (TỔNG ĐÚNG 6 LÁT TINH GỌN) ---
+          // --- 4 DẢI LỤA XOẮN 3D UỐN LƯỢN MỀM XUYÊN TÂM (TỔNG 6 LÁT SÂU MÀU SIRI) ---
           {
             kind: "silk",
-            domeIdx: 1,           // 3. Dải lụa Xanh Ngọc-Băng uốn sóng ngang qua lõi
-            tintWhite: 0.44,
+            domeIdx: 1,           // 3. Dải lụa Xanh Ngọc-Cyan uốn sóng ngang qua lõi
+            tintWhite: 0.22,
             rotZ: 0.12,
             rotX: 0.20,
             rotY: -0.24,
@@ -71232,15 +71475,15 @@
             envPow: 0.84,
             phase: 1.10,
             speed: 0.98,
-            alpha: 0.44,
-            sheenAlpha: 0.46,
-            sheenWidth: 0.010,
+            alpha: 0.35,
+            sheenAlpha: 0.34,
+            sheenWidth: 0.009,
             band: "mid",
           },
           {
             kind: "silk",
-            domeIdx: 2,           // 4. Dải lụa Xanh Sapphire-Băng chéo từ dưới-trái qua tâm
-            tintWhite: 0.48,
+            domeIdx: 2,           // 4. Dải lụa Xanh Sapphire-Cobalt chéo từ dưới-trái qua tâm
+            tintWhite: 0.24,
             rotZ: -0.72,
             rotX: -0.22,
             rotY: 0.22,
@@ -71256,15 +71499,15 @@
             envPow: 0.86,
             phase: 2.75,
             speed: -1.04,
-            alpha: 0.44,
-            sheenAlpha: 0.48,
-            sheenWidth: 0.010,
+            alpha: 0.36,
+            sheenAlpha: 0.36,
+            sheenWidth: 0.009,
             band: "high",
           },
           {
             kind: "silk",
-            domeIdx: 0,           // 5. Dải lụa Hồng Lan xoắn eo mềm vắt đứng chéo
-            tintWhite: 0.36,
+            domeIdx: 0,           // 5. Dải lụa Hồng Fuchsia đậm xoắn eo mềm vắt đứng chéo
+            tintWhite: 0.18,
             rotZ: 1.28,
             rotX: 0.28,
             rotY: -0.18,
@@ -71280,15 +71523,15 @@
             envPow: 0.85,
             phase: 4.15,
             speed: 0.94,
-            alpha: 0.44,
-            sheenAlpha: 0.44,
-            sheenWidth: 0.010,
+            alpha: 0.36,
+            sheenAlpha: 0.32,
+            sheenWidth: 0.009,
             band: "bass",
           },
           {
             kind: "silk",
-            domeIdx: 3,           // 6. Dải lụa Tím-Trắng Ngọc mềm uốn xoáy giao thoa tại tâm
-            tintWhite: 0.56,
+            domeIdx: 3,           // 6. Dải lụa Tím Chàm-Ngọc mềm uốn xoáy giao thoa tại tâm
+            tintWhite: 0.28,
             rotZ: -1.68,
             rotX: 0.18,
             rotY: 0.22,
@@ -71304,11 +71547,27 @@
             envPow: 0.88,
             phase: 5.20,
             speed: 1.08,
-            alpha: 0.40,
-            sheenAlpha: 0.50,
-            sheenWidth: 0.009,
+            alpha: 0.32,
+            sheenAlpha: 0.36,
+            sheenWidth: 0.0085,
             band: "high",
           },
+        ];
+
+        // Hạt ánh sáng khởi động & tắt cố định (0 GC mỗi frame!)
+        const FX_MOTES = [
+          { ang: 0.18, r0: 1.56, twist: 2.3, size: 2.6, domeIdx: 0, delay: 0.00 },
+          { ang: 0.72, r0: 1.44, twist: 2.0, size: 2.0, domeIdx: 1, delay: 0.02 },
+          { ang: 1.24, r0: 1.60, twist: 2.5, size: 2.9, domeIdx: 2, delay: 0.01 },
+          { ang: 1.78, r0: 1.48, twist: 2.1, size: 2.2, domeIdx: 3, delay: 0.04 },
+          { ang: 2.34, r0: 1.58, twist: 2.4, size: 2.7, domeIdx: 0, delay: 0.02 },
+          { ang: 2.86, r0: 1.42, twist: 1.9, size: 1.9, domeIdx: 1, delay: 0.05 },
+          { ang: 3.42, r0: 1.62, twist: 2.6, size: 2.8, domeIdx: 2, delay: 0.01 },
+          { ang: 3.96, r0: 1.46, twist: 2.2, size: 2.1, domeIdx: 3, delay: 0.03 },
+          { ang: 4.50, r0: 1.54, twist: 2.3, size: 2.5, domeIdx: 0, delay: 0.02 },
+          { ang: 5.04, r0: 1.45, twist: 2.0, size: 2.0, domeIdx: 1, delay: 0.04 },
+          { ang: 5.56, r0: 1.60, twist: 2.5, size: 2.6, domeIdx: 2, delay: 0.01 },
+          { ang: 6.04, r0: 1.48, twist: 2.1, size: 2.2, domeIdx: 3, delay: 0.03 },
         ];
 
         const mixWhite = (rgb, amt) => [
@@ -71401,6 +71660,7 @@
         let closeProgress = 0;
         let closeFinishTimer = 0;
         let returnClassTimer = 0;
+        let opaqueHideTimer = 0;
 
         let waveTime = 0;
         let spinTime = 0;
@@ -71523,12 +71783,20 @@
             if (window.speechSynthesis) window.speechSynthesis.cancel();
             if (typeof isAiSpeaking !== "undefined") isAiSpeaking = false;
             if (ltEl) ltEl.innerText = "Đang lắng nghe...";
+            window.__tngRecogBlocked = false;
             try {
-              if (typeof recog !== "undefined" && recog) recog.start();
+              if (typeof recog !== "undefined" && recog) {
+                window.__tngRecogLastStartTs = Date.now();
+                recog.start();
+              }
             } catch (_) {}
           } else {
+            window.__tngRecogBlocked = false;
             try {
-              if (typeof recog !== "undefined" && recog) recog.start();
+              if (typeof recog !== "undefined" && recog) {
+                window.__tngRecogLastStartTs = Date.now();
+                recog.start();
+              }
             } catch (_) {}
             if (ltEl && /dừng|từ chối/i.test(ltEl.innerText || "")) {
               ltEl.innerText = "Đang lắng nghe...";
@@ -71546,6 +71814,7 @@
           totalDragDist = 0;
           pressTarget = 1.0;
           orbEl.classList.add("is-dragging");
+          siriSound.playPress();
           try {
             orbEl.setPointerCapture(e.pointerId);
           } catch (_) {}
@@ -71595,6 +71864,7 @@
           } else if (!isClosing) {
             pulseWave = Math.max(pulseWave, 0.46);
             fireRingPulse();
+            siriSound.playDragFlick(Math.hypot(velRotY, velRotX) * 0.45);
           }
         };
 
@@ -71636,21 +71906,29 @@
         let dpr = 1;
         const resizeCanvas = () => {
           const baseCss = Math.max(86, orbEl.offsetWidth || (isMobile ? 204 : 234));
-          canvasCss = Math.round(baseCss * 1.68);
-          dpr = Math.min(window.devicePixelRatio || 1, 2);
-          const targetPx = Math.round(canvasCss * dpr);
-          if (canvas.width !== targetPx || canvas.height !== targetPx) {
+          const nextCss = Math.round(baseCss * 1.68);
+          const nextDpr = isMobile
+            ? Math.min(window.devicePixelRatio || 1, 1.35)
+            : Math.min(window.devicePixelRatio || 1, 2);
+          const targetPx = Math.round(nextCss * nextDpr);
+          // Chống nháy trắng Canvas khi thanh địa chỉ điện thoại co giãn vài pixel
+          if (Math.abs(canvas.width - targetPx) > 4 || Math.abs(canvas.height - targetPx) > 4) {
+            canvasCss = nextCss;
+            dpr = nextDpr;
             canvas.width = targetPx;
             canvas.height = targetPx;
-          }
-          if (orbCanvas.width !== targetPx || orbCanvas.height !== targetPx) {
-            orbCanvas.width = targetPx;
-            orbCanvas.height = targetPx;
+            if (orbCanvas) {
+              orbCanvas.width = targetPx;
+              orbCanvas.height = targetPx;
+            }
+          } else if (!canvasCss) {
+            canvasCss = nextCss;
+            dpr = nextDpr;
           }
           refreshCachedRect();
         };
 
-        const SEGS = 42;
+        const SEGS = isMobile ? 28 : 42;
         const slTopX = SLICES.map(() => new Float32Array(SEGS + 1));
         const slTopY = SLICES.map(() => new Float32Array(SEGS + 1));
         const slBotX = SLICES.map(() => new Float32Array(SEGS + 1));
@@ -71696,13 +71974,44 @@
         // ====================================================================
         // 7. VẼ QUẢ CẦU PHA LÊ SÁNG ĐẾN TẬN VIỀN + 8 LUỒNG LỤA MỀM CỠ LỚN
         // ====================================================================
-        const drawCrystalSiriOrb = (ts) => {
+        const drawDiamondStar = (c, x, y, armLen, thickness, alpha, rgb) => {
+          if (alpha <= 0.005 || armLen < 1) return;
+          c.save();
+          c.globalCompositeOperation = "lighter";
+          const drawSpike = (ang, len, wid, colA) => {
+            c.save();
+            c.translate(x, y);
+            c.rotate(ang);
+            const g = c.createLinearGradient(-len, 0, len, 0);
+            g.addColorStop(0, `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, 0)`);
+            g.addColorStop(0.32, `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${(colA * 0.48).toFixed(3)})`);
+            g.addColorStop(0.50, `rgba(255, 255, 255, ${colA.toFixed(3)})`);
+            g.addColorStop(0.68, `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${(colA * 0.48).toFixed(3)})`);
+            g.addColorStop(1, `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, 0)`);
+            c.fillStyle = g;
+            c.beginPath();
+            c.moveTo(-len, 0);
+            c.quadraticCurveTo(0, -wid, len, 0);
+            c.quadraticCurveTo(0, wid, -len, 0);
+            c.closePath();
+            c.fill();
+            c.restore();
+          };
+          drawSpike(0, armLen, thickness, alpha);
+          drawSpike(Math.PI * 0.5, armLen, thickness, alpha);
+          drawSpike(Math.PI * 0.25, armLen * 0.54, thickness * 0.65, alpha * 0.65);
+          drawSpike(-Math.PI * 0.25, armLen * 0.54, thickness * 0.65, alpha * 0.65);
+          c.restore();
+        };
+
+        const drawCrystalSiriOrb = (ts, sphereScale, sphereFade, camShiftX, camShiftY, camScale, camAlpha) => {
           const W = canvasCss;
           const cx = W * 0.5;
           const cy = W * 0.5;
-          const R = (W / 3.36) * (1 + bass * 0.02 - pressVal * 0.018 + pulseWave * 0.012);
+          const R_base = W / 3.36;
+          const R = R_base * sphereScale * (1 + bass * 0.02 - pressVal * 0.018 + pulseWave * 0.012);
 
-          // 1) Cập nhật 4 vòm màu chuyển sắc liên tục (đồng bộ Trong Cầu <-> Viền <-> Ngoài Cầu)
+          // 1) Cập nhật 4 vòm màu sâu chuẩn Siri (đồng bộ Trong Cầu <-> Viền <-> Ngoài Cầu)
           const globalColorOrbit = spinTime * 0.16 + userRotY * 0.55;
           for (let i = 0; i < DOMES.length; i++) {
             const d = DOMES[i];
@@ -71710,14 +72019,16 @@
             const hue =
               d.baseHue +
               Math.sin(hueTime * d.hueSpd + i * 1.65) * d.hueRange +
-              Math.sin(hueTime * 0.14) * 14 +
-              speakMix * 10;
-            const lit = Math.min(0.68, d.l + bandAmp * 0.08 + wakeBloom * 0.06);
+              Math.sin(hueTime * 0.14) * 11 +
+              speakMix * 8;
+            // Giữ độ sáng jewel-tone đậm sâu chuẩn Siri (0.43..0.55, không bị bạc trắng)
+            const lit = Math.min(0.55, d.l + bandAmp * 0.055 + wakeBloom * 0.045);
             liveDomeRgb[i] = hslToRgb(hue, d.s, lit);
             liveDomeAng[i] = d.baseAng + globalColorOrbit + Math.sin(spinTime * 0.35 + i * 1.4) * 0.22;
           }
 
-          if (ts - lastCssSyncTs > 65) {
+          // Chỉ đồng bộ biến CSS toàn màn hình trên PC; trên mobile bỏ ghi DOM liên tục để triệt tiêu 100% chớp giật màn hình
+          if (!isMobile && ts - lastCssSyncTs > 65) {
             lastCssSyncTs = ts;
             screenEl.style.setProperty("--siri-c1", `${liveDomeRgb[0][0]}, ${liveDomeRgb[0][1]}, ${liveDomeRgb[0][2]}`);
             screenEl.style.setProperty("--siri-c2", `${liveDomeRgb[1][0]}, ${liveDomeRgb[1][1]}, ${liveDomeRgb[1][2]}`);
@@ -71725,526 +72036,711 @@
             screenEl.style.setProperty("--siri-c4", `${liveDomeRgb[3][0]}, ${liveDomeRgb[3][1]}, ${liveDomeRgb[3][2]}`);
           }
 
-          // 2) Tính mô phỏng lụa lỏng 3D (S-curve centerline + traveling twist wave + spherical glass hug)
-          const gRotY = userRotY + pullX * pullAmt * 0.30;
-          const gRotX = userRotX - pullY * pullAmt * 0.30;
-          const cosGY = Math.cos(gRotY), sinGY = Math.sin(gRotY);
-          const cosGX = Math.cos(gRotX), sinGX = Math.sin(gRotX);
+          const closeGather = isClosing ? Math.min(1, closeProgress * 1.55) : 0;
+          const openReveal = !isClosing ? Math.min(1, Math.max(0, (openElapsed - 0.10) / 0.44)) : 1;
+          const openEaseOut = 1 - Math.pow(1 - openReveal, 3);
 
-          // Quán tính xoáy gió khi người dùng vuốt quả cầu làm các dải lụa uốn theo cực mềm!
-          const swirlLag = Math.max(-0.45, Math.min(0.45, velRotY * 0.14));
+          // 2) Tính mô phỏng lụa lỏng 3D nếu quả cầu còn hiển thị (R > 2.5px)
+          const drawOrbBody = R > 2.5 && sphereFade > 0.01;
+          if (drawOrbBody) {
+            const gRotY = userRotY + pullX * pullAmt * 0.30;
+            const gRotX = userRotX - pullY * pullAmt * 0.30;
+            const cosGY = Math.cos(gRotY), sinGY = Math.sin(gRotY);
+            const cosGX = Math.cos(gRotX), sinGX = Math.sin(gRotX);
 
-          const closeGather = isClosing ? Math.min(1, closeProgress * 1.45) : 0;
-          const thinkTight = (1 - thinkMix * 0.14) * (1 - closeGather * 0.30);
-          const pressTaut = 1 - pressVal * 0.05;
-
-          for (let s = 0; s < SLICES.length; s++) {
-            const sl = SLICES[s];
-            const bandAmp = sl.band === "bass" ? bass : sl.band === "high" ? high : mid;
-            const ph = waveTime * sl.speed + sl.phase;
-
-            // Xoay tổng mềm mại đa trục (không quay cứng như trục bánh xe)
-            const rz =
-              sl.rotZ +
-              spinTime * sl.spinZ +
-              Math.sin(spinTime * 0.42 + sl.phase) * 0.18 +
-              thinkMix * spinTime * 0.55 * (s % 2 ? 1 : -1) +
-              closeGather * (s % 2 ? 0.65 : -0.65);
-            const rx = sl.rotX + Math.sin(spinTime * 0.56 + sl.phase) * 0.24;
-            const ry = sl.rotY + Math.cos(spinTime * 0.48 + sl.phase * 1.15) * 0.24;
-
-            const cZ = Math.cos(rz), sZ = Math.sin(rz);
-            const cX = Math.cos(rx), sX = Math.sin(rx);
-            const cY = Math.cos(ry), sY = Math.sin(ry);
-
-            const lenScale = sl.len * thinkTight * pressTaut * (1 + bandAmp * 0.05);
-            const silkBreath = (1 + bandAmp * 0.34 + speakMix * 0.14 + pulseWave * 0.12) * (1 - closeGather * 0.24);
-            const bendBoost = 1 + bandAmp * 0.55 + speakMix * 0.24 + pulseWave * 0.22;
-            const flutterAmp = (0.028 + bandAmp * 0.055 + high * 0.035) * silkBreath;
-
-            const txArr = slTopX[s], tyArr = slTopY[s];
-            const bxArr = slBotX[s], byArr = slBotY[s];
-            let avgZ = 0;
-            let foldAccum = 0;
-
-            for (let i = 0; i <= SEGS; i++) {
-              const u = (i / SEGS) * 2 - 1; // -1 .. +1
-              const cosH = Math.max(0, Math.cos(u * Math.PI * 0.5));
-              const env = Math.pow(cosH, sl.envPow);
-
-              // TRỤC LỤA UỐN CHỮ S SỐNG ĐỘNG (không bao giờ là thanh thẳng cứng!)
-              const sx0 = u * lenScale + (0.09 + bandAmp * 0.04) * Math.sin(u * Math.PI + ph * 0.74) * cosH;
-              const sy0 =
-                (sl.bendA * bendBoost * Math.sin(u * 1.72 - ph * 0.96) +
-                  sl.bendB * bendBoost * Math.sin(u * 3.05 + ph * 1.32) +
-                  swirlLag * Math.sin(u * 2.2) +
-                  flutterAmp * Math.sin(u * 4.5 - ph * 1.95)) *
-                env;
-              const sz0 =
-                (0.22 * Math.cos(u * 1.85 - ph * 0.86) +
-                  0.11 * Math.sin(u * 2.95 + ph * 1.12)) *
-                env;
-
-              // ĐỘ XOẮN LỤA 3D TRUYỀN SÓNG (tự động tạo nếp gấp eo lụa & bung xòe mềm mại!)
-              const tw =
-                sl.twRate * u +
-                sl.twWave * Math.sin(u * 1.55 - ph * 0.88) +
-                ph * 0.34 +
-                swirlLag * u * 1.2;
-              const ny = Math.cos(tw);
-              const nz = Math.sin(tw);
-              foldAccum += Math.abs(nz);
-
-              // SÓNG PHẬP PHỒNG ĐỘC LẬP TRÊN 2 BIÊN TRÊN & DƯỚI CỦA DẢI LỤA
-              const wt =
-                (sl.wTop * (0.88 + 0.28 * Math.sin(u * 1.85 - ph * 1.08)) +
-                  sl.billow * Math.cos(u * 2.55 + ph * 0.82) +
-                  flutterAmp * Math.cos(u * 4.1 + ph * 1.7)) *
-                silkBreath *
-                env;
-              const wb =
-                (sl.wBot * (0.84 + 0.28 * Math.cos(u * 1.65 + ph * 0.96)) +
-                  sl.billow * 0.65 * Math.sin(u * 2.35 - ph * 0.76) +
-                  flutterAmp * 0.8 * Math.sin(u * 3.9 - ph * 1.6)) *
-                silkBreath *
-                env;
-
-              for (let side = 0; side < 2; side++) {
-                const wOff = side === 0 ? wt : -wb;
-                const lx = sx0;
-                const ly = sy0 + ny * wOff;
-                const lz = sz0 + nz * wOff;
-
-                const x1 = lx * cZ - ly * sZ;
-                const y1 = lx * sZ + ly * cZ;
-                const y2 = y1 * cX - lz * sX;
-                const z2 = y1 * sX + lz * cX;
-                const x3 = x1 * cY + z2 * sY;
-                const z3 = -x1 * sY + z2 * cY;
-
-                const gx1 = x3 * cosGY + z3 * sinGY;
-                const gz1 = -x3 * sinGY + z3 * cosGY;
-                const gy2 = y2 * cosGX - gz1 * sinGX;
-                const gz2 = y2 * sinGX + gz1 * cosGX;
-
-                // Phối cảnh 3D + khúc xạ cầu mềm giúp màn lụa ôm sát theo vòm kính trong!
-                const persp = 1 / (1 - gz2 * 0.20);
-                let px = gx1 * persp;
-                let py = gy2 * persp;
-                const pr = Math.hypot(px, py);
-                if (pr > 0.0001) {
-                  const prDome = (pr * 0.96) / (1 + 0.12 * pr * pr);
-                  const k = prDome / pr;
-                  px *= k;
-                  py *= k;
-                }
-
-                const sx = cx + px * R;
-                const sy = cy + py * R;
-
-                if (side === 0) {
-                  txArr[i] = sx;
-                  tyArr[i] = sy;
-                } else {
-                  bxArr[i] = sx;
-                  byArr[i] = sy;
-                }
-                avgZ += gz2;
-              }
-            }
-
-            const midIdx = SEGS >> 1;
-            slCrestX[s] = txArr[midIdx];
-            slCrestY[s] = tyArr[midIdx];
-            slBaseX[s] = bxArr[midIdx];
-            slBaseY[s] = byArr[midIdx];
-            slDepth[s] = avgZ / ((SEGS + 1) * 2);
-            slFoldSheen[s] = 0.65 + 0.55 * (foldAccum / (SEGS + 1));
-          }
-
-          // 3) Offscreen GPU Bloom 96x96 cho 8 luồng lụa (tạo độ mượt pha sương không góc cạnh)
-          if (bloomCtx) {
-            const bS = 96;
-            const scaleToBloom = bS / W;
-            bloomCtx.setTransform(scaleToBloom, 0, 0, scaleToBloom, 0, 0);
-            bloomCtx.clearRect(0, 0, W, W);
-            bloomCtx.globalCompositeOperation = "lighter";
+            const swirlLag = Math.max(-0.45, Math.min(0.45, velRotY * 0.14));
+            const openSwirl = !isClosing && openElapsed < 0.75 ? (1 - openEaseOut) * 1.35 : 0;
+            const thinkTight = (1 - thinkMix * 0.14) * (1 - closeGather * 0.34) * (0.55 + 0.45 * openEaseOut);
+            const pressTaut = 1 - pressVal * 0.05;
 
             for (let s = 0; s < SLICES.length; s++) {
               const sl = SLICES[s];
-              const col = mixWhite(liveDomeRgb[sl.domeIdx], sl.tintWhite * 0.45);
-              traceSmoothSlice(bloomCtx, slTopX[s], slTopY[s], slBotX[s], slBotY[s], SEGS);
-              bloomCtx.fillStyle = `rgba(${col[0]}, ${col[1]}, ${col[2]}, ${(sl.alpha * 0.62).toFixed(3)})`;
-              bloomCtx.fill();
+              const bandAmp = sl.band === "bass" ? bass : sl.band === "high" ? high : mid;
+              const ph = waveTime * sl.speed + sl.phase;
+
+              const rz =
+                sl.rotZ +
+                spinTime * sl.spinZ +
+                Math.sin(spinTime * 0.42 + sl.phase) * 0.18 +
+                thinkMix * spinTime * 0.55 * (s % 2 ? 1 : -1) +
+                openSwirl * (s % 2 ? 1 : -1) +
+                closeGather * (s % 2 ? 1.45 : -1.45);
+              const rx = sl.rotX + Math.sin(spinTime * 0.56 + sl.phase) * 0.24;
+              const ry = sl.rotY + Math.cos(spinTime * 0.48 + sl.phase * 1.15) * 0.24;
+
+              const cZ = Math.cos(rz), sZ = Math.sin(rz);
+              const cX = Math.cos(rx), sX = Math.sin(rx);
+              const cY = Math.cos(ry), sY = Math.sin(ry);
+
+              const lenScale = sl.len * thinkTight * pressTaut * (1 + bandAmp * 0.05);
+              const silkBreath = (1 + bandAmp * 0.34 + speakMix * 0.14 + pulseWave * 0.12) * (1 - closeGather * 0.26);
+              const bendBoost = 1 + bandAmp * 0.55 + speakMix * 0.24 + pulseWave * 0.22;
+              const flutterAmp = (0.028 + bandAmp * 0.055 + high * 0.035) * silkBreath;
+
+              const txArr = slTopX[s], tyArr = slTopY[s];
+              const bxArr = slBotX[s], byArr = slBotY[s];
+              let avgZ = 0;
+              let foldAccum = 0;
+
+              for (let i = 0; i <= SEGS; i++) {
+                const u = (i / SEGS) * 2 - 1;
+                const cosH = Math.max(0, Math.cos(u * Math.PI * 0.5));
+                const env = Math.pow(cosH, sl.envPow);
+
+                const sx0 = u * lenScale + (0.09 + bandAmp * 0.04) * Math.sin(u * Math.PI + ph * 0.74) * cosH;
+                const sy0 =
+                  (sl.bendA * bendBoost * Math.sin(u * 1.72 - ph * 0.96) +
+                    sl.bendB * bendBoost * Math.sin(u * 3.05 + ph * 1.32) +
+                    swirlLag * Math.sin(u * 2.2) +
+                    flutterAmp * Math.sin(u * 4.5 - ph * 1.95)) *
+                  env;
+                const sz0 =
+                  (0.22 * Math.cos(u * 1.85 - ph * 0.86) +
+                    0.11 * Math.sin(u * 2.95 + ph * 1.12)) *
+                  env;
+
+                const tw =
+                  sl.twRate * u +
+                  sl.twWave * Math.sin(u * 1.55 - ph * 0.88) +
+                  ph * 0.34 +
+                  swirlLag * u * 1.2;
+                const ny = Math.cos(tw);
+                const nz = Math.sin(tw);
+                foldAccum += Math.abs(nz);
+
+                const wt =
+                  (sl.wTop * (0.88 + 0.28 * Math.sin(u * 1.85 - ph * 1.08)) +
+                    sl.billow * Math.cos(u * 2.55 + ph * 0.82) +
+                    flutterAmp * Math.cos(u * 4.1 + ph * 1.7)) *
+                  silkBreath *
+                  env;
+                const wb =
+                  (sl.wBot * (0.84 + 0.28 * Math.cos(u * 1.65 + ph * 0.96)) +
+                    sl.billow * 0.65 * Math.sin(u * 2.35 - ph * 0.76) +
+                    flutterAmp * 0.8 * Math.sin(u * 3.9 - ph * 1.6)) *
+                  silkBreath *
+                  env;
+
+                for (let side = 0; side < 2; side++) {
+                  const wOff = side === 0 ? wt : -wb;
+                  const lx = sx0;
+                  const ly = sy0 + ny * wOff;
+                  const lz = sz0 + nz * wOff;
+
+                  const x1 = lx * cZ - ly * sZ;
+                  const y1 = lx * sZ + ly * cZ;
+                  const y2 = y1 * cX - lz * sX;
+                  const z2 = y1 * sX + lz * cX;
+                  const x3 = x1 * cY + z2 * sY;
+                  const z3 = -x1 * sY + z2 * cY;
+
+                  const gx1 = x3 * cosGY + z3 * sinGY;
+                  const gz1 = -x3 * sinGY + z3 * cosGY;
+                  const gy2 = y2 * cosGX - gz1 * sinGX;
+                  const gz2 = y2 * sinGX + gz1 * cosGX;
+
+                  const persp = 1 / (1 - gz2 * 0.20);
+                  let px = gx1 * persp;
+                  let py = gy2 * persp;
+                  const pr = Math.hypot(px, py);
+                  if (pr > 0.0001) {
+                    const prDome = (pr * 0.96) / (1 + 0.12 * pr * pr);
+                    const k = prDome / pr;
+                    px *= k;
+                    py *= k;
+                  }
+
+                  const sx = cx + px * R;
+                  const sy = cy + py * R;
+
+                  if (side === 0) {
+                    txArr[i] = sx;
+                    tyArr[i] = sy;
+                  } else {
+                    bxArr[i] = sx;
+                    byArr[i] = sy;
+                  }
+                  avgZ += gz2;
+                }
+              }
+
+              const midIdx = SEGS >> 1;
+              slCrestX[s] = txArr[midIdx];
+              slCrestY[s] = tyArr[midIdx];
+              slBaseX[s] = bxArr[midIdx];
+              slBaseY[s] = byArr[midIdx];
+              slDepth[s] = avgZ / ((SEGS + 1) * 2);
+              slFoldSheen[s] = 0.65 + 0.55 * (foldAccum / (SEGS + 1));
+            }
+
+            // 3) Offscreen GPU Bloom 96x96 cho 6 luồng lụa (dịu hơn để giữ sắc màu đậm Siri)
+            if (bloomCtx) {
+              const bS = 96;
+              const scaleToBloom = bS / W;
+              bloomCtx.setTransform(scaleToBloom, 0, 0, scaleToBloom, 0, 0);
+              bloomCtx.clearRect(0, 0, W, W);
+              bloomCtx.globalCompositeOperation = "lighter";
+
+              for (let s = 0; s < SLICES.length; s++) {
+                const sl = SLICES[s];
+                const col = mixWhite(liveDomeRgb[sl.domeIdx], sl.tintWhite * 0.28);
+                traceSmoothSlice(bloomCtx, slTopX[s], slTopY[s], slBotX[s], slBotY[s], SEGS);
+                bloomCtx.fillStyle = `rgba(${col[0]}, ${col[1]}, ${col[2]}, ${(sl.alpha * 0.52).toFixed(3)})`;
+                bloomCtx.fill();
+              }
             }
           }
 
           // 4) BẮT ĐẦU VẼ LÊN CANVAS CHÍNH HIDPI
           ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
           ctx.clearRect(0, 0, W, W);
-
-          // ------------------------------------------------------------------
-          // LỚP 0: ÁNH SÁNG PHÁT QUANG BÊN NGOÀI ĐỔI MÀU 1:1 THEO QUẢ CẦU
-          // ------------------------------------------------------------------
-          ctx.save();
-          ctx.globalCompositeOperation = "screen";
-          const outerStrength = (lightMix > 0.5 ? 0.56 : 1.0) * (1 - closeGather * 0.55);
-
-          for (let i = 0; i < DOMES.length; i++) {
-            const rgb = liveDomeRgb[i];
-            const ang = liveDomeAng[i];
-
-            const hx = cx + Math.cos(ang) * R * 0.50;
-            const hy = cy + Math.sin(ang) * R * 0.50;
-            const hr = R * (1.14 + energy * 0.14 + pulseWave * 0.10);
-            const ha = Math.min(0.62, (0.34 + energy * 0.22 + pulseWave * 0.16) * outerStrength);
-            const hg = ctx.createRadialGradient(hx, hy, R * 0.16, hx, hy, hr);
-            hg.addColorStop(0, `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${ha.toFixed(3)})`);
-            hg.addColorStop(0.52, `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${(ha * 0.36).toFixed(3)})`);
-            hg.addColorStop(1, `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, 0)`);
-            ctx.fillStyle = hg;
-            ctx.beginPath();
-            ctx.arc(hx, hy, hr, 0, Math.PI * 2);
-            ctx.fill();
-
-            const rx = cx + Math.cos(ang) * R * 0.78;
-            const ry = cy + Math.sin(ang) * R * 0.78;
-            const rr = R * (0.58 + energy * 0.08);
-            const ra = Math.min(0.68, (0.38 + energy * 0.20 + wakeBloom * 0.18) * outerStrength);
-            const rg = ctx.createRadialGradient(rx, ry, 0, rx, ry, rr);
-            rg.addColorStop(0, `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${ra.toFixed(3)})`);
-            rg.addColorStop(0.55, `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${(ra * 0.32).toFixed(3)})`);
-            rg.addColorStop(1, `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, 0)`);
-            ctx.fillStyle = rg;
-            ctx.beginPath();
-            ctx.arc(rx, ry, rr, 0, Math.PI * 2);
-            ctx.fill();
+          if (isMobile) {
+            const cS = camScale || 1;
+            const cX = camShiftX || 0;
+            const cY = camShiftY || 0;
+            ctx.save();
+            ctx.translate(cx + cX, cy + cY);
+            ctx.scale(cS, cS);
+            ctx.translate(-cx, -cy);
+            if (typeof camAlpha === "number" && camAlpha < 0.999) {
+              ctx.globalAlpha = Math.max(0, camAlpha);
+            }
           }
-          ctx.restore();
 
           // ------------------------------------------------------------------
-          // LỚP 0.5: 3 DẢI ÁNH SÁNG XOẮN ỐC HỘI TỤ KHI MỚI KHỞI ĐỘNG
+          // LỚP 0: ÁNH SÁNG PHÁT QUANG BÊN NGOÀI ĐỔI MÀU 1:1 THEO QUẢ CẦU (DỊU SÂU CHUẨN SIRI)
           // ------------------------------------------------------------------
-          if (!isClosing && openElapsed < 0.34) {
-            const p = Math.min(1, openElapsed / 0.30);
-            const inv = 1 - p;
-            const easeIn = inv * inv;
+          if (drawOrbBody) {
+            ctx.save();
+            ctx.globalCompositeOperation = "screen";
+            const outerStrength =
+              (lightMix > 0.5 ? 0.46 : 0.86) *
+              sphereFade *
+              Math.min(1, sphereScale * 1.15) *
+              (1 - closeGather * 0.65);
+
+            for (let i = 0; i < DOMES.length; i++) {
+              const rgb = liveDomeRgb[i];
+              const ang = liveDomeAng[i];
+
+              const hx = cx + Math.cos(ang) * R * 0.50;
+              const hy = cy + Math.sin(ang) * R * 0.50;
+              const hr = Math.max(8, R * (1.12 + energy * 0.12 + pulseWave * 0.08));
+              const ha = Math.min(0.46, (0.25 + energy * 0.16 + pulseWave * 0.12) * outerStrength);
+              const hg = ctx.createRadialGradient(hx, hy, R * 0.16, hx, hy, hr);
+              hg.addColorStop(0, `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${ha.toFixed(3)})`);
+              hg.addColorStop(0.52, `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${(ha * 0.34).toFixed(3)})`);
+              hg.addColorStop(1, `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, 0)`);
+              ctx.fillStyle = hg;
+              ctx.beginPath();
+              ctx.arc(hx, hy, hr, 0, Math.PI * 2);
+              ctx.fill();
+
+              const rx = cx + Math.cos(ang) * R * 0.78;
+              const ry = cy + Math.sin(ang) * R * 0.78;
+              const rr = Math.max(6, R * (0.54 + energy * 0.07));
+              const ra = Math.min(0.50, (0.27 + energy * 0.15 + wakeBloom * 0.14) * outerStrength);
+              const rg = ctx.createRadialGradient(rx, ry, 0, rx, ry, rr);
+              rg.addColorStop(0, `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${ra.toFixed(3)})`);
+              rg.addColorStop(0.55, `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${(ra * 0.30).toFixed(3)})`);
+              rg.addColorStop(1, `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, 0)`);
+              ctx.fillStyle = rg;
+              ctx.beginPath();
+              ctx.arc(rx, ry, rr, 0, Math.PI * 2);
+              ctx.fill();
+            }
+            ctx.restore();
+          }
+
+          // ------------------------------------------------------------------
+          // LỚP 0.5: HIỆU ỨNG KHỞI ĐỘNG HIỆN ĐẠI "QUANTUM LIGHT BLOOM" (0.00s -> 0.80s)
+          //          - 6 dải ánh sáng đa sắc xoắn ốc hội tụ vào tâm
+          //          - 12 hạt sao ánh sáng trôi xoáy nạp năng lượng
+          //          - Sóng khúc xạ lăng kính 2 lớp bung tròn hiện đại tại mốc 0.15s
+          // ------------------------------------------------------------------
+          if (!isClosing && openElapsed < 0.82) {
             ctx.save();
             ctx.globalCompositeOperation = "lighter";
-            for (let k = 0; k < 3; k++) {
-              const rgb = liveDomeRgb[k];
-              const baseA = k * ((Math.PI * 2) / 3) - 0.6;
-              const headA = baseA + p * 2.55;
-              const tailA = headA - 1.15 * inv;
-              const rHead = R * (0.10 + easeIn * 1.38);
-              const rTail = R * (0.28 + easeIn * 1.56);
-              const xH = cx + Math.cos(headA) * rHead;
-              const yH = cy + Math.sin(headA) * rHead;
-              const xT = cx + Math.cos(tailA) * rTail;
-              const yT = cy + Math.sin(tailA) * rTail;
-              const midA = (headA + tailA) * 0.5 + 0.25;
-              const rMid = (rHead + rTail) * 0.52;
-              const xM = cx + Math.cos(midA) * rMid;
-              const yM = cy + Math.sin(midA) * rMid;
 
-              const sg = ctx.createLinearGradient(xT, yT, xH, yH);
-              sg.addColorStop(0, `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, 0)`);
-              sg.addColorStop(0.65, `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${(0.65 * inv).toFixed(3)})`);
-              sg.addColorStop(1, `rgba(255, 255, 255, ${(0.95 * inv).toFixed(3)})`);
+            // A) 6 dải ánh sáng xoắn ốc hội tụ từ viền ngoài vào tâm (0.00 -> 0.46s)
+            if (openElapsed < 0.48) {
+              const p = Math.min(1, openElapsed / 0.44);
+              const inv = 1 - p;
+              const easeIn = inv * inv * (1 - 0.18 * p);
+              const fadeTrail = Math.sin(Math.min(1, p / 0.18) * Math.PI * 0.5) * Math.pow(inv, 0.72);
+              for (let k = 0; k < 6; k++) {
+                const rgb = liveDomeRgb[k % 4];
+                const baseA = k * ((Math.PI * 2) / 6) - 0.55;
+                const headA = baseA + p * 3.15;
+                const tailA = headA - (0.95 + (k % 2) * 0.25) * inv;
+                const rHead = R_base * (0.06 + easeIn * 1.46);
+                const rTail = R_base * (0.18 + easeIn * 1.56);
+                const xH = cx + Math.cos(headA) * rHead;
+                const yH = cy + Math.sin(headA) * rHead;
+                const xT = cx + Math.cos(tailA) * rTail;
+                const yT = cy + Math.sin(tailA) * rTail;
+                const midA = (headA + tailA) * 0.5 + 0.24;
+                const rMid = (rHead + rTail) * 0.52;
+                const xM = cx + Math.cos(midA) * rMid;
+                const yM = cy + Math.sin(midA) * rMid;
 
-              ctx.strokeStyle = sg;
-              ctx.lineCap = "round";
-              ctx.lineWidth = Math.max(2.5, R * 0.055 * (0.35 + inv * 0.65));
+                const sg = ctx.createLinearGradient(xT, yT, xH, yH);
+                sg.addColorStop(0, `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, 0)`);
+                sg.addColorStop(0.58, `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${(0.72 * fadeTrail).toFixed(3)})`);
+                sg.addColorStop(1, `rgba(255, 255, 255, ${(0.95 * fadeTrail).toFixed(3)})`);
+
+                ctx.strokeStyle = sg;
+                ctx.lineCap = "round";
+                ctx.lineWidth = Math.max(1.8, R_base * (k % 2 === 0 ? 0.044 : 0.028) * (0.35 + inv * 0.65));
+                ctx.beginPath();
+                ctx.moveTo(xT, yT);
+                ctx.quadraticCurveTo(xM, yM, xH, yH);
+                ctx.stroke();
+              }
+
+              // B) 12 hạt sao tinh thể xoáy vào lõi nạp ánh sáng
+              for (let m = 0; m < FX_MOTES.length; m++) {
+                const mt = FX_MOTES[m];
+                const mp = Math.min(1, Math.max(0, (openElapsed - mt.delay) / 0.40));
+                if (mp <= 0 || mp >= 1) continue;
+                const minv = 1 - mp;
+                const mr = R_base * (0.08 + mt.r0 * minv * minv);
+                const ma = mt.ang + mp * mt.twist;
+                const mx = cx + Math.cos(ma) * mr;
+                const my = cy + Math.sin(ma) * mr;
+                const mOp = Math.sin(mp * Math.PI) * 0.88;
+                const mRgb = liveDomeRgb[mt.domeIdx];
+                const mRad = mt.size * (0.65 + 0.55 * minv);
+                const mg = ctx.createRadialGradient(mx, my, 0, mx, my, mRad * 2.6);
+                mg.addColorStop(0, `rgba(255, 255, 255, ${mOp.toFixed(3)})`);
+                mg.addColorStop(0.45, `rgba(${mRgb[0]}, ${mRgb[1]}, ${mRgb[2]}, ${(mOp * 0.72).toFixed(3)})`);
+                mg.addColorStop(1, `rgba(${mRgb[0]}, ${mRgb[1]}, ${mRgb[2]}, 0)`);
+                ctx.fillStyle = mg;
+                ctx.beginPath();
+                ctx.arc(mx, my, mRad * 2.6, 0, Math.PI * 2);
+                ctx.fill();
+              }
+            }
+
+            // C) Sóng lăng kính 2 lớp bung rộng hiện đại khi quả cầu kết tụ (0.14 -> 0.78s)
+            if (openElapsed >= 0.14 && openElapsed < 0.80) {
+              const sp = Math.min(1, (openElapsed - 0.14) / 0.64);
+              const spEase = 1 - Math.pow(1 - sp, 3);
+              const spFade = Math.pow(1 - sp, 1.55);
+              const waveR1 = R_base * (0.18 + spEase * 1.40);
+              const waveR2 = R_base * (0.10 + spEase * 1.24);
+              const c1 = liveDomeRgb[1];
+              const c2 = liveDomeRgb[0];
+
+              const ringGrad1 = ctx.createLinearGradient(cx - waveR1, cy - waveR1, cx + waveR1, cy + waveR1);
+              ringGrad1.addColorStop(0, `rgba(${c1[0]}, ${c1[1]}, ${c1[2]}, ${(0.62 * spFade).toFixed(3)})`);
+              ringGrad1.addColorStop(0.5, `rgba(255, 255, 255, ${(0.78 * spFade).toFixed(3)})`);
+              ringGrad1.addColorStop(1, `rgba(${c2[0]}, ${c2[1]}, ${c2[2]}, ${(0.56 * spFade).toFixed(3)})`);
+              ctx.lineWidth = Math.max(1.1, R_base * 0.032 * spFade);
+              ctx.strokeStyle = ringGrad1;
               ctx.beginPath();
-              ctx.moveTo(xT, yT);
-              ctx.quadraticCurveTo(xM, yM, xH, yH);
+              ctx.arc(cx, cy, waveR1, 0, Math.PI * 2);
               ctx.stroke();
+
+              ctx.lineWidth = Math.max(0.8, R_base * 0.016 * spFade);
+              ctx.strokeStyle = `rgba(${liveDomeRgb[2][0]}, ${liveDomeRgb[2][1]}, ${liveDomeRgb[2][2]}, ${(0.46 * spFade).toFixed(3)})`;
+              ctx.beginPath();
+              ctx.arc(cx, cy, waveR2, 0, Math.PI * 2);
+              ctx.stroke();
+
+              // Tia sao 4 cánh lóe gọn tại khoảnh khắc đánh thức (0.14 -> 0.44s)
+              if (openElapsed < 0.46) {
+                const flP = (openElapsed - 0.14) / 0.32;
+                const flA = Math.sin(flP * Math.PI) * 0.72;
+                drawDiamondStar(ctx, cx, cy, R_base * (0.28 + flP * 0.44), Math.max(2.2, R_base * 0.045 * (1 - flP * 0.5)), flA, liveDomeRgb[1]);
+              }
             }
             ctx.restore();
           }
 
           // ------------------------------------------------------------------
-          // LỚP 1..4: QUẢ CẦU THỦY TINH MỜ TRẮNG CỰC MẢNH NỔI KHỐI 3D (V68)
-          //           - 6 lát lụa ánh sáng mềm nằm gọn trong lòng cầu (không thò ra ngoài)
-          //           - Bọc vỏ thủy tinh mờ trắng siêu mảnh (Fresnel + bóng vòm cầu 3D)
+          // LỚP 1..4: QUẢ CẦU SIRI SÂU MÀU + VỎ THỦY TINH MỜ TRẮNG CỰC MẢNH 3D
           // ------------------------------------------------------------------
-          const oc = orbCtx || ctx;
-          oc.setTransform(dpr, 0, 0, dpr, 0, 0);
-          if (orbCtx) oc.clearRect(0, 0, W, W);
-
-          // 1A) Nền chiều sâu dịu bên trong lòng cầu (không tối đặc, giúp lớp kính mờ nổi bật)
-          oc.globalCompositeOperation = "source-over";
-          const depthAlpha = lightMix > 0.5 ? 0.36 : 0.28;
-          const softCoreDepth = oc.createRadialGradient(
-            cx - R * 0.12 + pullX * pullAmt * R * 0.05,
-            cy - R * 0.12 - pullY * pullAmt * R * 0.05,
-            R * 0.05,
-            cx,
-            cy,
-            R,
-          );
-          softCoreDepth.addColorStop(0, `rgba(18, 22, 64, ${depthAlpha.toFixed(3)})`);
-          softCoreDepth.addColorStop(0.58, `rgba(12, 16, 48, ${(depthAlpha * 0.78).toFixed(3)})`);
-          softCoreDepth.addColorStop(0.88, `rgba(10, 14, 42, ${(depthAlpha * 0.34).toFixed(3)})`);
-          softCoreDepth.addColorStop(1, "rgba(10, 14, 42, 0)");
-          oc.fillStyle = softCoreDepth;
-          oc.beginPath();
-          oc.arc(cx, cy, R, 0, Math.PI * 2);
-          oc.fill();
-
-          // 1B) 4 khối ánh sáng thể tích bên trong quả cầu
-          oc.globalCompositeOperation = "screen";
-          for (let i = 0; i < DOMES.length; i++) {
-            const d = DOMES[i];
-            const rgb = liveDomeRgb[i];
-            const ang = liveDomeAng[i];
-            const wx = cx + Math.cos(ang) * R * (d.dist * 0.80);
-            const wy = cy + Math.sin(ang) * R * (d.dist * 0.80);
-            const wr = R * (d.rad * 0.88) * (1 + energy * 0.10);
-            const wa = Math.min(0.92, d.alpha * (0.86 + energy * 0.22 + pressVal * 0.12));
-            const wg = oc.createRadialGradient(wx, wy, 0, wx, wy, wr);
-            wg.addColorStop(0, `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${wa.toFixed(3)})`);
-            wg.addColorStop(0.44, `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${(wa * 0.56).toFixed(3)})`);
-            wg.addColorStop(0.78, `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${(wa * 0.18).toFixed(3)})`);
-            wg.addColorStop(1, `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, 0)`);
-            oc.fillStyle = wg;
-            oc.beginPath();
-            oc.arc(wx, wy, wr, 0, Math.PI * 2);
-            oc.fill();
-          }
-
-          // Phủ lớp mềm từ offscreen GPU bloom
-          if (bloomCtx) {
-            oc.globalCompositeOperation = "screen";
-            oc.globalAlpha = Math.min(0.84, 0.54 + energy * 0.20);
-            oc.drawImage(bloomCanvas, 0, 0, W, W);
-            oc.globalAlpha = 1;
-          }
-
-          // ------------------------------------------------------------------
-          // LỚP 2: 6 LUỒNG LỤA ÁNH SÁNG MỀM MẠI UỐN LƯỢN TRONG LÒNG CẦU 3D
-          // ------------------------------------------------------------------
-          oc.globalCompositeOperation = "lighter";
-
-          for (let s = 0; s < SLICES.length; s++) {
-            const sl = SLICES[s];
-            const domeRgb = liveDomeRgb[sl.domeIdx];
-            const cBody = mixWhite(domeRgb, sl.tintWhite * 0.42);
-            const cCrest = mixWhite(domeRgb, Math.min(0.88, sl.tintWhite + 0.22));
-            const cSheen = mixWhite(domeRgb, 0.74);
-
-            const depthFactor = 0.80 + 0.20 * Math.max(-1, Math.min(1, slDepth[s] + 0.25));
-            const aFill = Math.min(0.68, sl.alpha * depthFactor * (0.88 + energy * 0.20));
-
-            const gx0 = slCrestX[s], gy0 = slCrestY[s];
-            const gx1 = slBaseX[s], gy1 = slBaseY[s];
-            const gDist = Math.hypot(gx0 - gx1, gy0 - gy1);
-
-            let fillStyle;
-            if (gDist > 4) {
-              const fGrad = oc.createLinearGradient(gx0, gy0, gx1, gy1);
-              fGrad.addColorStop(0, `rgba(${cCrest[0]}, ${cCrest[1]}, ${cCrest[2]}, ${(aFill * 0.84).toFixed(3)})`);
-              fGrad.addColorStop(0.32, `rgba(${cBody[0]}, ${cBody[1]}, ${cBody[2]}, ${(aFill * 0.58).toFixed(3)})`);
-              fGrad.addColorStop(0.74, `rgba(${domeRgb[0]}, ${domeRgb[1]}, ${domeRgb[2]}, ${(aFill * 0.24).toFixed(3)})`);
-              fGrad.addColorStop(1, `rgba(${cCrest[0]}, ${cCrest[1]}, ${cCrest[2]}, ${(aFill * 0.10).toFixed(3)})`);
-              fillStyle = fGrad;
+          if (drawOrbBody) {
+            const oc = orbCtx || ctx;
+            if (orbCtx) {
+              oc.setTransform(dpr, 0, 0, dpr, 0, 0);
+              oc.clearRect(0, 0, W, W);
             } else {
-              fillStyle = `rgba(${cBody[0]}, ${cBody[1]}, ${cBody[2]}, ${(aFill * 0.50).toFixed(3)})`;
+              // Mobile 1-pass: cắt tròn trực tiếp bằng ctx.clip() (0% offscreen destination-in -> triệt tiêu 100% chớp khung hình!)
+              oc.save();
+              oc.globalAlpha = sphereFade * (typeof camAlpha === "number" ? camAlpha : 1);
+              oc.beginPath();
+              oc.arc(cx, cy, R, 0, Math.PI * 2);
+              oc.clip();
             }
 
-            traceSmoothSlice(oc, slTopX[s], slTopY[s], slBotX[s], slBotY[s], SEGS);
-            oc.fillStyle = fillStyle;
+            // 1A) Lòng cầu xanh đêm sâu (tạo độ tương phản chuẩn Siri để màu lụa nổi rực không bị chói bạc!)
+            oc.globalCompositeOperation = "source-over";
+            const depthAlpha = lightMix > 0.5 ? 0.58 : 0.78;
+            const softCoreDepth = oc.createRadialGradient(
+              cx - R * 0.12 + pullX * pullAmt * R * 0.05,
+              cy - R * 0.12 - pullY * pullAmt * R * 0.05,
+              R * 0.04,
+              cx,
+              cy,
+              R,
+            );
+            softCoreDepth.addColorStop(0, `rgba(9, 13, 46, ${depthAlpha.toFixed(3)})`);
+            softCoreDepth.addColorStop(0.56, `rgba(6, 10, 36, ${(depthAlpha * 0.90).toFixed(3)})`);
+            softCoreDepth.addColorStop(0.88, `rgba(4, 7, 28, ${(depthAlpha * 0.62).toFixed(3)})`);
+            softCoreDepth.addColorStop(1, "rgba(4, 7, 28, 0)");
+            oc.fillStyle = softCoreDepth;
+            oc.beginPath();
+            oc.arc(cx, cy, R, 0, Math.PI * 2);
             oc.fill();
 
-            // Ánh óng tơ lụa mảnh tự sáng tại nếp gấp xoắn
-            const txArr = slTopX[s], tyArr = slTopY[s];
-            const rSpan = Math.hypot(txArr[SEGS] - txArr[0], tyArr[SEGS] - tyArr[0]);
-            if (rSpan > 10) {
-              const rg = oc.createLinearGradient(txArr[0], tyArr[0], txArr[SEGS], tyArr[SEGS]);
-              const rA = Math.min(
-                0.62,
-                sl.sheenAlpha * slFoldSheen[s] * depthFactor * (0.74 + high * 0.22 + pressVal * 0.12),
-              );
-              rg.addColorStop(0, `rgba(${cSheen[0]}, ${cSheen[1]}, ${cSheen[2]}, 0)`);
-              rg.addColorStop(0.28, `rgba(${cCrest[0]}, ${cCrest[1]}, ${cCrest[2]}, ${(rA * 0.44).toFixed(3)})`);
-              rg.addColorStop(0.50, `rgba(${cSheen[0]}, ${cSheen[1]}, ${cSheen[2]}, ${rA.toFixed(3)})`);
-              rg.addColorStop(0.72, `rgba(${cCrest[0]}, ${cCrest[1]}, ${cCrest[2]}, ${(rA * 0.44).toFixed(3)})`);
-              rg.addColorStop(1, `rgba(${cSheen[0]}, ${cSheen[1]}, ${cSheen[2]}, 0)`);
-              traceSilkEdge(oc, txArr, tyArr, SEGS);
-              oc.lineCap = "round";
-              oc.lineWidth = Math.max(0.85, R * sl.sheenWidth);
-              oc.strokeStyle = rg;
+            // 1B) 4 khối ánh sáng thể tích sâu màu bên trong quả cầu
+            oc.globalCompositeOperation = "screen";
+            for (let i = 0; i < DOMES.length; i++) {
+              const d = DOMES[i];
+              const rgb = liveDomeRgb[i];
+              const ang = liveDomeAng[i];
+              const wx = cx + Math.cos(ang) * R * (d.dist * 0.78);
+              const wy = cy + Math.sin(ang) * R * (d.dist * 0.78);
+              const wr = R * (d.rad * 0.86) * (1 + energy * 0.09);
+              const wa = Math.min(0.76, d.alpha * (0.84 + energy * 0.18 + pressVal * 0.10));
+              const wg = oc.createRadialGradient(wx, wy, 0, wx, wy, wr);
+              wg.addColorStop(0, `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${wa.toFixed(3)})`);
+              wg.addColorStop(0.42, `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${(wa * 0.50).toFixed(3)})`);
+              wg.addColorStop(0.76, `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${(wa * 0.15).toFixed(3)})`);
+              wg.addColorStop(1, `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, 0)`);
+              oc.fillStyle = wg;
+              oc.beginPath();
+              oc.arc(wx, wy, wr, 0, Math.PI * 2);
+              oc.fill();
+            }
+
+            // Phủ lớp mềm dịu từ offscreen GPU bloom
+            if (bloomCtx) {
+              oc.globalCompositeOperation = "screen";
+              oc.globalAlpha = Math.min(0.56, 0.34 + energy * 0.16);
+              oc.drawImage(bloomCanvas, 0, 0, W, W);
+              oc.globalAlpha = 1;
+            }
+
+            // ------------------------------------------------------------------
+            // LỚP 2: 6 LUỒNG LỤA ÁNH SÁNG MỀM MẠI SÂU MÀU CHUẨN SIRI
+            // ------------------------------------------------------------------
+            oc.globalCompositeOperation = "lighter";
+
+            for (let s = 0; s < SLICES.length; s++) {
+              const sl = SLICES[s];
+              const domeRgb = liveDomeRgb[sl.domeIdx];
+              const cBody = mixWhite(domeRgb, sl.tintWhite * 0.30);
+              const cCrest = mixWhite(domeRgb, Math.min(0.58, sl.tintWhite + 0.12));
+              const cSheen = mixWhite(domeRgb, 0.52);
+
+              const depthFactor = 0.80 + 0.20 * Math.max(-1, Math.min(1, slDepth[s] + 0.25));
+              const aFill = Math.min(0.52, sl.alpha * depthFactor * (0.86 + energy * 0.18));
+
+              const gx0 = slCrestX[s], gy0 = slCrestY[s];
+              const gx1 = slBaseX[s], gy1 = slBaseY[s];
+              const gDist = Math.hypot(gx0 - gx1, gy0 - gy1);
+
+              let fillStyle;
+              if (gDist > 4) {
+                const fGrad = oc.createLinearGradient(gx0, gy0, gx1, gy1);
+                fGrad.addColorStop(0, `rgba(${cCrest[0]}, ${cCrest[1]}, ${cCrest[2]}, ${(aFill * 0.80).toFixed(3)})`);
+                fGrad.addColorStop(0.34, `rgba(${cBody[0]}, ${cBody[1]}, ${cBody[2]}, ${(aFill * 0.54).toFixed(3)})`);
+                fGrad.addColorStop(0.74, `rgba(${domeRgb[0]}, ${domeRgb[1]}, ${domeRgb[2]}, ${(aFill * 0.24).toFixed(3)})`);
+                fGrad.addColorStop(1, `rgba(${domeRgb[0]}, ${domeRgb[1]}, ${domeRgb[2]}, ${(aFill * 0.08).toFixed(3)})`);
+                fillStyle = fGrad;
+              } else {
+                fillStyle = `rgba(${cBody[0]}, ${cBody[1]}, ${cBody[2]}, ${(aFill * 0.46).toFixed(3)})`;
+              }
+
+              traceSmoothSlice(oc, slTopX[s], slTopY[s], slBotX[s], slBotY[s], SEGS);
+              oc.fillStyle = fillStyle;
+              oc.fill();
+
+              // Ánh óng tơ lụa mảnh tại nếp gấp xoắn
+              const txArr = slTopX[s], tyArr = slTopY[s];
+              const rSpan = Math.hypot(txArr[SEGS] - txArr[0], tyArr[SEGS] - tyArr[0]);
+              if (rSpan > 10) {
+                const rg = oc.createLinearGradient(txArr[0], tyArr[0], txArr[SEGS], tyArr[SEGS]);
+                const rA = Math.min(
+                  0.46,
+                  sl.sheenAlpha * slFoldSheen[s] * depthFactor * (0.70 + high * 0.20 + pressVal * 0.10),
+                );
+                rg.addColorStop(0, `rgba(${cSheen[0]}, ${cSheen[1]}, ${cSheen[2]}, 0)`);
+                rg.addColorStop(0.28, `rgba(${cCrest[0]}, ${cCrest[1]}, ${cCrest[2]}, ${(rA * 0.42).toFixed(3)})`);
+                rg.addColorStop(0.50, `rgba(${cSheen[0]}, ${cSheen[1]}, ${cSheen[2]}, ${rA.toFixed(3)})`);
+                rg.addColorStop(0.72, `rgba(${cCrest[0]}, ${cCrest[1]}, ${cCrest[2]}, ${(rA * 0.42).toFixed(3)})`);
+                rg.addColorStop(1, `rgba(${cSheen[0]}, ${cSheen[1]}, ${cSheen[2]}, 0)`);
+                traceSilkEdge(oc, txArr, tyArr, SEGS);
+                oc.lineCap = "round";
+                oc.lineWidth = Math.max(0.8, R * sl.sheenWidth);
+                oc.strokeStyle = rg;
+                oc.stroke();
+              }
+            }
+
+            // ------------------------------------------------------------------
+            // LỚP 3: LÕI SÁNG TINH KHIẾT GỌN SẮC TẠI TÂM GIAO THOA (KHÔNG LÀM BẠC MÀU)
+            // ------------------------------------------------------------------
+            const coreShiftX = pullX * pullAmt * R * 0.04;
+            const coreShiftY = -pullY * pullAmt * R * 0.04;
+            const coreR = R * (0.28 + energy * 0.08 + pulseWave * 0.07 + wakeBloom * 0.12);
+            const coreGrad = oc.createRadialGradient(
+              cx + coreShiftX,
+              cy + coreShiftY,
+              0,
+              cx + coreShiftX,
+              cy + coreShiftY,
+              coreR,
+            );
+            const cStr = Math.min(0.92, 0.78 + energy * 0.09 + wakeBloom * 0.14 + closeGather * 0.18);
+            coreGrad.addColorStop(0, `rgba(255, 255, 255, ${cStr.toFixed(3)})`);
+            coreGrad.addColorStop(0.20, `rgba(246, 248, 255, ${(cStr * 0.62).toFixed(3)})`);
+            coreGrad.addColorStop(0.46, `rgba(186, 226, 255, ${(cStr * 0.18).toFixed(3)})`);
+            coreGrad.addColorStop(1, "rgba(255, 255, 255, 0)");
+            oc.fillStyle = coreGrad;
+            oc.beginPath();
+            oc.arc(cx + coreShiftX, cy + coreShiftY, coreR, 0, Math.PI * 2);
+            oc.fill();
+
+            if (pulseWave > 0.02) {
+              oc.globalCompositeOperation = "lighter";
+              const waveR = R * (0.12 + (1 - pulseWave) * 0.84);
+              oc.lineWidth = Math.max(1.3, R * 0.032 * pulseWave);
+              oc.strokeStyle = `rgba(210, 246, 255, ${(pulseWave * 0.42).toFixed(3)})`;
+              oc.beginPath();
+              oc.arc(cx, cy, waveR, 0, Math.PI * 2);
               oc.stroke();
             }
-          }
 
-          // ------------------------------------------------------------------
-          // LỚP 3: LÕI SÁNG TINH KHIẾT TẠI ĐIỂM GIAO THOA 6 LÁT LỤA
-          // ------------------------------------------------------------------
-          const coreShiftX = pullX * pullAmt * R * 0.04;
-          const coreShiftY = -pullY * pullAmt * R * 0.04;
-          const coreR = R * (0.36 + energy * 0.10 + pulseWave * 0.08 + wakeBloom * 0.12);
-          const coreGrad = oc.createRadialGradient(
-            cx + coreShiftX,
-            cy + coreShiftY,
-            0,
-            cx + coreShiftX,
-            cy + coreShiftY,
-            coreR,
-          );
-          const cStr = Math.min(0.96, 0.86 + energy * 0.10 + wakeBloom * 0.14);
-          coreGrad.addColorStop(0, `rgba(255, 255, 255, ${cStr.toFixed(3)})`);
-          coreGrad.addColorStop(0.24, `rgba(255, 252, 255, ${(cStr * 0.72).toFixed(3)})`);
-          coreGrad.addColorStop(0.54, `rgba(218, 246, 255, ${(cStr * 0.24).toFixed(3)})`);
-          coreGrad.addColorStop(1, "rgba(255, 255, 255, 0)");
-          oc.fillStyle = coreGrad;
-          oc.beginPath();
-          oc.arc(cx + coreShiftX, cy + coreShiftY, coreR, 0, Math.PI * 2);
-          oc.fill();
+            // Cắt tròn khử răng cưa siêu mịn đúng bán kính R cho phần nội dung bên trong quả cầu
+            if (orbCtx) {
+              oc.globalCompositeOperation = "destination-in";
+              const innerSphereMask = oc.createRadialGradient(cx, cy, R * 0.88, cx, cy, R);
+              innerSphereMask.addColorStop(0, "rgba(255, 255, 255, 1)");
+              innerSphereMask.addColorStop(0.76, "rgba(255, 255, 255, 0.94)");
+              innerSphereMask.addColorStop(0.94, "rgba(255, 255, 255, 0.45)");
+              innerSphereMask.addColorStop(1, "rgba(255, 255, 255, 0)");
+              oc.fillStyle = innerSphereMask;
+              oc.fillRect(0, 0, W, W);
 
-          if (pulseWave > 0.02) {
-            oc.globalCompositeOperation = "lighter";
-            const waveR = R * (0.12 + (1 - pulseWave) * 0.84);
-            oc.lineWidth = Math.max(1.4, R * 0.036 * pulseWave);
-            oc.strokeStyle = `rgba(224, 252, 255, ${(pulseWave * 0.46).toFixed(3)})`;
-            oc.beginPath();
-            oc.arc(cx, cy, waveR, 0, Math.PI * 2);
-            oc.stroke();
-          }
+              ctx.save();
+              ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+              ctx.globalCompositeOperation = "source-over";
+              ctx.globalAlpha = sphereFade;
+              ctx.drawImage(orbCanvas, 0, 0, W, W);
+              ctx.restore();
+            } else {
+              oc.restore();
+            }
 
-          // Cắt tròn khử răng cưa siêu mịn đúng bán kính R cho phần nội dung bên trong quả cầu
-          if (orbCtx) {
-            oc.globalCompositeOperation = "destination-in";
-            const innerSphereMask = oc.createRadialGradient(cx, cy, R * 0.88, cx, cy, R);
-            innerSphereMask.addColorStop(0, "rgba(255, 255, 255, 1)");
-            innerSphereMask.addColorStop(0.76, "rgba(255, 255, 255, 0.94)");
-            innerSphereMask.addColorStop(0.94, "rgba(255, 255, 255, 0.45)");
-            innerSphereMask.addColorStop(1, "rgba(255, 255, 255, 0)");
-            oc.fillStyle = innerSphereMask;
-            oc.fillRect(0, 0, W, W);
-
-            // Ghép phần lõi ánh sáng + 6 lát lụa lên Canvas chính
+            // ------------------------------------------------------------------
+            // LỚP 4: BỌC VỎ THỦY TINH TRẮNG SIÊU TRONG SUỐT TẠO KHỐI CẦU 3D (V73)
+            //        - Trong suốt gần như tuyệt đối ở tâm (0 -> 0.68R) để màu Siri rực sâu
+            //        - Vành Fresnel trắng pha lê siêu mỏng ôm cong mép cầu + viền 0.85px tinh tế
+            // ------------------------------------------------------------------
             ctx.save();
-            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-            ctx.globalCompositeOperation = "source-over";
-            ctx.drawImage(orbCanvas, 0, 0, W, W);
+            if (!isMobile) ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            const lxOff = pullX * pullAmt * R * 0.08;
+            const lyOff = -pullY * pullAmt * R * 0.08;
+            const shellAlphaMul = sphereFade * (isMobile && typeof camAlpha === "number" ? camAlpha : 1);
+
+            // 4A) Màng pha lê trắng siêu trong suốt, chỉ hiện dịu ở đường cong mép cầu (Fresnel 3D)
+            ctx.globalCompositeOperation = "screen";
+            ctx.globalAlpha = shellAlphaMul;
+            const crystalWhiteShell = ctx.createRadialGradient(
+              cx - R * 0.16 + lxOff,
+              cy - R * 0.18 + lyOff,
+              R * 0.14,
+              cx,
+              cy,
+              R,
+            );
+            const clearBoost = 1 + energy * 0.12 + pressVal * 0.10;
+            crystalWhiteShell.addColorStop(0, "rgba(255, 255, 255, 0)");
+            crystalWhiteShell.addColorStop(0.66, `rgba(240, 248, 255, ${(0.012 * clearBoost).toFixed(3)})`);
+            crystalWhiteShell.addColorStop(0.84, `rgba(244, 250, 255, ${(0.056 * clearBoost).toFixed(3)})`);
+            crystalWhiteShell.addColorStop(0.955, `rgba(255, 255, 255, ${(0.135 * clearBoost).toFixed(3)})`);
+            crystalWhiteShell.addColorStop(0.992, `rgba(255, 255, 255, ${(0.215 * clearBoost).toFixed(3)})`);
+            crystalWhiteShell.addColorStop(1, "rgba(255, 255, 255, 0)");
+            ctx.fillStyle = crystalWhiteShell;
+            ctx.beginPath();
+            ctx.arc(cx, cy, R, 0, Math.PI * 2);
+            ctx.fill();
+
+            // 4B) Ánh phản chiếu vòm pha lê trong suốt dịu nhẹ ở góc trên-trái
+            const domeSpecX = cx - R * 0.30 + lxOff;
+            const domeSpecY = cy - R * 0.32 + lyOff;
+            const domeSpec = ctx.createRadialGradient(
+              domeSpecX,
+              domeSpecY,
+              0,
+              domeSpecX,
+              domeSpecY,
+              R * 0.42,
+            );
+            domeSpec.addColorStop(0, "rgba(255, 255, 255, 0.125)");
+            domeSpec.addColorStop(0.44, "rgba(234, 246, 255, 0.042)");
+            domeSpec.addColorStop(1, "rgba(255, 255, 255, 0)");
+            ctx.fillStyle = domeSpec;
+            ctx.beginPath();
+            ctx.arc(domeSpecX, domeSpecY, R * 0.42, 0, Math.PI * 2);
+            ctx.fill();
+
+            // 4C) Vầng khúc xạ thủy tinh trắng cực mỏng ôm mép cầu
+            const glassRimGrad = ctx.createLinearGradient(
+              cx - R * 0.72 + lxOff,
+              cy - R * 0.72 + lyOff,
+              cx + R * 0.72,
+              cy + R * 0.72,
+            );
+            glassRimGrad.addColorStop(0, "rgba(255, 255, 255, 0.42)");
+            glassRimGrad.addColorStop(0.34, "rgba(232, 244, 255, 0.16)");
+            glassRimGrad.addColorStop(0.68, "rgba(226, 238, 255, 0.09)");
+            glassRimGrad.addColorStop(1, "rgba(255, 255, 255, 0.25)");
+
+            ctx.lineWidth = Math.max(1.5, R * 0.020);
+            ctx.strokeStyle = glassRimGrad;
+            ctx.globalAlpha = 0.15 * shellAlphaMul;
+            ctx.beginPath();
+            ctx.arc(cx, cy, R - ctx.lineWidth * 0.48, 0, Math.PI * 2);
+            ctx.stroke();
+
+            // 4D) Đường viền pha lê trắng trong suốt siêu mảnh (~0.85px)
+            ctx.lineWidth = Math.max(0.8, R * 0.009);
+            ctx.strokeStyle = glassRimGrad;
+            ctx.globalAlpha = Math.min(0.68, 0.50 + energy * 0.10 + pressVal * 0.10) * shellAlphaMul;
+            ctx.beginPath();
+            ctx.arc(cx, cy, R - ctx.lineWidth * 0.5, 0, Math.PI * 2);
+            ctx.stroke();
+
+            // 4E) Cung sáng mảnh góc trên-trái + ánh hắt ngược rất dịu góc dưới-phải
+            const arcTopGrad = ctx.createLinearGradient(
+              cx - R * 0.85,
+              cy - R * 0.15,
+              cx + R * 0.35,
+              cy - R * 0.92,
+            );
+            arcTopGrad.addColorStop(0, "rgba(255, 255, 255, 0)");
+            arcTopGrad.addColorStop(0.46, "rgba(255, 255, 255, 0.38)");
+            arcTopGrad.addColorStop(1, "rgba(255, 255, 255, 0)");
+            ctx.lineCap = "round";
+            ctx.lineWidth = Math.max(0.9, R * 0.012);
+            ctx.strokeStyle = arcTopGrad;
+            ctx.globalAlpha = 0.66 * shellAlphaMul;
+            ctx.beginPath();
+            ctx.arc(cx, cy, R - R * 0.018, -Math.PI * 0.85, -Math.PI * 0.17);
+            ctx.stroke();
+
+            const arcBotGrad = ctx.createLinearGradient(
+              cx + R * 0.90,
+              cy + R * 0.10,
+              cx - R * 0.10,
+              cy + R * 0.95,
+            );
+            arcBotGrad.addColorStop(0, "rgba(255, 255, 255, 0)");
+            arcBotGrad.addColorStop(0.50, "rgba(236, 246, 255, 0.17)");
+            arcBotGrad.addColorStop(1, "rgba(255, 255, 255, 0)");
+            ctx.lineWidth = Math.max(0.75, R * 0.009);
+            ctx.strokeStyle = arcBotGrad;
+            ctx.globalAlpha = 0.58 * shellAlphaMul;
+            ctx.beginPath();
+            ctx.arc(cx, cy, R - R * 0.020, Math.PI * 0.12, Math.PI * 0.56);
+            ctx.stroke();
+
+            ctx.globalAlpha = 1;
             ctx.restore();
           }
 
           // ------------------------------------------------------------------
-          // LỚP 4: BỌC VỎ THỦY TINH MỜ TRẮNG CỰC MẢNH TẠO KHỐI CẦU 3D
-          //        (Lớp sương trắng mờ + Fresnel cong + ánh phản chiếu vòm cầu +
-          //         mép thủy tinh siêu mảnh 1px -> nhìn rõ ngay hình khối cầu 3D!)
+          // LỚP 5: HIỆU ỨNG TẮT HIỆN ĐẠI "PRISM IMPLOSION & STARLIGHT DISSOLVE"
+          //        - Vòng ánh sáng thu rút ngược vào tâm (0.00 -> 0.58)
+          //        - Tia sao kim cương 4 cánh bừng sáng tại điểm co rút (0.44 -> 0.96)
+          //        - 12 tia bụi sao lăng kính tan nhẹ ra không gian (0.42 -> 1.00)
           // ------------------------------------------------------------------
-          ctx.save();
-          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-          const lxOff = pullX * pullAmt * R * 0.08;
-          const lyOff = -pullY * pullAmt * R * 0.08;
+          if (isClosing && closeProgress > 0.005) {
+            ctx.save();
+            ctx.globalCompositeOperation = "lighter";
 
-          // 4A) Lớp sương thủy tinh mờ trắng cực mỏng phủ đều lòng cầu & dày dần ở mép cong (Fresnel 3D)
-          ctx.globalCompositeOperation = "screen";
-          const frostedShell = ctx.createRadialGradient(
-            cx - R * 0.16 + lxOff,
-            cy - R * 0.18 + lyOff,
-            R * 0.12,
-            cx,
-            cy,
-            R,
-          );
-          const frostBoost = 1 + energy * 0.16 + pressVal * 0.14;
-          frostedShell.addColorStop(0, `rgba(255, 255, 255, ${(0.035 * frostBoost).toFixed(3)})`);
-          frostedShell.addColorStop(0.58, `rgba(240, 248, 255, ${(0.055 * frostBoost).toFixed(3)})`);
-          frostedShell.addColorStop(0.84, `rgba(244, 250, 255, ${(0.14 * frostBoost).toFixed(3)})`);
-          frostedShell.addColorStop(0.955, `rgba(255, 255, 255, ${(0.25 * frostBoost).toFixed(3)})`);
-          frostedShell.addColorStop(0.992, `rgba(255, 255, 255, ${(0.34 * frostBoost).toFixed(3)})`);
-          frostedShell.addColorStop(1, "rgba(255, 255, 255, 0)");
-          ctx.fillStyle = frostedShell;
-          ctx.beginPath();
-          ctx.arc(cx, cy, R, 0, Math.PI * 2);
-          ctx.fill();
+            // A) Vòng ánh sáng hút ngược từ ngoài vào tâm
+            if (closeProgress < 0.60) {
+              const cp = closeProgress / 0.60;
+              const cpEase = cp * cp;
+              const pullR = R_base * (1.46 - cpEase * 1.38);
+              const pullA = Math.sin(cp * Math.PI) * 0.68;
+              const cA = liveDomeRgb[0];
+              const cB = liveDomeRgb[2];
+              const pGrad = ctx.createLinearGradient(cx - pullR, cy - pullR, cx + pullR, cy + pullR);
+              pGrad.addColorStop(0, `rgba(${cA[0]}, ${cA[1]}, ${cA[2]}, ${pullA.toFixed(3)})`);
+              pGrad.addColorStop(0.5, `rgba(255, 255, 255, ${(pullA * 0.95).toFixed(3)})`);
+              pGrad.addColorStop(1, `rgba(${cB[0]}, ${cB[1]}, ${cB[2]}, ${pullA.toFixed(3)})`);
+              ctx.lineWidth = Math.max(1.2, R_base * 0.026 * (1 - cp * 0.45));
+              ctx.strokeStyle = pGrad;
+              ctx.beginPath();
+              ctx.arc(cx, cy, Math.max(2, pullR), 0, Math.PI * 2);
+              ctx.stroke();
+            }
 
-          // 4B) Ánh phản chiếu vòm thủy tinh mờ mềm ở góc trên-trái (tạo cảm giác mặt cầu lồi 3D)
-          const domeSpecX = cx - R * 0.30 + lxOff;
-          const domeSpecY = cy - R * 0.32 + lyOff;
-          const domeSpec = ctx.createRadialGradient(
-            domeSpecX,
-            domeSpecY,
-            0,
-            domeSpecX,
-            domeSpecY,
-            R * 0.46,
-          );
-          domeSpec.addColorStop(0, "rgba(255, 255, 255, 0.22)");
-          domeSpec.addColorStop(0.42, "rgba(236, 246, 255, 0.08)");
-          domeSpec.addColorStop(1, "rgba(255, 255, 255, 0)");
-          ctx.fillStyle = domeSpec;
-          ctx.beginPath();
-          ctx.arc(domeSpecX, domeSpecY, R * 0.46, 0, Math.PI * 2);
-          ctx.fill();
+            // B) Điểm sáng kim cương + Tia sao 4 cánh lóe gọn rồi tan mượt
+            if (closeProgress > 0.36 && closeProgress < 0.98) {
+              const stP = (closeProgress - 0.36) / 0.62;
+              const stEnv = Math.sin(stP * Math.PI);
+              const starArm = R_base * (0.14 + Math.sin(Math.min(1, stP * 1.25) * Math.PI) * 0.56);
+              const starThick = Math.max(1.6, R_base * 0.042 * (1 - stP * 0.65));
+              drawDiamondStar(ctx, cx, cy, starArm, starThick, stEnv * 0.92, liveDomeRgb[1]);
 
-          // 4C) Vầng khúc xạ thủy tinh mờ rất dịu ôm quanh mép cầu (tăng chiều dày thành kính ảo)
-          const glassRimGrad = ctx.createLinearGradient(
-            cx - R * 0.72 + lxOff,
-            cy - R * 0.72 + lyOff,
-            cx + R * 0.72,
-            cy + R * 0.72,
-          );
-          glassRimGrad.addColorStop(0, "rgba(255, 255, 255, 0.56)");
-          glassRimGrad.addColorStop(0.32, "rgba(232, 244, 255, 0.26)");
-          glassRimGrad.addColorStop(0.68, "rgba(226, 238, 255, 0.16)");
-          glassRimGrad.addColorStop(1, "rgba(255, 255, 255, 0.36)");
+              // Quầng hạt tâm tinh khiết
+              const pCoreR = Math.max(4, R_base * 0.24 * stEnv);
+              const pCore = ctx.createRadialGradient(cx, cy, 0, cx, cy, pCoreR);
+              pCore.addColorStop(0, `rgba(255, 255, 255, ${(stEnv * 0.95).toFixed(3)})`);
+              pCore.addColorStop(0.45, `rgba(${liveDomeRgb[2][0]}, ${liveDomeRgb[2][1]}, ${liveDomeRgb[2][2]}, ${(stEnv * 0.48).toFixed(3)})`);
+              pCore.addColorStop(1, "rgba(255, 255, 255, 0)");
+              ctx.fillStyle = pCore;
+              ctx.beginPath();
+              ctx.arc(cx, cy, pCoreR, 0, Math.PI * 2);
+              ctx.fill();
+            }
 
-          ctx.lineWidth = Math.max(2.0, R * 0.028);
-          ctx.strokeStyle = glassRimGrad;
-          ctx.globalAlpha = 0.26;
-          ctx.beginPath();
-          ctx.arc(cx, cy, R - ctx.lineWidth * 0.48, 0, Math.PI * 2);
-          ctx.stroke();
+            // C) 12 hạt sao lăng kính tản nhẹ ra ngoài và tan vào không khí
+            if (closeProgress > 0.42) {
+              const dp = Math.min(1, (closeProgress - 0.42) / 0.58);
+              const dpEase = 1 - Math.pow(1 - dp, 2.6);
+              const dpFade = Math.pow(1 - dp, 1.35);
+              for (let m = 0; m < FX_MOTES.length; m++) {
+                const mt = FX_MOTES[m];
+                const sr = R_base * (0.06 + dpEase * (0.72 + (m % 3) * 0.22));
+                const sa = mt.ang + dp * 0.85;
+                const sx = cx + Math.cos(sa) * sr;
+                const sy = cy + Math.sin(sa) * sr;
+                const sRgb = liveDomeRgb[mt.domeIdx];
+                const sRad = mt.size * (0.95 - dp * 0.45);
+                const sg = ctx.createRadialGradient(sx, sy, 0, sx, sy, sRad * 2.5);
+                sg.addColorStop(0, `rgba(255, 255, 255, ${(dpFade * 0.88).toFixed(3)})`);
+                sg.addColorStop(0.5, `rgba(${sRgb[0]}, ${sRgb[1]}, ${sRgb[2]}, ${(dpFade * 0.65).toFixed(3)})`);
+                sg.addColorStop(1, `rgba(${sRgb[0]}, ${sRgb[1]}, ${sRgb[2]}, 0)`);
+                ctx.fillStyle = sg;
+                ctx.beginPath();
+                ctx.arc(sx, sy, sRad * 2.5, 0, Math.PI * 2);
+                ctx.fill();
+              }
 
-          // 4D) Đường viền thủy tinh mờ trắng CỰC MẢNH (~1px) định hình rõ nét quả cầu 3D
-          ctx.lineWidth = Math.max(0.9, R * 0.0105);
-          ctx.strokeStyle = glassRimGrad;
-          ctx.globalAlpha = Math.min(0.86, 0.68 + energy * 0.14 + pressVal * 0.12);
-          ctx.beginPath();
-          ctx.arc(cx, cy, R - ctx.lineWidth * 0.5, 0, Math.PI * 2);
-          ctx.stroke();
+              // Sóng kết thúc siêu mảnh tan ra ngoài
+              const finR = R_base * (0.12 + dpEase * 1.18);
+              ctx.lineWidth = Math.max(0.8, R_base * 0.016 * dpFade);
+              ctx.strokeStyle = `rgba(218, 240, 255, ${(dpFade * 0.44).toFixed(3)})`;
+              ctx.beginPath();
+              ctx.arc(cx, cy, finR, 0, Math.PI * 2);
+              ctx.stroke();
+            }
 
-          // 4E) Cung phản chiếu thủy tinh cực mảnh góc trên-trái + ánh hắt ngược nhẹ góc dưới-phải
-          const arcTopGrad = ctx.createLinearGradient(
-            cx - R * 0.85,
-            cy - R * 0.15,
-            cx + R * 0.35,
-            cy - R * 0.92,
-          );
-          arcTopGrad.addColorStop(0, "rgba(255, 255, 255, 0)");
-          arcTopGrad.addColorStop(0.45, "rgba(255, 255, 255, 0.52)");
-          arcTopGrad.addColorStop(1, "rgba(255, 255, 255, 0)");
-          ctx.lineCap = "round";
-          ctx.lineWidth = Math.max(1.1, R * 0.015);
-          ctx.strokeStyle = arcTopGrad;
-          ctx.globalAlpha = 0.78;
-          ctx.beginPath();
-          ctx.arc(cx, cy, R - R * 0.020, -Math.PI * 0.86, -Math.PI * 0.16);
-          ctx.stroke();
+            ctx.restore();
+          }
 
-          const arcBotGrad = ctx.createLinearGradient(
-            cx + R * 0.90,
-            cy + R * 0.10,
-            cx - R * 0.10,
-            cy + R * 0.95,
-          );
-          arcBotGrad.addColorStop(0, "rgba(255, 255, 255, 0)");
-          arcBotGrad.addColorStop(0.50, "rgba(240, 248, 255, 0.24)");
-          arcBotGrad.addColorStop(1, "rgba(255, 255, 255, 0)");
-          ctx.lineWidth = Math.max(0.85, R * 0.011);
-          ctx.strokeStyle = arcBotGrad;
-          ctx.globalAlpha = 0.70;
-          ctx.beginPath();
-          ctx.arc(cx, cy, R - R * 0.022, Math.PI * 0.12, Math.PI * 0.56);
-          ctx.stroke();
-
-          ctx.globalAlpha = 1;
-          ctx.restore();
+          if (isMobile) {
+            ctx.restore();
+          }
         };
 
         // ====================================================================
@@ -72263,16 +72759,16 @@
 
           if (!isClosing) {
             openElapsed = Math.min(2.0, openElapsed + dt);
-            if (!wakeRingsFired && openElapsed >= 0.165) {
+            if (!wakeRingsFired && openElapsed >= 0.145) {
               wakeRingsFired = true;
-              birthVel = 3.2;
-              birthYVel = -220;
+              birthVel = 3.5;
+              birthYVel = -180;
               wakeBloom = 1.0;
               pulseWave = 0.96;
               fireRingPulse();
             }
           } else {
-            closeProgress = Math.min(1, closeProgress + dt / 0.42);
+            closeProgress = Math.min(1, closeProgress + dt / 0.54);
           }
 
           const speakingNow = !isClosing && !!(
@@ -72295,13 +72791,13 @@
           wakeBloom *= Math.exp(-dt * 3.6);
 
           if (!isClosing) {
-            const targetBirthScale = openElapsed < 0.165 ? 0.18 : 1.0;
-            const targetBirthY = openElapsed < 0.165 ? 46 : 0;
-            const bAcc = (targetBirthScale - birthScale) * 210 - birthVel * 13.8;
+            const targetBirthScale = openElapsed < 0.145 ? 0.08 : 1.0;
+            const targetBirthY = openElapsed < 0.145 ? 34 : 0;
+            const bAcc = (targetBirthScale - birthScale) * 195 - birthVel * 13.2;
             birthVel += bAcc * dt;
-            birthScale = Math.max(0.04, birthScale + birthVel * dt);
+            birthScale = Math.max(0.02, birthScale + birthVel * dt);
 
-            const yAcc = (targetBirthY - birthY) * 185 - birthYVel * 15.0;
+            const yAcc = (targetBirthY - birthY) * 175 - birthYVel * 14.5;
             birthYVel += yAcc * dt;
             birthY += birthYVel * dt;
           }
@@ -72352,53 +72848,61 @@
           pullY += (targetPullY - pullY) * pLerp;
           pullAmt += (targetPullAmt - pullAmt) * pLerp;
 
-          drawCrystalSiriOrb(ts);
-
           let exitScale = 1;
           let exitY = 0;
-          let orbOpacity = 1;
+          let sphereFade = 1;
           if (isClosing) {
-            if (closeProgress < 0.28) {
-              exitScale = 1 + Math.sin((closeProgress / 0.28) * Math.PI) * 0.04;
+            if (closeProgress < 0.24) {
+              // Nhịp hít nhẹ tạo lực kéo hiện đại trước khi thu gọn
+              exitScale = 1 + Math.sin((closeProgress / 0.24) * Math.PI) * 0.068;
             } else {
-              const tOut = (closeProgress - 0.28) / 0.72;
-              const eased = tOut * tOut * (2.2 - 1.2 * tOut);
-              exitScale = Math.max(0.02, 1 - eased * 0.98);
-              exitY = eased * 52;
-              orbOpacity = Math.max(0, 1 - tOut * 1.25);
+              const tOut = Math.min(1, (closeProgress - 0.24) / 0.44);
+              const eased = tOut * tOut * (2.4 - 1.4 * tOut);
+              exitScale = Math.max(0.001, 1 - eased);
+              exitY = Math.min(1, (closeProgress - 0.24) / 0.76) * 26;
+              sphereFade = Math.max(0, 1 - tOut * 1.15);
             }
+          } else if (openElapsed < 0.16) {
+            sphereFade = Math.min(1, openElapsed / 0.14);
           }
 
+          const canvasSphereScale = Math.max(0.001, birthScale * exitScale);
           const liveScale =
-            birthScale *
-            exitScale *
-            (1 +
-              Math.sin(ts * 0.0020) * 0.011 +
-              (energy - 0.08) * 0.075 -
-              pressVal * 0.078 +
-              pulseWave * 0.032);
+            1 +
+            Math.sin(ts * 0.0020) * 0.011 +
+            (energy - 0.08) * 0.065 -
+            pressVal * 0.078 +
+            pulseWave * 0.028;
+          const orbOpacity = isClosing ? Math.max(0, 1 - Math.max(0, (closeProgress - 0.84) / 0.16)) : 1;
           const shiftX = dragOffX + pullX * pullAmt * 4.4;
           const shiftY = birthY + exitY + dragOffY - pullY * pullAmt * 4.4;
-          const tiltY = pullX * pullAmt * 7.2 + dragOffX * 0.32;
-          const tiltX = pullY * pullAmt * 7.2 - dragOffY * 0.32;
-          orbEl.style.transform =
-            `perspective(780px) translate3d(${shiftX.toFixed(2)}px, ${shiftY.toFixed(2)}px, 0) ` +
-            `rotateX(${tiltX.toFixed(2)}deg) rotateY(${tiltY.toFixed(2)}deg) scale(${liveScale.toFixed(4)})`;
-          orbEl.style.opacity = orbOpacity.toFixed(3);
 
-          if (haloEl) {
+          if (isMobile) {
+            // Trên điện thoại: đưa toàn bộ dịch chuyển & nhịp thở trực tiếp vào Canvas (0 ghi DOM mỗi frame -> triệt tiêu 100% chớp giật!)
+            drawCrystalSiriOrb(ts, canvasSphereScale, sphereFade, shiftX, shiftY, liveScale, orbOpacity);
+          } else {
+            drawCrystalSiriOrb(ts, canvasSphereScale, sphereFade, 0, 0, 1, 1);
+            const tiltY = pullX * pullAmt * 7.2 + dragOffX * 0.32;
+            const tiltX = pullY * pullAmt * 7.2 - dragOffY * 0.32;
+            orbEl.style.transform =
+              `perspective(780px) translate3d(${shiftX.toFixed(2)}px, ${shiftY.toFixed(2)}px, 0) ` +
+              `rotateX(${tiltX.toFixed(2)}deg) rotateY(${tiltY.toFixed(2)}deg) scale(${liveScale.toFixed(4)})`;
+            orbEl.style.opacity = orbOpacity.toFixed(3);
+          }
+
+          if (!isMobile && haloEl) {
             const hScale =
               (0.95 + energy * 0.26 + pulseWave * 0.16 - pressVal * 0.05) *
               (isClosing ? Math.max(0.18, 1 - closeProgress * 0.92) : 1);
             const hRotDeg = ((spinTime * 0.16 + userRotY * 0.55) * 180) / Math.PI;
             const hOp =
-              Math.min(0.96, (lightMix > 0.5 ? 0.40 : 0.68) + energy * 0.28 + pulseWave * 0.16) *
-              orbOpacity;
+              Math.min(0.80, (lightMix > 0.5 ? 0.34 : 0.54) + energy * 0.22 + pulseWave * 0.14) *
+              sphereFade;
             haloEl.style.transform = `translate3d(0, 0, 0) rotate(${hRotDeg.toFixed(1)}deg) scale(${hScale.toFixed(4)})`;
             haloEl.style.opacity = hOp.toFixed(3);
           }
 
-          if (edgeGlowEl && !isClosing) {
+          if (!isMobile && edgeGlowEl && !isClosing) {
             const eOp = Math.min(0.84, (lightMix > 0.5 ? 0.22 : 0.32) + energy * 0.38 + pulseWave * 0.24 + wakeBloom * 0.24);
             edgeGlowEl.style.opacity = eOp.toFixed(3);
           }
@@ -72421,9 +72925,21 @@
           isClosing = false;
           closeProgress = 0;
 
+          if (opaqueHideTimer) {
+            clearTimeout(opaqueHideTimer);
+            opaqueHideTimer = 0;
+          }
           screenEl.classList.remove("tng-live-closing");
-          document.body.classList.remove("tng-live-returning");
+          document.body.classList.remove("tng-live-returning", "tng-live-opaque");
           document.body.classList.add("tng-live-active");
+          if (isMobile) {
+            opaqueHideTimer = setTimeout(() => {
+              opaqueHideTimer = 0;
+              if (screenEl.classList.contains("show") && !isClosing) {
+                document.body.classList.add("tng-live-opaque");
+              }
+            }, 380);
+          }
 
           if (ev) spawnLiveButtonBurst(ev);
 
@@ -72431,10 +72947,10 @@
 
           openElapsed = 0;
           wakeRingsFired = false;
-          birthScale = 0.08;
-          birthVel = 0.5;
-          birthY = 54;
-          birthYVel = -40;
+          birthScale = 0.04;
+          birthVel = 0.4;
+          birthY = 36;
+          birthYVel = -28;
           wakeBloom = 0.45;
           pulseWave = 0.35;
           orbEl.style.opacity = "1";
@@ -72483,9 +72999,13 @@
 
             isClosing = true;
             closeProgress = 0;
+            if (opaqueHideTimer) {
+              clearTimeout(opaqueHideTimer);
+              opaqueHideTimer = 0;
+            }
             screenEl.classList.add("tng-live-closing");
             document.body.classList.add("tng-live-returning");
-            document.body.classList.remove("tng-live-active");
+            document.body.classList.remove("tng-live-active", "tng-live-opaque");
 
             if (!rafId) {
               lastTs = 0;
@@ -72508,13 +73028,13 @@
               pressTarget = pressVal = pressVel = 0;
               dragTargetX = dragTargetY = dragOffX = dragOffY = dragVelX = dragVelY = 0;
               cachedRect = null;
-            }, 450);
+            }, 580);
 
             if (returnClassTimer) clearTimeout(returnClassTimer);
             returnClassTimer = setTimeout(() => {
               returnClassTimer = 0;
               document.body.classList.remove("tng-live-returning");
-            }, 600);
+            }, 720);
           };
         }
 
@@ -72528,7 +73048,11 @@
               cancelAnimationFrame(rafId);
               rafId = 0;
             }
-            document.body.classList.remove("tng-live-active");
+            if (opaqueHideTimer) {
+              clearTimeout(opaqueHideTimer);
+              opaqueHideTimer = 0;
+            }
+            document.body.classList.remove("tng-live-active", "tng-live-opaque");
             lastTs = 0;
             isPointerDown = false;
             pressTarget = pressVal = pressVel = 0;
@@ -72548,10 +73072,16 @@
           attributeFilter: ["class"],
         });
 
+        let resizeDebounceTimer = 0;
         window.addEventListener(
           "resize",
           () => {
-            if (screenEl.classList.contains("show")) resizeCanvas();
+            if (!screenEl.classList.contains("show")) return;
+            if (resizeDebounceTimer) clearTimeout(resizeDebounceTimer);
+            resizeDebounceTimer = setTimeout(() => {
+              resizeDebounceTimer = 0;
+              if (screenEl.classList.contains("show")) resizeCanvas();
+            }, 150);
           },
           { passive: true },
         );
