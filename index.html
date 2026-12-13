@@ -14642,7 +14642,7 @@
                       padding: 0;
                       border-radius: 50%;
                       background: #a8c7fa;
-                      color: #ffffff;
+                      color: #1e1f26;
                       border: none;
                       box-shadow:
                         0 4px 12px rgba(168, 199, 250, 0.4),
@@ -16535,7 +16535,7 @@
                       padding: 0;
                       border-radius: 50%;
                       background: #a8c7fa;
-                      color: #ffffff;
+                      color: #1e1f26;
                       border: none;
                       box-shadow:
                         0 4px 12px rgba(168, 199, 250, 0.4),
@@ -29720,7 +29720,7 @@
         };
         runTierEngineTick();
         window.tngEngineInterval = setInterval(() => {
-          if (document.visibilityState === "visible" && !(typeof isLive !== "undefined" && isLive)) {
+          if (document.visibilityState === "visible" && !(typeof isLive !== "undefined" && isLive) && !document.body.classList.contains("tng-overlay-open")) {
             runTierEngineTick();
           }
         }, 3500);
@@ -29794,7 +29794,8 @@
             false,
           );
         else openSetting("Quản lý gói thuê bao", htmlContent, false);
-        setTimeout(() => window.switchSubTab("personal", 0), 50);
+        // V89: Dựng xong toàn bộ thẻ gói ngay trước khung bung rAF đầu tiên -> hết giật khựng giữa chừng
+        window.switchSubTab("personal", 0);
       };
 
       window.switchSubTab = function (category, index) {
@@ -29977,13 +29978,14 @@
           }
         });
 
-        // Hiệu ứng gia tốc quán tính lệch pha từng thẻ (đã thu hẹp nhẹ độ trễ giữa các thẻ)
+        // Hiệu ứng gia tốc quán tính lệch pha từng thẻ (V90: tối ưu mobile mượt 60/120fps)
         if (prevIndex !== index && pages[index]) {
           let dir = index > prevIndex ? 1 : -1;
+          let isMobSub = window.innerWidth <= 768;
 
-          // 1. Các thẻ của trang mới lao vào với khoảng cách và độ trễ sát nhau hơn
-          let incomingCards = pages[index].querySelectorAll(".plan-card");
-          incomingCards.forEach((card, i) => {
+          // 1. Các thẻ của trang mới lao vào mượt mà (trên mobile chỉ animate tối đa 2 thẻ đầu trong khung nhìn)
+          let incomingCards = Array.from(pages[index].querySelectorAll(".plan-card"));
+          (isMobSub ? incomingCards.slice(0, 2) : incomingCards).forEach((card, i) => {
             let startX = dir * (100 + i * 95);
             let startScale = Math.max(0.92, 0.96 - i * 0.02);
             let duration = 660 + i * 95;
@@ -30009,8 +30011,8 @@
             );
           });
 
-          // 2. Các thẻ của trang cũ thu nhẹ theo hướng thoát ra, không lấn sang trang mới
-          if (pages[prevIndex]) {
+          // 2. Các thẻ của trang cũ thu nhẹ theo hướng thoát ra (bỏ trên mobile để tránh giật khung hình)
+          if (pages[prevIndex] && !isMobSub) {
             let outgoingCards = pages[prevIndex].querySelectorAll(".plan-card");
             outgoingCards.forEach((card, i) => {
               let exitShiftX = -dir * Math.max(0, 30 - i * 12);
@@ -31325,6 +31327,7 @@
         setInterval(() => {
           if (document.visibilityState !== "visible") return;
           if (typeof isLive !== "undefined" && isLive) return;
+          if (document.body.classList.contains("tng-overlay-open")) return;
           window.checkAndApplyUpdateState();
           normalizeUpdateLogoWeight();
         }, 5000);
@@ -36938,6 +36941,7 @@
 
       const wrapTextInEl = (el) => {
         if (!el || el.nodeType !== 1) return;
+        if (el.closest && el.closest("#tng-app-weather, #tng-app-calendar, #tng-app-clock, .sub-panel")) return;
         const nodes = Array.from(el.childNodes);
         for (let i = 0; i < nodes.length; i++) {
           const node = nodes[i];
@@ -36972,6 +36976,7 @@
             if (!n || n.nodeType !== 1) continue;
             const cls = n.className;
             if (typeof cls === "string" && (cls.includes("tng-vapor") || cls.includes("tng-live-btn-burst") || cls.includes("tng-lg-"))) continue;
+            if (n.closest && n.closest("#tng-app-weather, #tng-app-calendar, #tng-app-clock, .sub-panel")) continue;
             pendingWrapRoots.add(n);
           }
         }
@@ -37461,6 +37466,7 @@
       setInterval(() => {
         if (document.visibilityState !== "visible") return;
         if (typeof isLive !== "undefined" && isLive) return;
+        if (document.body.classList.contains("tng-overlay-open")) return;
         updateButtonState("ui-home", "live-btn-home", "send-btn-home");
         updateButtonState("ui-chat", "live-btn-chat", "send-btn-chat");
       }, 2400);
@@ -38854,6 +38860,7 @@
         setInterval(() => {
           if (document.visibilityState !== "visible") return;
           if (typeof isLive !== "undefined" && isLive) return;
+          if (document.body.classList.contains("tng-overlay-open")) return;
           window.processMailboxUserChange();
         }, 3000);
         setTimeout(() => {
@@ -47328,6 +47335,7 @@
               if (typeof cls === "string" && (cls.includes("tng-vapor") || cls.includes("tng-live-btn-burst") || cls.includes("tng-lg-"))) continue;
               const tag = node.tagName;
               if (tag === "SPAN" || tag === "BR" || tag === "CODE" || tag === "STRONG" || tag === "P" || tag === "LI") continue;
+              if (node.closest && node.closest("#tng-app-weather, #tng-app-calendar, #tng-app-clock, .sub-panel")) continue;
               pendingDynNodes.add(node);
             }
           }
@@ -48793,6 +48801,7 @@
               const cls = n.className;
               if (typeof cls === "string" && (cls.includes("tng-vapor") || cls.includes("tng-live-btn-burst") || cls.includes("tng-lg-"))) continue;
               if (n.tagName === "SPAN" || n.tagName === "BR" || n.tagName === "CODE" || n.tagName === "STRONG") continue;
+              if (n.closest && n.closest("#tng-app-weather, #tng-app-calendar, #tng-app-clock, .sub-panel")) continue;
               pendingMenuRoots.add(n);
             }
           }
@@ -49520,7 +49529,7 @@
         };
 
         window.__tngUpdateWaterLight = (menu, clientX, clientY) => {
-          if (!menu || window.__tngSilkRunningCount > 0) return;
+          if (!menu || window.__tngSilkRunningCount > 0 || window.innerWidth <= 768) return;
           const pill = pickVisiblePill(menu);
           if (pill) updateLightAt(pill, clientX, clientY);
         };
@@ -54069,6 +54078,7 @@
               const cls = n.className;
               if (typeof cls === "string" && (cls.includes("tng-vapor") || cls.includes("tng-live-btn-burst") || cls.includes("tng-lg-"))) continue;
               if (n.tagName === "SPAN" || n.tagName === "BR" || n.tagName === "CODE" || n.tagName === "STRONG") continue;
+              if (n.closest && n.closest("#tng-app-weather, #tng-app-calendar, #tng-app-clock, .sub-panel")) continue;
               pendingSilkRoots.add(n);
             }
           }
@@ -64378,9 +64388,11 @@
         // ============================================================
         const runSubDeckInertia = (inRoot, outRoot, dir, cardSel) => {
           if (!dir || !cardSel) return;
+          const isMob = window.innerWidth <= 768;
           if (inRoot) {
             const inCards = Array.from(inRoot.querySelectorAll(cardSel));
-            inCards.forEach((card, i) => {
+            const maxMob = isMob ? 3 : inCards.length;
+            inCards.slice(0, maxMob).forEach((card, i) => {
               try { card.getAnimations?.().forEach((a) => a.cancel()); } catch (e) {}
               const startX = dir * (90 + i * 75);
               const startScale = Math.max(0.92, 0.96 - i * 0.02);
@@ -64400,7 +64412,7 @@
               } catch (e) {}
             });
           }
-          if (outRoot) {
+          if (outRoot && !isMob) {
             const outCards = Array.from(outRoot.querySelectorAll(cardSel));
             outCards.forEach((card, i) => {
               try { card.getAnimations?.().forEach((a) => a.cancel()); } catch (e) {}
@@ -65191,20 +65203,39 @@
 
         window.openWeatherApp = function (ev, cardEl) {
           captureOriginFromTrigger(ev, cardEl);
+          const wxOv = document.getElementById("tng-app-weather");
+          if (wxOv) {
+            if (wxOv._sleepTimer) { clearTimeout(wxOv._sleepTimer); wxOv._sleepTimer = 0; }
+            wxOv.classList.remove("tng-i27-sleeping");
+          }
           wx.open = true;
           const live = getWxLiveChip();
           if (!wx.selected || wx.selected.isCurrent) wx.selected = live;
           renderWxCityStrip(true);
           selectWxCity(wx.selected, wx.lastChipIdx, 0, false);
           const uTab = document.querySelector(`#tng-wx-unit-seg .tng-i27-witem[data-unit="${wx.unit}"]`);
+          wxUnitCtrl?.sync(uTab, true);
+          wxCityCtrl?.reposition(true);
           if (typeof openModalWithOrigin === "function") openModalWithOrigin("tng-app-weather", "tng-app-weather-anim");
           else document.getElementById("tng-app-weather")?.classList.add("show");
-          setTimeout(() => { wxUnitCtrl?.sync(uTab, true); wxCityCtrl?.reposition(true); }, 70);
-          prefetchDefaultCities();
+          if (wx._prefetchTimer) clearTimeout(wx._prefetchTimer);
+          wx._prefetchTimer = setTimeout(() => {
+            wx._prefetchTimer = 0;
+            if (wx.open) prefetchDefaultCities();
+          }, 680);
         };
         window.closeWeatherApp = function () {
           wx.open = false;
-          document.getElementById("tng-app-weather")?.classList.remove("show");
+          if (wx._prefetchTimer) { clearTimeout(wx._prefetchTimer); wx._prefetchTimer = 0; }
+          const wxOv = document.getElementById("tng-app-weather");
+          if (wxOv) {
+            wxOv.classList.remove("show");
+            if (wxOv._sleepTimer) clearTimeout(wxOv._sleepTimer);
+            wxOv._sleepTimer = setTimeout(() => {
+              wxOv._sleepTimer = 0;
+              if (!wx.open && !wxOv.classList.contains("show")) wxOv.classList.add("tng-i27-sleeping");
+            }, 540);
+          }
         };
 
         // ============================================================
@@ -65485,6 +65516,11 @@
 
         window.openCalendarApp = function (ev, cardEl) {
           captureOriginFromTrigger(ev, cardEl);
+          const calOv = document.getElementById("tng-app-calendar");
+          if (calOv) {
+            if (calOv._sleepTimer) { clearTimeout(calOv._sleepTimer); calOv._sleepTimer = 0; }
+            calOv.classList.remove("tng-i27-sleeping");
+          }
           // Luôn mở đúng Tháng hiện tại, Năm hiện tại và Ngày hôm nay
           const now = new Date();
           cal.open = true;
@@ -65500,17 +65536,28 @@
 
           renderCalGrid(0);
           renderCalDetail(0);
+          const todayCellInit = document.querySelector("#tng-app-calendar .tng-cal-cell.active");
+          cal.activeGridCtrl?.sync(todayCellInit, true);
           if (typeof openModalWithOrigin === "function") openModalWithOrigin("tng-app-calendar", "tng-app-calendar-anim");
           else document.getElementById("tng-app-calendar")?.classList.add("show");
-          setTimeout(() => {
-            const todayCell = document.querySelector("#tng-app-calendar .tng-cal-cell.active");
-            cal.activeGridCtrl?.sync(todayCell, true);
-          }, 80);
-          setTimeout(() => cal.activeGridCtrl?.reposition(true), 240);
+          if (cal._syncTimer) clearTimeout(cal._syncTimer);
+          cal._syncTimer = setTimeout(() => {
+            cal._syncTimer = 0;
+            if (cal.open) cal.activeGridCtrl?.reposition(true);
+          }, 560);
         };
         window.closeCalendarApp = function () {
           cal.open = false;
-          document.getElementById("tng-app-calendar")?.classList.remove("show");
+          if (cal._syncTimer) { clearTimeout(cal._syncTimer); cal._syncTimer = 0; }
+          const calOv = document.getElementById("tng-app-calendar");
+          if (calOv) {
+            calOv.classList.remove("show");
+            if (calOv._sleepTimer) clearTimeout(calOv._sleepTimer);
+            calOv._sleepTimer = setTimeout(() => {
+              calOv._sleepTimer = 0;
+              if (!cal.open && !calOv.classList.contains("show")) calOv.classList.add("tng-i27-sleeping");
+            }, 540);
+          }
         };
 
         // ============================================================
@@ -65606,7 +65653,7 @@
         const clkPreCtrl = attachLiquidWaterZone(document.getElementById("tng-tmr-presets"), { mode: "grid", sticky: true, radius: "999px" });
 
         const updateWorldLive = () => {
-          if (!clk.open) return;
+          if (!clk.open || clk.tab !== "world") return;
           const now = new Date(), fp = tzParts(clk.focusTz, now), ff = fmtHM(fp.h, fp.m);
           const fi = WORLD_CITIES.find((c) => c.id === clk.focusTz) || WORLD_CITIES[0];
           const readoutEl = document.getElementById("tng-clk-hero-readout");
@@ -65979,13 +66026,18 @@
 
         window.openClockApp = function (ev, cardEl) {
           captureOriginFromTrigger(ev, cardEl);
+          const clkOv = document.getElementById("tng-app-clock");
+          if (clkOv) {
+            if (clkOv._sleepTimer) { clearTimeout(clkOv._sleepTimer); clkOv._sleepTimer = 0; }
+            clkOv.classList.remove("tng-i27-sleeping");
+          }
           clk.open = true;
           renderWorldList(true);
           renderSwLaps(false);
           syncTimerUI();
           if (clk.swRun && !clk.swRaf) tickSW();
-          if (clk.intId) clearInterval(clk.intId);
-          clk.intId = setInterval(updateWorldLive, 1000);
+          if (clk.intId) { clearInterval(clk.intId); clk.intId = 0; }
+          if (clk._startIntTimer) { clearTimeout(clk._startIntTimer); clk._startIntTimer = 0; }
           syncClkAmbient(clk.tab);
 
           const track = document.getElementById("tng-clk-track");
@@ -65996,23 +66048,39 @@
             track.classList.remove("is-instant");
           }
 
-          if (typeof openModalWithOrigin === "function") openModalWithOrigin("tng-app-clock", "tng-app-clock-anim");
-          else document.getElementById("tng-app-clock")?.classList.add("show");
           const fmtTab = document.querySelector(`#tng-clk-fmt-seg .tng-i27-witem[data-fmt="${clk.h24 ? "24" : "12"}"]`);
           const curTab = document.querySelector(`#tng-clk-tabs-bar .tng-i27-witem[data-ctab="${clk.tab}"]`);
-          setTimeout(() => {
+          syncClkDeckHeight();
+          clkFmtCtrl?.sync(fmtTab, true);
+          clkTabsCtrl?.sync(curTab, true);
+          clkWorldCtrl?.reposition(true);
+          clkPreCtrl?.sync(document.querySelector("#tng-tmr-presets .tng-tmr-preset.active"), true);
+
+          if (typeof openModalWithOrigin === "function") openModalWithOrigin("tng-app-clock", "tng-app-clock-anim");
+          else document.getElementById("tng-app-clock")?.classList.add("show");
+
+          clk._startIntTimer = setTimeout(() => {
+            clk._startIntTimer = 0;
+            if (!clk.open) return;
             syncClkDeckHeight();
-            clkFmtCtrl?.sync(fmtTab, true);
-            clkTabsCtrl?.sync(curTab, true);
             clkWorldCtrl?.reposition(true);
-            clkPreCtrl?.sync(document.querySelector("#tng-tmr-presets .tng-tmr-preset.active"), true);
-          }, 70);
+            if (!clk.intId) clk.intId = setInterval(updateWorldLive, 1000);
+          }, 560);
         };
         window.closeClockApp = function () {
           clk.open = false;
+          if (clk._startIntTimer) { clearTimeout(clk._startIntTimer); clk._startIntTimer = 0; }
           if (clk.intId) { clearInterval(clk.intId); clk.intId = 0; }
           if (clk.swRaf) { cancelAnimationFrame(clk.swRaf); clk.swRaf = 0; }
-          document.getElementById("tng-app-clock")?.classList.remove("show");
+          const clkOv = document.getElementById("tng-app-clock");
+          if (clkOv) {
+            clkOv.classList.remove("show");
+            if (clkOv._sleepTimer) clearTimeout(clkOv._sleepTimer);
+            clkOv._sleepTimer = setTimeout(() => {
+              clkOv._sleepTimer = 0;
+              if (!clk.open && !clkOv.classList.contains("show")) clkOv.classList.add("tng-i27-sleeping");
+            }, 540);
+          }
         };
 
         window.addEventListener("resize", () => {
@@ -73951,7 +74019,7 @@
     <style id="tng-fix-send-and-img-viewer-v84">
       /* ====================================================================== */
       /* V84:                                                                   */
-      /* 1. Khóa màu trắng (#ffffff) cho mũi tên gửi & hình vuông tiến trình    */
+      /* 1. Khôi phục màu gốc (#1e1f26) cho mũi tên gửi & ô vuông tiến trình    */
       /* 2. Bảo vệ nền xanh #a8c7fa & hào quang nút gửi ở mọi trạng thái        */
       /* 3. Xóa triệt để khung kính to đùng bọc quanh ảnh trong trình xem ảnh   */
       /* ====================================================================== */
@@ -73972,21 +74040,21 @@
       html.tng-touch-device body #send-btn-chat.tng-ios-active {
         background: #a8c7fa !important;
         background-color: #a8c7fa !important;
-        color: #ffffff !important;
+        color: #1e1f26 !important;
       }
 
       html body #send-btn-home .tng-icon-arrow,
       html body #send-btn-chat .tng-icon-arrow,
       html body #send-btn-home > svg,
       html body #send-btn-chat > svg {
-        color: #ffffff !important;
-        stroke: #ffffff !important;
+        color: #1e1f26 !important;
+        stroke: #1e1f26 !important;
       }
 
       html body #send-btn-home .tng-icon-square,
       html body #send-btn-chat .tng-icon-square {
-        color: #ffffff !important;
-        fill: #ffffff !important;
+        color: #1e1f26 !important;
+        fill: #1e1f26 !important;
       }
 
       /* Khung xem Ảnh/Video thuần trong suốt hoàn toàn — không còn khung kính to bọc ngoài */
@@ -74050,5 +74118,416 @@
         }
       }
     </style>
+
+    <style id="tng-mobile-heavy-panels-perf-v89">
+      /* ====================================================================== */
+      /* V89: TỐI ƯU HIỆU NĂNG MỞ & THAO TÁC 4 BẢNG NẶNG TRÊN ĐIỆN THOẠI        */
+      /* Thời tiết • Lịch • Đồng hồ • Quản lý gói thuê bao                      */
+      /* Giữ nguyên 100% Liquid Glass & bung/thu lò xo iOS 18, triệt tiêu lag   */
+      /* ====================================================================== */
+
+      /* 1. Tắt mọi animation chạy ngầm khi 3 ứng dụng độc lập đang đóng */
+      html body .tng-i27-overlay:not(.show),
+      html body .tng-i27-overlay:not(.show) * {
+        animation-play-state: paused !important;
+      }
+
+      /* 2. Cách ly bố cục & vẽ lại (contain) cho từng thẻ và bộ đếm số 60fps */
+      html body .tng-i27-overlay .tng-i27-shell,
+      html body #sp-body .plan-card,
+      html body .tng-i27-card,
+      html body #tng-app-weather .tng-wx-bcard,
+      html body #tng-app-calendar .tng-cal-grid {
+        contain: layout style paint;
+      }
+      html body #tng-app-clock #tng-clk-hero-readout,
+      html body #tng-app-clock #tng-sw-disp,
+      html body #tng-app-clock #tng-tmr-disp,
+      html body #tng-app-clock .tng-world-row {
+        contain: layout style;
+      }
+
+      /* 3. Tạm dừng animation thở nhẹ của giọt nước khi đang kéo cuộn tay -> 60/120fps liền mạch */
+      html body .tng-is-scrolling .tng-lg-drop,
+      html body .tng-is-scrolling .tng-lg-flow {
+        animation-play-state: paused !important;
+      }
+
+      /* 4. Tối ưu chuyên sâu GPU cho điện thoại (<= 768px) */
+      @media (max-width: 768px) {
+        /* 4A. Thay 4 keyframe chuyển thành phố/ngày/tháng/tab từ filter:blur sang thuần GPU transform + opacity */
+        @keyframes tngI27SlideFromRightMob {
+          0% { opacity: 0; transform: translate3d(22px, 0, 0) scale(0.988); }
+          100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+        }
+        @keyframes tngI27SlideFromLeftMob {
+          0% { opacity: 0; transform: translate3d(-22px, 0, 0) scale(0.988); }
+          100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+        }
+        @keyframes tngI27SoftSwapMob {
+          0% { opacity: 0; transform: translate3d(0, 7px, 0) scale(0.99); }
+          100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+        }
+        @keyframes tngI27PopInMob {
+          0% { opacity: 0; transform: translate3d(0, 10px, 0) scale(0.94); }
+          100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+        }
+        html body .tng-i27-anim-r {
+          animation: tngI27SlideFromRightMob 0.42s cubic-bezier(0.16, 1, 0.3, 1) both !important;
+        }
+        html body .tng-i27-anim-l {
+          animation: tngI27SlideFromLeftMob 0.42s cubic-bezier(0.16, 1, 0.3, 1) both !important;
+        }
+        html body .tng-i27-anim-swap {
+          animation: tngI27SoftSwapMob 0.3s cubic-bezier(0.16, 1, 0.3, 1) both !important;
+        }
+        html body .tng-i27-anim-pop {
+          animation: tngI27PopInMob 0.4s cubic-bezier(0.22, 1.18, 0.36, 1) both !important;
+        }
+
+        /* 4B. Thời tiết: thay filter:blur(36px) + animation vô hạn của .tng-wx-orb bằng radial-gradient tán mềm sẵn (0% blur GPU) */
+        html body #tng-app-weather .tng-wx-orb {
+          filter: none !important;
+          -webkit-filter: none !important;
+          animation: none !important;
+          will-change: auto !important;
+          opacity: 0.56 !important;
+        }
+        html body #tng-app-weather .tng-wx-orb.a {
+          width: 340px !important;
+          height: 340px !important;
+          top: -100px !important;
+          right: -70px !important;
+          background: radial-gradient(
+            circle,
+            rgba(255, 206, 98, 0.42) 0%,
+            rgba(255, 206, 98, 0.16) 38%,
+            transparent 72%
+          ) !important;
+        }
+        html body #tng-app-weather .tng-wx-sky[data-sky="night"] .tng-wx-orb.a {
+          background: radial-gradient(
+            circle,
+            rgba(130, 152, 255, 0.4) 0%,
+            rgba(130, 152, 255, 0.14) 38%,
+            transparent 72%
+          ) !important;
+        }
+        html body #tng-app-weather .tng-wx-orb.b {
+          width: 320px !important;
+          height: 320px !important;
+          top: 150px !important;
+          left: -110px !important;
+          background: radial-gradient(
+            circle,
+            rgba(96, 165, 250, 0.32) 0%,
+            rgba(96, 165, 250, 0.11) 40%,
+            transparent 72%
+          ) !important;
+        }
+        html body #tng-app-weather .tng-wx-hero-svg svg {
+          filter: none !important;
+        }
+
+        /* 4C. Tắt backdrop-filter lồng nhau bên trong các bảng đang mở trên nền đã blur */
+        html body .tng-i27-header,
+        html body #tng-app-calendar #tng-cal-hdr-btn {
+          backdrop-filter: none !important;
+          -webkit-backdrop-filter: none !important;
+        }
+        html body .tng-i27-header {
+          background: rgba(20, 23, 34, 0.88) !important;
+        }
+        html body[data-theme="light"] .tng-i27-header {
+          background: rgba(255, 255, 255, 0.92) !important;
+        }
+
+        /* 4D. Giải phóng VRAM GPU: gỡ will-change cố định ở trạng thái nghỉ trên thẻ & trang */
+        html body #sp-body .plan-card,
+        html body .tng-i27-card,
+        html body .tng-i27-page,
+        html body #tng-app-weather .tng-wx-bcard,
+        html body .tng-i27-water-zone > .tng-i27-witem > .tng-witem-core {
+          will-change: auto !important;
+        }
+
+        /* 4E. Gọn bán kính đổ bóng đa tầng trên di động để cắt overdraw khi cuộn/vuốt mà vẫn giữ chiều sâu kính */
+        html body #sp-body .plan-card {
+          box-shadow:
+            0 8px 18px -6px rgba(0, 0, 0, 0.38),
+            inset 0 1px 0 rgba(255, 255, 255, 0.22) !important;
+        }
+        html body #sp-body .plan-card.pro-glow {
+          box-shadow:
+            0 8px 18px -6px rgba(200, 210, 230, 0.2),
+            inset 0 1px 0 rgba(255, 255, 255, 0.26) !important;
+        }
+        html body #sp-body .plan-card.ultra-glow {
+          box-shadow:
+            0 8px 18px -6px rgba(255, 170, 0, 0.22),
+            inset 0 1px 0 rgba(255, 240, 190, 0.28) !important;
+        }
+        html body[data-theme="light"] #sp-body .plan-card,
+        html body[data-theme="light"] #sp-body .plan-card.pro-glow,
+        html body[data-theme="light"] #sp-body .plan-card.ultra-glow {
+          box-shadow:
+            0 6px 14px -4px rgba(15, 23, 42, 0.09),
+            inset 0 1px 0 #ffffff !important;
+        }
+        html body .tng-i27-card {
+          box-shadow:
+            inset 0 1px 0 rgba(255, 255, 255, 0.14),
+            0 6px 14px rgba(0, 0, 0, 0.2) !important;
+        }
+        html body[data-theme="light"] .tng-i27-card {
+          box-shadow:
+            inset 0 1px 0 #ffffff,
+            0 5px 12px rgba(15, 23, 42, 0.06) !important;
+        }
+        html body #tng-app-weather .tng-wx-bcard {
+          box-shadow:
+            inset 0 1px 0 rgba(255, 255, 255, 0.14),
+            0 4px 12px rgba(0, 0, 0, 0.18) !important;
+        }
+        html body #tng-app-clock .tng-clk-cbtn {
+          box-shadow:
+            0 0 0 2.5px rgba(255, 255, 255, 0.06),
+            0 6px 14px -4px rgba(0, 0, 0, 0.32),
+            inset 0 1px 0 rgba(255, 255, 255, 0.28) !important;
+        }
+      }
+    </style>
+    <script id="tng-mobile-scroll-guard-v89">
+      (function () {
+        if (window.__tngMobileScrollGuardV89) return;
+        window.__tngMobileScrollGuardV89 = true;
+        const bindScrollPause = (el) => {
+          if (!el || el.dataset.tngScrollGuard === "1") return;
+          el.dataset.tngScrollGuard = "1";
+          let timer = 0;
+          el.addEventListener(
+            "scroll",
+            () => {
+              if (!el.classList.contains("tng-is-scrolling")) {
+                el.classList.add("tng-is-scrolling");
+              }
+              if (timer) clearTimeout(timer);
+              timer = setTimeout(() => {
+                timer = 0;
+                el.classList.remove("tng-is-scrolling");
+              }, 140);
+            },
+            { passive: true },
+          );
+        };
+        const init = () => {
+          ["tng-wx-body", "tng-cal-body", "tng-clk-body", "sp-body"].forEach(
+            (id) => bindScrollPause(document.getElementById(id)),
+          );
+        };
+        if (document.readyState === "loading") {
+          document.addEventListener("DOMContentLoaded", init, { once: true });
+        } else {
+          init();
+        }
+      })();
+    </script>
+
+    <style id="tng-mobile-ultra-smooth-v90">
+      /* ====================================================================== */
+      /* V90: FIX TRIỆT ĐỂ LAG MỞ BẢNG & THAO TÁC TRONG CÁC BẢNG NẶNG (MOBILE)  */
+      /* 1. Tách backdrop-filter sang ::before độc lập -> GPU cache 1 lần duy nhất */
+      /* 2. Đóng băng toàn bộ nền phía sau khi mở bảng (body.tng-overlay-open)  */
+      /* 3. Ngủ đông 3 ứng dụng độc lập khi đóng (.tng-i27-sleeping)            */
+      /* 4. Thay mask-composite: exclude (offscreen mask) bằng border thuần GPU */
+      /* 5. Tắt animation thở vô hạn trên mobile & bỏ transition: height        */
+      /* ====================================================================== */
+
+      /* 1. Ngủ đông tuyệt đối cho 3 ứng dụng độc lập khi đang đóng */
+      html body .tng-i27-overlay.tng-i27-sleeping {
+        content-visibility: hidden !important;
+      }
+
+      /* 2. Đóng băng mọi animation nền phía sau khi đang mở bất kỳ bảng lớn nào */
+      html body.tng-overlay-open #tng-ios27-ambient-stage,
+      html body.tng-overlay-open #tng-ios27-ambient-stage *,
+      html body.tng-overlay-open .main *,
+      html body.tng-overlay-open .sidebar:not(.open) * {
+        animation-play-state: paused !important;
+      }
+
+      /* 3. Kiến trúc tối ưu toàn diện trên điện thoại (<= 768px) */
+      @media (max-width: 768px) {
+        /* 3A. TÁCH BACKDROP-FILTER RA KHỎI CONTAINER CHA BỌC .anim-wrapper / .tng-mailbox-box!
+               Đặt lên ::before làm anh em (sibling) phía sau -> khi bảng bung 0.02->1
+               hay cuộn/chuyển tab/nhảy đồng hồ bên trong, GPU KHÔNG BAO GIỜ phải vẽ lại blur nền! */
+        html body .settings-page-overlay.show,
+        html body #notebook-overlay.custom-modal-overlay.show,
+        html body #tng-mailbox-modal.tng-mailbox-overlay.show {
+          backdrop-filter: none !important;
+          -webkit-backdrop-filter: none !important;
+          background-color: transparent !important;
+          background: transparent !important;
+        }
+        html body .settings-page-overlay::before,
+        html body #notebook-overlay.custom-modal-overlay::before,
+        html body #tng-mailbox-modal.tng-mailbox-overlay::before {
+          content: "";
+          position: fixed;
+          inset: 0;
+          z-index: 0;
+          pointer-events: none;
+          background-color: rgba(6, 8, 16, 0.46);
+          backdrop-filter: none;
+          -webkit-backdrop-filter: none;
+        }
+        html body[data-theme="light"] .settings-page-overlay::before,
+        html body[data-theme="light"] #notebook-overlay.custom-modal-overlay::before,
+        html body[data-theme="light"] #tng-mailbox-modal.tng-mailbox-overlay::before {
+          background-color: rgba(15, 23, 42, 0.28);
+        }
+        html body .settings-page-overlay.show::before,
+        html body #notebook-overlay.custom-modal-overlay.show::before,
+        html body #tng-mailbox-modal.tng-mailbox-overlay.show::before {
+          backdrop-filter: blur(7.5px) !important;
+          -webkit-backdrop-filter: blur(7.5px) !important;
+        }
+        html body .settings-page-overlay > .anim-wrapper,
+        html body #notebook-overlay.custom-modal-overlay > .anim-wrapper,
+        html body #tng-mailbox-modal.tng-mailbox-overlay > .tng-mailbox-box {
+          z-index: 1;
+          isolation: isolate;
+        }
+
+        /* 3B. BỎ TẤT CẢ OFFSCREEN MASK (`mask-composite: exclude`) BÊN TRONG CÁC BẢNG NẶNG
+               Thay bằng viền border 1px sắc nét thuần GPU (0 offscreen render target) */
+        html body .settings-page-overlay .sp-back-btn::before,
+        html body .settings-page-overlay .tng-i27-gbtn::before,
+        html body .settings-page-overlay #tng-cal-hdr-btn::before,
+        html body .settings-page-overlay #tng-tmr-repeat::before,
+        html body .settings-page-overlay #tng-cal-save-ev::before,
+        html body .settings-page-overlay .sub-btn::before,
+        html body .settings-page-overlay .mc-btn::before,
+        html body .settings-page-overlay .tng-upd-ios-btn::before,
+        html body .settings-page-overlay .tng-upd-restart-btn::before,
+        html body .settings-page-overlay .sp-footer button::before,
+        html body .settings-page-overlay .tng-lg-rim,
+        html body .tng-i27-overlay .tng-lg-rim {
+          display: none !important;
+          content: none !important;
+          -webkit-mask: none !important;
+          mask: none !important;
+        }
+
+        /* Giữ viền kính mảnh sắc nét thay thế cho ::before mask đã gỡ */
+        html body .settings-page-overlay .sp-back-btn,
+        html body .settings-page-overlay .tng-i27-gbtn,
+        html body .settings-page-overlay #tng-cal-hdr-btn {
+          border: 1px solid rgba(255, 255, 255, 0.16) !important;
+        }
+        html body[data-theme="light"] .settings-page-overlay .sp-back-btn,
+        html body[data-theme="light"] .settings-page-overlay .tng-i27-gbtn,
+        html body[data-theme="light"] .settings-page-overlay #tng-cal-hdr-btn {
+          border: 1px solid rgba(15, 23, 42, 0.11) !important;
+        }
+        html body .settings-page-overlay .tng-i27-gbtn.is-active {
+          border: 1px solid rgba(168, 199, 250, 0.45) !important;
+        }
+        html body .settings-page-overlay .sub-btn {
+          border: 1px solid rgba(255, 255, 255, 0.15) !important;
+        }
+        html body .settings-page-overlay .sub-btn.primary {
+          border: 1px solid rgba(168, 199, 250, 0.48) !important;
+        }
+        html body .settings-page-overlay .sub-btn.pro-btn {
+          border: 1px solid rgba(255, 255, 255, 0.55) !important;
+        }
+        html body .settings-page-overlay .sub-btn.ultra-btn {
+          border: 1px solid rgba(255, 224, 130, 0.65) !important;
+        }
+        html body .settings-page-overlay .tng-lg-drop,
+        html body .tng-i27-overlay .tng-lg-drop {
+          border: 1px solid rgba(255, 255, 255, 0.24) !important;
+        }
+        html body[data-theme="light"] .settings-page-overlay .tng-lg-drop,
+        html body[data-theme="light"] .tng-i27-overlay .tng-lg-drop {
+          border: 1px solid rgba(0, 91, 181, 0.24) !important;
+        }
+
+        /* 3C. TẮT ANIMATION THỞ VÔ HẠN CỦA GIỌT NƯỚC (tngLgIdle + tngLgFlow) TRONG CÁC BẢNG NẶNG
+               (Vẫn giữ nguyên animation trượt, nhấn lún, bật nảy, đụng mép khi người dùng chạm!) */
+        html body .settings-page-overlay .tng-lg-drop:not(.tng-lg-sliding):not(.tng-lg-sliding-x):not(.tng-lg-release):not(.tng-hit-top):not(.tng-hit-bottom):not(.tng-hit-left):not(.tng-hit-right),
+        html body .tng-i27-overlay .tng-lg-drop:not(.tng-lg-sliding):not(.tng-lg-sliding-x):not(.tng-lg-release):not(.tng-hit-top):not(.tng-hit-bottom):not(.tng-hit-left):not(.tng-hit-right) {
+          animation: none !important;
+        }
+        html body .settings-page-overlay .tng-lg-flow,
+        html body .tng-i27-overlay .tng-lg-flow,
+        html body .settings-page-overlay .tng-lg-r1,
+        html body .settings-page-overlay .tng-lg-r2,
+        html body .settings-page-overlay .tng-lg-in,
+        html body .tng-i27-overlay .tng-lg-r1,
+        html body .tng-i27-overlay .tng-lg-r2,
+        html body .tng-i27-overlay .tng-lg-in {
+          display: none !important;
+          animation: none !important;
+        }
+
+        /* 3D. BỎ TRANSITION: HEIGHT TRÊN DECK (KHÔNG LAYOUT THRASH SUỐT 520MS KHI CHUYỂN TAB/THÁNG/TP) */
+        html body .tng-i27-deck {
+          transition: none !important;
+        }
+
+        /* 3E. GỌN BÓNG ĐỔ VỎ NGOÀI CỦA MODAL LỚN & TẮT TẦNG AMBIENT THỪA KHI MỞ QUẢN LÝ GÓI */
+        html body .settings-page-overlay .settings-page-content,
+        html body .tng-i27-overlay .tng-i27-shell,
+        html body #notebook-overlay .settings-page-content,
+        html body #tng-mailbox-modal .tng-mailbox-box {
+          box-shadow:
+            0 14px 32px rgba(0, 0, 0, 0.46),
+            inset 0 1px 0 rgba(255, 255, 255, 0.16) !important;
+        }
+        html body[data-theme="light"] .settings-page-overlay .settings-page-content,
+        html body[data-theme="light"] .tng-i27-overlay .tng-i27-shell,
+        html body[data-theme="light"] #notebook-overlay .settings-page-content,
+        html body[data-theme="light"] #tng-mailbox-modal .tng-mailbox-box {
+          box-shadow:
+            0 12px 28px rgba(15, 23, 42, 0.14),
+            inset 0 1px 0 #ffffff !important;
+        }
+
+        /* Rút gọn lớp nền phụ #tng-sp-ambient để không vẽ chồng 4 layer toàn bảng lúc cuộn */
+        html body #tng-sp-ambient .tng-sp-amb-layer:not(.is-active) {
+          display: none !important;
+        }
+
+        /* Tối ưu cuộn cảm ứng mượt trong thân 4 bảng nặng */
+        html body #tng-wx-body,
+        html body #tng-cal-body,
+        html body #tng-clk-body,
+        html body #sp-body {
+          overscroll-behavior: contain;
+          -webkit-overflow-scrolling: touch;
+        }
+      }
+    </style>
+    <script id="tng-mobile-sleeper-boot-v90">
+      (function () {
+        if (window.__tngMobileSleeperBootV90) return;
+        window.__tngMobileSleeperBootV90 = true;
+        const sleepClosedStandaloneApps = () => {
+          ["tng-app-weather", "tng-app-calendar", "tng-app-clock"].forEach((id) => {
+            const el = document.getElementById(id);
+            if (el && !el.classList.contains("show")) {
+              el.classList.add("tng-i27-sleeping");
+            }
+          });
+        };
+        if (document.readyState === "loading") {
+          document.addEventListener("DOMContentLoaded", sleepClosedStandaloneApps, { once: true });
+        } else {
+          sleepClosedStandaloneApps();
+        }
+      })();
+    </script>
 </body>
 </html>
