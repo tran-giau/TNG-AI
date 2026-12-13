@@ -1065,8 +1065,6 @@
         opacity: 1;
         visibility: visible;
         pointer-events: auto;
-        backdrop-filter: blur(11px) saturate(145%);
-        -webkit-backdrop-filter: blur(11px) saturate(145%);
       }
 
       .header {
@@ -2432,13 +2430,13 @@
         left: 0;
         width: 100%;
         height: 100dvh;
-        background: rgba(0, 0, 0, 0.6);
+        background: rgba(0, 0, 0, 0.56);
         z-index: 9999999;
         display: flex;
         align-items: center;
         justify-content: center;
-        backdrop-filter: blur(15px);
-        -webkit-backdrop-filter: blur(15px);
+        backdrop-filter: blur(11.5px);
+        -webkit-backdrop-filter: blur(11.5px);
         opacity: 0;
         visibility: hidden;
         pointer-events: none;
@@ -2513,12 +2511,13 @@
         left: 0;
         width: 100%;
         height: 100dvh;
-        background: rgba(0, 0, 0, 0.6);
+        background: rgba(0, 0, 0, 0.56);
         z-index: 9999999;
         display: flex;
         align-items: center;
         justify-content: center;
-        backdrop-filter: blur(10px);
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
         opacity: 0;
         visibility: hidden;
         pointer-events: none;
@@ -3505,9 +3504,9 @@
         left: 0;
         width: 100%;
         height: 100%;
-        background: rgba(0, 0, 0, 0.4);
-        backdrop-filter: blur(8px);
-        -webkit-backdrop-filter: blur(8px);
+        background: rgba(0, 0, 0, 0.38);
+        backdrop-filter: blur(6.5px);
+        -webkit-backdrop-filter: blur(6.5px);
         display: flex;
         justify-content: center;
         align-items: center;
@@ -4674,9 +4673,9 @@
         width: 100vw;
         height: 100vh;
         height: 100dvh;
-        background: rgba(0, 0, 0, 0.45);
-        backdrop-filter: blur(12px);
-        -webkit-backdrop-filter: blur(12px);
+        background: rgba(0, 0, 0, 0.42);
+        backdrop-filter: blur(9.5px);
+        -webkit-backdrop-filter: blur(9.5px);
         z-index: 9999999;
         display: flex;
         justify-content: center;
@@ -8597,9 +8596,9 @@
       /* 1. Lớp nền mờ dịu cho các hộp thoại */
       html body #custom-modal-overlay.custom-modal-overlay,
       html body .tng-modal-overlay {
-        background: rgba(6, 8, 14, 0.52) !important;
-        backdrop-filter: blur(14px) !important;
-        -webkit-backdrop-filter: blur(14px) !important;
+        background: rgba(6, 8, 14, 0.48) !important;
+        backdrop-filter: blur(10.5px) !important;
+        -webkit-backdrop-filter: blur(10.5px) !important;
       }
       html body[data-theme="light"] #custom-modal-overlay.custom-modal-overlay,
       html body[data-theme="light"] .tng-modal-overlay {
@@ -9349,9 +9348,9 @@
       /* Ảnh xem trước nguyên gốc + Tab giọt nước xanh Liquid Glass   */
       /* ============================================================ */
       html body #crop-modal-overlay.custom-modal-overlay {
-        background: rgba(6, 8, 14, 0.62) !important;
-        backdrop-filter: blur(16px) !important;
-        -webkit-backdrop-filter: blur(16px) !important;
+        background: rgba(6, 8, 14, 0.56) !important;
+        backdrop-filter: blur(12px) !important;
+        -webkit-backdrop-filter: blur(12px) !important;
       }
       html body[data-theme="light"] #crop-modal-overlay.custom-modal-overlay {
         background: rgba(15, 23, 42, 0.32) !important;
@@ -18489,7 +18488,7 @@
         let current = curA.gender || "";
 
         let html = `
-                                            <div id="custom-gender-modal" style="position: fixed; inset: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.4); backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px); z-index: 9999999; display: flex; justify-content: center; align-items: center; opacity: 0; transition: all 0.85s ease; margin: 0; padding: 0; pointer-events: auto;">
+                                            <div id="custom-gender-modal" style="position: fixed; inset: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.38); backdrop-filter: blur(11.5px); -webkit-backdrop-filter: blur(11.5px); z-index: 9999999; display: flex; justify-content: center; align-items: center; opacity: 0; transition: all 0.85s ease; margin: 0; padding: 0; pointer-events: auto;">
                                               <div style="width: 350px; background: var(--glass-bg); border: 1px solid var(--glass-border); backdrop-filter: blur(40px); -webkit-backdrop-filter: blur(40px); border-radius: 16px; display: flex; flex-direction: column; transform: scale(0.02); opacity: 0; visibility: visible; pointer-events: auto; transition: all 0.85s cubic-bezier(0.16, 1, 0.3, 1); box-shadow: var(--glass-shadow); overflow: hidden;">
 
                                                 <div style="padding: 24px 20px 18px;">
@@ -18545,7 +18544,7 @@
         let y = parts[2] || "";
 
         let html = `
-                                            <div id="custom-dob-modal" style="position: fixed; inset: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.4); backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px); z-index: 9999999; display: flex; justify-content: center; align-items: center; opacity: 0; transition: all 0.85s ease; margin: 0; padding: 0; pointer-events: auto;">
+                                            <div id="custom-dob-modal" style="position: fixed; inset: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.38); backdrop-filter: blur(11.5px); -webkit-backdrop-filter: blur(11.5px); z-index: 9999999; display: flex; justify-content: center; align-items: center; opacity: 0; transition: all 0.85s ease; margin: 0; padding: 0; pointer-events: auto;">
                                               <div style="width: 350px; background: var(--glass-bg); border: 1px solid var(--glass-border); backdrop-filter: blur(40px); -webkit-backdrop-filter: blur(40px); border-radius: 16px; display: flex; flex-direction: column; transform: scale(0.02); opacity: 0; visibility: visible; pointer-events: auto; transition: all 0.85s cubic-bezier(0.16, 1, 0.3, 1); box-shadow: var(--glass-shadow); overflow: hidden;">
 
                                                 <style>
@@ -18637,7 +18636,7 @@
         }
 
         let html = `
-                                            <div id="custom-child-manage-modal" style="position: fixed; inset: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.4); backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px); z-index: 9999999; display: flex; justify-content: center; align-items: center; opacity: 0; transition: all 0.85s ease; margin: 0; padding: 0; pointer-events: auto;">
+                                            <div id="custom-child-manage-modal" style="position: fixed; inset: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.38); backdrop-filter: blur(11.5px); -webkit-backdrop-filter: blur(11.5px); z-index: 9999999; display: flex; justify-content: center; align-items: center; opacity: 0; transition: all 0.85s ease; margin: 0; padding: 0; pointer-events: auto;">
                                                 <div style="width: 360px; background: var(--glass-bg); border: 1px solid var(--glass-border); backdrop-filter: blur(40px); -webkit-backdrop-filter: blur(40px); border-radius: 24px; display: flex; flex-direction: column; transform: scale(0.02); opacity: 0; visibility: visible; pointer-events: auto; transition: all 0.85s cubic-bezier(0.16, 1, 0.3, 1); box-shadow: var(--glass-shadow); overflow: hidden;">
                                                     <div style="padding: 25px 20px 15px;">
                                                         <div style="font-size: 18px; font-weight: 600; color: var(--text-main); text-align: center; margin-bottom: 5px;">Tài khoản trẻ em</div>
@@ -18685,7 +18684,7 @@
           if (el) el.remove();
 
           let html = `
-                                                <div id="custom-child-add-modal" style="position: fixed; inset: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.4); backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px); z-index: 9999999; display: flex; justify-content: center; align-items: center; opacity: 0; transition: all 0.85s ease; margin: 0; padding: 0; pointer-events: auto;">
+                                                <div id="custom-child-add-modal" style="position: fixed; inset: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.38); backdrop-filter: blur(11.5px); -webkit-backdrop-filter: blur(11.5px); z-index: 9999999; display: flex; justify-content: center; align-items: center; opacity: 0; transition: all 0.85s ease; margin: 0; padding: 0; pointer-events: auto;">
                                                     <div style="width: 350px; background: var(--glass-bg); border: 1px solid var(--glass-border); backdrop-filter: blur(40px); -webkit-backdrop-filter: blur(40px); border-radius: 20px; display: flex; flex-direction: column; transform: scale(0.02); opacity: 0; visibility: visible; pointer-events: auto; transition: all 0.85s cubic-bezier(0.16, 1, 0.3, 1); box-shadow: var(--glass-shadow); overflow: hidden;">
 
                                                     <div style="padding: 25px 20px;">
@@ -18801,7 +18800,7 @@
             : arr.map((item) => cfg.render(item)).join("");
 
         // ĐÃ SỬA: Bổ sung ev = event và target = this vào nút bấm để pop-up cấp 2 nhận được tọa độ nhấn
-        let html = `<div id="custom-manage-modal" style="position: fixed; inset: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.4); backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px); z-index: 9999999; display: flex; justify-content: center; align-items: center; opacity: 0; transition: all 0.85s ease; margin: 0; padding: 0; pointer-events: auto;"><div style="width: 360px; background: var(--glass-bg); border: 1px solid var(--glass-border); backdrop-filter: blur(40px); -webkit-backdrop-filter: blur(40px); border-radius: 24px; display: flex; flex-direction: column; transform: scale(0.02); opacity: 0; visibility: visible; pointer-events: auto; transition: all 0.85s cubic-bezier(0.16, 1, 0.3, 1); box-shadow: var(--glass-shadow); overflow: hidden;"><div style="padding: 25px 20px 15px;"><div style="font-size: 18px; font-weight: 600; color: var(--text-main); text-align: center; margin-bottom: 5px;">${cfg.title}</div><div style="font-size: 13px; color: var(--text-sub); text-align: center; margin-bottom: 20px;">${cfg.sub}</div><div style="max-height: 300px; overflow-y: auto; padding-right: 5px; scrollbar-width: none;">${listHtml}</div><button onclick="let ev = event || window.event; let target = this; closeCustomPopup('custom-manage-modal'); setTimeout(() => window['${cfg.add}'](ev, target), 400);" style="width: 100%; padding: 14px; margin-top: 10px; border-radius: 16px; border: 1px dashed rgba(168, 199, 250, 0.5); background: var(--chat-user-bg); color: var(--btn-blue); font-size: 15px; font-weight: 600; cursor: pointer; transition: 0.3s;" onmouseover="this.style.background='rgba(168, 199, 250, 0.25)'" onmouseout="this.style.background='var(--chat-user-bg)'">+ Thêm mới</button></div><div style="display: flex; border-top: 1px solid var(--glass-border);"><button onclick="closeCustomPopup('custom-manage-modal')" style="flex: 1; padding: 16px 0; border: none; background: transparent; color: var(--text-main); font-size: 16px; font-weight: 600; cursor: pointer; margin: 0; transition: 0.2s;" onmouseover="this.style.background='var(--glass-hover)'" onmouseout="this.style.background='transparent'">Đóng</button></div></div></div>`;
+        let html = `<div id="custom-manage-modal" style="position: fixed; inset: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.38); backdrop-filter: blur(11.5px); -webkit-backdrop-filter: blur(11.5px); z-index: 9999999; display: flex; justify-content: center; align-items: center; opacity: 0; transition: all 0.85s ease; margin: 0; padding: 0; pointer-events: auto;"><div style="width: 360px; background: var(--glass-bg); border: 1px solid var(--glass-border); backdrop-filter: blur(40px); -webkit-backdrop-filter: blur(40px); border-radius: 24px; display: flex; flex-direction: column; transform: scale(0.02); opacity: 0; visibility: visible; pointer-events: auto; transition: all 0.85s cubic-bezier(0.16, 1, 0.3, 1); box-shadow: var(--glass-shadow); overflow: hidden;"><div style="padding: 25px 20px 15px;"><div style="font-size: 18px; font-weight: 600; color: var(--text-main); text-align: center; margin-bottom: 5px;">${cfg.title}</div><div style="font-size: 13px; color: var(--text-sub); text-align: center; margin-bottom: 20px;">${cfg.sub}</div><div style="max-height: 300px; overflow-y: auto; padding-right: 5px; scrollbar-width: none;">${listHtml}</div><button onclick="let ev = event || window.event; let target = this; closeCustomPopup('custom-manage-modal'); setTimeout(() => window['${cfg.add}'](ev, target), 400);" style="width: 100%; padding: 14px; margin-top: 10px; border-radius: 16px; border: 1px dashed rgba(168, 199, 250, 0.5); background: var(--chat-user-bg); color: var(--btn-blue); font-size: 15px; font-weight: 600; cursor: pointer; transition: 0.3s;" onmouseover="this.style.background='rgba(168, 199, 250, 0.25)'" onmouseout="this.style.background='var(--chat-user-bg)'">+ Thêm mới</button></div><div style="display: flex; border-top: 1px solid var(--glass-border);"><button onclick="closeCustomPopup('custom-manage-modal')" style="flex: 1; padding: 16px 0; border: none; background: transparent; color: var(--text-main); font-size: 16px; font-weight: 600; cursor: pointer; margin: 0; transition: 0.2s;" onmouseover="this.style.background='var(--glass-hover)'" onmouseout="this.style.background='transparent'">Đóng</button></div></div></div>`;
         document.body.insertAdjacentHTML("beforeend", html);
         // Chuyển tọa độ vào Pop-up
         setTimeout(() => openCustomPopup("custom-manage-modal", e, elem), 10);
@@ -18826,7 +18825,7 @@
         let in2 = cfg.p2
           ? `<input type="text" id="add-inp-2" placeholder="${cfg.p2}" style="box-sizing: border-box; width: 100%; background: var(--inner-card-bg); border: 1px solid var(--glass-border); border-radius: 12px; color: var(--text-main); padding: 14px 16px; font-size: 15px; outline: none; transition: 0.2s; margin: 0;" onfocus="this.style.borderColor='var(--border-focus)';" onblur="this.style.borderColor='var(--glass-border)';">`
           : "";
-        let html = `<div id="custom-add-modal" style="position: fixed; inset: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.4); backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px); z-index: 9999999; display: flex; justify-content: center; align-items: center; opacity: 0; transition: all 0.85s ease; margin: 0; padding: 0; pointer-events: auto;"><div style="width: 350px; background: var(--glass-bg); border: 1px solid var(--glass-border); backdrop-filter: blur(40px); -webkit-backdrop-filter: blur(40px); border-radius: 20px; display: flex; flex-direction: column; transform: scale(0.02); opacity: 0; visibility: visible; pointer-events: auto; transition: all 0.85s cubic-bezier(0.16, 1, 0.3, 1); box-shadow: var(--glass-shadow); overflow: hidden;"><div style="padding: 25px 20px;"><div style="font-size: 20px; font-weight: 600; color: var(--text-main); text-align: center; margin-bottom: 8px;">${cfg.t}</div><div style="font-size: 14px; color: var(--text-sub); text-align: center; margin-bottom: 22px; line-height: 1.4;">${cfg.d}</div><input type="text" id="add-inp-1" placeholder="${cfg.p1}" style="box-sizing: border-box; width: 100%; background: var(--inner-card-bg); border: 1px solid var(--glass-border); border-radius: 12px; color: var(--text-main); padding: 14px 16px; font-size: 15px; margin-bottom: ${cfg.p2 ? "12px" : "0"}; outline: none; transition: 0.2s; margin-top: 0;" onfocus="this.style.borderColor='var(--border-focus)';" onblur="this.style.borderColor='var(--glass-border)';">${in2}</div><div style="display: flex; border-top: 1px solid var(--glass-border);"><button onclick="closeCustomPopup('custom-add-modal'); ${cfg.cancel}" style="flex: 1; padding: 16px 0; border: none; border-right: 1px solid var(--glass-border); background: transparent; color: var(--text-sub); font-size: 16px; cursor: pointer; margin: 0; transition: 0.2s;" onmouseover="this.style.background='var(--glass-hover)'" onmouseout="this.style.background='transparent'">Hủy</button><button onclick="${cfg.save}()" style="flex: 1; padding: 16px 0; border: none; background: transparent; color: var(--btn-blue); font-size: 16px; font-weight: 600; cursor: pointer; margin: 0; transition: 0.2s;" onmouseover="this.style.background='var(--glass-hover)'" onmouseout="this.style.background='transparent'">Lưu</button></div></div></div>`;
+        let html = `<div id="custom-add-modal" style="position: fixed; inset: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.38); backdrop-filter: blur(11.5px); -webkit-backdrop-filter: blur(11.5px); z-index: 9999999; display: flex; justify-content: center; align-items: center; opacity: 0; transition: all 0.85s ease; margin: 0; padding: 0; pointer-events: auto;"><div style="width: 350px; background: var(--glass-bg); border: 1px solid var(--glass-border); backdrop-filter: blur(40px); -webkit-backdrop-filter: blur(40px); border-radius: 20px; display: flex; flex-direction: column; transform: scale(0.02); opacity: 0; visibility: visible; pointer-events: auto; transition: all 0.85s cubic-bezier(0.16, 1, 0.3, 1); box-shadow: var(--glass-shadow); overflow: hidden;"><div style="padding: 25px 20px;"><div style="font-size: 20px; font-weight: 600; color: var(--text-main); text-align: center; margin-bottom: 8px;">${cfg.t}</div><div style="font-size: 14px; color: var(--text-sub); text-align: center; margin-bottom: 22px; line-height: 1.4;">${cfg.d}</div><input type="text" id="add-inp-1" placeholder="${cfg.p1}" style="box-sizing: border-box; width: 100%; background: var(--inner-card-bg); border: 1px solid var(--glass-border); border-radius: 12px; color: var(--text-main); padding: 14px 16px; font-size: 15px; margin-bottom: ${cfg.p2 ? "12px" : "0"}; outline: none; transition: 0.2s; margin-top: 0;" onfocus="this.style.borderColor='var(--border-focus)';" onblur="this.style.borderColor='var(--glass-border)';">${in2}</div><div style="display: flex; border-top: 1px solid var(--glass-border);"><button onclick="closeCustomPopup('custom-add-modal'); ${cfg.cancel}" style="flex: 1; padding: 16px 0; border: none; border-right: 1px solid var(--glass-border); background: transparent; color: var(--text-sub); font-size: 16px; cursor: pointer; margin: 0; transition: 0.2s;" onmouseover="this.style.background='var(--glass-hover)'" onmouseout="this.style.background='transparent'">Hủy</button><button onclick="${cfg.save}()" style="flex: 1; padding: 16px 0; border: none; background: transparent; color: var(--btn-blue); font-size: 16px; font-weight: 600; cursor: pointer; margin: 0; transition: 0.2s;" onmouseover="this.style.background='var(--glass-hover)'" onmouseout="this.style.background='transparent'">Lưu</button></div></div></div>`;
         document.body.insertAdjacentHTML("beforeend", html);
         // Chuyển tọa độ vào Pop-up
         setTimeout(() => openCustomPopup("custom-add-modal", e, elem), 10);
@@ -19217,7 +19216,7 @@
         }
 
         let html =
-          '<div id="custom-detail-modal" style="position: fixed; inset: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.5); backdrop-filter: blur(25px); -webkit-backdrop-filter: blur(25px); z-index: 9999999; display: flex; justify-content: center; align-items: center; opacity: 0; transition: all 0.85s ease; margin: 0; padding: 0; pointer-events: auto;"><div style="width: 360px; background: var(--glass-bg); border: 1px solid var(--glass-border); backdrop-filter: blur(40px); -webkit-backdrop-filter: blur(40px); border-radius: 24px; display: flex; flex-direction: column; transform: scale(0.02); opacity: 0; visibility: visible; pointer-events: auto; transition: all 0.85s cubic-bezier(0.16, 1, 0.3, 1); box-shadow: 0 20px 60px rgba(0,0,0,0.6); overflow: hidden;"><div style="padding: 30px 25px 20px;"><div style="font-size: 13px; font-weight: 600; color: var(--text-sub); text-align: center; text-transform: uppercase; letter-spacing: 1.5px;">Chi tiết ' +
+          '<div id="custom-detail-modal" style="position: fixed; inset: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.46); backdrop-filter: blur(13.5px); -webkit-backdrop-filter: blur(13.5px); z-index: 9999999; display: flex; justify-content: center; align-items: center; opacity: 0; transition: all 0.85s ease; margin: 0; padding: 0; pointer-events: auto;"><div style="width: 360px; background: var(--glass-bg); border: 1px solid var(--glass-border); backdrop-filter: blur(40px); -webkit-backdrop-filter: blur(40px); border-radius: 24px; display: flex; flex-direction: column; transform: scale(0.02); opacity: 0; visibility: visible; pointer-events: auto; transition: all 0.85s cubic-bezier(0.16, 1, 0.3, 1); box-shadow: 0 20px 60px rgba(0,0,0,0.6); overflow: hidden;"><div style="padding: 30px 25px 20px;"><div style="font-size: 13px; font-weight: 600; color: var(--text-sub); text-align: center; text-transform: uppercase; letter-spacing: 1.5px;">Chi tiết ' +
           fieldTitle +
           "</div>" +
           displayHtml +
@@ -23206,8 +23205,8 @@
               /* 2. ĐỘ NHÒE NỀN PHÍA SAU 12PX & MỞ KHÓA KHUNG BAO */
               #viewer-modal:has(.tng-ios-music-card) {
                 background: rgba(8, 10, 16, 0.21) !important;
-                backdrop-filter: blur(12px) saturate(170%) !important;
-                -webkit-backdrop-filter: blur(12px) saturate(170%) !important;
+                backdrop-filter: blur(9.5px) saturate(155%) !important;
+                -webkit-backdrop-filter: blur(9.5px) saturate(155%) !important;
               }
 
               #viewer-modal-body:has(.tng-ios-music-card) {
@@ -28779,7 +28778,7 @@
           .join("");
 
         let html = `
-                                            <div id="liquid-color-modal" onmousedown="event.preventDefault()" style="position: fixed; inset: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.4); backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px); z-index: 9999999; display: flex; justify-content: center; align-items: center; opacity: 0; transition: all 0.8s ease; margin: 0; padding: 0; pointer-events: auto;">
+                                            <div id="liquid-color-modal" onmousedown="event.preventDefault()" style="position: fixed; inset: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.38); backdrop-filter: blur(11.5px); -webkit-backdrop-filter: blur(11.5px); z-index: 9999999; display: flex; justify-content: center; align-items: center; opacity: 0; transition: all 0.8s ease; margin: 0; padding: 0; pointer-events: auto;">
                                               <div style="width: 350px; background: var(--glass-bg); border: 1px solid var(--glass-border); backdrop-filter: blur(40px); -webkit-backdrop-filter: blur(40px); border-radius: 16px; display: flex; flex-direction: column; transform: scale(0.02); opacity: 0; visibility: visible; pointer-events: auto; transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1); box-shadow: var(--glass-shadow); overflow: hidden;">
 
                                                 <div style="padding: 24px 20px 10px;">
@@ -31115,7 +31114,7 @@
               let overlay = document.createElement("div");
               // Thay đổi display: flex thành display: block
               overlay.style.cssText =
-                "position: fixed; inset: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.4); backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px); z-index: 9999999; display: block; opacity: 0; transition: all 0.85s cubic-bezier(0.16, 1, 0.3, 1); margin: 0; padding: 0; box-sizing: border-box; pointer-events: auto;";
+                "position: fixed; inset: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.38); backdrop-filter: blur(11.5px); -webkit-backdrop-filter: blur(11.5px); z-index: 9999999; display: block; opacity: 0; transition: all 0.85s cubic-bezier(0.16, 1, 0.3, 1); margin: 0; padding: 0; box-sizing: border-box; pointer-events: auto;";
 
               // Bọc tng-del-box vào một khung div định vị theo tọa độ ảnh
               overlay.innerHTML = `
@@ -31478,7 +31477,7 @@
               : "rgba(255, 152, 0, 0.15)";
 
             let html = `
-                <div id="tng-alert-modal-v27" class="tng-zf-overlay" style="position: fixed; inset: 0; width: 100vw; height: 100dvh; background: rgba(0,0,0,0.4); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); z-index: 99999999; display: flex; justify-content: center; align-items: center; opacity: 0; margin: 0; padding: 0; pointer-events: auto;">
+                <div id="tng-alert-modal-v27" class="tng-zf-overlay" style="position: fixed; inset: 0; width: 100vw; height: 100dvh; background: rgba(0,0,0,0.38); backdrop-filter: blur(6.5px); -webkit-backdrop-filter: blur(6.5px); z-index: 99999999; display: flex; justify-content: center; align-items: center; opacity: 0; margin: 0; padding: 0; pointer-events: auto;">
                     <div class="tng-zf-box" style="width: 320px; background: rgba(30, 31, 38, 0.95); border: 1px solid rgba(255,255,255,0.08); backdrop-filter: blur(20px); border-radius: 20px; display: flex; flex-direction: column; transform: scale(0.02); opacity: 0; pointer-events: auto; box-shadow: 0 15px 40px rgba(0,0,0,0.6); padding: 24px; text-align: center;">
                         <div style="width: 60px; height: 60px; border-radius: 50%; background: ${iconBg}; margin: 0 auto 20px; display: flex; align-items: center; justify-content: center;">${iconSvg}</div>
                         <div style="font-size: 16px; font-weight: 500; margin-bottom: 24px; line-height: 1.5; color: #fff;">${msg}</div>
@@ -31725,7 +31724,7 @@
           style.innerHTML = `
             .tp-col::-webkit-scrollbar { display: none; }
             .tp-col { -ms-overflow-style: none; scrollbar-width: none; }
-            .tng-routine-subpage { position: fixed; inset: 0; width: 100vw; height: 100dvh; background: rgba(0,0,0,0.6); backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px); z-index: 9999999; display: flex; justify-content: center; align-items: center; opacity: 0; transition: all 0.85s cubic-bezier(0.16, 1, 0.3, 1); pointer-events: auto; }
+            .tng-routine-subpage { position: fixed; inset: 0; width: 100vw; height: 100dvh; background: rgba(0,0,0,0.56); backdrop-filter: blur(11.5px); -webkit-backdrop-filter: blur(11.5px); z-index: 9999999; display: flex; justify-content: center; align-items: center; opacity: 0; transition: all 0.85s cubic-bezier(0.16, 1, 0.3, 1); pointer-events: auto; }
             .tng-routine-box { width: 95%; max-width: 800px; height: 85dvh; background: rgba(18, 19, 24, 0.98); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 25px; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 20px 60px rgba(0,0,0,0.5); transform: scale(0.02); opacity: 0; transition: all 0.85s cubic-bezier(0.16, 1, 0.3, 1); }
             .tng-routine-box.show { transform: scale(1); opacity: 1; }
             .tng-ultimate-btn { outline: none !important; box-shadow: none !important; -webkit-tap-highlight-color: transparent !important; -webkit-touch-callout: none !important; user-select: none !important; }
@@ -32440,7 +32439,7 @@
 
             let overlay = document.createElement("div");
             overlay.style.cssText =
-              "position: fixed; inset: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.4); backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px); z-index: 9999999; display: flex; justify-content: center; align-items: center; opacity: 0; transition: all 0.85s cubic-bezier(0.16, 1, 0.3, 1); margin: 0; padding: 0; box-sizing: border-box; pointer-events: auto;";
+              "position: fixed; inset: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.38); backdrop-filter: blur(11.5px); -webkit-backdrop-filter: blur(11.5px); z-index: 9999999; display: flex; justify-content: center; align-items: center; opacity: 0; transition: all 0.85s cubic-bezier(0.16, 1, 0.3, 1); margin: 0; padding: 0; box-sizing: border-box; pointer-events: auto;";
 
             overlay.innerHTML = `
                 <div class="tng-del-hd-box" style="background: rgba(30, 31, 38, 0.98); border-radius: 20px; padding: 24px; width: 320px; max-width: 90%; text-align: center; color: #fff; font-family: 'Google Sans', sans-serif; box-shadow: 0 15px 40px rgba(0,0,0,0.6); border: 1px solid rgba(255,255,255,0.08); transform: scale(0.02); opacity: 0; transition: all 0.85s cubic-bezier(0.16, 1, 0.3, 1);">
@@ -32525,7 +32524,7 @@
 
             let overlay = document.createElement("div");
             overlay.style.cssText =
-              "position: fixed; inset: 0; width: 100vw; height: 100dvh; background: rgba(0,0,0,0.4); backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px); z-index: 9999999; display: flex; justify-content: center; align-items: center; opacity: 0; transition: all 0.85s cubic-bezier(0.16, 1, 0.3, 1); margin: 0; padding: 0; pointer-events: auto;";
+              "position: fixed; inset: 0; width: 100vw; height: 100dvh; background: rgba(0,0,0,0.38); backdrop-filter: blur(11.5px); -webkit-backdrop-filter: blur(11.5px); z-index: 9999999; display: flex; justify-content: center; align-items: center; opacity: 0; transition: all 0.85s cubic-bezier(0.16, 1, 0.3, 1); margin: 0; padding: 0; pointer-events: auto;";
 
             overlay.innerHTML = `
                 <div class="tng-tp-box" style="background: rgba(30,31,38,0.98); border-radius: 20px; padding: 24px; width: 300px; max-width: 90%; text-align: center; color: #fff; font-family: 'Google Sans', sans-serif; border: 1px solid rgba(255,255,255,0.08); transform: scale(0.02); opacity: 0; transition: all 0.85s cubic-bezier(0.16, 1, 0.3, 1); box-shadow: 0 20px 60px rgba(0,0,0,0.6);">
@@ -32994,7 +32993,7 @@
             let overlay = document.createElement("div");
             // [ĐÃ SỬA] Đổi height: 100vh thành 100dvh để khớp 100% với màn hình điện thoại
             overlay.style.cssText =
-              "position: fixed; top: 0; left: 0; width: 100%; height: 100dvh; background: rgba(0,0,0,0.6); backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px); z-index: 9999999; display: flex; justify-content: center; align-items: center; opacity: 0; transition: all 0.85s cubic-bezier(0.16, 1, 0.3, 1); pointer-events: auto;";
+              "position: fixed; top: 0; left: 0; width: 100%; height: 100dvh; background: rgba(0,0,0,0.56); backdrop-filter: blur(11.5px); -webkit-backdrop-filter: blur(11.5px); z-index: 9999999; display: flex; justify-content: center; align-items: center; opacity: 0; transition: all 0.85s cubic-bezier(0.16, 1, 0.3, 1); pointer-events: auto;";
 
             overlay.innerHTML = htmlContent;
             document.body.appendChild(overlay);
@@ -36624,7 +36623,7 @@
             let dy = cy - window.innerHeight / 2;
 
             let html = `
-                <div id="tng-copy-alert-modal" style="position: fixed; inset: 0; width: 100vw; height: 100dvh; background: rgba(0,0,0,0.4); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); z-index: 99999999; display: flex; justify-content: center; align-items: center; opacity: 0; transition: all 0.85s cubic-bezier(0.16, 1, 0.3, 1); margin: 0; padding: 0; pointer-events: auto;">
+                <div id="tng-copy-alert-modal" style="position: fixed; inset: 0; width: 100vw; height: 100dvh; background: rgba(0,0,0,0.38); backdrop-filter: blur(6.5px); -webkit-backdrop-filter: blur(6.5px); z-index: 99999999; display: flex; justify-content: center; align-items: center; opacity: 0; transition: all 0.85s cubic-bezier(0.16, 1, 0.3, 1); margin: 0; padding: 0; pointer-events: auto;">
                     <div class="tng-alert-box" style="width: 320px; max-width: 90%; background: rgba(30, 31, 38, 0.95); border: 1px solid rgba(255,255,255,0.08); border-radius: 20px; display: flex; flex-direction: column; transform: scale(0.02); opacity: 0; transition: all 0.85s cubic-bezier(0.16, 1, 0.3, 1); box-shadow: 0 15px 40px rgba(0,0,0,0.6); padding: 24px; text-align: center;">
                         <div style="width: 60px; height: 60px; border-radius: 50%; background: rgba(76, 175, 80, 0.15); margin: 0 auto 20px; display: flex; align-items: center; justify-content: center;">
                             <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#4caf50" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
@@ -36721,7 +36720,7 @@
               : `<circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line>`;
 
             let html = `
-                <div id="tng-media-alert" style="position: fixed; inset: 0; width: 100vw; height: 100dvh; background: rgba(0,0,0,0.4); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); z-index: 99999999; display: flex; justify-content: center; align-items: center; opacity: 0; transition: all 0.85s cubic-bezier(0.16, 1, 0.3, 1); pointer-events: auto;">
+                <div id="tng-media-alert" style="position: fixed; inset: 0; width: 100vw; height: 100dvh; background: rgba(0,0,0,0.38); backdrop-filter: blur(6.5px); -webkit-backdrop-filter: blur(6.5px); z-index: 99999999; display: flex; justify-content: center; align-items: center; opacity: 0; transition: all 0.85s cubic-bezier(0.16, 1, 0.3, 1); pointer-events: auto;">
                     <div class="tng-alert-box" style="width: 320px; max-width: 90%; background: rgba(30, 31, 38, 0.95); border: 1px solid rgba(255,255,255,0.08); border-radius: 20px; display: flex; flex-direction: column; transform: scale(0.02); opacity: 0; transition: all 0.85s cubic-bezier(0.16, 1, 0.3, 1); box-shadow: 0 15px 40px rgba(0,0,0,0.6); padding: 24px; text-align: center;">
                         <div style="width: 60px; height: 60px; border-radius: 50%; background: ${iconBg}; margin: 0 auto 20px; display: flex; align-items: center; justify-content: center;">
                             <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="${iconColor}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${iconSvg}</svg>
@@ -37344,9 +37343,9 @@
         inset: 0;
         width: 100vw;
         height: 100dvh;
-        background: rgba(0, 0, 0, 0.65);
-        backdrop-filter: blur(20px);
-        -webkit-backdrop-filter: blur(20px);
+        background: rgba(0, 0, 0, 0.58);
+        backdrop-filter: blur(13.5px);
+        -webkit-backdrop-filter: blur(13.5px);
         z-index: 9999999;
         display: flex;
         justify-content: center;
@@ -53969,16 +53968,16 @@
         pointer-events: none !important;
       }
 
-      /* 1. Phản hồi nén lực tinh tế trong lúc nhấn giữ chuẩn bị vào chế độ chọn */
+      /* 1. Phản hồi nén lún tức thì khi nhấn vào mục (nhấp nhanh lún sâu rõ nét, giữ lâu vào chọn nhiều — V79) */
       html body #my-content-view .mc-item-wrap.tng-ms-holding,
       html body #all-notes-view .note-card.tng-ms-holding {
-        transform: scale(0.952) translateZ(0) !important;
+        transform: scale(0.922) translateY(2px) translateZ(0) !important;
         box-shadow:
-          0 0 0 1.5px rgba(168, 199, 250, 0.42),
-          0 10px 26px rgba(0, 0, 0, 0.34) !important;
+          0 0 0 1.5px rgba(168, 199, 250, 0.38),
+          0 4px 14px rgba(0, 0, 0, 0.44) !important;
         transition:
-          transform 0.38s cubic-bezier(0.22, 1, 0.36, 1),
-          box-shadow 0.38s ease !important;
+          transform 0.08s cubic-bezier(0.22, 1, 0.36, 1),
+          box-shadow 0.14s ease !important;
       }
       html
         body[data-theme="light"]
@@ -56456,15 +56455,14 @@
           transform: translate3d(0, 0, 0) !important;
         }
 
-        /* 5. Khôi phục làm mờ nền 1 tầng chuẩn iOS 27 CHỈ KHI lớp phủ đang MỞ (0 tốn GPU khi đóng!) */
-        html body .sb-overlay.show,
+        /* 5. Tinh chỉnh độ làm mờ nền 1 tầng CHỈ cho các lớp phủ vốn có blur khi đang MỞ (giữ nguyên .sb-overlay không blur) */
         html body .settings-page-overlay.show,
         html body .custom-modal-overlay.show,
         html body .tng-modal-overlay.show,
         html body .tng-mailbox-overlay.show,
         html body .tng-saved-overlay:not([style*="opacity: 0"]):not([style*="opacity:0"]),
-        html body .tng-routine-subpage.show,
-        html body .tng-tp-overlay.show,
+        html body .tng-routine-subpage:not([style*="opacity: 0"]):not([style*="opacity:0"]),
+        html body .tng-tp-overlay:not([style*="opacity: 0"]):not([style*="opacity:0"]),
         html body .tng-zf-overlay:not([style*="opacity: 0"]):not([style*="opacity:0"]),
         html body #custom-gender-modal:not([style*="opacity: 0"]):not([style*="opacity:0"]),
         html body #custom-dob-modal:not([style*="opacity: 0"]):not([style*="opacity:0"]),
@@ -56477,21 +56475,26 @@
         html body #tng-alert-modal-v27:not([style*="opacity: 0"]):not([style*="opacity:0"]),
         html body #tng-copy-alert-modal:not([style*="opacity: 0"]):not([style*="opacity:0"]),
         html body #tng-media-alert:not([style*="opacity: 0"]):not([style*="opacity:0"]) {
-          backdrop-filter: blur(11px) saturate(145%) !important;
-          -webkit-backdrop-filter: blur(11px) saturate(145%) !important;
-          background-color: rgba(6, 8, 16, 0.48) !important;
+          backdrop-filter: blur(8.5px) saturate(135%) !important;
+          -webkit-backdrop-filter: blur(8.5px) saturate(135%) !important;
+          background-color: rgba(6, 8, 16, 0.45) !important;
+        }
+        html body #tng-alert-modal-v27:not([style*="opacity: 0"]):not([style*="opacity:0"]),
+        html body #tng-copy-alert-modal:not([style*="opacity: 0"]):not([style*="opacity:0"]),
+        html body #tng-media-alert:not([style*="opacity: 0"]):not([style*="opacity:0"]) {
+          backdrop-filter: blur(6.5px) saturate(125%) !important;
+          -webkit-backdrop-filter: blur(6.5px) saturate(125%) !important;
         }
         html body #viewer-modal.show {
           background-color: rgba(5, 7, 14, 0.72) !important;
         }
-        html body[data-theme="light"] .sb-overlay.show,
         html body[data-theme="light"] .settings-page-overlay.show,
         html body[data-theme="light"] .custom-modal-overlay.show:not(#viewer-modal),
         html body[data-theme="light"] .tng-modal-overlay.show,
         html body[data-theme="light"] .tng-mailbox-overlay.show,
         html body[data-theme="light"] .tng-saved-overlay:not([style*="opacity: 0"]):not([style*="opacity:0"]),
-        html body[data-theme="light"] .tng-routine-subpage.show,
-        html body[data-theme="light"] .tng-tp-overlay.show,
+        html body[data-theme="light"] .tng-routine-subpage:not([style*="opacity: 0"]):not([style*="opacity:0"]),
+        html body[data-theme="light"] .tng-tp-overlay:not([style*="opacity: 0"]):not([style*="opacity:0"]),
         html body[data-theme="light"] .tng-zf-overlay:not([style*="opacity: 0"]):not([style*="opacity:0"]),
         html body[data-theme="light"] #custom-gender-modal:not([style*="opacity: 0"]):not([style*="opacity:0"]),
         html body[data-theme="light"] #custom-dob-modal:not([style*="opacity: 0"]):not([style*="opacity:0"]),
@@ -56545,14 +56548,18 @@
           will-change: transform !important;
         }
 
-        /* Tắt backdrop-filter ở các lớp phủ đang ĐÓNG để GPU không giữ vùng mờ thừa */
-        html body .sb-overlay:not(.show),
+        /* Tắt backdrop-filter ở các lớp phủ đang ĐÓNG để GPU không giữ vùng mờ thừa (và giữ .sb-overlay luôn không blur) */
+        html body .sb-overlay,
         html body .settings-page-overlay:not(.show),
         html body .custom-modal-overlay:not(.show),
         html body .tng-modal-overlay:not(.show),
         html body .tng-mailbox-overlay:not(.show),
-        html body .tng-routine-subpage:not(.show),
-        html body .tng-tp-overlay:not(.show) {
+        html body .tng-routine-subpage[style*="opacity: 0"],
+        html body .tng-routine-subpage[style*="opacity:0"],
+        html body .tng-tp-overlay[style*="opacity: 0"],
+        html body .tng-tp-overlay[style*="opacity:0"],
+        html body .tng-zf-overlay[style*="opacity: 0"],
+        html body .tng-zf-overlay[style*="opacity:0"] {
           backdrop-filter: none !important;
           -webkit-backdrop-filter: none !important;
         }
@@ -56930,8 +56937,8 @@
           overlay.className = "tng-tp-overlay tng-zf-overlay";
           overlay.style.cssText = `
             position: fixed; inset: 0; width: 100vw; height: 100dvh;
-            background: ${isLight ? "rgba(15,23,42,0.28)" : "rgba(6,8,14,0.52)"};
-            backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px);
+            background: ${isLight ? "rgba(15,23,42,0.26)" : "rgba(6,8,14,0.48)"};
+            backdrop-filter: blur(11.5px); -webkit-backdrop-filter: blur(11.5px);
             z-index: 99999999; display: flex; justify-content: center; align-items: center;
             opacity: 0; pointer-events: auto;
             transition: opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1);
@@ -58715,10 +58722,10 @@
         /* 5. Thẻ lưới & Thẻ thông tin (Thư viện, Sổ ghi chú, Hòm thư, Gói thuê bao, Bộ lọc ảnh) */
         html
           body
-          :is(.mc-item-wrap, .note-card):not(.select-mode).tng-ios-active {
+          :is(.mc-item-wrap, .note-card, .mc-learned-row):not(.select-mode).tng-ios-active {
           background: var(--glass-hover) !important;
-          transform: scale(0.955) translateY(1px) !important;
-          transition-duration: 0.08s !important;
+          transform: scale(0.922) translateY(2px) !important;
+          transition-duration: 0.07s !important;
         }
         html
           body
@@ -59239,7 +59246,10 @@
       html body #my-content-view .mc-item-wrap.tng-ms-holding,
       html body #all-notes-view .note-card.tng-ms-holding {
         animation: none !important;
-        transform: scale(0.952) translateZ(0) !important;
+        transform: scale(0.922) translateY(2px) translateZ(0) !important;
+        transition:
+          transform 0.08s cubic-bezier(0.22, 1, 0.36, 1),
+          box-shadow 0.14s ease !important;
       }
 
       /* Không để rule cảm ứng .tng-ios-active đè mất trạng thái chọn trên mobile */
@@ -69790,11 +69800,64 @@
         filter: brightness(1.13) !important;
       }
 
-      /* 3. CHỈ PHÁT SÁNG + GIỮ NGUYÊN TRẠNG THÁI LÚN KHI NHẤN DẤU 3 CHẤM (⋮) Ở
-            THƯ VIỆN & TẤT CẢ SỔ GHI CHÚ (KHÔNG PHÁT SÁNG MỤC THANH BÊN SIDEBAR) — V46 */
+      /* 3. HIỆU ỨNG NẢY NHẸ ĐỒNG BỘ CẢ LÚC MỞ & LÚC THU MENU 3 CHẤM (⋮)
+            Ở THƯ VIỆN & TẤT CẢ SỔ GHI CHÚ + KHÔI PHỤC ĐỘ LÚN KHI NHẤN MỤC — V79 */
+
+      /* Độ lún tức thì khi nhấn vào thẻ AI đã học (.mc-learned-row) */
+      html body #my-content-body .mc-learned-row {
+        transition:
+          transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1),
+          background 0.22s ease,
+          border-color 0.22s ease,
+          box-shadow 0.32s ease !important;
+      }
+      html body #my-content-body .mc-learned-row:active,
+      html body #my-content-body .mc-learned-row.tng-ios-active {
+        transform: scale(0.94) translateY(1.5px) !important;
+        transition-duration: 0.06s !important;
+      }
+
+      /* Pha MỞ 1: Nảy nhẹ tinh tế (+1.2% / -1.5px) tạo cảm giác nhấp chọn mượt mà */
+      html body #my-content-body .mc-item-wrap.tng-ctx-item-pop:not(.select-mode),
+      html body #all-notes-grid .note-card.tng-ctx-item-pop:not(.select-mode) {
+        transform: scale(1.012) translateY(-1.5px) !important;
+        transition:
+          transform 0.16s cubic-bezier(0.22, 1, 0.36, 1),
+          background 0.22s ease,
+          border-color 0.22s ease,
+          box-shadow 0.22s ease !important;
+        border-color: rgba(168, 199, 250, 0.38) !important;
+      }
+      html body #my-content-body .mc-item-wrap.mc-img-card.tng-ctx-item-pop:not(.select-mode) {
+        transform: scale(1.012) translateY(-1.5px) !important;
+        transition:
+          transform 0.16s cubic-bezier(0.22, 1, 0.36, 1),
+          border-color 0.22s ease,
+          box-shadow 0.22s ease !important;
+        border-color: rgba(168, 199, 250, 0.48) !important;
+      }
+      html body[data-theme="light"] #my-content-body .mc-item-wrap.tng-ctx-item-pop:not(.select-mode),
+      html body[data-theme="light"] #all-notes-grid .note-card.tng-ctx-item-pop:not(.select-mode) {
+        border-color: rgba(0, 91, 181, 0.34) !important;
+      }
+      html body #my-content-body .tng-ctx-btn-pop,
+      html body #all-notes-grid .tng-ctx-btn-pop {
+        transform: scale(1.05) !important;
+        transition:
+          transform 0.16s cubic-bezier(0.22, 1, 0.36, 1),
+          background 0.22s ease,
+          box-shadow 0.22s ease !important;
+      }
+
+      /* Pha MỞ 2: Lún êm mượt về trạng thái đang chọn + giữ ánh sáng phát quang */
       html body #my-content-body .mc-item-wrap.tng-ctx-item-glow:not(.select-mode),
       html body #all-notes-grid .note-card.tng-ctx-item-glow:not(.select-mode) {
-        transform: scale(0.945) translateY(2px) !important;
+        transform: scale(0.948) translateY(2px) !important;
+        transition:
+          transform 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+          background 0.30s ease,
+          border-color 0.30s ease,
+          box-shadow 0.32s ease !important;
         background: linear-gradient(155deg, rgba(168, 199, 250, 0.22) 0%, rgba(255, 255, 255, 0.09) 55%, rgba(168, 199, 250, 0.15) 100%), rgba(36, 42, 62, 0.88) !important;
         border-color: rgba(168, 199, 250, 0.58) !important;
         box-shadow:
@@ -69803,7 +69866,11 @@
           inset 0 1.25px 0 rgba(232, 244, 255, 0.48) !important;
       }
       html body #my-content-body .mc-item-wrap.mc-img-card.tng-ctx-item-glow:not(.select-mode) {
-        transform: scale(0.945) translateY(2px) !important;
+        transform: scale(0.948) translateY(2px) !important;
+        transition:
+          transform 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+          border-color 0.30s ease,
+          box-shadow 0.32s ease !important;
         background: transparent !important;
         border-color: rgba(168, 199, 250, 0.72) !important;
         box-shadow:
@@ -69828,10 +69895,51 @@
           0 8px 22px -6px rgba(0, 91, 181, 0.20) !important;
       }
 
+      /* Pha THU MENU 1: Khi tắt/thu menu 3 chấm -> mục nảy nhẹ hồi lên đồng bộ như lúc mở */
+      html body #my-content-body .mc-item-wrap.tng-ctx-item-unpop:not(.select-mode):not(.tng-evap-prep):not(.tng-evap-go):not(.deleting-item):not(.tng-ms-holding),
+      html body #my-content-body .mc-item-wrap.mc-img-card.tng-ctx-item-unpop:not(.select-mode):not(.tng-evap-prep):not(.tng-evap-go):not(.deleting-item):not(.tng-ms-holding),
+      html body #all-notes-grid .note-card.tng-ctx-item-unpop:not(.select-mode):not(.tng-evap-prep):not(.tng-evap-go):not(.deleting-item):not(.tng-ms-holding) {
+        transform: scale(1.014) translateY(-1.5px) !important;
+        transition:
+          transform 0.17s cubic-bezier(0.22, 1, 0.36, 1),
+          background 0.28s ease,
+          border-color 0.28s ease,
+          box-shadow 0.30s ease !important;
+      }
+      html body #my-content-body .tng-ctx-btn-unpop,
+      html body #all-notes-grid .tng-ctx-btn-unpop {
+        transform: scale(1.06) !important;
+        transition:
+          transform 0.17s cubic-bezier(0.22, 1, 0.36, 1),
+          background 0.26s ease,
+          box-shadow 0.28s ease !important;
+      }
+
+      /* Pha THU MENU 2: Hạ êm mượt từ đỉnh nảy về đúng trạng thái nghỉ / hover ban đầu */
+      html body #my-content-body .mc-item-wrap.tng-ctx-item-settle:not(.select-mode):not(.tng-evap-prep):not(.tng-evap-go):not(.deleting-item):not(.tng-ms-holding),
+      html body #all-notes-grid .note-card.tng-ctx-item-settle:not(.select-mode):not(.tng-evap-prep):not(.tng-evap-go):not(.deleting-item):not(.tng-ms-holding) {
+        transition:
+          transform 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+          background 0.28s ease,
+          border-color 0.28s ease,
+          box-shadow 0.30s ease !important;
+      }
+      html body #my-content-body .tng-ctx-btn-settle,
+      html body #all-notes-grid .tng-ctx-btn-settle {
+        transition:
+          transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+          background 0.26s ease,
+          box-shadow 0.28s ease !important;
+      }
+
       /* Chính nút 3 chấm (⋮) trên thẻ Thư viện & Tất cả sổ ghi chú phát sáng + giữ lún cho đến khi tắt menu */
       html body #my-content-body .tng-ctx-btn-glow,
       html body #all-notes-grid .tng-ctx-btn-glow {
-        transform: scale(0.90) !important;
+        transform: scale(0.91) !important;
+        transition:
+          transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+          background 0.28s ease,
+          box-shadow 0.30s ease !important;
         background: linear-gradient(164deg, rgba(168, 199, 250, 0.32) 0%, rgba(168, 199, 250, 0.15) 100%) !important;
         color: #ffffff !important;
         box-shadow: 0 0 16px rgba(168, 199, 250, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.48) !important;
@@ -70005,6 +70113,33 @@
         }
       }
 
+      /* 5B. Giảm nhẹ đồng bộ độ mờ lớp nền đằng sau trên PC (CHỈ các mục vốn có blur — V77) */
+      @media (min-width: 769px) {
+        html body .tng-routine-subpage:not([style*="opacity: 0"]):not([style*="opacity:0"]),
+        html body .tng-tp-overlay:not([style*="opacity: 0"]):not([style*="opacity:0"]),
+        html body .tng-zf-overlay:not(#tng-alert-modal-v27):not([style*="opacity: 0"]):not([style*="opacity:0"]),
+        html body #custom-gender-modal,
+        html body #custom-dob-modal,
+        html body #custom-child-manage-modal,
+        html body #custom-child-add-modal,
+        html body #custom-manage-modal,
+        html body #custom-add-modal,
+        html body #liquid-color-modal {
+          backdrop-filter: blur(11.5px) !important;
+          -webkit-backdrop-filter: blur(11.5px) !important;
+        }
+        html body #custom-detail-modal {
+          backdrop-filter: blur(13.5px) !important;
+          -webkit-backdrop-filter: blur(13.5px) !important;
+        }
+        html body #tng-alert-modal-v27:not([style*="opacity: 0"]):not([style*="opacity:0"]),
+        html body #tng-copy-alert-modal:not([style*="opacity: 0"]):not([style*="opacity:0"]),
+        html body #tng-media-alert:not([style*="opacity: 0"]):not([style*="opacity:0"]) {
+          backdrop-filter: blur(6.5px) !important;
+          -webkit-backdrop-filter: blur(6.5px) !important;
+        }
+      }
+
       /* 6. Tối ưu chuẩn GPU cho Điện thoại (<=768px) — V75:
             • ĐỒNG BỘ 100% lớp bọc kính Liquid Glass 1:1 (viền khúc xạ Fresnel ::before) trên TOÀN BỘ nút & chip như PC!
             • KHÔI PHỤC làm mờ nền phía sau 1 tầng chuẩn iOS (blur 11px) khi mở Sidebar, Cài đặt, Hộp thoại, Hòm thư, Trình xem & 3 App!
@@ -70070,16 +70205,14 @@
           -webkit-backdrop-filter: blur(22px) saturate(165%) !important;
         }
 
-        /* C. KHÔI PHỤC LÀM MỜ NỀN PHÍA SAU 1 TẦNG KHI BẬT SIDEBAR / CÀI ĐẶT / HỘP THOẠI / TRÌNH XEM / HÒM THƯ */
-        html body .sb-overlay.show,
+        /* C. LÀM MỜ NỀN PHÍA SAU 1 TẦNG ĐỒNG BỘ (CHỈ các mục vốn có blur; giữ nguyên .sb-overlay không blur & .letter-glass-overlay nguyên bản) */
         html body .settings-page-overlay.show,
         html body .custom-modal-overlay.show,
         html body .tng-modal-overlay.show,
         html body .tng-mailbox-overlay.show,
         html body .tng-saved-overlay:not([style*="opacity: 0"]):not([style*="opacity:0"]),
-        html body .letter-glass-overlay:not([style*="opacity: 0"]):not([style*="opacity:0"]),
-        html body .tng-routine-subpage.show,
-        html body .tng-tp-overlay.show,
+        html body .tng-routine-subpage:not([style*="opacity: 0"]):not([style*="opacity:0"]),
+        html body .tng-tp-overlay:not([style*="opacity: 0"]):not([style*="opacity:0"]),
         html body .tng-zf-overlay:not([style*="opacity: 0"]):not([style*="opacity:0"]),
         html body #custom-gender-modal:not([style*="opacity: 0"]):not([style*="opacity:0"]),
         html body #custom-dob-modal:not([style*="opacity: 0"]):not([style*="opacity:0"]),
@@ -70088,25 +70221,32 @@
         html body #custom-manage-modal:not([style*="opacity: 0"]):not([style*="opacity:0"]),
         html body #custom-add-modal:not([style*="opacity: 0"]):not([style*="opacity:0"]),
         html body #custom-detail-modal:not([style*="opacity: 0"]):not([style*="opacity:0"]),
-        html body #liquid-color-modal:not([style*="opacity: 0"]):not([style*="opacity:0"]),
+        html body #liquid-color-modal:not([style*="opacity: 0"]):not([style*="opacity:0"]) {
+          backdrop-filter: blur(8.5px) saturate(135%) !important;
+          -webkit-backdrop-filter: blur(8.5px) saturate(135%) !important;
+        }
         html body #tng-alert-modal-v27:not([style*="opacity: 0"]):not([style*="opacity:0"]),
         html body #tng-copy-alert-modal:not([style*="opacity: 0"]):not([style*="opacity:0"]),
         html body #tng-media-alert:not([style*="opacity: 0"]):not([style*="opacity:0"]) {
-          backdrop-filter: blur(11px) saturate(145%) !important;
-          -webkit-backdrop-filter: blur(11px) saturate(145%) !important;
+          backdrop-filter: blur(6.5px) saturate(125%) !important;
+          -webkit-backdrop-filter: blur(6.5px) saturate(125%) !important;
         }
         html body #viewer-modal.show:has(.tng-ios-music-card) {
-          backdrop-filter: blur(12px) saturate(165%) !important;
-          -webkit-backdrop-filter: blur(12px) saturate(165%) !important;
+          backdrop-filter: blur(9.5px) saturate(155%) !important;
+          -webkit-backdrop-filter: blur(9.5px) saturate(155%) !important;
         }
-        /* Tuyệt đối KHÔNG giữ backdrop-filter khi lớp phủ đang ĐÓNG */
-        html body .sb-overlay:not(.show),
+        /* Tuyệt đối KHÔNG giữ backdrop-filter khi lớp phủ đang ĐÓNG (và giữ .sb-overlay luôn không blur) */
+        html body .sb-overlay,
         html body .settings-page-overlay:not(.show),
         html body .custom-modal-overlay:not(.show),
         html body .tng-modal-overlay:not(.show),
         html body .tng-mailbox-overlay:not(.show),
-        html body .tng-routine-subpage:not(.show),
-        html body .tng-tp-overlay:not(.show) {
+        html body .tng-routine-subpage[style*="opacity: 0"],
+        html body .tng-routine-subpage[style*="opacity:0"],
+        html body .tng-tp-overlay[style*="opacity: 0"],
+        html body .tng-tp-overlay[style*="opacity:0"],
+        html body .tng-zf-overlay[style*="opacity: 0"],
+        html body .tng-zf-overlay[style*="opacity:0"] {
           backdrop-filter: none !important;
           -webkit-backdrop-filter: none !important;
         }
@@ -70333,7 +70473,7 @@
       html body.tng-live-active .main,
       html body.tng-live-active .sidebar {
         transform: scale(0.948) translateZ(0) !important;
-        filter: blur(12px) brightness(0.72) !important;
+        filter: blur(9.5px) brightness(0.75) !important;
         opacity: 0.72 !important;
         transition:
           transform 0.58s cubic-bezier(0.22, 1, 0.36, 1),
@@ -70893,31 +71033,137 @@
         let activeBtn = null;
         let activeMenuId = null;
         let pending = null;
+        let settleTimer = 0;
+        const unpopTimers = new WeakMap();
 
-        const clearGlow = () => {
-          if (activeItem) activeItem.classList.remove("tng-ctx-item-glow");
-          if (activeBtn) activeBtn.classList.remove("tng-ctx-btn-glow");
+        const cancelUnpop = (el, isBtn) => {
+          if (!el) return;
+          const prev = unpopTimers.get(el);
+          if (prev) {
+            clearTimeout(prev.t1);
+            clearTimeout(prev.t2);
+            unpopTimers.delete(el);
+          }
+          el.classList.remove(
+            isBtn ? "tng-ctx-btn-unpop" : "tng-ctx-item-unpop",
+            isBtn ? "tng-ctx-btn-settle" : "tng-ctx-item-settle",
+          );
+        };
+
+        const playUnpopBounce = (item, btn) => {
+          if (
+            item &&
+            item.isConnected &&
+            !item.classList.contains("tng-evap-prep") &&
+            !item.classList.contains("tng-evap-go") &&
+            !item.classList.contains("deleting-item")
+          ) {
+            cancelUnpop(item, false);
+            item.classList.add("tng-ctx-item-unpop");
+            const rec = { t1: 0, t2: 0 };
+            rec.t1 = setTimeout(() => {
+              if (!item.isConnected) return;
+              item.classList.remove("tng-ctx-item-unpop");
+              item.classList.add("tng-ctx-item-settle");
+              rec.t2 = setTimeout(() => {
+                if (item.isConnected) item.classList.remove("tng-ctx-item-settle");
+                unpopTimers.delete(item);
+              }, 360);
+            }, 155);
+            unpopTimers.set(item, rec);
+          }
+          if (btn && btn.isConnected) {
+            cancelUnpop(btn, true);
+            btn.classList.add("tng-ctx-btn-unpop");
+            const recB = { t1: 0, t2: 0 };
+            recB.t1 = setTimeout(() => {
+              if (!btn.isConnected) return;
+              btn.classList.remove("tng-ctx-btn-unpop");
+              btn.classList.add("tng-ctx-btn-settle");
+              recB.t2 = setTimeout(() => {
+                if (btn.isConnected) btn.classList.remove("tng-ctx-btn-settle");
+                unpopTimers.delete(btn);
+              }, 340);
+            }, 155);
+            unpopTimers.set(btn, recB);
+          }
+        };
+
+        const clearGlow = (withBounce = true) => {
+          if (settleTimer) {
+            clearTimeout(settleTimer);
+            settleTimer = 0;
+          }
+          const prevItem = activeItem;
+          const prevBtn = activeBtn;
           activeItem = null;
           activeBtn = null;
           activeMenuId = null;
+
+          if (prevItem) {
+            prevItem.classList.remove("tng-ctx-item-pop", "tng-ctx-item-glow");
+          }
+          if (prevBtn) {
+            prevBtn.classList.remove("tng-ctx-btn-pop", "tng-ctx-btn-glow");
+          }
+          if (withBounce && (prevItem || prevBtn)) {
+            playUnpopBounce(prevItem, prevBtn);
+          }
         };
 
         const setGlow = (item, btn, menuId) => {
-          if (activeItem && activeItem !== item) {
-            activeItem.classList.remove("tng-ctx-item-glow");
+          if (
+            item &&
+            activeItem === item &&
+            activeMenuId === menuId &&
+            (item.classList.contains("tng-ctx-item-pop") ||
+              item.classList.contains("tng-ctx-item-glow"))
+          ) {
+            return;
           }
-          if (activeBtn && activeBtn !== btn) {
-            activeBtn.classList.remove("tng-ctx-btn-glow");
+          if (settleTimer) {
+            clearTimeout(settleTimer);
+            settleTimer = 0;
           }
+          const prevItem = activeItem && activeItem !== item ? activeItem : null;
+          const prevBtn = activeBtn && activeBtn !== btn ? activeBtn : null;
+          if (prevItem) {
+            prevItem.classList.remove("tng-ctx-item-pop", "tng-ctx-item-glow");
+          }
+          if (prevBtn) {
+            prevBtn.classList.remove("tng-ctx-btn-pop", "tng-ctx-btn-glow");
+          }
+          if (prevItem || prevBtn) {
+            playUnpopBounce(prevItem, prevBtn);
+          }
+
+          activeItem = item || null;
+          activeBtn = btn || null;
+          activeMenuId = menuId || null;
+
           if (item) {
-            item.classList.add("tng-ctx-item-glow");
-            activeItem = item;
+            cancelUnpop(item, false);
+            item.classList.remove("tng-ctx-item-glow");
+            item.classList.add("tng-ctx-item-pop");
           }
           if (btn) {
-            btn.classList.add("tng-ctx-btn-glow");
-            activeBtn = btn;
+            cancelUnpop(btn, true);
+            btn.classList.remove("tng-ctx-btn-glow");
+            btn.classList.add("tng-ctx-btn-pop");
           }
-          activeMenuId = menuId;
+
+          settleTimer = setTimeout(() => {
+            settleTimer = 0;
+            if (activeItem !== item || activeMenuId !== menuId) return;
+            if (item && item.isConnected) {
+              item.classList.remove("tng-ctx-item-pop");
+              item.classList.add("tng-ctx-item-glow");
+            }
+            if (btn && btn.isConnected) {
+              btn.classList.remove("tng-ctx-btn-pop");
+              btn.classList.add("tng-ctx-btn-glow");
+            }
+          }, 150);
         };
 
         const isMenuVisible = (menuId) => {
@@ -70968,7 +71214,7 @@
             requestAnimationFrame(() => {
               requestAnimationFrame(() => {
                 if (activeMenuId === menuId && !isMenuVisible(menuId)) {
-                  clearGlow();
+                  clearGlow(false);
                 } else if (
                   pending &&
                   pending.menuId === menuId &&
