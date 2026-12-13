@@ -1065,6 +1065,8 @@
         opacity: 1;
         visibility: visible;
         pointer-events: auto;
+        backdrop-filter: blur(11px) saturate(145%);
+        -webkit-backdrop-filter: blur(11px) saturate(145%);
       }
 
       .header {
@@ -47178,7 +47180,12 @@
             const added = mutations[i].addedNodes;
             for (let j = 0; j < added.length; j++) {
               const node = added[j];
-              if (node && node.nodeType === 1) pendingDynNodes.add(node);
+              if (!node || node.nodeType !== 1) continue;
+              const cls = node.className;
+              if (typeof cls === "string" && (cls.includes("tng-vapor") || cls.includes("tng-live-btn-burst") || cls.includes("tng-lg-"))) continue;
+              const tag = node.tagName;
+              if (tag === "SPAN" || tag === "BR" || tag === "CODE" || tag === "STRONG" || tag === "P" || tag === "LI") continue;
+              pendingDynNodes.add(node);
             }
           }
           if (!pendingDynNodes.size || dynObsRaf) return;
@@ -56449,50 +56456,55 @@
           transform: translate3d(0, 0, 0) !important;
         }
 
-        /* 5. Phủ nền mờ mượt thuần alpha ở các lớp phủ modal/sidebar trên Mobile (tắt full-screen backdrop-filter gây lag GPU) */
-        html body .sb-overlay,
-        html body .settings-page-overlay,
-        html body .custom-modal-overlay:not(#viewer-modal),
-        html body .tng-modal-overlay,
-        html body .tng-mailbox-overlay,
-        html body .tng-saved-overlay,
-        html body .tng-routine-subpage,
-        html body .tng-tp-overlay,
-        html body #custom-gender-modal,
-        html body #custom-dob-modal,
-        html body #custom-child-manage-modal,
-        html body #custom-child-add-modal,
-        html body #custom-manage-modal,
-        html body #custom-add-modal,
-        html body #custom-detail-modal,
-        html body #liquid-color-modal,
-        html body #tng-alert-modal-v27,
-        html body #tng-copy-alert-modal,
-        html body #tng-media-alert {
-          backdrop-filter: none !important;
-          -webkit-backdrop-filter: none !important;
-          background-color: rgba(5, 8, 16, 0.62) !important;
+        /* 5. Khôi phục làm mờ nền 1 tầng chuẩn iOS 27 CHỈ KHI lớp phủ đang MỞ (0 tốn GPU khi đóng!) */
+        html body .sb-overlay.show,
+        html body .settings-page-overlay.show,
+        html body .custom-modal-overlay.show,
+        html body .tng-modal-overlay.show,
+        html body .tng-mailbox-overlay.show,
+        html body .tng-saved-overlay:not([style*="opacity: 0"]):not([style*="opacity:0"]),
+        html body .tng-routine-subpage.show,
+        html body .tng-tp-overlay.show,
+        html body .tng-zf-overlay:not([style*="opacity: 0"]):not([style*="opacity:0"]),
+        html body #custom-gender-modal:not([style*="opacity: 0"]):not([style*="opacity:0"]),
+        html body #custom-dob-modal:not([style*="opacity: 0"]):not([style*="opacity:0"]),
+        html body #custom-child-manage-modal:not([style*="opacity: 0"]):not([style*="opacity:0"]),
+        html body #custom-child-add-modal:not([style*="opacity: 0"]):not([style*="opacity:0"]),
+        html body #custom-manage-modal:not([style*="opacity: 0"]):not([style*="opacity:0"]),
+        html body #custom-add-modal:not([style*="opacity: 0"]):not([style*="opacity:0"]),
+        html body #custom-detail-modal:not([style*="opacity: 0"]):not([style*="opacity:0"]),
+        html body #liquid-color-modal:not([style*="opacity: 0"]):not([style*="opacity:0"]),
+        html body #tng-alert-modal-v27:not([style*="opacity: 0"]):not([style*="opacity:0"]),
+        html body #tng-copy-alert-modal:not([style*="opacity: 0"]):not([style*="opacity:0"]),
+        html body #tng-media-alert:not([style*="opacity: 0"]):not([style*="opacity:0"]) {
+          backdrop-filter: blur(11px) saturate(145%) !important;
+          -webkit-backdrop-filter: blur(11px) saturate(145%) !important;
+          background-color: rgba(6, 8, 16, 0.48) !important;
         }
-        html body[data-theme="light"] .sb-overlay,
-        html body[data-theme="light"] .settings-page-overlay,
-        html body[data-theme="light"] .custom-modal-overlay:not(#viewer-modal),
-        html body[data-theme="light"] .tng-modal-overlay,
-        html body[data-theme="light"] .tng-mailbox-overlay,
-        html body[data-theme="light"] .tng-saved-overlay,
-        html body[data-theme="light"] .tng-routine-subpage,
-        html body[data-theme="light"] .tng-tp-overlay,
-        html body[data-theme="light"] #custom-gender-modal,
-        html body[data-theme="light"] #custom-dob-modal,
-        html body[data-theme="light"] #custom-child-manage-modal,
-        html body[data-theme="light"] #custom-child-add-modal,
-        html body[data-theme="light"] #custom-manage-modal,
-        html body[data-theme="light"] #custom-add-modal,
-        html body[data-theme="light"] #custom-detail-modal,
-        html body[data-theme="light"] #liquid-color-modal,
-        html body[data-theme="light"] #tng-alert-modal-v27,
-        html body[data-theme="light"] #tng-copy-alert-modal,
-        html body[data-theme="light"] #tng-media-alert {
-          background-color: rgba(15, 23, 42, 0.34) !important;
+        html body #viewer-modal.show {
+          background-color: rgba(5, 7, 14, 0.72) !important;
+        }
+        html body[data-theme="light"] .sb-overlay.show,
+        html body[data-theme="light"] .settings-page-overlay.show,
+        html body[data-theme="light"] .custom-modal-overlay.show:not(#viewer-modal),
+        html body[data-theme="light"] .tng-modal-overlay.show,
+        html body[data-theme="light"] .tng-mailbox-overlay.show,
+        html body[data-theme="light"] .tng-saved-overlay:not([style*="opacity: 0"]):not([style*="opacity:0"]),
+        html body[data-theme="light"] .tng-routine-subpage.show,
+        html body[data-theme="light"] .tng-tp-overlay.show,
+        html body[data-theme="light"] .tng-zf-overlay:not([style*="opacity: 0"]):not([style*="opacity:0"]),
+        html body[data-theme="light"] #custom-gender-modal:not([style*="opacity: 0"]):not([style*="opacity:0"]),
+        html body[data-theme="light"] #custom-dob-modal:not([style*="opacity: 0"]):not([style*="opacity:0"]),
+        html body[data-theme="light"] #custom-child-manage-modal:not([style*="opacity: 0"]):not([style*="opacity:0"]),
+        html body[data-theme="light"] #custom-child-add-modal:not([style*="opacity: 0"]):not([style*="opacity:0"]),
+        html body[data-theme="light"] #custom-manage-modal:not([style*="opacity: 0"]):not([style*="opacity:0"]),
+        html body[data-theme="light"] #custom-add-modal:not([style*="opacity: 0"]):not([style*="opacity:0"]),
+        html body[data-theme="light"] #custom-detail-modal:not([style*="opacity: 0"]):not([style*="opacity:0"]),
+        html body[data-theme="light"] #liquid-color-modal:not([style*="opacity: 0"]):not([style*="opacity:0"]),
+        html body[data-theme="light"] #tng-alert-modal-v27:not([style*="opacity: 0"]):not([style*="opacity:0"]),
+        html body[data-theme="light"] #tng-copy-alert-modal:not([style*="opacity: 0"]):not([style*="opacity:0"]),
+        html body[data-theme="light"] #tng-media-alert:not([style*="opacity: 0"]):not([style*="opacity:0"]) {
+          background-color: rgba(15, 23, 42, 0.26) !important;
         }
 
         /* Bảo vệ tuyệt đối các lớp bắt chạm trong suốt của menu xổ xuống (Lặp lại, Quyền riêng tư, 3 chấm Hành động) */
@@ -56538,12 +56550,25 @@
         html body .settings-page-overlay:not(.show),
         html body .custom-modal-overlay:not(.show),
         html body .tng-modal-overlay:not(.show),
-        html body .tng-mailbox-overlay:not(.show) {
+        html body .tng-mailbox-overlay:not(.show),
+        html body .tng-routine-subpage:not(.show),
+        html body .tng-tp-overlay:not(.show) {
           backdrop-filter: none !important;
           -webkit-backdrop-filter: none !important;
         }
 
-        /* Đã gỡ bộ chọn toàn cục body:has(...) để loại bỏ quét lại toàn bộ cây DOM mỗi khi đổi class trên điện thoại */
+        /* Tạm dừng hoạt ảnh hắt sáng nền qua class nhẹ body.tng-overlay-open (0 dùng :has()) để lớp phủ blur 1 tầng chạy mượt 120fps */
+        html body.tng-overlay-open .greeting h1,
+        html body.tng-overlay-open #live-btn-home,
+        html body.tng-overlay-open #live-btn-chat,
+        html body.tng-overlay-open #send-btn-home,
+        html body.tng-overlay-open #send-btn-chat,
+        html body.tng-overlay-open .chips .chip:first-child .si-ic svg,
+        html body.tng-overlay-open .header-right .upgrade-btn,
+        html body.tng-overlay-open .header-right .upgrade-btn svg,
+        html body.tng-overlay-open .input-box:focus-within::after {
+          animation-play-state: paused !important;
+        }
 
         /* Ổn định bề mặt vẽ #set-menu trên điện thoại: 0% mất hàng, 0% chớp tile */
         html body #set-menu.set-menu {
@@ -59861,8 +59886,11 @@
             const nodes = mutations[i].addedNodes;
             for (let j = 0; j < nodes.length; j++) {
               const n = nodes[j];
+              if (!n || n.nodeType !== 1) continue;
+              const cls = n.className;
+              if (typeof cls === "string" && (cls.includes("tng-vapor") || cls.includes("tng-live-btn-burst") || cls.includes("tng-lg-"))) continue;
               scanNode(n);
-              if (n && n.nodeType === 1) {
+              if (n.classList && (n.classList.contains("tng-zf-overlay") || n.id && n.id.includes("modal"))) {
                 queueMicrotask(() => {
                   if (n.isConnected) scanNode(n);
                 });
@@ -66694,22 +66722,13 @@
           -webkit-backdrop-filter: none !important;
         }
 
-        /* Giảm tải lớp phủ nền toàn màn hình khi mở/đóng modal để hết giật khung hình */
-        html body .settings-page-overlay,
-        html body .custom-modal-overlay,
-        html body .tng-modal-overlay,
-        html body .tng-mailbox-overlay,
-        html body .tng-saved-overlay {
+        /* Lớp phủ nền toàn màn hình trên Mobile: CHỈ tắt blur lúc ĐÓNG, bật 1 tầng blur chuẩn iOS khi MỞ */
+        html body .settings-page-overlay:not(.show),
+        html body .custom-modal-overlay:not(.show),
+        html body .tng-modal-overlay:not(.show),
+        html body .tng-mailbox-overlay:not(.show) {
           backdrop-filter: none !important;
           -webkit-backdrop-filter: none !important;
-          background: rgba(5, 8, 16, 0.64) !important;
-        }
-        html body[data-theme="light"] .settings-page-overlay,
-        html body[data-theme="light"] .custom-modal-overlay,
-        html body[data-theme="light"] .tng-modal-overlay,
-        html body[data-theme="light"] .tng-mailbox-overlay,
-        html body[data-theme="light"] .tng-saved-overlay {
-          background: rgba(15, 23, 42, 0.34) !important;
         }
 
         /* Tắt 2 quả cầu blur(55px) cực nặng trong App Thời tiết (đã có nền bầu trời gradient sẵn) */
@@ -69986,189 +70005,141 @@
         }
       }
 
-      /* 6. Trên Điện thoại (<=768px): Khóa tắt toàn bộ backdrop-filter nặng GPU từng bị mục 11.5–11.11 bật lại
-            (Giữ nguyên 100% lớp nền rgba trong suốt, viền sáng khúc xạ & độ nổi 3D chuẩn iOS 27) */
+      /* 6. Tối ưu chuẩn GPU cho Điện thoại (<=768px) — V75:
+            • ĐỒNG BỘ 100% lớp bọc kính Liquid Glass 1:1 (viền khúc xạ Fresnel ::before) trên TOÀN BỘ nút & chip như PC!
+            • KHÔI PHỤC làm mờ nền phía sau 1 tầng chuẩn iOS (blur 11px) khi mở Sidebar, Cài đặt, Hộp thoại, Hòm thư, Trình xem & 3 App!
+            • CHỈ tắt blur trên các danh sách thẻ cuộn dài & vỏ bảng nền đặc 100% (giống hệt PC) để giữ mượt 60/120fps! */
       @media (max-width: 768px) {
+        /* A. Tắt blur CHỈ trên thẻ cuộn nhiều mục & vỏ bảng nền đặc 100% (giống PC — không bị lồng 2 tầng blur gây lag) */
         html body .sidebar,
-        html body .header,
-        html body .input-box,
-        html body .chip,
-        html body .chips .chip,
-        html body .header-right .upgrade-btn,
-        html body .drop-menu,
         html body .sub-menu,
-        html body #multi-action-bar.multi-action-bar,
+        html body #set-menu.set-menu,
+        html body .account-modal,
         html body #my-content-body .mc-item-wrap,
         html body #my-content-body .mc-learned-row,
         html body #my-content-body .mc-empty-card,
         html body #my-content-body .mc-file-square,
         html body #all-notes-grid .note-card,
         html body #search-view .sv-item,
-        html body #tng-app-calendar #tng-cal-hdr-btn,
-        html body #custom-manage-modal > div > div:first-child > button,
-        html body #custom-child-manage-modal > div > div:first-child > button,
-        html body #sp-body button[onclick*="tngAddInstructionModal"],
-        html body .tng-subpage-box button[onclick*="tngAddInstructionModal"],
-        html body #sp-body .sub-btn.free-btn,
+        html body .tng-glow-pill,
+        html body .tng-rp-list > .tng-rp-glass-pill,
+        html body :is(#my-content-view, #all-notes-view) :is(.mc-item-wrap, .note-card) .mc-checkbox,
         html body #viewer-modal-body:has(.tng-learn-list),
         html body #viewer-modal-body:has(.tng-report-list),
         html body #viewer-modal-body:not(:has(.tng-ios-music-card)):not(:has(img)):not(:has(video)):not(:has(.slide-page)) {
           backdrop-filter: none !important;
           -webkit-backdrop-filter: none !important;
         }
-        /* Tắt triệt để các lớp backdrop-filter nặng GPU còn sót trên Mobile (sb-overlay toàn màn hình,
-           checkbox trên từng thẻ, pill menu, modal overlay, trình xem ảnh/nhạc, header app) */
-        html body .sb-overlay,
-        html body .sb-overlay.show,
-        html body #custom-modal-overlay.custom-modal-overlay,
-        html body #crop-modal-overlay.custom-modal-overlay,
-        html body .tng-modal-overlay,
-        html body .tng-saved-overlay,
-        html body .tng-mailbox-overlay,
-        html body .letter-glass-overlay,
-        html body #viewer-modal:has(.tng-ios-music-card),
-        html body .tng-ios-music-card,
-        html body #viewer-modal button.tng-mp-output-pill,
-        html body .tng-mp-output-pill,
+
+        /* B. KHÔI PHỤC lớp kính mờ nhẹ (blur 12–16px) trên các bề mặt nổi & nút kính quan trọng -> ĐỒNG BỘ 1:1 VỚI PC */
+        html body .header {
+          backdrop-filter: blur(14px) saturate(165%) !important;
+          -webkit-backdrop-filter: blur(14px) saturate(165%) !important;
+        }
+        html body .input-box,
+        html body #multi-action-bar.multi-action-bar {
+          backdrop-filter: blur(14px) saturate(175%) !important;
+          -webkit-backdrop-filter: blur(14px) saturate(175%) !important;
+        }
+        html body .chips .chip,
+        html body #tng-app-calendar #tng-cal-hdr-btn,
+        html body #custom-manage-modal > div > div:first-child > button,
+        html body #custom-child-manage-modal > div > div:first-child > button,
+        html body #sp-body button[onclick*="tngAddInstructionModal"],
+        html body .tng-subpage-box button[onclick*="tngAddInstructionModal"],
+        html body #sp-body .sub-btn.free-btn,
+        html body .tng-i27-header,
+        html body .tng-slide-nav-bar,
+        html body .tng-slide-card-item,
+        html body .notif-empty-icon {
+          backdrop-filter: blur(12px) saturate(170%) !important;
+          -webkit-backdrop-filter: blur(12px) saturate(170%) !important;
+        }
         html body #viewer-modal .viewer-close,
         html body #viewer-modal #tng-slide-download-btn,
         html body #viewer-modal #tng-top-actions,
         html body #viewer-modal #tng-bottom-actions .tng-pill-btn,
-        html body #live-screen > button,
-        html body .tng-slide-card-item,
-        html body .tng-slide-nav-bar,
-        html body .notif-empty-icon,
-        html body .tng-i27-header,
-        html body .tng-glow-pill,
-        html body .tng-rp-list > .tng-rp-glass-pill,
-        html body :is(#my-content-view, #all-notes-view) :is(.mc-item-wrap, .note-card) .mc-checkbox {
+        html body #viewer-modal button.tng-mp-output-pill,
+        html body .tng-mp-output-pill,
+        html body #live-screen > button {
+          backdrop-filter: blur(14px) saturate(185%) brightness(1.06) !important;
+          -webkit-backdrop-filter: blur(14px) saturate(185%) brightness(1.06) !important;
+        }
+        html body .tng-ios-music-card {
+          backdrop-filter: blur(22px) saturate(165%) !important;
+          -webkit-backdrop-filter: blur(22px) saturate(165%) !important;
+        }
+
+        /* C. KHÔI PHỤC LÀM MỜ NỀN PHÍA SAU 1 TẦNG KHI BẬT SIDEBAR / CÀI ĐẶT / HỘP THOẠI / TRÌNH XEM / HÒM THƯ */
+        html body .sb-overlay.show,
+        html body .settings-page-overlay.show,
+        html body .custom-modal-overlay.show,
+        html body .tng-modal-overlay.show,
+        html body .tng-mailbox-overlay.show,
+        html body .tng-saved-overlay:not([style*="opacity: 0"]):not([style*="opacity:0"]),
+        html body .letter-glass-overlay:not([style*="opacity: 0"]):not([style*="opacity:0"]),
+        html body .tng-routine-subpage.show,
+        html body .tng-tp-overlay.show,
+        html body .tng-zf-overlay:not([style*="opacity: 0"]):not([style*="opacity:0"]),
+        html body #custom-gender-modal:not([style*="opacity: 0"]):not([style*="opacity:0"]),
+        html body #custom-dob-modal:not([style*="opacity: 0"]):not([style*="opacity:0"]),
+        html body #custom-child-manage-modal:not([style*="opacity: 0"]):not([style*="opacity:0"]),
+        html body #custom-child-add-modal:not([style*="opacity: 0"]):not([style*="opacity:0"]),
+        html body #custom-manage-modal:not([style*="opacity: 0"]):not([style*="opacity:0"]),
+        html body #custom-add-modal:not([style*="opacity: 0"]):not([style*="opacity:0"]),
+        html body #custom-detail-modal:not([style*="opacity: 0"]):not([style*="opacity:0"]),
+        html body #liquid-color-modal:not([style*="opacity: 0"]):not([style*="opacity:0"]),
+        html body #tng-alert-modal-v27:not([style*="opacity: 0"]):not([style*="opacity:0"]),
+        html body #tng-copy-alert-modal:not([style*="opacity: 0"]):not([style*="opacity:0"]),
+        html body #tng-media-alert:not([style*="opacity: 0"]):not([style*="opacity:0"]) {
+          backdrop-filter: blur(11px) saturate(145%) !important;
+          -webkit-backdrop-filter: blur(11px) saturate(145%) !important;
+        }
+        html body #viewer-modal.show:has(.tng-ios-music-card) {
+          backdrop-filter: blur(12px) saturate(165%) !important;
+          -webkit-backdrop-filter: blur(12px) saturate(165%) !important;
+        }
+        /* Tuyệt đối KHÔNG giữ backdrop-filter khi lớp phủ đang ĐÓNG */
+        html body .sb-overlay:not(.show),
+        html body .settings-page-overlay:not(.show),
+        html body .custom-modal-overlay:not(.show),
+        html body .tng-modal-overlay:not(.show),
+        html body .tng-mailbox-overlay:not(.show),
+        html body .tng-routine-subpage:not(.show),
+        html body .tng-tp-overlay:not(.show) {
           backdrop-filter: none !important;
           -webkit-backdrop-filter: none !important;
         }
 
-        /* Tắt các vòng lặp @keyframes vẽ lại CPU 60-120fps (box-shadow / filter: drop-shadow / background-position)
-           trên điện thoại, thay bằng hào quang tĩnh đẹp mắt y nguyên để GPU đạt 120fps tuyệt đối */
+        /* D. Giữ hiệu ứng nhịp thở & dòng chảy quang phổ trên Mobile nhưng tối ưu nhẹ GPU (bỏ filter: drop-shadow gây vẽ lại CPU) */
         html body .greeting h1 {
-          animation: none !important;
-          background-position: 35% 50% !important;
           filter: none !important;
-        }
-        html body .header-right .upgrade-btn,
-        html body .header-right .upgrade-btn svg,
-        html body .chips .chip:first-child .si-ic svg {
-          animation: none !important;
-        }
-        html body #live-btn-home,
-        html body #live-btn-chat {
-          animation: none !important;
-          box-shadow:
-            0 0 12px rgba(155, 114, 203, 0.48),
-            0 0 18px rgba(66, 133, 244, 0.34),
-            inset 0 1.5px 1px rgba(255, 255, 255, 0.32),
-            inset 0 -1.5px 1px rgba(0, 0, 0, 0.22) !important;
-        }
-        html body #send-btn-home,
-        html body #send-btn-chat {
-          animation: none !important;
-          box-shadow:
-            0 0 12px rgba(168, 199, 250, 0.48),
-            0 0 18px rgba(168, 199, 250, 0.32),
-            inset 0 1.5px 1px rgba(255, 255, 255, 0.78),
-            inset 0 -1.5px 1px rgba(0, 0, 0, 0.14) !important;
         }
         html body .input-box:focus-within::after {
-          animation: none !important;
-          background-position: 50% 50% !important;
           filter: none !important;
         }
-        /* Tắt dao động vô hạn khi đứng yên của giọt kính trên Mobile (vẫn giữ trọn hiệu ứng lướt/nhấn/va chạm) */
+        /* Giọt nước tĩnh giữ đứng yên khi nghỉ, vẫn giữ trọn 100% hiệu ứng trượt/nhấn/nảy/va chạm */
         html body .tng-lg-drop:not(.tng-lg-sliding):not(.tng-lg-sliding-x):not(.tng-lg-release):not(.tng-hit-top):not(.tng-hit-bottom):not(.tng-hit-left):not(.tng-hit-right),
         html body .tng-lg-flow {
           animation: none !important;
         }
 
-        /* Loại bỏ lớp mặt nạ offscreen (-webkit-mask-composite: xor) trên hàng loạt nút/chip ở Mobile,
-           thay bằng viền gốc 1px sắc nét -> giảm ~80% tải GPU mà giao diện kính vẫn đẹp 1:1 */
-        html body .tng-slide-nav-btn::before,
-        html body .sp-back-btn::before,
-        html body .tng-routine-box > div:first-child > button::before,
-        html body .tng-subpage-box > div:first-child > button::before,
-        html body .tng-i27-gbtn::before,
-        html body #tng-mailbox-modal .sp-header button::before,
-        html body .acc-manage-btn::before,
-        html body .acc-btn-del::before,
-        html body #acc-modal .acc-close::before,
-        html body .crop-mini-btn::before,
-        html body .crop-step-btn::before,
-        html body .crop-tool-btn::before,
-        html body .crop-action-cancel::before,
-        html body .crop-action-confirm::before,
-        html body #notebook-overlay .tool-select-btn::before,
-        html body #sp-body .sub-btn::before,
-        html body #iw-home .input-bottom button.icon-btn::before,
-        html body #iw-chat .input-bottom button.icon-btn::before,
-        html body .tool-chip::before,
-        html body .chips .chip::before,
-        html body #tng-app-calendar #tng-cal-hdr-btn::before,
-        html body .multi-action-bar .mc-btn::before,
-        html body #my-content-body .mc-item-wrap > .icon-btn::before,
-        html body #all-notes-grid .note-card .icon-btn::before,
-        html body #custom-modal-overlay .cm-btn::before,
-        html body .tng-modal-box .cm-btn::before,
-        html body .tng-modal-box .tng-btn::before,
-        html body .tng-del-box button::before,
-        html body .tng-del-hd-box button::before,
-        html body .tng-alert-box button::before,
-        html body .tng-saved-btn::before,
-        html body #my-content-view .mc-btn::before,
-        html body #viewer-modal .viewer-close::before,
-        html body #viewer-modal #tng-top-actions::before,
-        html body #viewer-modal #tng-bottom-actions .tng-pill-btn::before,
-        html body #live-screen > button::before,
-        html body .ai-msg pre button::before {
-          display: none !important;
-          content: none !important;
-        }
-        html body .sp-back-btn,
-        html body .tool-chip,
-        html body .chips .chip,
-        html body .acc-manage-btn,
-        html body .acc-btn-del,
-        html body #acc-modal .acc-close,
-        html body #iw-home .input-bottom button.icon-btn[onclick*="toggleD"],
-        html body #iw-home .input-bottom button.icon-btn[onclick*="voice"],
-        html body #iw-chat .input-bottom button.icon-btn[onclick*="toggleD"],
-        html body #iw-chat .input-bottom button.icon-btn[onclick*="voice"],
-        html body #my-content-body .mc-item-wrap > .icon-btn,
-        html body #all-notes-grid .note-card .icon-btn,
-        html body .multi-action-bar .mc-btn[onclick*="exitSelectMode"] {
-          border: 1px solid rgba(255, 255, 255, 0.17) !important;
-        }
-        html body[data-theme="light"] .sp-back-btn,
-        html body[data-theme="light"] .tool-chip,
-        html body[data-theme="light"] .chips .chip,
-        html body[data-theme="light"] .acc-manage-btn,
-        html body[data-theme="light"] .acc-btn-del,
-        html body[data-theme="light"] #acc-modal .acc-close,
-        html body[data-theme="light"] #iw-home .input-bottom button.icon-btn[onclick*="toggleD"],
-        html body[data-theme="light"] #iw-home .input-bottom button.icon-btn[onclick*="voice"],
-        html body[data-theme="light"] #iw-chat .input-bottom button.icon-btn[onclick*="toggleD"],
-        html body[data-theme="light"] #iw-chat .input-bottom button.icon-btn[onclick*="voice"],
-        html body[data-theme="light"] #my-content-body .mc-item-wrap > .icon-btn,
-        html body[data-theme="light"] #all-notes-grid .note-card .icon-btn,
-        html body[data-theme="light"] .multi-action-bar .mc-btn[onclick*="exitSelectMode"] {
-          border: 1px solid rgba(15, 23, 42, 0.12) !important;
-        }
-
-        /* Gỡ bộ lọc SVG feDropShadow chạy CPU trên 28 icon thanh bên & chip ở Mobile (vẫn giữ 100% màu 3D gradient) */
+        /* E. Gỡ bộ lọc SVG feDropShadow chạy CPU trên 28 icon (giữ nguyên 100% sắc màu 3D gradient) */
         html body .ios27-art svg [filter*="ios-extreme-pop"],
         html body .ios27-art svg [filter*="ios-drop-"] {
           filter: none !important;
         }
 
-        /* Giảm nhẹ blur trên 2 hạt nền thời tiết để điện thoại không tụt FPS khi mở widget */
+        /* F. Cô lập bố cục nhẹ cho các danh sách cuộn dài -> cuộn 120fps không kéo reflow toàn trang */
+        html body #cb,
+        html body #history-list,
+        html body #tng-mailbox-list {
+          contain: layout style;
+        }
+
+        /* G. Tắt hạt cầu blur nặng trong Thời tiết khi mở trên Mobile (đã có nền bầu trời gradient đẹp sẵn) */
         html body #tng-app-weather .tng-wx-orb {
-          filter: blur(24px) !important;
+          display: none !important;
           animation: none !important;
         }
       }
@@ -70272,24 +70243,24 @@
           background:
             linear-gradient(
               152deg,
-              rgba(255, 255, 255, 0.10) 0%,
+              rgba(255, 255, 255, 0.105) 0%,
               rgba(255, 255, 255, 0.02) 42%,
-              rgba(168, 199, 250, 0.05) 100%
+              rgba(168, 199, 250, 0.055) 100%
             ),
             linear-gradient(
               162deg,
-              rgba(24, 28, 44, 0.85) 0%,
-              rgba(15, 18, 29, 0.89) 100%
+              rgba(24, 28, 44, 0.81) 0%,
+              rgba(15, 18, 29, 0.86) 100%
             ) !important;
-          backdrop-filter: none !important;
-          -webkit-backdrop-filter: none !important;
+          backdrop-filter: blur(16px) saturate(180%) !important;
+          -webkit-backdrop-filter: blur(16px) saturate(180%) !important;
         }
         html body[data-theme="light"] .drop-menu {
           background:
             linear-gradient(
               152deg,
-              rgba(255, 255, 255, 0.89) 0%,
-              rgba(245, 249, 255, 0.91) 100%
+              rgba(255, 255, 255, 0.85) 0%,
+              rgba(244, 249, 255, 0.88) 100%
             ) !important;
         }
       }
@@ -70872,6 +70843,37 @@
             });
             subObs.observe(spBody, { subtree: true, childList: true, attributes: true, attributeFilter: ["data-active-index"] });
           }
+
+          // Bộ theo dõi trạng thái mở lớp phủ siêu nhẹ (0 dùng :has() trên body -> bật/tắt body.tng-overlay-open tức thì)
+          const OVERLAY_IDS = [
+            "sb-overlay",
+            "settings-page-overlay",
+            "custom-modal-overlay",
+            "crop-modal-overlay",
+            "viewer-modal",
+            "notebook-overlay",
+            "tng-mailbox-modal",
+            "tng-mailbox-reader-modal",
+            "tng-mailbox-confirm-modal",
+            "tng-app-weather",
+            "tng-app-calendar",
+            "tng-app-clock",
+            "live-screen",
+          ];
+          const overlayEls = OVERLAY_IDS.map((id) => document.getElementById(id)).filter(Boolean);
+          const syncOverlayFlag = () => {
+            let anyOpen = false;
+            for (let i = 0; i < overlayEls.length; i++) {
+              if (overlayEls[i].classList.contains("show")) {
+                anyOpen = true;
+                break;
+              }
+            }
+            document.body.classList.toggle("tng-overlay-open", anyOpen);
+          };
+          const ovFlagObs = new MutationObserver(syncOverlayFlag);
+          overlayEls.forEach((el) => ovFlagObs.observe(el, { attributes: true, attributeFilter: ["class"] }));
+          syncOverlayFlag();
         };
 
         if (document.readyState === "loading") {
