@@ -37080,20 +37080,48 @@
       let startTouchX = 0;
       let startTouchY = 0;
       let touchInScrollArea = false;
+      let activeGlideZone = null;
       let touchDelayTimer = 0;
       const scrollAreaSel =
-        "#cb, .chat-view, #my-content-view, #all-notes-view, #search-view, #sp-body, #history-list, .history-group, #tng-mailbox-list, #home, .home-view";
+        "#cb, .chat-view, #my-content-view, #all-notes-view, #search-view, #sp-body, #tng-mailbox-list, #home, .home-view";
+
+      // CHỈ kích hoạt vuốt ngón tay lướt qua các mục ở đúng các cụm/menu có hiệu ứng vuốt (thao tác bình thường tắt hẳn để siêu nhẹ 120fps)
+      const glideZoneSel = [
+        "#sidebar",
+        "#set-menu",
+        ".drop-menu",
+        ".sub-menu",
+        ".hist-options-menu",
+        ".ai-options-menu",
+        "#custom-dropdown-menu",
+        "#tng-hd-menu-overlay-v37",
+        ".tng-rp-list",
+        ".tng-sub-tabs",
+        "#crop-tabs-bar",
+        ".tng-i27-water-zone",
+        ".crop-quick-tools",
+        ".crop-filter-grid",
+        ".chips",
+        ".input-bottom",
+        ".note-toolbar",
+        ".multi-action-bar",
+        ".tng-slide-nav-bar",
+        "#tng-top-actions",
+        "#tng-bottom-actions",
+      ].join(", ");
 
       document.addEventListener(
         "touchstart",
         (e) => {
           if (!e.touches || e.touches.length !== 1) return;
+          const raw = e.target && e.target.closest ? e.target : null;
           if (
-            e.target &&
-            e.target.closest &&
-            (e.target.closest("#live-screen") || e.target.closest(touchIgnoreSel))
+            !raw ||
+            raw.closest("#live-screen") ||
+            raw.closest(touchIgnoreSel)
           ) {
             isTouchTracking = false;
+            activeGlideZone = null;
             return;
           }
           isTouchTracking = true;
@@ -37103,24 +37131,23 @@
           lastTouchY = startTouchY;
           lastCheckedX = lastTouchX;
           lastCheckedY = lastTouchY;
-          lastRawUnder = e.target;
-          touchInScrollArea = !!(
-            e.target &&
-            e.target.closest &&
-            e.target.closest(scrollAreaSel) &&
-            !e.target.closest(
-              ".drop-menu, .sub-menu, #set-menu, .hist-options-menu, .ai-options-menu, .tng-rp-list, .tng-sub-tabs, #crop-tabs-bar",
-            )
-          );
+          lastRawUnder = raw;
+
+          // Nhận diện có đang chạm vào vùng có hiệu ứng vuốt qua các mục hay không
+          activeGlideZone = raw.closest(glideZoneSel);
+          touchInScrollArea = !activeGlideZone && !!raw.closest(scrollAreaSel);
+
           if (touchDelayTimer) {
             clearTimeout(touchDelayTimer);
             touchDelayTimer = 0;
           }
-          const initialTarget = resolveTouchHoverEl(e.target);
+          const initialTarget = resolveTouchHoverEl(raw);
           if (touchInScrollArea) {
             touchDelayTimer = setTimeout(() => {
               touchDelayTimer = 0;
-              if (isTouchTracking) setActiveTouchHover(initialTarget);
+              if (isTouchTracking && !activeGlideZone) {
+                setActiveTouchHover(initialTarget);
+              }
             }, 55);
           } else {
             setActiveTouchHover(initialTarget);
@@ -37135,26 +37162,33 @@
           if (!isTouchTracking || !e.touches || e.touches.length !== 1) return;
           const x = e.touches[0].clientX;
           const y = e.touches[0].clientY;
-          if (
-            touchInScrollArea &&
-            (Math.abs(y - startTouchY) > 6 || Math.abs(x - startTouchX) > 8)
-          ) {
-            clearTouch();
+
+          // Thao tác bình thường (ngoài các vùng vuốt qua mục): KHÔNG quét elementFromPoint!
+          // Hễ ngón tay dịch chuyển > 8px (đang cuộn/kéo) -> tắt nhấn giữ ngay để cuộn mượt 120fps
+          if (!activeGlideZone) {
+            if (Math.abs(y - startTouchY) > 8 || Math.abs(x - startTouchX) > 8) {
+              clearTouch();
+            }
             return;
           }
-          if (Math.abs(x - lastCheckedX) < 5 && Math.abs(y - lastCheckedY) < 5)
+
+          if (Math.abs(x - lastCheckedX) < 3.5 && Math.abs(y - lastCheckedY) < 3.5)
             return;
           lastTouchX = x;
           lastTouchY = y;
           if (touchHoverRaf) return;
           touchHoverRaf = requestAnimationFrame(() => {
             touchHoverRaf = 0;
-            if (!isTouchTracking) return;
+            if (!isTouchTracking || !activeGlideZone) return;
             lastCheckedX = lastTouchX;
             lastCheckedY = lastTouchY;
             const under = document.elementFromPoint(lastTouchX, lastTouchY);
             if (under === lastRawUnder) return;
             lastRawUnder = under;
+            if (!under || !activeGlideZone.contains(under)) {
+              setActiveTouchHover(null);
+              return;
+            }
             setActiveTouchHover(resolveTouchHoverEl(under));
           });
         },
@@ -37167,6 +37201,7 @@
           touchDelayTimer = 0;
         }
         isTouchTracking = false;
+        activeGlideZone = null;
         lastRawUnder = null;
         lastCheckedX = -999;
         lastCheckedY = -999;
@@ -37177,11 +37212,11 @@
         setActiveTouchHover(null);
       };
 
-      // Hễ khung cuộn thật sự đang lăn -> ngắt theo dõi hover ngay để cuộn thuần 120fps không lag
+      // Hễ khung cuộn ngoài vùng vuốt đang lăn -> ngắt theo dõi nhấn ngay để cuộn thuần 120fps không lag
       document.addEventListener(
         "scroll",
         () => {
-          if (isTouchTracking) clearTouch();
+          if (isTouchTracking && !activeGlideZone) clearTouch();
         },
         { capture: true, passive: true },
       );
@@ -49080,9 +49115,9 @@
         const CSS_MOVE_SEL =
           ".tng-set-glass-pill, .tng-tm-glass-pill, .tng-rp-glass-pill, .tng-sub-glass-pill";
         const MENU_SEL =
-          ".tng-glow-menu, #sidebar, #set-menu, #theme-menu, .drop-menu, .sub-menu, .hist-options-menu, .ai-options-menu, #custom-dropdown-menu, .tng-rp-list, .tng-sub-tabs, .tng-i27-water-zone";
+          ".tng-glow-menu, #sidebar, #set-menu, #theme-menu, .drop-menu, .sub-menu, .hist-options-menu, .ai-options-menu, #custom-dropdown-menu, .tng-rp-list, .tng-sub-tabs, #crop-tabs-bar, .tng-i27-water-zone";
         const ITEM_SEL =
-          ".sb-item, .d-item, .m-item, .dropdown-opt, .ai-option-item, .tng-hd-opt, .tng-rp-opt, .tng-sub-tab, .tng-i27-witem";
+          ".sb-item, .d-item, .m-item, .dropdown-opt, .ai-option-item, .tng-hd-opt, .tng-rp-opt, .tng-sub-tab, .crop-tab-btn, .tng-i27-witem";
         const HIT_CLASSES = [
           "tng-hit-top",
           "tng-hit-bottom",
@@ -49580,12 +49615,15 @@
         );
 
         // Capture phase để gắn màng kính & đọc tọa độ cũ trước khi menu kịp dịch chuyển pill
+        // Giữ 100% sự kiện vuốt tay tổng hợp (!e.isTrusted từ fireTouchEnter/fireGroupMove), chỉ bỏ qua touch tap thường & #live-screen
         document.addEventListener(
           "pointerover",
           (e) => {
-            if (e.pointerType === "touch") return;
-            const item =
-              e.target && e.target.closest ? e.target.closest(ITEM_SEL) : null;
+            if (e.pointerType === "touch" && e.isTrusted) return;
+            const raw = e.target;
+            if (!raw || !raw.closest) return;
+            if (raw.closest("#live-screen")) return;
+            const item = raw.closest(ITEM_SEL);
             if (item) handleItemEnter(item, e.clientX, e.clientY);
           },
           { passive: true, capture: true },
@@ -58339,7 +58377,7 @@
         };
 
         const WATER_ZONE_SEL =
-          ".tng-glow-menu, #sidebar, #set-menu, .drop-menu, .sub-menu, .hist-options-menu, .ai-options-menu, #custom-dropdown-menu, .tng-rp-list, .tng-sub-tabs, #crop-tabs-bar, .tng-i27-water-zone";
+          ".tng-glow-menu, #sidebar, #set-menu, .drop-menu, .sub-menu, .hist-options-menu, .ai-options-menu, #custom-dropdown-menu, #tng-hd-menu-overlay-v37, .tng-rp-list, .tng-sub-tabs, #crop-tabs-bar, .tng-i27-water-zone";
         let activeWaterMenu = null;
         let lastSentX = -999;
         let lastSentY = -999;
