@@ -37280,7 +37280,13 @@
             cancelAnimationFrame(touchHoverRaf);
             touchHoverRaf = 0;
           }
-          if (prevEl && !hadDelay) {
+          const isGrid3DotBtn =
+            prevEl &&
+            prevEl.matches &&
+            prevEl.matches(
+              '#my-content-body [onclick*="openFileMenu"], #all-notes-grid [onclick*="openNoteMenu"]',
+            );
+          if (prevEl && !hadDelay && !isGrid3DotBtn) {
             flushHeldTouch(prevEl);
             heldTouchEl = prevEl;
             activeTouchItem = null;
@@ -37302,6 +37308,7 @@
       );
       document.addEventListener("touchcancel", clearTouch, { passive: true });
       window.addEventListener("blur", clearTouch);
+      window.__tngClearTouchActive = clearTouch;
     </script>
     <!-- BỘ TỐI ƯU LÕI LÚN BẰNG JAVASCRIPT (Rep 1:1 iOS 27) -->
     <script>
@@ -59842,6 +59849,14 @@
             elCatchTimers.delete(el);
             const btn = resolveLiveTrigger(rec);
             if (!btn) return;
+            // Thẻ & nút 3 chấm trong Thư viện / Tất cả sổ ghi chú đã có nhịp hồi nảy đồng bộ riêng (tng-3dot-item-glow-engine) -> không chồng WAAPI bounce
+            if (
+              (el.id === "file-options-menu" || el.id === "note-options-menu") &&
+              btn.closest &&
+              btn.closest("#my-content-body, #all-notes-grid")
+            ) {
+              return;
+            }
             // Nếu ngón tay vẫn đang nhấn đè trực tiếp trên nút thì không chồng thêm nhịp
             if (btn.matches && btn.matches(":active")) return;
 
@@ -68839,8 +68854,8 @@
         .tng-i27-gbtn.icon-only,
         #u-loc .tng-loc-refresh,
         .multi-action-bar .mc-btn[onclick*="exitSelectMode"],
-        #my-content-body .mc-item-wrap > .icon-btn,
-        #all-notes-grid .note-card .icon-btn
+        #my-content-body .mc-item-wrap > .icon-btn:not(.tng-ctx-btn-pop):not(.tng-ctx-btn-glow):not(.tng-ctx-btn-unpop),
+        #all-notes-grid .note-card .icon-btn:not(.tng-ctx-btn-pop):not(.tng-ctx-btn-glow):not(.tng-ctx-btn-unpop)
       ):not([disabled]):is(:active, .tng-ios-active) {
         transition-duration: 0.05s !important;
         transform: scale(0.85) !important;
@@ -69353,8 +69368,8 @@
           .tng-alert-box button,
           #tng-alert-modal-v27 button,
           #tng-mailbox-confirm-modal .confirm-modal-btn.btn-cancel,
-          #my-content-body .mc-item-wrap > .icon-btn,
-          #all-notes-grid .note-card .icon-btn,
+          #my-content-body .mc-item-wrap > .icon-btn:not(.tng-ctx-btn-pop):not(.tng-ctx-btn-glow):not(.tng-ctx-btn-unpop),
+          #all-notes-grid .note-card .icon-btn:not(.tng-ctx-btn-pop):not(.tng-ctx-btn-glow):not(.tng-ctx-btn-unpop),
           .tng-slide-nav-btn
         ).tng-ios-active {
           background: var(--i27-btn-glass-hover) !important;
@@ -69668,10 +69683,10 @@
             CHO TOÀN BỘ MỤC, THẺ, DÒNG & NÚT CÓ PHÁT SÁNG BẢN GỐC (TRONG SUỐT ĐỒNG BỘ BẢN 42) */
 
       /* 2A. Thẻ danh sách & lưới: Thư viện, Tất cả sổ ghi chú, Tìm kiếm, Hoạt động, Câu hỏi thường gặp, Bộ lọc ảnh */
-      html body #my-content-body .mc-item-wrap:not(.select-mode):not(.mc-img-card):is(:active, .tng-ios-active),
+      html body #my-content-body .mc-item-wrap:not(.select-mode):not(.mc-img-card):not(.tng-ctx-item-pop):not(.tng-ctx-item-glow):not(.tng-ctx-item-unpop):not(:has(> .icon-btn:is(:active, .tng-ios-active))):is(:active, .tng-ios-active),
       html body #my-content-body .mc-learned-row:is(:active, .tng-ios-active),
       html body #my-content-body .mc-file-square:is(:active, .tng-ios-active),
-      html body #all-notes-grid .note-card:not(.select-mode):is(:active, .tng-ios-active),
+      html body #all-notes-grid .note-card:not(.select-mode):not(.tng-ctx-item-pop):not(.tng-ctx-item-glow):not(.tng-ctx-item-unpop):not(:has(.icon-btn:is(:active, .tng-ios-active))):is(:active, .tng-ios-active),
       html body #search-view .sv-item:is(:active, .tng-ios-active) {
         background: linear-gradient(155deg, rgba(255, 255, 255, 0.19) 0%, rgba(255, 255, 255, 0.085) 52%, rgba(168, 199, 250, 0.14) 100%), rgba(36, 42, 62, 0.86) !important;
         border-color: rgba(168, 199, 250, 0.36) !important;
@@ -69680,10 +69695,10 @@
           0 0 22px rgba(168, 199, 250, 0.20),
           inset 0 1.2px 0 rgba(255, 255, 255, 0.40) !important;
       }
-      html body[data-theme="light"] #my-content-body .mc-item-wrap:not(.select-mode):not(.mc-img-card):is(:active, .tng-ios-active),
+      html body[data-theme="light"] #my-content-body .mc-item-wrap:not(.select-mode):not(.mc-img-card):not(.tng-ctx-item-pop):not(.tng-ctx-item-glow):not(.tng-ctx-item-unpop):not(:has(> .icon-btn:is(:active, .tng-ios-active))):is(:active, .tng-ios-active),
       html body[data-theme="light"] #my-content-body .mc-learned-row:is(:active, .tng-ios-active),
       html body[data-theme="light"] #my-content-body .mc-file-square:is(:active, .tng-ios-active),
-      html body[data-theme="light"] #all-notes-grid .note-card:not(.select-mode):is(:active, .tng-ios-active),
+      html body[data-theme="light"] #all-notes-grid .note-card:not(.select-mode):not(.tng-ctx-item-pop):not(.tng-ctx-item-glow):not(.tng-ctx-item-unpop):not(:has(.icon-btn:is(:active, .tng-ios-active))):is(:active, .tng-ios-active),
       html body[data-theme="light"] #search-view .sv-item:is(:active, .tng-ios-active) {
         background: linear-gradient(155deg, rgba(255, 255, 255, 0.98) 0%, rgba(224, 237, 255, 0.94) 100%) !important;
         border-color: rgba(0, 91, 181, 0.32) !important;
@@ -69703,7 +69718,7 @@
         background: linear-gradient(155deg, rgba(255, 255, 255, 0.96) 0%, rgba(228, 239, 255, 0.92) 100%) !important;
         border-color: rgba(0, 91, 181, 0.28) !important;
       }
-      html body #my-content-body .mc-img-card:not(.select-mode):is(:active, .tng-ios-active) {
+      html body #my-content-body .mc-img-card:not(.select-mode):not(.tng-ctx-item-pop):not(.tng-ctx-item-glow):not(.tng-ctx-item-unpop):not(:has(> .icon-btn:is(:active, .tng-ios-active))):is(:active, .tng-ios-active) {
         border-color: rgba(168, 199, 250, 0.44) !important;
         box-shadow: 0 10px 26px -6px rgba(0, 0, 0, 0.52), 0 0 22px rgba(168, 199, 250, 0.22) !important;
       }
@@ -69875,8 +69890,8 @@
         .tng-alert-box button,
         #tng-alert-modal-v27 button,
         #tng-mailbox-confirm-modal .confirm-modal-btn.btn-cancel,
-        #my-content-body .mc-item-wrap > .icon-btn,
-        #all-notes-grid .note-card .icon-btn,
+        #my-content-body .mc-item-wrap > .icon-btn:not(.tng-ctx-btn-pop):not(.tng-ctx-btn-glow):not(.tng-ctx-btn-unpop),
+        #all-notes-grid .note-card .icon-btn:not(.tng-ctx-btn-pop):not(.tng-ctx-btn-glow):not(.tng-ctx-btn-unpop),
         .tng-slide-nav-btn,
         .ai-msg pre button[onclick*="copyCode"],
         .ai-msg pre button[onclick*="downloadCode"]
@@ -69950,60 +69965,82 @@
         transition-duration: 0.06s !important;
       }
 
-      /* Pha MỞ 1: Nảy nhẹ tinh tế (+1.2% / -1.5px) tạo cảm giác nhấp chọn mượt mà */
-      html body #my-content-body .mc-item-wrap.tng-ctx-item-pop:not(.select-mode),
-      html body #all-notes-grid .note-card.tng-ctx-item-pop:not(.select-mode) {
-        transform: scale(1.012) translateY(-1.5px) !important;
-        transition:
-          transform 0.16s cubic-bezier(0.22, 1, 0.36, 1),
-          background 0.22s ease,
-          border-color 0.22s ease,
-          box-shadow 0.22s ease !important;
-        border-color: rgba(168, 199, 250, 0.38) !important;
+      /* Tầng hào quang liên tục (::after ở z-index: -1 trong isolation: isolate) -> nội suy opacity mượt 100%,
+         KHÔNG đổi linear-gradient đột ngột ở mốc 150ms nên triệt tiêu hoàn toàn chớp giật ánh sáng trên điện thoại — V83 */
+      html body #my-content-body .mc-item-wrap:not(.mc-img-card),
+      html body #all-notes-grid .note-card,
+      html body #my-content-body .mc-item-wrap > .icon-btn,
+      html body #all-notes-grid .note-card .icon-btn {
+        isolation: isolate;
       }
-      html body #my-content-body .mc-item-wrap.mc-img-card.tng-ctx-item-pop:not(.select-mode) {
-        transform: scale(1.012) translateY(-1.5px) !important;
-        transition:
-          transform 0.16s cubic-bezier(0.22, 1, 0.36, 1),
-          border-color 0.22s ease,
-          box-shadow 0.22s ease !important;
-        border-color: rgba(168, 199, 250, 0.48) !important;
+      html body #my-content-body .mc-item-wrap:not(.mc-img-card)::after,
+      html body #all-notes-grid .note-card::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        pointer-events: none;
+        z-index: -1;
+        opacity: 0;
+        background: linear-gradient(
+          155deg,
+          rgba(168, 199, 250, 0.24) 0%,
+          rgba(255, 255, 255, 0.09) 55%,
+          rgba(168, 199, 250, 0.16) 100%
+        ), rgba(36, 42, 62, 0.88);
+        transition: opacity 0.30s cubic-bezier(0.22, 1, 0.36, 1);
       }
-      html body[data-theme="light"] #my-content-body .mc-item-wrap.tng-ctx-item-pop:not(.select-mode),
-      html body[data-theme="light"] #all-notes-grid .note-card.tng-ctx-item-pop:not(.select-mode) {
-        border-color: rgba(0, 91, 181, 0.34) !important;
+      html body[data-theme="light"] #my-content-body .mc-item-wrap:not(.mc-img-card)::after,
+      html body[data-theme="light"] #all-notes-grid .note-card::after {
+        background: linear-gradient(
+          155deg,
+          rgba(255, 255, 255, 0.98) 0%,
+          rgba(220, 235, 255, 0.95) 100%
+        );
       }
-      html body #my-content-body .tng-ctx-btn-pop,
-      html body #all-notes-grid .tng-ctx-btn-pop {
-        transform: scale(1.05) !important;
-        transition:
-          transform 0.16s cubic-bezier(0.22, 1, 0.36, 1),
-          background 0.22s ease,
-          box-shadow 0.22s ease !important;
+      html body #my-content-body .mc-item-wrap > .icon-btn::after,
+      html body #all-notes-grid .note-card .icon-btn::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        pointer-events: none;
+        z-index: -1;
+        opacity: 0;
+        background: linear-gradient(
+          164deg,
+          rgba(168, 199, 250, 0.34) 0%,
+          rgba(168, 199, 250, 0.16) 100%
+        );
+        transition: opacity 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      html body[data-theme="light"] #my-content-body .mc-item-wrap > .icon-btn::after,
+      html body[data-theme="light"] #all-notes-grid .note-card .icon-btn::after {
+        background: linear-gradient(
+          164deg,
+          rgba(255, 255, 255, 0.96) 0%,
+          rgba(212, 230, 255, 0.92) 100%
+        );
       }
 
-      /* Pha MỞ 2: Lún êm mượt về trạng thái đang chọn + giữ ánh sáng phát quang */
-      html body #my-content-body .mc-item-wrap.tng-ctx-item-glow:not(.select-mode),
-      html body #all-notes-grid .note-card.tng-ctx-item-glow:not(.select-mode) {
-        transform: scale(0.948) translateY(2px) !important;
-        transition:
-          transform 0.34s cubic-bezier(0.22, 1, 0.36, 1),
-          background 0.30s ease,
-          border-color 0.30s ease,
-          box-shadow 0.32s ease !important;
-        background: linear-gradient(155deg, rgba(168, 199, 250, 0.22) 0%, rgba(255, 255, 255, 0.09) 55%, rgba(168, 199, 250, 0.15) 100%), rgba(36, 42, 62, 0.88) !important;
+      /* Bật ánh sáng mượt ngay từ Pha MỞ 1 (.pop) và giữ nguyên vẹn xuyên suốt Pha MỞ 2 (.glow) -> 0% chớp ngắt quãng! */
+      html body #my-content-body .mc-item-wrap:not(.mc-img-card):is(.tng-ctx-item-pop, .tng-ctx-item-glow):not(.select-mode)::after,
+      html body #all-notes-grid .note-card:is(.tng-ctx-item-pop, .tng-ctx-item-glow):not(.select-mode)::after,
+      html body #my-content-body :is(.tng-ctx-btn-pop, .tng-ctx-btn-glow)::after,
+      html body #all-notes-grid :is(.tng-ctx-btn-pop, .tng-ctx-btn-glow)::after {
+        opacity: 1;
+      }
+
+      /* Trạng thái ánh sáng ổn định đồng nhất cho cả Pha MỞ 1 & Pha MỞ 2 (chỉ biến thiên transform) */
+      html body #my-content-body .mc-item-wrap:not(.mc-img-card):is(.tng-ctx-item-pop, .tng-ctx-item-glow):not(.select-mode),
+      html body #all-notes-grid .note-card:is(.tng-ctx-item-pop, .tng-ctx-item-glow):not(.select-mode) {
         border-color: rgba(168, 199, 250, 0.58) !important;
         box-shadow:
           0 10px 28px -6px rgba(0, 0, 0, 0.52),
           0 0 26px rgba(168, 199, 250, 0.30),
           inset 0 1.25px 0 rgba(232, 244, 255, 0.48) !important;
       }
-      html body #my-content-body .mc-item-wrap.mc-img-card.tng-ctx-item-glow:not(.select-mode) {
-        transform: scale(0.948) translateY(2px) !important;
-        transition:
-          transform 0.34s cubic-bezier(0.22, 1, 0.36, 1),
-          border-color 0.30s ease,
-          box-shadow 0.32s ease !important;
+      html body #my-content-body .mc-item-wrap.mc-img-card:is(.tng-ctx-item-pop, .tng-ctx-item-glow):not(.select-mode) {
         background: transparent !important;
         border-color: rgba(168, 199, 250, 0.72) !important;
         box-shadow:
@@ -70011,41 +70048,85 @@
           0 10px 28px -6px rgba(0, 0, 0, 0.52),
           0 0 26px rgba(168, 199, 250, 0.32) !important;
       }
-      html body[data-theme="light"] #my-content-body .mc-item-wrap.tng-ctx-item-glow:not(.select-mode),
-      html body[data-theme="light"] #all-notes-grid .note-card.tng-ctx-item-glow:not(.select-mode) {
-        background: linear-gradient(155deg, rgba(255, 255, 255, 0.98) 0%, rgba(220, 235, 255, 0.94) 100%) !important;
+      html body[data-theme="light"] #my-content-body .mc-item-wrap:not(.mc-img-card):is(.tng-ctx-item-pop, .tng-ctx-item-glow):not(.select-mode),
+      html body[data-theme="light"] #all-notes-grid .note-card:is(.tng-ctx-item-pop, .tng-ctx-item-glow):not(.select-mode) {
         border-color: rgba(0, 91, 181, 0.50) !important;
         box-shadow:
           0 8px 22px -6px rgba(0, 91, 181, 0.22),
           0 0 20px rgba(0, 91, 181, 0.16),
           inset 0 1.25px 0 #ffffff !important;
       }
-      html body[data-theme="light"] #my-content-body .mc-item-wrap.mc-img-card.tng-ctx-item-glow:not(.select-mode) {
+      html body[data-theme="light"] #my-content-body .mc-item-wrap.mc-img-card:is(.tng-ctx-item-pop, .tng-ctx-item-glow):not(.select-mode) {
         background: transparent !important;
         border-color: rgba(0, 91, 181, 0.58) !important;
         box-shadow:
           0 0 0 2px rgba(0, 91, 181, 0.46),
           0 8px 22px -6px rgba(0, 91, 181, 0.20) !important;
       }
+      html body #my-content-body :is(.tng-ctx-btn-pop, .tng-ctx-btn-glow),
+      html body #all-notes-grid :is(.tng-ctx-btn-pop, .tng-ctx-btn-glow) {
+        color: #ffffff !important;
+        box-shadow: 0 0 16px rgba(168, 199, 250, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.48) !important;
+      }
+      html body[data-theme="light"] #my-content-body :is(.tng-ctx-btn-pop, .tng-ctx-btn-glow),
+      html body[data-theme="light"] #all-notes-grid :is(.tng-ctx-btn-pop, .tng-ctx-btn-glow) {
+        color: #005bb5 !important;
+        box-shadow: 0 0 14px rgba(0, 91, 181, 0.24), inset 0 1px 0 #ffffff !important;
+      }
 
-      /* Pha THU MENU 1: Khi tắt/thu menu 3 chấm -> mục nảy nhẹ hồi lên đồng bộ như lúc mở */
+      /* Pha MỞ 1: Nảy nhẹ tinh tế (+1.2% / -1.5px) tạo cảm giác nhấp chọn mượt mà */
+      html body #my-content-body .mc-item-wrap.tng-ctx-item-pop:not(.select-mode),
+      html body #all-notes-grid .note-card.tng-ctx-item-pop:not(.select-mode) {
+        transform: scale(1.012) translateY(-1.5px) !important;
+        transition:
+          transform 0.16s cubic-bezier(0.22, 1, 0.36, 1),
+          border-color 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+          box-shadow 0.28s cubic-bezier(0.22, 1, 0.36, 1) !important;
+      }
+      html body #my-content-body .tng-ctx-btn-pop,
+      html body #all-notes-grid .tng-ctx-btn-pop {
+        transform: scale(1.05) !important;
+        transition:
+          transform 0.16s cubic-bezier(0.22, 1, 0.36, 1),
+          color 0.24s ease,
+          box-shadow 0.26s cubic-bezier(0.22, 1, 0.36, 1) !important;
+      }
+
+      /* Pha MỞ 2: Lún êm mượt về trạng thái đang chọn (ánh sáng giữ yên ổn định 100%) */
+      html body #my-content-body .mc-item-wrap.tng-ctx-item-glow:not(.select-mode),
+      html body #all-notes-grid .note-card.tng-ctx-item-glow:not(.select-mode) {
+        transform: scale(0.948) translateY(2px) !important;
+        transition:
+          transform 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+          border-color 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+          box-shadow 0.28s cubic-bezier(0.22, 1, 0.36, 1) !important;
+      }
+      html body #my-content-body .tng-ctx-btn-glow,
+      html body #all-notes-grid .tng-ctx-btn-glow {
+        transform: scale(0.91) !important;
+        transition:
+          transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+          color 0.24s ease,
+          box-shadow 0.26s cubic-bezier(0.22, 1, 0.36, 1) !important;
+      }
+
+      /* Pha THU MENU 1: Khi tắt/thu menu 3 chấm -> mục nảy nhẹ hồi lên + ánh sáng dịu dần êm ái */
       html body #my-content-body .mc-item-wrap.tng-ctx-item-unpop:not(.select-mode):not(.tng-evap-prep):not(.tng-evap-go):not(.deleting-item):not(.tng-ms-holding),
       html body #my-content-body .mc-item-wrap.mc-img-card.tng-ctx-item-unpop:not(.select-mode):not(.tng-evap-prep):not(.tng-evap-go):not(.deleting-item):not(.tng-ms-holding),
       html body #all-notes-grid .note-card.tng-ctx-item-unpop:not(.select-mode):not(.tng-evap-prep):not(.tng-evap-go):not(.deleting-item):not(.tng-ms-holding) {
         transform: scale(1.014) translateY(-1.5px) !important;
         transition:
           transform 0.17s cubic-bezier(0.22, 1, 0.36, 1),
-          background 0.28s ease,
-          border-color 0.28s ease,
-          box-shadow 0.30s ease !important;
+          border-color 0.30s cubic-bezier(0.22, 1, 0.36, 1),
+          box-shadow 0.30s cubic-bezier(0.22, 1, 0.36, 1) !important;
       }
       html body #my-content-body .tng-ctx-btn-unpop,
       html body #all-notes-grid .tng-ctx-btn-unpop {
         transform: scale(1.06) !important;
         transition:
           transform 0.17s cubic-bezier(0.22, 1, 0.36, 1),
-          background 0.26s ease,
-          box-shadow 0.28s ease !important;
+          color 0.26s ease,
+          box-shadow 0.28s cubic-bezier(0.22, 1, 0.36, 1) !important;
       }
 
       /* Pha THU MENU 2: Hạ êm mượt từ đỉnh nảy về đúng trạng thái nghỉ / hover ban đầu */
@@ -70053,35 +70134,15 @@
       html body #all-notes-grid .note-card.tng-ctx-item-settle:not(.select-mode):not(.tng-evap-prep):not(.tng-evap-go):not(.deleting-item):not(.tng-ms-holding) {
         transition:
           transform 0.34s cubic-bezier(0.22, 1, 0.36, 1),
-          background 0.28s ease,
-          border-color 0.28s ease,
-          box-shadow 0.30s ease !important;
+          border-color 0.30s cubic-bezier(0.22, 1, 0.36, 1),
+          box-shadow 0.30s cubic-bezier(0.22, 1, 0.36, 1) !important;
       }
       html body #my-content-body .tng-ctx-btn-settle,
       html body #all-notes-grid .tng-ctx-btn-settle {
         transition:
           transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
-          background 0.26s ease,
-          box-shadow 0.28s ease !important;
-      }
-
-      /* Chính nút 3 chấm (⋮) trên thẻ Thư viện & Tất cả sổ ghi chú phát sáng + giữ lún cho đến khi tắt menu */
-      html body #my-content-body .tng-ctx-btn-glow,
-      html body #all-notes-grid .tng-ctx-btn-glow {
-        transform: scale(0.91) !important;
-        transition:
-          transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
-          background 0.28s ease,
-          box-shadow 0.30s ease !important;
-        background: linear-gradient(164deg, rgba(168, 199, 250, 0.32) 0%, rgba(168, 199, 250, 0.15) 100%) !important;
-        color: #ffffff !important;
-        box-shadow: 0 0 16px rgba(168, 199, 250, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.48) !important;
-      }
-      html body[data-theme="light"] #my-content-body .tng-ctx-btn-glow,
-      html body[data-theme="light"] #all-notes-grid .tng-ctx-btn-glow {
-        background: linear-gradient(164deg, rgba(255, 255, 255, 0.96) 0%, rgba(212, 230, 255, 0.90) 100%) !important;
-        color: #005bb5 !important;
-        box-shadow: 0 0 14px rgba(0, 91, 181, 0.24), inset 0 1px 0 #ffffff !important;
+          color 0.26s ease,
+          box-shadow 0.28s cubic-bezier(0.22, 1, 0.36, 1) !important;
       }
     
       /* 4. CĂN GIỮA CHUẨN TÂM TIÊU ĐỀ CÁC BẢNG (PC & MOBILE) + TẮT PHÁT SÁNG "HIỆN THÊM TÀI KHOẢN" — V48 */
@@ -71317,14 +71378,17 @@
           activeBtn = btn || null;
           activeMenuId = menuId || null;
 
+          if (typeof window.__tngClearTouchActive === "function") {
+            window.__tngClearTouchActive();
+          }
           if (item) {
             cancelUnpop(item, false);
-            item.classList.remove("tng-ctx-item-glow");
+            item.classList.remove("tng-ios-active", "tng-ms-holding", "tng-ctx-item-glow");
             item.classList.add("tng-ctx-item-pop");
           }
           if (btn) {
             cancelUnpop(btn, true);
-            btn.classList.remove("tng-ctx-btn-glow");
+            btn.classList.remove("tng-ios-active", "tng-ctx-btn-glow");
             btn.classList.add("tng-ctx-btn-pop");
           }
 
@@ -71387,19 +71451,13 @@
             pending = { owner, btn, menuId, ts: performance.now() };
             setGlow(owner, btn, menuId);
 
-            requestAnimationFrame(() => {
-              requestAnimationFrame(() => {
-                if (activeMenuId === menuId && !isMenuVisible(menuId)) {
-                  clearGlow(false);
-                } else if (
-                  pending &&
-                  pending.menuId === menuId &&
-                  isMenuVisible(menuId)
-                ) {
-                  setGlow(pending.owner, pending.btn, menuId);
-                }
-              });
-            });
+            setTimeout(() => {
+              const menuEl = document.getElementById(menuId);
+              if (menuEl && menuEl._tngOriginRaf) return;
+              if (activeMenuId === menuId && !isMenuVisible(menuId)) {
+                clearGlow(false);
+              }
+            }, 120);
           },
           true,
         );
@@ -73674,8 +73732,8 @@
         .header .icon-btn,
         .sb-header .icon-btn,
         #notebook-overlay .icon-btn,
-        #my-content-body .mc-item-wrap > .icon-btn,
-        #all-notes-grid .note-card .icon-btn,
+        #my-content-body .mc-item-wrap > .icon-btn:not(.tng-ctx-btn-pop):not(.tng-ctx-btn-glow):not(.tng-ctx-btn-unpop),
+        #all-notes-grid .note-card .icon-btn:not(.tng-ctx-btn-pop):not(.tng-ctx-btn-glow):not(.tng-ctx-btn-unpop),
         .ai-action-btn,
         .tng-u-act-btn,
         .tng-ultimate-btn,
