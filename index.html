@@ -19742,7 +19742,7 @@
         m.style.transition = "none";
         m.style.opacity = "0";
         m.style.transformOrigin = `${ox}px ${oy}px`;
-        m.style.transform = "scale(0.02)";
+        m.style.transform = "translate3d(0, 0, 0) scale3d(0.02, 0.02, 1)";
         void m.offsetWidth;
         m.style.transition = "";
         const token = (m._tngOriginToken || 0) + 1;
@@ -19755,6 +19755,133 @@
           m.style.opacity = "";
           m.classList.add("show");
         });
+      }
+
+      // Bộ điều phối lướt lò xo FLIP mượt chuẩn iOS 18 khi chuyển giữa 2 nút 3 chấm cùng loại (V91)
+      function positionAndAnimate3DotMenu(m, e, btnEl, wasOpen, beforeMeasureFn) {
+        if (!m) return;
+
+        if (m._tngOriginRaf) {
+          cancelAnimationFrame(m._tngOriginRaf);
+          m._tngOriginRaf = 0;
+        }
+        if (m._tngGlideRaf) {
+          cancelAnimationFrame(m._tngGlideRaf);
+          m._tngGlideRaf = 0;
+        }
+
+        // Đo tọa độ đang hiển thị trên màn hình trước khi đổi nội dung hoặc left/top
+        const prevRect = wasOpen ? m.getBoundingClientRect() : null;
+
+        if (typeof beforeMeasureFn === "function") beforeMeasureFn();
+
+        const rect = btnEl ? btnEl.getBoundingClientRect() : null;
+        const mw = Math.max(m.offsetWidth || 250, 250);
+        const mh = Math.max(m.offsetHeight || 190, 140);
+        let finalLeft = Math.round(
+          e && typeof e.clientX === "number" ? e.clientX : lastClickX,
+        );
+        let finalTop = Math.round(
+          e && typeof e.clientY === "number" ? e.clientY : lastClickY,
+        );
+
+        if (rect && (rect.width > 0 || rect.height > 0)) {
+          if (btnEl.closest && btnEl.closest("#sidebar")) {
+            if (window.innerWidth > 768) {
+              finalLeft = Math.round(rect.right + 8);
+              finalTop = Math.round(
+                Math.max(10, Math.min(rect.top, window.innerHeight - mh - 12)),
+              );
+            } else {
+              finalLeft = Math.round(
+                Math.max(
+                  10,
+                  Math.min(rect.right + 8, window.innerWidth - mw - 10),
+                ),
+              );
+              finalTop = Math.round(
+                Math.max(10, Math.min(rect.top, window.innerHeight - mh - 12)),
+              );
+            }
+          } else {
+            const leftPx =
+              rect.left + mw <= window.innerWidth - 10
+                ? rect.left
+                : Math.max(10, rect.right - mw);
+            const preferTop = rect.bottom + 6;
+            const topPx =
+              preferTop + mh <= window.innerHeight - 10
+                ? preferTop
+                : Math.max(10, rect.top - mh - 6);
+            finalLeft = Math.round(leftPx);
+            finalTop = Math.round(
+              Math.max(10, Math.min(topPx, window.innerHeight - mh - 12)),
+            );
+          }
+        }
+
+        m.style.left = finalLeft + "px";
+        m.style.top = finalTop + "px";
+
+        const clickX =
+          rect && (rect.width > 0 || rect.height > 0)
+            ? rect.left + rect.width / 2
+            : e && typeof e.clientX === "number"
+              ? e.clientX
+              : lastClickX;
+        const clickY =
+          rect && (rect.width > 0 || rect.height > 0)
+            ? rect.top + rect.height / 2
+            : e && typeof e.clientY === "number"
+              ? e.clientY
+              : lastClickY;
+
+        // Menu đang mở ở mục khác -> chạy FLIP Spring Glide lướt sang mục mới (không nhảy cụt)
+        if (wasOpen && prevRect && prevRect.width > mw * 0.45) {
+          const rWidth = m.offsetWidth || mw;
+          const rHeight = m.offsetHeight || mh;
+          const ox = Math.max(0, Math.min(clickX - finalLeft, rWidth));
+          const oy = Math.max(0, Math.min(clickY - finalTop, rHeight));
+          const dx = prevRect.left - finalLeft;
+          const dy = prevRect.top - finalTop;
+
+          m.classList.remove("tng-ios-closing");
+          if (typeof window.__tngUpdateMorphTrigger === "function") {
+            window.__tngUpdateMorphTrigger(m, btnEl);
+          }
+
+          if (Math.hypot(dx, dy) > 1.5) {
+            m.style.transition = "none";
+            m.style.opacity = "1";
+            m.style.transformOrigin = `${ox}px ${oy}px`;
+            m.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) scale3d(1, 1, 1)`;
+            void m.offsetWidth;
+            m.style.transition = "";
+
+            const token = (m._tngOriginToken || 0) + 1;
+            m._tngOriginToken = token;
+            m._tngGlideRaf = requestAnimationFrame(() => {
+              m._tngGlideRaf = 0;
+              if (m._tngOriginToken !== token || !m.isConnected) return;
+              m.style.transform = "";
+              m.style.opacity = "";
+            });
+          } else {
+            m.style.transformOrigin = `${ox}px ${oy}px`;
+          }
+          return;
+        }
+
+        // Nếu đang đóng (hoặc mới vừa bắt đầu bung 1 frame) -> bung mới từ đúng tâm nút 3 chấm
+        if (m.classList.contains("show")) {
+          m.style.transition = "none";
+          m.classList.remove("show");
+          void m.offsetWidth;
+          m.style.transition = "";
+        }
+        lastClickX = clickX;
+        lastClickY = clickY;
+        showWithOrigin(m.id);
       }
 
       function openModalWithOrigin(overlayId, animWrapperId) {
@@ -22367,10 +22494,8 @@
       function openHistMenu(e, id) {
         e.stopPropagation();
         let m = document.getElementById("hist-options-menu");
-        if (
-          m.classList.contains("show") &&
-          String(targetHistId) === String(id)
-        ) {
+        const wasOpen = m.classList.contains("show");
+        if (wasOpen && String(targetHistId) === String(id)) {
           m.classList.remove("show");
           return;
         }
@@ -22387,31 +22512,7 @@
         const btnEl =
           (e.currentTarget && e.currentTarget.nodeType === 1 ? e.currentTarget : null) ||
           (e.target && e.target.closest ? e.target.closest(".hist-dots, .icon-btn") : null);
-        const rect = btnEl ? btnEl.getBoundingClientRect() : null;
-        const mw = Math.max(m.offsetWidth || 250, 250);
-        if (rect && (rect.width > 0 || rect.height > 0)) {
-          if (btnEl.closest && btnEl.closest("#sidebar")) {
-            if (window.innerWidth > 768) {
-              m.style.left = Math.round(rect.right + 8) + "px";
-              m.style.top = Math.round(rect.top) + "px";
-            } else {
-              const mh = Math.max(m.offsetHeight || 200, 200);
-              m.style.left = Math.round(Math.max(10, Math.min(rect.right + 8, window.innerWidth - mw - 10))) + "px";
-              m.style.top = Math.round(Math.max(10, Math.min(rect.top, window.innerHeight - mh - 12))) + "px";
-            }
-          } else {
-            const leftPx =
-              rect.left + mw <= window.innerWidth - 10
-                ? rect.left
-                : Math.max(10, rect.right - mw);
-            m.style.left = Math.round(leftPx) + "px";
-            m.style.top = Math.round(rect.bottom + 6) + "px";
-          }
-        } else {
-          m.style.left = Math.round(e.clientX) + "px";
-          m.style.top = Math.round(e.clientY) + "px";
-        }
-        showWithOrigin("hist-options-menu");
+        positionAndAnimate3DotMenu(m, e, btnEl, wasOpen);
       }
 
       function hideAllViews() {
@@ -28478,10 +28579,8 @@
       function openNoteMenu(e, id) {
         e.stopPropagation();
         let m = document.getElementById("note-options-menu");
-        if (
-          m.classList.contains("show") &&
-          String(targetNoteId) === String(id)
-        ) {
+        const wasOpen = m.classList.contains("show");
+        if (wasOpen && String(targetNoteId) === String(id)) {
           m.classList.remove("show");
           return;
         }
@@ -28498,31 +28597,7 @@
         const btnEl =
           (e.currentTarget && e.currentTarget.nodeType === 1 ? e.currentTarget : null) ||
           (e.target && e.target.closest ? e.target.closest(".hist-dots, .icon-btn") : null);
-        const rect = btnEl ? btnEl.getBoundingClientRect() : null;
-        const mw = Math.max(m.offsetWidth || 250, 250);
-        if (rect && (rect.width > 0 || rect.height > 0)) {
-          if (btnEl.closest && btnEl.closest("#sidebar")) {
-            if (window.innerWidth > 768) {
-              m.style.left = Math.round(rect.right + 8) + "px";
-              m.style.top = Math.round(rect.top) + "px";
-            } else {
-              const mh = Math.max(m.offsetHeight || 200, 200);
-              m.style.left = Math.round(Math.max(10, Math.min(rect.right + 8, window.innerWidth - mw - 10))) + "px";
-              m.style.top = Math.round(Math.max(10, Math.min(rect.top, window.innerHeight - mh - 12))) + "px";
-            }
-          } else {
-            const leftPx =
-              rect.left + mw <= window.innerWidth - 10
-                ? rect.left
-                : Math.max(10, rect.right - mw);
-            m.style.left = Math.round(leftPx) + "px";
-            m.style.top = Math.round(rect.bottom + 6) + "px";
-          }
-        } else {
-          m.style.left = Math.round(e.clientX) + "px";
-          m.style.top = Math.round(e.clientY) + "px";
-        }
-        showWithOrigin("note-options-menu");
+        positionAndAnimate3DotMenu(m, e, btnEl, wasOpen);
       }
 
       // HÀM XỬ LÝ LỆNH TRONG MENU 3 CHẤM CỦA SỔ GHI CHÚ
@@ -28586,10 +28661,8 @@
       window.openFileMenu = function (e, id, hideRename) {
         e.stopPropagation();
         let m = document.getElementById("file-options-menu");
-        if (
-          m.classList.contains("show") &&
-          String(targetFileId) === String(id)
-        ) {
+        const wasOpen = m.classList.contains("show");
+        if (wasOpen && String(targetFileId) === String(id)) {
           m.classList.remove("show");
           return;
         }
@@ -28603,37 +28676,16 @@
             });
         }
         targetFileId = id.toString();
-        let rBtn = document.getElementById("file-rename-btn");
-        if (hideRename) rBtn.style.display = "none";
-        else rBtn.style.display = "flex";
         const btnEl =
           (e.currentTarget && e.currentTarget.nodeType === 1 ? e.currentTarget : null) ||
           (e.target && e.target.closest ? e.target.closest(".hist-dots, .icon-btn") : null);
-        const rect = btnEl ? btnEl.getBoundingClientRect() : null;
-        const mw = Math.max(m.offsetWidth || 250, 250);
-        if (rect && (rect.width > 0 || rect.height > 0)) {
-          if (btnEl.closest && btnEl.closest("#sidebar")) {
-            if (window.innerWidth > 768) {
-              m.style.left = Math.round(rect.right + 8) + "px";
-              m.style.top = Math.round(rect.top) + "px";
-            } else {
-              const mh = Math.max(m.offsetHeight || 200, 200);
-              m.style.left = Math.round(Math.max(10, Math.min(rect.right + 8, window.innerWidth - mw - 10))) + "px";
-              m.style.top = Math.round(Math.max(10, Math.min(rect.top, window.innerHeight - mh - 12))) + "px";
-            }
-          } else {
-            const leftPx =
-              rect.left + mw <= window.innerWidth - 10
-                ? rect.left
-                : Math.max(10, rect.right - mw);
-            m.style.left = Math.round(leftPx) + "px";
-            m.style.top = Math.round(rect.bottom + 6) + "px";
+        positionAndAnimate3DotMenu(m, e, btnEl, wasOpen, () => {
+          let rBtn = document.getElementById("file-rename-btn");
+          if (rBtn) {
+            if (hideRename) rBtn.style.display = "none";
+            else rBtn.style.display = "flex";
           }
-        } else {
-          m.style.left = Math.round(e.clientX) + "px";
-          m.style.top = Math.round(e.clientY) + "px";
-        }
-        showWithOrigin("file-options-menu");
+        });
       };
 
       // HÀM XỬ LÝ LỆNH TRONG MENU 3 CHẤM CỦA NỘI DUNG CỦA TÔI
@@ -60064,6 +60116,28 @@
             }
           }).observe(box, { childList: true, subtree: true });
         });
+
+        // Cho phép cập nhật nút gốc khi menu 3 chấm lướt sang mục mới cùng loại (V91)
+        window.__tngUpdateMorphTrigger = (el, btnEl) => {
+          if (!el || !btnEl) return;
+          const oldElTimer = elCatchTimers.get(el);
+          if (oldElTimer) {
+            clearTimeout(oldElTimer);
+            elCatchTimers.delete(el);
+          }
+          const snap = captureTriggerSnap(btnEl);
+          const rec = buildTriggerRecord(el, snap);
+          if (rec) {
+            triggerMap.set(el, rec);
+            if (rec.el) {
+              const oldBtnTimer = btnCatchTimers.get(rec.el);
+              if (oldBtnTimer) {
+                clearTimeout(oldBtnTimer);
+                btnCatchTimers.delete(rec.el);
+              }
+            }
+          }
+        };
       })();
     </script>
 
