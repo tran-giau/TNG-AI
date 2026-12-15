@@ -12999,8 +12999,8 @@
             >
               <svg
                 class="tng-bell-svg"
-                width="26"
-                height="26"
+                width="30"
+                height="30"
                 viewBox="0 0 24 24"
                 fill="currentColor"
                 aria-hidden="true"
@@ -81571,7 +81571,7 @@
         -webkit-backface-visibility: hidden;
       }
     </style>
-    <style id="tng-v147-ios27-header-notif-and-mailbox">
+    <style id="tng-v149-ios27-header-notif-and-mailbox">
       /* ====================================================================== */
       /* V128:                                                                  */
       /* 1. QUAN SÁT THÔNG MINH THEO ID MỤC MỚI (KHÔNG BẮT NHẦM CŨ / KHÔNG SÓT) */
@@ -81827,7 +81827,7 @@
         color: rgba(244, 247, 255, 0.96) !important;
         line-height: 1 !important;
         white-space: nowrap;
-        cursor: pointer !important;
+        cursor: default !important;
         outline: none !important;
         overflow: hidden;
         user-select: none;
@@ -82012,8 +82012,8 @@
         color: #475569 !important;
       }
       html body .tng-header-right-pill .tng-notif-btn .tng-bell-svg {
-        width: 26px !important;
-        height: 26px !important;
+        width: 30px !important;
+        height: 30px !important;
         display: block;
         transform-origin: 50% 18%;
         transition: transform 0.28s ease;
@@ -82134,8 +82134,8 @@
           min-width: 36px !important;
         }
         html body .tng-header-right-pill .tng-notif-btn .tng-bell-svg {
-          width: 26px !important;
-          height: 26px !important;
+          width: 29px !important;
+          height: 29px !important;
         }
         html body .tng-header-right-pill .avatar {
           width: 36px !important;
@@ -83749,12 +83749,26 @@
         margin-bottom: 14px;
         border-radius: 22px;
         overflow: visible;
+        touch-action: pan-y !important;
       }
       html body #tng-mailbox-list .tng-mb-swipe-mover {
         position: relative;
         z-index: 2;
         width: 100%;
         will-change: transform;
+        touch-action: pan-y !important;
+      }
+      html body #tng-mailbox-list .holiday-letter-card,
+      html body #tng-mailbox-list .holiday-letter-card .letter-detail-btn {
+        touch-action: pan-y !important;
+        -webkit-touch-callout: none !important;
+        -webkit-user-select: none !important;
+        user-select: none !important;
+      }
+      html body #tng-mailbox-list .tng-mb-swipe-row.is-swiping-row,
+      html body #tng-mailbox-list .tng-mb-swipe-row.is-swiping-row .tng-mb-swipe-mover,
+      html body #tng-mailbox-list .tng-mb-swipe-row.is-swiping-row .holiday-letter-card {
+        touch-action: none !important;
       }
       html body #tng-mailbox-list .tng-mb-swipe-actions {
         position: absolute;
@@ -85410,10 +85424,10 @@
           var(--flip-ease, cubic-bezier(0.24, 1.03, 0.34, 1))
           var(--flip-delay, 0ms) !important;
       }
-    </style>    <script id="tng-v147-header-notif-and-mailbox-engine">
+    </style>    <script id="tng-v149-header-notif-and-mailbox-engine">
       (function () {
-        if (window.__tngV147Init) return;
-        window.__tngV147Init = true;
+        if (window.__tngV149Init) return;
+        window.__tngV149Init = true;
 
         /* ==================================================================== */
         /* 1. ĐỒNG BỘ TÀI KHOẢN (CURA <-> WINDOW.CURA) & THANH CUỘN HEADER      */
@@ -85474,16 +85488,8 @@
         };
 
         window.tngBrandPillTap = function (e) {
+          // Chỉ giữ hiệu ứng lún nảy kính lỏng của nhãn TNG AI 1.0, không tự cuộn lại hay chuyển về Cuộc trò chuyện mới
           if (e) e.stopPropagation();
-          const sc = getActiveScroller();
-          if (sc && sc.scrollTop > 10) {
-            sc.scrollTo({ top: 0, behavior: "smooth" });
-          } else if (typeof window.newChat === "function") {
-            const homeEl = document.getElementById("home");
-            if (homeEl && getComputedStyle(homeEl).display === "none") {
-              window.newChat();
-            }
-          }
         };
 
         const bindBrandSpringTouch = () => {
@@ -89051,6 +89057,7 @@
           const delBtn = row.querySelector(".tng-mb-swipe-del");
           const delLbl = row.querySelector(".tng-mb-del-lbl");
           const detailBtn = row.querySelector(".letter-detail-btn");
+          const listEl = document.getElementById("tng-mailbox-list");
           if (!card) return;
 
           if (delBtn) {
@@ -89061,8 +89068,10 @@
           }
 
           let startX = 0, startY = 0, baseOffset = 0, curX = 0;
-          let pointerId = null, dragging = false, lockedAxis = null;
+          let activeId = null, isTouchActive = false, isDown = false;
+          let dragging = false, lockedAxis = null, maxMoveDist = 0;
           let lpTimer = 0, didLongPress = false, lastDragTs = 0;
+          let scrollTopAtDown = 0;
 
           if (detailBtn) {
             detailBtn.addEventListener("click", (ev) => {
@@ -89093,19 +89102,26 @@
           const getFullThreshold = () => Math.min(200, Math.max(145, Math.round(row.offsetWidth * 0.32)));
           const clearLp = () => { if (lpTimer) { clearTimeout(lpTimer); lpTimer = 0; } };
 
-          card.addEventListener("pointerdown", (ev) => {
-            if (ev.button && ev.button !== 0) return;
+          card.addEventListener("contextmenu", (ev) => {
+            ev.preventDefault();
+          });
+
+          const startGesture = (clientX, clientY, target, isTouch, id) => {
+            isDown = true;
+            isTouchActive = isTouch;
+            activeId = id;
             didLongPress = false;
             dragging = false;
             lockedAxis = null;
-            startX = ev.clientX;
-            startY = ev.clientY;
-            pointerId = ev.pointerId;
+            maxMoveDist = 0;
+            startX = clientX;
+            startY = clientY;
+            scrollTopAtDown = listEl ? listEl.scrollTop : 0;
 
             if (activeMbSwipeRow && activeMbSwipeRow !== row) {
               closeMbSwipeRow(activeMbSwipeRow, false);
             }
-            if (!row.classList.contains("is-open") && !ev.target.closest(".letter-detail-btn")) {
+            if (!row.classList.contains("is-open") && (!target || !target.closest(".letter-detail-btn"))) {
               card.classList.add(mbSelectMode ? "tng-ios-active" : "tng-ms-holding");
             }
             if (mbSelectMode) return;
@@ -89113,43 +89129,62 @@
             baseOffset = row.classList.contains("is-open") ? -SWIPE_OPEN_X : 0;
             curX = baseOffset;
 
-            // Nhấn giữ bất kỳ thư nào -> chuyển mượt vào Chế độ Xóa nhiều đồng bộ Thư viện
+            // Nhấn giữ yên (>= 500ms, không dịch chuyển ngón tay) -> vào Chế độ Chọn nhiều
+            clearLp();
             lpTimer = setTimeout(() => {
-              if (!dragging && !row.classList.contains("is-open")) {
-                didLongPress = true;
-                pointerId = null;
-                card.classList.remove("tng-ios-active", "tng-ms-holding");
-                mbSelectedIds.add(lid);
-                window.toggleMailboxSelectMode(null, true, row);
-                card.classList.remove("tng-ms-anchor-pop");
-                void card.offsetWidth;
-                card.classList.add("tng-ms-anchor-pop");
-                setTimeout(() => card.classList.remove("tng-ms-anchor-pop"), 480);
+              lpTimer = 0;
+              const scrolled = listEl ? Math.abs(listEl.scrollTop - scrollTopAtDown) > 3 : false;
+              if (!isDown || dragging || lockedAxis !== null || maxMoveDist > 6 || scrolled || row.classList.contains("is-open")) {
+                return;
               }
-            }, 380);
-          });
+              didLongPress = true;
+              isDown = false;
+              activeId = null;
+              card.classList.remove("tng-ios-active", "tng-ms-holding");
+              mbSelectedIds.add(lid);
+              window.toggleMailboxSelectMode(null, true, row);
+              card.classList.remove("tng-ms-anchor-pop");
+              void card.offsetWidth;
+              card.classList.add("tng-ms-anchor-pop");
+              setTimeout(() => card.classList.remove("tng-ms-anchor-pop"), 480);
+            }, 500);
+          };
 
-          card.addEventListener("pointermove", (ev) => {
-            if (pointerId === null || ev.pointerId !== pointerId || mbSelectMode) return;
-            const dx = ev.clientX - startX;
-            const dy = ev.clientY - startY;
+          const moveGesture = (clientX, clientY, ev) => {
+            if (!isDown || mbSelectMode) return;
+            const dx = clientX - startX;
+            const dy = clientY - startY;
+            const absX = Math.abs(dx);
+            const absY = Math.abs(dy);
+            const dist = Math.hypot(dx, dy);
+            if (dist > maxMoveDist) maxMoveDist = dist;
+
+            // Hủy ngay đếm nhấn giữ ngay khi ngón tay nhích nhẹ để không bao giờ nhầm khi đang vuốt
+            if (absX >= 4 || absY >= 5) {
+              clearLp();
+            }
 
             if (!lockedAxis) {
-              if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
-              if (Math.abs(dy) > Math.abs(dx) * 1.15) {
+              if (absX < 6 && absY < 10) return;
+              if (absY >= 10 && absY > absX * 1.45) {
                 lockedAxis = "y";
                 card.classList.remove("tng-ios-active", "tng-ms-holding");
                 clearLp();
                 return;
               }
-              lockedAxis = "x";
-              dragging = true;
-              card.classList.remove("tng-ios-active", "tng-ms-holding");
-              clearLp();
-              row.classList.add("is-swiping-row");
-              try { card.setPointerCapture(ev.pointerId); } catch (_) {}
+              if (absX >= 6 && absX >= absY * 0.75) {
+                lockedAxis = "x";
+                dragging = true;
+                card.classList.remove("tng-ios-active", "tng-ms-holding");
+                clearLp();
+                row.classList.add("is-swiping-row");
+              } else {
+                return;
+              }
             }
             if (lockedAxis !== "x") return;
+
+            if (ev && ev.cancelable) ev.preventDefault();
 
             let target = baseOffset + dx;
             const fullTh = getFullThreshold();
@@ -89163,23 +89198,23 @@
             const armed = curX <= -fullTh;
             row.classList.toggle("is-full-armed", armed);
             if (delLbl) delLbl.textContent = armed ? "Thả để xóa" : "Xóa";
-          });
+          };
 
-          const finishSwipe = (ev) => {
+          const endGesture = (ev, cancelled) => {
             clearLp();
             card.classList.remove("tng-ios-active", "tng-ms-holding");
-            if (pointerId === null) return;
-            if (ev && ev.pointerId !== undefined && ev.pointerId !== pointerId) return;
-            try {
-              if (card.hasPointerCapture && card.hasPointerCapture(pointerId)) {
-                card.releasePointerCapture(pointerId);
-              }
-            } catch (_) {}
-            pointerId = null;
+            if (!isDown) return;
+            isDown = false;
+            activeId = null;
 
             if (!dragging) return;
             dragging = false;
             lastDragTs = Date.now();
+
+            if (cancelled) {
+              closeMbSwipeRow(row, false);
+              return;
+            }
 
             const fullTh = getFullThreshold();
             if (curX <= -fullTh) {
@@ -89213,11 +89248,56 @@
             }
           };
 
-          card.addEventListener("pointerup", finishSwipe);
-          card.addEventListener("pointercancel", finishSwipe);
-          card.addEventListener("lostpointercapture", finishSwipe);
-          card.addEventListener("pointerleave", () => {
-            if (!dragging) card.classList.remove("tng-ios-active", "tng-ms-holding");
+          // 1. Cảm ứng (Mobile / Tablet): dùng Touch Events trực tiếp với passive: false trên touchmove
+          card.addEventListener("touchstart", (ev) => {
+            if (!ev.touches || ev.touches.length !== 1) return;
+            const t = ev.touches[0];
+            startGesture(t.clientX, t.clientY, ev.target, true, t.identifier);
+          }, { passive: true });
+
+          card.addEventListener("touchmove", (ev) => {
+            if (!isDown || !isTouchActive || !ev.touches) return;
+            let t = null;
+            for (let i = 0; i < ev.touches.length; i++) {
+              if (ev.touches[i].identifier === activeId) {
+                t = ev.touches[i];
+                break;
+              }
+            }
+            if (!t) return;
+            moveGesture(t.clientX, t.clientY, ev);
+          }, { passive: false });
+
+          card.addEventListener("touchend", (ev) => {
+            if (!isTouchActive) return;
+            endGesture(ev, false);
+          }, { passive: true });
+
+          card.addEventListener("touchcancel", (ev) => {
+            if (!isTouchActive) return;
+            endGesture(ev, true);
+          }, { passive: true });
+
+          // 2. Chuột / Bút (PC): lắng nghe trên window để kéo vượt mép thẻ vẫn mượt mà
+          const onWinPointerMove = (ev) => {
+            if (!isDown || isTouchActive || ev.pointerId !== activeId) return;
+            moveGesture(ev.clientX, ev.clientY, ev);
+          };
+          const onWinPointerUp = (ev) => {
+            if (isTouchActive || ev.pointerId !== activeId) return;
+            window.removeEventListener("pointermove", onWinPointerMove);
+            window.removeEventListener("pointerup", onWinPointerUp);
+            window.removeEventListener("pointercancel", onWinPointerUp);
+            endGesture(ev, ev.type === "pointercancel");
+          };
+
+          card.addEventListener("pointerdown", (ev) => {
+            if (ev.pointerType === "touch") return;
+            if (ev.button && ev.button !== 0) return;
+            startGesture(ev.clientX, ev.clientY, ev.target, false, ev.pointerId);
+            window.addEventListener("pointermove", onWinPointerMove);
+            window.addEventListener("pointerup", onWinPointerUp);
+            window.addEventListener("pointercancel", onWinPointerUp);
           });
 
           card.addEventListener("click", (ev) => {
@@ -89246,7 +89326,7 @@
           });
         };
 
-                /* ====================================================================== */
+        /* ====================================================================== */
         /* BỘ TÍNH VIỀN KÍNH FRESNEL ĐỒNG MÀU TỪNG VỊ TRÍ BAO QUANH LÁ THƯ        */
         /* ====================================================================== */
         const parseColorToRgb = (token) => {
@@ -89419,7 +89499,7 @@
         };
 
         const origOpenMailboxReader = window.openMailboxReader;
-        if (typeof origOpenMailboxReader === "function" && !origOpenMailboxReader.__tngV147Wrapped) {
+        if (typeof origOpenMailboxReader === "function" && !origOpenMailboxReader.__tngV149Wrapped) {
           window.openMailboxReader = function (id, e) {
             syncCurABridge();
             const readerModal = document.getElementById("tng-mailbox-reader-modal");
@@ -89467,11 +89547,11 @@
             } catch (_) {}
             return res;
           };
-          window.openMailboxReader.__tngV147Wrapped = true;
+          window.openMailboxReader.__tngV149Wrapped = true;
         }
 
         const origToggleMailbox = window.toggleMailbox;
-        if (typeof origToggleMailbox === "function" && !origToggleMailbox.__tngV147Wrapped) {
+        if (typeof origToggleMailbox === "function" && !origToggleMailbox.__tngV149Wrapped) {
           window.toggleMailbox = function (e, forceClose = false) {
             syncCurABridge();
             const modal = document.getElementById("tng-mailbox-modal");
@@ -89487,7 +89567,7 @@
             }
             return origToggleMailbox.apply(this, arguments);
           };
-          window.toggleMailbox.__tngV147Wrapped = true;
+          window.toggleMailbox.__tngV149Wrapped = true;
         }
 
         /* ==================================================================== */
@@ -89714,7 +89794,7 @@
           }
         };
 
-        const bootV147 = () => {
+        const bootV149 = () => {
           syncCurABridge();
           document.querySelectorAll("#tng-mailbox-list .holiday-letter-card").forEach((c) => {
             applyLetterGlassVars(c, c.style.background || c.style.backgroundImage);
@@ -89780,9 +89860,9 @@
         };
 
         if (document.readyState === "loading") {
-          document.addEventListener("DOMContentLoaded", bootV147, { once: true });
+          document.addEventListener("DOMContentLoaded", bootV149, { once: true });
         } else {
-          bootV147();
+          bootV149();
         }
       })();
     </script>
