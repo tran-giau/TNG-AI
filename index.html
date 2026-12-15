@@ -81571,7 +81571,7 @@
         -webkit-backface-visibility: hidden;
       }
     </style>
-    <style id="tng-v140-ios27-header-notif-and-mailbox">
+    <style id="tng-v145-ios27-header-notif-and-mailbox">
       /* ====================================================================== */
       /* V128:                                                                  */
       /* 1. QUAN SÁT THÔNG MINH THEO ID MỤC MỚI (KHÔNG BẮT NHẦM CŨ / KHÔNG SÓT) */
@@ -83966,10 +83966,13 @@
       }
     
       /* ====================================================================== */
-      /* 13. BỌC KÍNH LÁ THƯ GIỮ ĐÚNG MÀU GỐC — GIẢM HẮT SÁNG, DỊU & SANG      */
-      /*     • Giữ nguyên dải màu thật letter.color của từng lá thư             */
-      /*     • Triệt tiêu lớp hắt sáng trắng gây chói trên mặt thư, viền & icon */
-      /*     • Phủ kính khói pha lê trong trẻo giúp màu đằm, sâu & êm mắt       */
+      /* 13. BỌC KÍNH LÁ THƯ ĐỒNG MÀU TỪNG VỊ TRÍ & NÚT/ICON BỌC KÍNH LỎNG     */
+      /*     • Viền kính Fresnel 1.2px bọc quanh 4 cạnh lá thư đồng màu 1:1     */
+      /*       theo từng tọa độ trên dải màu letter.color (rõ nét, tinh tế)     */
+      /*     • Ô biểu tượng (.letter-icon-wrap / .reader-icon), nút "Chi tiết"  */
+      /*       & nút đóng X bọc kính lỏng pha lê trong suốt đồng bộ các nút     */
+      /*       khác trong hệ thống (không nhuộm màu lá thư)                     */
+      /*     • Phát sáng 2 cực khi di chuột (PC) & nhấn/chạm (PC & Mobile)      */
       /* ====================================================================== */
 
       /* A. Vỏ ngoài lá thư trong danh sách Hòm thư — giữ nguyên background: n.color */
@@ -83980,17 +83983,17 @@
         border: none !important;
         overflow: hidden !important;
         box-shadow:
-          0 12px 28px -10px rgba(0, 0, 0, 0.40),
-          0 2px 8px rgba(0, 0, 0, 0.18),
-          inset 0 1px 0 rgba(255, 255, 255, 0.16),
-          inset 0 -1px 0 rgba(0, 0, 0, 0.18) !important;
+          0 12px 28px -10px rgba(0, 0, 0, 0.44),
+          0 2px 8px rgba(0, 0, 0, 0.22),
+          inset 0 1px 0 var(--lg-bevel-top, rgba(255, 255, 255, 0.30)),
+          inset 0 -1px 0 rgba(0, 0, 0, 0.24) !important;
       }
       html body[data-theme="light"] #tng-mailbox-list .holiday-letter-card {
         box-shadow:
-          0 10px 24px -8px rgba(15, 23, 42, 0.18),
+          0 10px 24px -8px rgba(15, 23, 42, 0.20),
           0 2px 6px rgba(15, 23, 42, 0.08),
-          inset 0 1px 0 rgba(255, 255, 255, 0.22),
-          inset 0 -1px 0 rgba(15, 23, 42, 0.12) !important;
+          inset 0 1px 0 var(--lg-bevel-top, rgba(255, 255, 255, 0.36)),
+          inset 0 -1px 0 rgba(15, 23, 42, 0.14) !important;
       }
 
       /* B. Khung lá thư khi mở đọc — giữ nguyên background: letter.color */
@@ -84003,114 +84006,259 @@
         box-shadow:
           0 30px 72px -14px rgba(0, 0, 0, 0.60),
           0 10px 24px rgba(0, 0, 0, 0.28),
-          inset 0 1px 0 rgba(255, 255, 255, 0.18),
-          inset 1px 0 0 rgba(255, 255, 255, 0.08),
-          inset 0 -1px 0 rgba(0, 0, 0, 0.20) !important;
+          -8px -6px 32px -14px var(--lg-glow-tl, transparent),
+          8px 8px 34px -14px var(--lg-glow-br, transparent),
+          inset 0 1px 0 var(--lg-bevel-top, rgba(255, 255, 255, 0.32)),
+          inset 0 -1px 0 rgba(0, 0, 0, 0.26) !important;
       }
       html body[data-theme="light"] #tng-mailbox-reader-box.holiday-letter-reader {
         box-shadow:
           0 28px 64px -12px rgba(15, 23, 42, 0.24),
           0 8px 20px rgba(15, 23, 42, 0.10),
-          inset 0 1px 0 rgba(255, 255, 255, 0.24),
-          inset 1px 0 0 rgba(255, 255, 255, 0.10),
-          inset 0 -1px 0 rgba(15, 23, 42, 0.14) !important;
+          -8px -6px 28px -14px var(--lg-glow-tl, transparent),
+          8px 8px 30px -14px var(--lg-glow-br, transparent),
+          inset 0 1px 0 var(--lg-bevel-top, rgba(255, 255, 255, 0.38)),
+          inset 0 -1px 0 rgba(15, 23, 42, 0.16) !important;
       }
 
-      /* Viền kính Fresnel 1px mảnh nhẹ — giảm hẳn độ hắt sáng trắng ở viền */
+      /* Viền kính Fresnel 1.2px tinh tế bọc quanh 4 cạnh lá thư (đồng màu từng vị trí) */
       html body #tng-mailbox-list .holiday-letter-card::before,
       html body #tng-mailbox-reader-box.holiday-letter-reader::before {
-        padding: 1px !important;
-        background: linear-gradient(
-          138deg,
-          rgba(255, 255, 255, 0.24) 0%,
-          rgba(255, 255, 255, 0.09) 28%,
-          rgba(255, 255, 255, 0.04) 54%,
-          rgba(255, 255, 255, 0.09) 80%,
-          rgba(255, 255, 255, 0.18) 100%
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        padding: 1.2px !important;
+        background: var(
+          --lg-rim,
+          linear-gradient(
+            135deg,
+            rgba(255, 255, 255, 0.68) 0%,
+            rgba(255, 255, 255, 0.28) 50%,
+            rgba(255, 255, 255, 0.60) 100%
+          )
         ) !important;
-        opacity: 0.88;
-        transition: opacity 0.24s ease;
+        -webkit-mask:
+          linear-gradient(#fff 0 0) content-box,
+          linear-gradient(#fff 0 0);
+        -webkit-mask-composite: xor;
+        mask:
+          linear-gradient(#fff 0 0) content-box,
+          linear-gradient(#fff 0 0);
+        mask-composite: exclude;
+        pointer-events: none;
+        opacity: 0.96;
+        transition: opacity 0.22s ease;
+      }
+      /* Khi thẻ đang được tích chọn ở chế độ Chọn nhiều: nhường sạch cho khung xanh --btn-blue */
+      html body #tng-mailbox-box.is-select-mode #tng-mailbox-list .holiday-letter-card.is-selected::before {
+        opacity: 0 !important;
       }
 
-      /* Hover êm dịu, không chói gắt */
+      /* Phát sáng đồng tông 2 cực & lún nhẹ khi DI CHUỘT trên PC (cả chế độ thường & chọn nhiều) */
       @media (hover: hover) {
-        html body #tng-mailbox-list .holiday-letter-card:not(.is-swiping):not([data-is-open="true"]):hover {
-          filter: brightness(1.025) !important;
+        html body #tng-mailbox-box:not(.is-select-mode) #tng-mailbox-list .tng-mb-swipe-row:not(.is-swiping-row):not(.is-open) .holiday-letter-card:not(.is-swiping):not([data-is-open="true"]):hover {
+          transform: scale(0.97) translateY(1px) translateZ(0) !important;
+          filter: brightness(1.075) !important;
           box-shadow:
-            0 16px 34px -10px rgba(0, 0, 0, 0.46),
-            0 0 18px rgba(255, 255, 255, 0.06),
-            inset 0 1px 0 rgba(255, 255, 255, 0.24),
-            inset 0 -1px 0 rgba(0, 0, 0, 0.20) !important;
+            inset 0 1px 0 var(--lg-bevel-top-hover, rgba(255, 255, 255, 0.48)),
+            inset 0 -1px 0 rgba(0, 0, 0, 0.22),
+            0 14px 32px -6px rgba(0, 0, 0, 0.48),
+            -6px -4px 24px -4px var(--lg-glow-tl, rgba(255, 255, 255, 0.22)),
+            6px 6px 26px -4px var(--lg-glow-br, rgba(255, 255, 255, 0.22)) !important;
         }
-        html body #tng-mailbox-list .holiday-letter-card:not(.is-swiping):not([data-is-open="true"]):hover::before {
-          opacity: 1;
-        }
-        html body[data-theme="light"] #tng-mailbox-list .holiday-letter-card:not(.is-swiping):not([data-is-open="true"]):hover {
-          filter: brightness(1.02) !important;
+        html body[data-theme="light"] #tng-mailbox-box:not(.is-select-mode) #tng-mailbox-list .tng-mb-swipe-row:not(.is-swiping-row):not(.is-open) .holiday-letter-card:not(.is-swiping):not([data-is-open="true"]):hover {
+          filter: brightness(1.055) !important;
           box-shadow:
-            0 14px 28px -8px rgba(15, 23, 42, 0.22),
-            inset 0 1px 0 rgba(255, 255, 255, 0.30),
-            inset 0 -1px 0 rgba(15, 23, 42, 0.14) !important;
+            inset 0 1px 0 var(--lg-bevel-top-hover, rgba(255, 255, 255, 0.56)),
+            inset 0 -1px 0 rgba(15, 23, 42, 0.14),
+            0 14px 28px -6px rgba(15, 23, 42, 0.22),
+            -6px -4px 22px -4px var(--lg-glow-tl, rgba(15, 23, 42, 0.18)),
+            6px 6px 24px -4px var(--lg-glow-br, rgba(15, 23, 42, 0.18)) !important;
+        }
+        html body #tng-mailbox-box.is-select-mode #tng-mailbox-list .holiday-letter-card:not(.is-selected):hover {
+          transform: scale(0.99) translateZ(0) !important;
+          opacity: 0.96;
+          filter: brightness(1.06) !important;
+          box-shadow:
+            inset 0 1px 0 var(--lg-bevel-top-hover, rgba(255, 255, 255, 0.42)),
+            0 12px 26px -6px rgba(0, 0, 0, 0.44),
+            -5px -3px 20px -4px var(--lg-glow-tl, rgba(255, 255, 255, 0.18)),
+            5px 5px 22px -4px var(--lg-glow-br, rgba(255, 255, 255, 0.18)) !important;
+        }
+        html body #tng-mailbox-list .tng-mb-swipe-row:not(.is-swiping-row):not(.is-open) .holiday-letter-card:not(.is-swiping):not([data-is-open="true"]):not(.is-selected):hover::before {
+          opacity: 1 !important;
+          background: var(
+            --lg-rim-hover,
+            var(--lg-rim)
+          ) !important;
+        }
+        html body #tng-mailbox-list .tng-mb-swipe-row:not(.is-swiping-row):not(.is-open) .holiday-letter-card:not(.is-swiping):not([data-is-open="true"]):not(.is-selected):hover .letter-glass-overlay {
+          background:
+            var(
+              --lg-overlay-hover,
+              linear-gradient(
+                138deg,
+                rgba(255, 255, 255, 0.18) 0%,
+                rgba(255, 255, 255, 0.04) 38%,
+                rgba(0, 0, 0, 0.07) 100%
+              )
+            ),
+            rgba(10, 14, 24, 0.14) !important;
         }
       }
 
-      /* C. LỚP BỌC KÍNH KHÓI PHA LÊ (.letter-glass-overlay) */
-      /* Giữ nguyên sắc độ gốc nhưng tiết chế độ chói neon, chỉ giữ ánh mép trên siêu mỏng 4.5% */
+      /* Phát sáng đồng tông 2 cực & lún sâu tức thì khi NHẤN / CHẠM vào lá thư (PC & Mobile) */
+      html body #tng-mailbox-list .tng-mb-swipe-row:not(.is-swiping-row):not(.is-open) .holiday-letter-card:not(.is-swiping):not([data-is-open="true"]):not(.is-selected):is(:active, .tng-ios-active, .tng-ms-holding, :has(.letter-detail-btn:is(:active, .tng-ios-active))) {
+        transform: scale(0.945) translateY(2px) translateZ(0) !important;
+        transition-duration: 0.06s !important;
+        filter: brightness(1.11) !important;
+        box-shadow:
+          inset 0 1px 0 var(--lg-bevel-top-active, rgba(255, 255, 255, 0.58)),
+          inset 0 -1px 0 rgba(0, 0, 0, 0.24),
+          0 6px 20px rgba(0, 0, 0, 0.48),
+          -8px -5px 28px -4px var(--lg-glow-tl-hot, rgba(255, 255, 255, 0.30)),
+          8px 7px 30px -4px var(--lg-glow-br-hot, rgba(255, 255, 255, 0.30)) !important;
+      }
+      html body[data-theme="light"] #tng-mailbox-list .tng-mb-swipe-row:not(.is-swiping-row):not(.is-open) .holiday-letter-card:not(.is-swiping):not([data-is-open="true"]):not(.is-selected):is(:active, .tng-ios-active, .tng-ms-holding, :has(.letter-detail-btn:is(:active, .tng-ios-active))) {
+        box-shadow:
+          inset 0 1px 0 var(--lg-bevel-top-active, rgba(255, 255, 255, 0.64)),
+          inset 0 -1px 0 rgba(15, 23, 42, 0.16),
+          0 6px 18px rgba(15, 23, 42, 0.22),
+          -7px -4px 24px -4px var(--lg-glow-tl-hot, rgba(15, 23, 42, 0.22)),
+          7px 6px 26px -4px var(--lg-glow-br-hot, rgba(15, 23, 42, 0.22)) !important;
+      }
+      html body #tng-mailbox-list .tng-mb-swipe-row:not(.is-swiping-row):not(.is-open) .holiday-letter-card:not(.is-swiping):not([data-is-open="true"]):not(.is-selected):is(:active, .tng-ios-active, .tng-ms-holding, :has(.letter-detail-btn:is(:active, .tng-ios-active)))::before {
+        opacity: 1 !important;
+        padding: 1.35px !important;
+        background: var(
+          --lg-rim-active,
+          var(--lg-rim-hover, var(--lg-rim))
+        ) !important;
+      }
+      html body #tng-mailbox-list .tng-mb-swipe-row:not(.is-swiping-row):not(.is-open) .holiday-letter-card:not(.is-swiping):not([data-is-open="true"]):not(.is-selected):is(:active, .tng-ios-active, .tng-ms-holding, :has(.letter-detail-btn:is(:active, .tng-ios-active))) .letter-glass-overlay {
+        background:
+          var(
+            --lg-overlay-active,
+            linear-gradient(
+              138deg,
+              rgba(255, 255, 255, 0.24) 0%,
+              rgba(255, 255, 255, 0.08) 40%,
+              rgba(255, 255, 255, 0.03) 100%
+            )
+          ),
+          rgba(10, 14, 24, 0.10) !important;
+      }
+      /* Mobile touch: phát sáng rực qua viền kính, box-shadow 2 cực & overlay nhưng tắt filter để 0% chớp GPU */
+      html.tng-touch-device body #tng-mailbox-list .tng-mb-swipe-row:not(.is-swiping-row):not(.is-open) .holiday-letter-card:is(:active, .tng-ios-active, .tng-ms-holding) {
+        filter: none !important;
+      }
+
+      /* C. LỚP BỌC KÍNH PHA LÊ TRONG TRẺO TRÊN MẶT LÁ THƯ (.letter-glass-overlay) */
       html body #tng-mailbox-list .holiday-letter-card .letter-glass-overlay,
       html body #tng-mailbox-reader-box .letter-glass-overlay {
         backdrop-filter: none !important;
         -webkit-backdrop-filter: none !important;
+        transition: background 0.22s ease;
         background:
-          linear-gradient(
-            172deg,
-            rgba(255, 255, 255, 0.045) 0%,
-            rgba(255, 255, 255, 0.008) 20%,
-            rgba(0, 0, 0, 0.04) 62%,
-            rgba(0, 0, 0, 0.14) 100%
+          var(
+            --lg-overlay-sheen,
+            linear-gradient(
+              138deg,
+              rgba(255, 255, 255, 0.11) 0%,
+              rgba(255, 255, 255, 0.025) 28%,
+              rgba(0, 0, 0, 0.02) 64%,
+              rgba(0, 0, 0, 0.12) 100%
+            )
           ),
-          rgba(10, 14, 24, 0.27) !important;
+          rgba(10, 14, 24, 0.20) !important;
       }
       html body[data-theme="light"] #tng-mailbox-list .holiday-letter-card .letter-glass-overlay,
       html body[data-theme="light"] #tng-mailbox-reader-box .letter-glass-overlay {
         backdrop-filter: none !important;
         -webkit-backdrop-filter: none !important;
         background:
-          linear-gradient(
-            172deg,
-            rgba(255, 255, 255, 0.05) 0%,
-            rgba(255, 255, 255, 0.01) 20%,
-            rgba(0, 0, 0, 0.03) 62%,
-            rgba(0, 0, 0, 0.11) 100%
+          var(
+            --lg-overlay-sheen,
+            linear-gradient(
+              138deg,
+              rgba(255, 255, 255, 0.12) 0%,
+              rgba(255, 255, 255, 0.03) 28%,
+              rgba(0, 0, 0, 0.02) 64%,
+              rgba(0, 0, 0, 0.09) 100%
+            )
           ),
-          rgba(14, 20, 34, 0.21) !important;
+          rgba(14, 20, 34, 0.16) !important;
       }
 
-      /* D. Nội thất lá thư (giảm hắt sáng trắng ở ô icon, nút Chi tiết và nút đóng X) */
+      /* D. BIỂU TƯỢNG RIÊNG, NÚT "CHI TIẾT" & NÚT ĐÓNG X BỌC KÍNH LỎNG PHA LÊ TRONG VEO */
+      /*    • Bỏ hoàn toàn lớp nền tối rgba(12,16,26,...) để ruột kính xuyên thấu 100%   */
+      /*      giữ nguyên đúng sắc màu của lá thư ngay tại vị trí đứng (không bị tối màu) */
+      /*    • Giữ trọn viền khúc xạ Fresnel pha lê 2 góc chéo chuẩn Liquid Glass         */
       html body #tng-mailbox-list .holiday-letter-card .letter-icon-wrap,
       html body[data-theme="light"] #tng-mailbox-list .holiday-letter-card .letter-icon-wrap {
-        background: linear-gradient(
-          155deg,
-          rgba(255, 255, 255, 0.13) 0%,
-          rgba(255, 255, 255, 0.06) 100%
+        border-radius: 14px !important;
+        border: none !important;
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+        background: radial-gradient(
+          125% 110% at 22% 0%,
+          rgba(255, 255, 255, 0.14) 0%,
+          rgba(255, 255, 255, 0.015) 50%,
+          rgba(255, 255, 255, 0.05) 100%
         ) !important;
         box-shadow:
-          0 5px 12px -4px rgba(0, 0, 0, 0.20),
-          inset 0 1px 0 rgba(255, 255, 255, 0.22),
-          inset 0 -1px 0 rgba(0, 0, 0, 0.14) !important;
+          0 6px 16px -6px rgba(0, 0, 0, 0.24),
+          0 2px 5px rgba(0, 0, 0, 0.12),
+          inset 0 0.75px 0 rgba(255, 255, 255, 0.44),
+          inset 0 -0.75px 0 rgba(0, 0, 0, 0.12),
+          inset 0 6px 12px -9px rgba(255, 255, 255, 0.22) !important;
       }
       html body #tng-mailbox-reader-box .reader-icon,
       html body[data-theme="light"] #tng-mailbox-reader-box .reader-icon {
-        background: linear-gradient(
-          155deg,
-          rgba(255, 255, 255, 0.14) 0%,
-          rgba(255, 255, 255, 0.06) 56%,
-          rgba(255, 255, 255, 0.09) 100%
+        border-radius: 22px !important;
+        border: none !important;
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+        background: radial-gradient(
+          125% 110% at 22% 0%,
+          rgba(255, 255, 255, 0.16) 0%,
+          rgba(255, 255, 255, 0.018) 50%,
+          rgba(255, 255, 255, 0.055) 100%
         ) !important;
         box-shadow:
-          0 8px 20px -6px rgba(0, 0, 0, 0.24),
-          inset 0 1px 0 rgba(255, 255, 255, 0.24),
-          inset 0 -1px 0 rgba(0, 0, 0, 0.14) !important;
+          0 8px 20px -6px rgba(0, 0, 0, 0.26),
+          0 2px 6px rgba(0, 0, 0, 0.14),
+          inset 0 0.75px 0 rgba(255, 255, 255, 0.46),
+          inset 0 -0.75px 0 rgba(0, 0, 0, 0.14),
+          inset 0 8px 16px -11px rgba(255, 255, 255, 0.24) !important;
       }
+
+      /* Nút "Chi tiết" & Nút đóng X bọc kính lỏng pha lê trong veo (không làm tối màu nền lá thư) */
+      html body #tng-mailbox-list .holiday-letter-card .letter-detail-btn,
+      html body[data-theme="light"] #tng-mailbox-list .holiday-letter-card .letter-detail-btn,
+      html body #tng-mailbox-reader-box > button[onclick*="closeMailboxReader"],
+      html body[data-theme="light"] #tng-mailbox-reader-box > button[onclick*="closeMailboxReader"] {
+        border: none !important;
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+        background: radial-gradient(
+          125% 110% at 22% 0%,
+          rgba(255, 255, 255, 0.13) 0%,
+          rgba(255, 255, 255, 0.012) 50%,
+          rgba(255, 255, 255, 0.045) 100%
+        ) !important;
+        color: #ffffff !important;
+        text-shadow: 0 1px 2px rgba(0, 0, 0, 0.22) !important;
+        box-shadow:
+          0 6px 16px -6px rgba(0, 0, 0, 0.24),
+          0 2px 5px rgba(0, 0, 0, 0.12),
+          inset 0 0.75px 0 rgba(255, 255, 255, 0.42),
+          inset 0 -0.75px 0 rgba(0, 0, 0, 0.12),
+          inset 0 6px 12px -9px rgba(255, 255, 255, 0.22) !important;
+      }
+
+      /* Viền khúc xạ Fresnel 2 góc chéo pha lê tinh khiết cho ô icon, nút Chi tiết & nút đóng X */
       html body #tng-mailbox-list .holiday-letter-card .letter-icon-wrap::before,
       html body[data-theme="light"] #tng-mailbox-list .holiday-letter-card .letter-icon-wrap::before,
       html body #tng-mailbox-list .holiday-letter-card .letter-detail-btn::before,
@@ -84119,15 +84267,68 @@
       html body[data-theme="light"] #tng-mailbox-reader-box .reader-icon::before,
       html body #tng-mailbox-reader-box > button[onclick*="closeMailboxReader"]::before,
       html body[data-theme="light"] #tng-mailbox-reader-box > button[onclick*="closeMailboxReader"]::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        padding: 1px !important;
         background: linear-gradient(
           138deg,
-          rgba(255, 255, 255, 0.28) 0%,
-          rgba(255, 255, 255, 0.09) 34%,
-          rgba(255, 255, 255, 0.04) 60%,
-          rgba(255, 255, 255, 0.20) 100%
+          rgba(255, 255, 255, 0.82) 0%,
+          rgba(225, 240, 255, 0.28) 22%,
+          rgba(255, 255, 255, 0.055) 48%,
+          rgba(255, 255, 255, 0.075) 56%,
+          rgba(196, 226, 255, 0.28) 78%,
+          rgba(255, 255, 255, 0.58) 100%
         ) !important;
+        -webkit-mask:
+          linear-gradient(#fff 0 0) content-box,
+          linear-gradient(#fff 0 0);
+        -webkit-mask-composite: xor;
+        mask:
+          linear-gradient(#fff 0 0) content-box,
+          linear-gradient(#fff 0 0);
+        mask-composite: exclude;
+        pointer-events: none;
+        z-index: 2;
       }
 
+      @media (hover: hover) {
+        html body #tng-mailbox-list .holiday-letter-card .letter-detail-btn:hover,
+        html body[data-theme="light"] #tng-mailbox-list .holiday-letter-card .letter-detail-btn:hover,
+        html body #tng-mailbox-reader-box > button[onclick*="closeMailboxReader"]:hover,
+        html body[data-theme="light"] #tng-mailbox-reader-box > button[onclick*="closeMailboxReader"]:hover {
+          background: radial-gradient(
+            125% 110% at 22% 0%,
+            rgba(255, 255, 255, 0.24) 0%,
+            rgba(255, 255, 255, 0.06) 50%,
+            rgba(255, 255, 255, 0.12) 100%
+          ) !important;
+          box-shadow:
+            0 8px 20px -6px rgba(0, 0, 0, 0.28),
+            0 0 18px rgba(255, 255, 255, 0.22),
+            inset 0 0.75px 0 rgba(255, 255, 255, 0.56),
+            inset 0 -0.75px 0 rgba(0, 0, 0, 0.14) !important;
+        }
+      }
+      html body #tng-mailbox-list .holiday-letter-card .letter-detail-btn:is(:active, .tng-ios-active),
+      html body[data-theme="light"] #tng-mailbox-list .holiday-letter-card .letter-detail-btn:is(:active, .tng-ios-active),
+      html body #tng-mailbox-reader-box > button[onclick*="closeMailboxReader"]:is(:active, .tng-ios-active),
+      html body[data-theme="light"] #tng-mailbox-reader-box > button[onclick*="closeMailboxReader"]:is(:active, .tng-ios-active) {
+        background: radial-gradient(
+          125% 110% at 22% 0%,
+          rgba(255, 255, 255, 0.30) 0%,
+          rgba(255, 255, 255, 0.09) 50%,
+          rgba(255, 255, 255, 0.16) 100%
+        ) !important;
+        box-shadow:
+          0 5px 14px -4px rgba(0, 0, 0, 0.30),
+          0 0 20px rgba(255, 255, 255, 0.26),
+          inset 0 0.75px 0 rgba(255, 255, 255, 0.64),
+          inset 0 -0.75px 0 rgba(0, 0, 0, 0.16) !important;
+      }
+
+      /* E. Chữ & đường kẻ ngăn trong lá thư */
       html body #tng-mailbox-list .holiday-letter-card .letter-title,
       html body[data-theme="light"] #tng-mailbox-list .holiday-letter-card .letter-title,
       html body #tng-mailbox-reader-box .reader-title,
@@ -84139,7 +84340,7 @@
       html body[data-theme="light"] #tng-mailbox-list .holiday-letter-card .letter-date,
       html body #tng-mailbox-reader-box .reader-date,
       html body[data-theme="light"] #tng-mailbox-reader-box .reader-date {
-        color: rgba(255, 255, 255, 0.85) !important;
+        color: rgba(255, 255, 255, 0.88) !important;
         text-shadow: 0 1px 2px rgba(0, 0, 0, 0.24) !important;
       }
       html body #tng-mailbox-reader-box .reader-body-text,
@@ -84150,55 +84351,31 @@
       html body[data-theme="light"] #tng-mailbox-reader-box .reader-body-text strong,
       html body #tng-mailbox-reader-box .reader-footer,
       html body[data-theme="light"] #tng-mailbox-reader-box .reader-footer {
-        color: rgba(255, 255, 255, 0.95) !important;
+        color: rgba(255, 255, 255, 0.96) !important;
         text-shadow: 0 1px 2px rgba(0, 0, 0, 0.24) !important;
       }
       html body #tng-mailbox-reader-box .reader-header,
       html body[data-theme="light"] #tng-mailbox-reader-box .reader-header {
-        border-bottom-color: rgba(255, 255, 255, 0.16) !important;
+        border-bottom-color: rgba(255, 255, 255, 0.18) !important;
       }
       html body #tng-mailbox-reader-box .reader-footer,
       html body[data-theme="light"] #tng-mailbox-reader-box .reader-footer {
-        border-top-color: rgba(255, 255, 255, 0.16) !important;
+        border-top-color: rgba(255, 255, 255, 0.18) !important;
       }
       html body #tng-mailbox-reader-box .reader-body-text::-webkit-scrollbar-thumb,
       html body[data-theme="light"] #tng-mailbox-reader-box .reader-body-text::-webkit-scrollbar-thumb {
-        background: rgba(255, 255, 255, 0.24);
-      }
-
-      html body #tng-mailbox-list .holiday-letter-card .letter-detail-btn,
-      html body[data-theme="light"] #tng-mailbox-list .holiday-letter-card .letter-detail-btn,
-      html body #tng-mailbox-reader-box > button[onclick*="closeMailboxReader"],
-      html body[data-theme="light"] #tng-mailbox-reader-box > button[onclick*="closeMailboxReader"] {
-        background: linear-gradient(
-          160deg,
-          rgba(255, 255, 255, 0.14) 0%,
-          rgba(255, 255, 255, 0.06) 100%
-        ) !important;
-        color: #ffffff !important;
-        box-shadow:
-          0 4px 12px -4px rgba(0, 0, 0, 0.24),
-          inset 0 1px 0 rgba(255, 255, 255, 0.22) !important;
-      }
-      @media (hover: hover) {
-        html body #tng-mailbox-list .holiday-letter-card .letter-detail-btn:hover,
-        html body[data-theme="light"] #tng-mailbox-list .holiday-letter-card .letter-detail-btn:hover,
-        html body #tng-mailbox-reader-box > button[onclick*="closeMailboxReader"]:hover,
-        html body[data-theme="light"] #tng-mailbox-reader-box > button[onclick*="closeMailboxReader"]:hover {
-          background: linear-gradient(
-            160deg,
-            rgba(255, 255, 255, 0.22) 0%,
-            rgba(255, 255, 255, 0.11) 100%
-          ) !important;
-        }
+        background: rgba(255, 255, 255, 0.26);
       }
 
       @media (max-width: 768px) {
         html body #tng-mailbox-reader-box.holiday-letter-reader {
           border-radius: 26px !important;
         }
+        html body #tng-mailbox-reader-box .reader-icon,
+        html body[data-theme="light"] #tng-mailbox-reader-box .reader-icon {
+          border-radius: 18px !important;
+        }
       }
-
       /* ====================================================================== */
       /* 14. TRUNG TÂM THÔNG BÁO XẾP CHỒNG CHUẨN IOS 27 (STACKED PER APP)       */
       /*     • Gom thông báo cùng ứng dụng thành chồng 3D gọn gàng              */
@@ -84996,10 +85173,10 @@
           var(--flip-ease, cubic-bezier(0.24, 1.03, 0.34, 1))
           var(--flip-delay, 0ms) !important;
       }
-    </style>    <script id="tng-v140-header-notif-and-mailbox-engine">
+    </style>    <script id="tng-v145-header-notif-and-mailbox-engine">
       (function () {
-        if (window.__tngV140Init) return;
-        window.__tngV140Init = true;
+        if (window.__tngV145Init) return;
+        window.__tngV145Init = true;
 
         /* ==================================================================== */
         /* 1. ĐỒNG BỘ TÀI KHOẢN (CURA <-> WINDOW.CURA) & THANH CUỘN HEADER      */
@@ -88836,6 +89013,113 @@
           });
         };
 
+                /* ====================================================================== */
+        /* BỘ TÍNH VIỀN KÍNH FRESNEL ĐỒNG MÀU TỪNG VỊ TRÍ BAO QUANH LÁ THƯ        */
+        /* ====================================================================== */
+        const parseColorToRgb = (token) => {
+          if (!token) return null;
+          const s = String(token).trim();
+          const hm = s.match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i);
+          if (hm) {
+            let h = hm[1];
+            if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
+            const n = parseInt(h, 16);
+            return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+          }
+          const rm = s.match(/^rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/i);
+          if (rm) return [+rm[1], +rm[2], +rm[3]];
+          return null;
+        };
+
+        const mixRgb = (a, b, t) => [
+          Math.round(a[0] + (b[0] - a[0]) * t),
+          Math.round(a[1] + (b[1] - a[1]) * t),
+          Math.round(a[2] + (b[2] - a[2]) * t),
+        ];
+
+        const sampleGradientStops = (stops, t) => {
+          if (!stops || !stops.length) return [168, 199, 250];
+          if (stops.length === 1) return stops[0];
+          const clamped = Math.max(0, Math.min(1, t));
+          const pos = clamped * (stops.length - 1);
+          const idx = Math.min(stops.length - 2, Math.floor(pos));
+          return mixRgb(stops[idx], stops[idx + 1], pos - idx);
+        };
+
+        /* Pha ánh sáng pha lê tinh khiết vào đúng sắc màu tại tọa độ t trên lá thư */
+        const tintRimRgb = (rgb, lightMix) => mixRgb(rgb, [255, 255, 255], lightMix);
+
+        const rgbaStr = (rgb, a) => `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${a})`;
+
+        const computeLetterGlassVars = (colorStr) => {
+          const raw = String(colorStr || "");
+          const angMatch = raw.match(/linear-gradient\(\s*([^,]+),/i);
+          const angle =
+            angMatch && /^(?:-?\d+(?:\.\d+)?(?:deg|rad|turn)|to\s+[a-z\s]+)$/i.test(angMatch[1].trim())
+              ? angMatch[1].trim()
+              : "135deg";
+
+          const tokens = raw.match(/#[0-9a-f]{6}|#[0-9a-f]{3}|rgba?\([^)]+\)/gi) || [];
+          const stops = tokens.map(parseColorToRgb).filter(Boolean);
+          if (stops.length === 0) stops.push([168, 199, 250], [120, 168, 248]);
+          if (stops.length === 1) stops.push(stops[0]);
+
+          const at = (t) => sampleGradientStops(stops, t);
+          const c0 = at(0), c25 = at(0.25), c50 = at(0.5), c75 = at(0.75), c100 = at(1);
+
+          // Trạng thái nghỉ: viền kính mảnh 1.2px rõ nét ở 2 góc khúc xạ (0.78 / 0.72) & dịu mượt dọc thân cạnh (0.46 -> 0.34 -> 0.48)
+          const r0 = tintRimRgb(c0, 0.46);
+          const r25 = tintRimRgb(c25, 0.30);
+          const r50 = tintRimRgb(c50, 0.24);
+          const r75 = tintRimRgb(c75, 0.30);
+          const r100 = tintRimRgb(c100, 0.42);
+
+          // Trạng thái di chuột (PC): viền bật sáng pha lê đồng màu
+          const h0 = tintRimRgb(c0, 0.58);
+          const h25 = tintRimRgb(c25, 0.42);
+          const h50 = tintRimRgb(c50, 0.36);
+          const h75 = tintRimRgb(c75, 0.42);
+          const h100 = tintRimRgb(c100, 0.54);
+
+          // Trạng thái nhấn / chạm (PC & Mobile): viền khúc xạ sáng rực đồng tông
+          const p0 = tintRimRgb(c0, 0.68);
+          const p25 = tintRimRgb(c25, 0.52);
+          const p50 = tintRimRgb(c50, 0.46);
+          const p75 = tintRimRgb(c75, 0.52);
+          const p100 = tintRimRgb(c100, 0.64);
+
+          return {
+            "--lg-rim": `linear-gradient(${angle}, ${rgbaStr(r0, 0.78)} 0%, ${rgbaStr(r25, 0.46)} 24%, ${rgbaStr(r50, 0.34)} 50%, ${rgbaStr(r75, 0.48)} 76%, ${rgbaStr(r100, 0.72)} 100%)`,
+            "--lg-rim-hover": `linear-gradient(${angle}, ${rgbaStr(h0, 0.94)} 0%, ${rgbaStr(h25, 0.62)} 24%, ${rgbaStr(h50, 0.48)} 50%, ${rgbaStr(h75, 0.64)} 76%, ${rgbaStr(h100, 0.88)} 100%)`,
+            "--lg-rim-active": `linear-gradient(${angle}, ${rgbaStr(p0, 0.98)} 0%, ${rgbaStr(p25, 0.76)} 24%, ${rgbaStr(p50, 0.60)} 50%, ${rgbaStr(p75, 0.78)} 76%, ${rgbaStr(p100, 0.94)} 100%)`,
+            "--lg-bevel-top": rgbaStr(r0, 0.36),
+            "--lg-bevel-top-hover": rgbaStr(h0, 0.52),
+            "--lg-bevel-top-active": rgbaStr(p0, 0.64),
+            "--lg-glow-tl": rgbaStr(c0, 0.28),
+            "--lg-glow-br": rgbaStr(c100, 0.28),
+            "--lg-glow-tl-hot": rgbaStr(c0, 0.42),
+            "--lg-glow-br-hot": rgbaStr(c100, 0.42),
+            "--lg-overlay-sheen": `linear-gradient(${angle}, ${rgbaStr(r0, 0.14)} 0%, ${rgbaStr(r25, 0.035)} 28%, rgba(0, 0, 0, 0.02) 64%, rgba(0, 0, 0, 0.12) 100%)`,
+            "--lg-overlay-hover": `linear-gradient(${angle}, ${rgbaStr(h0, 0.22)} 0%, ${rgbaStr(h50, 0.07)} 38%, ${rgbaStr(h100, 0.13)} 100%)`,
+            "--lg-overlay-active": `linear-gradient(${angle}, ${rgbaStr(p0, 0.30)} 0%, ${rgbaStr(p50, 0.12)} 40%, ${rgbaStr(p100, 0.18)} 100%)`,
+          };
+        };
+
+        const buildLetterGlassStyle = (colorStr) => {
+          const vars = computeLetterGlassVars(colorStr);
+          let s = `background: ${colorStr};`;
+          for (const k in vars) s += ` ${k}: ${vars[k]};`;
+          return s;
+        };
+
+        const applyLetterGlassVars = (el, colorStr) => {
+          if (!el) return;
+          const src = colorStr || el.style.background || el.style.backgroundImage || "";
+          if (!src) return;
+          const vars = computeLetterGlassVars(src);
+          for (const k in vars) el.style.setProperty(k, vars[k]);
+        };
+
         window.renderMailboxList = function () {
           syncCurABridge();
           const list = document.getElementById("tng-mailbox-list");
@@ -88878,7 +89162,7 @@
                   </button>
                 </div>
                 <div class="tng-mb-swipe-mover">
-                  <div class="holiday-letter-card${isSel ? " is-selected" : ""}" style="background: ${n.color};" id="card-${n.id}">
+                  <div class="holiday-letter-card${isSel ? " is-selected" : ""}" style="${buildLetterGlassStyle(n.color)}" id="card-${n.id}">
                     <div class="letter-glass-overlay"></div>
                     <span class="tng-mb-chk" aria-hidden="true"></span>
                     ${unreadDot}
@@ -88902,7 +89186,7 @@
         };
 
         const origOpenMailboxReader = window.openMailboxReader;
-        if (typeof origOpenMailboxReader === "function" && !origOpenMailboxReader.__tngV140Wrapped) {
+        if (typeof origOpenMailboxReader === "function" && !origOpenMailboxReader.__tngV145Wrapped) {
           window.openMailboxReader = function (id, e) {
             syncCurABridge();
             const readerModal = document.getElementById("tng-mailbox-reader-modal");
@@ -88914,6 +89198,9 @@
               readerBox.style.transform = "translate3d(0, 0, 0) scale3d(0.02, 0.02, 1)";
             }
             const res = origOpenMailboxReader.apply(this, arguments);
+            if (readerBox) {
+              applyLetterGlassVars(readerBox, readerBox.style.background || readerBox.style.backgroundImage);
+            }
             if (readerModal && readerBox) {
               void readerBox.offsetWidth;
               requestAnimationFrame(() => {
@@ -88947,11 +89234,11 @@
             } catch (_) {}
             return res;
           };
-          window.openMailboxReader.__tngV140Wrapped = true;
+          window.openMailboxReader.__tngV145Wrapped = true;
         }
 
         const origToggleMailbox = window.toggleMailbox;
-        if (typeof origToggleMailbox === "function" && !origToggleMailbox.__tngV140Wrapped) {
+        if (typeof origToggleMailbox === "function" && !origToggleMailbox.__tngV145Wrapped) {
           window.toggleMailbox = function (e, forceClose = false) {
             syncCurABridge();
             const modal = document.getElementById("tng-mailbox-modal");
@@ -88967,7 +89254,7 @@
             }
             return origToggleMailbox.apply(this, arguments);
           };
-          window.toggleMailbox.__tngV140Wrapped = true;
+          window.toggleMailbox.__tngV145Wrapped = true;
         }
 
         /* ==================================================================== */
@@ -89194,8 +89481,11 @@
           }
         };
 
-        const bootV140 = () => {
+        const bootV145 = () => {
           syncCurABridge();
+          document.querySelectorAll("#tng-mailbox-list .holiday-letter-card").forEach((c) => {
+            applyLetterGlassVars(c, c.style.background || c.style.backgroundImage);
+          });
           bindBrandSpringTouch();
 
           SCROLL_IDS.forEach((id) => {
@@ -89257,9 +89547,9 @@
         };
 
         if (document.readyState === "loading") {
-          document.addEventListener("DOMContentLoaded", bootV140, { once: true });
+          document.addEventListener("DOMContentLoaded", bootV145, { once: true });
         } else {
-          bootV140();
+          bootV145();
         }
       })();
     </script>
