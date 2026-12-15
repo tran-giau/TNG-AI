@@ -11767,252 +11767,6 @@
       }
     </style>
       <style id="tng-perm-prompt-style">
-      #tng-perm-prompt-overlay {
-        position: fixed !important;
-        inset: 0 !important;
-        width: 100vw !important;
-        height: 100vh !important;
-        height: 100dvh !important;
-        z-index: 100000050 !important;
-        display: flex !important;
-        align-items: center !important;
-        justify-content: center !important;
-        padding: 18px !important;
-        box-sizing: border-box !important;
-        background: rgba(6, 8, 14, 0.52) !important;
-        backdrop-filter: blur(11px) !important;
-        -webkit-backdrop-filter: blur(11px) !important;
-        opacity: 0;
-        visibility: hidden;
-        pointer-events: none;
-        transition:
-          opacity 0.28s cubic-bezier(0.35, 0.1, 0.25, 1) 0.05s,
-          visibility 0s linear 0.48s;
-      }
-      #tng-perm-prompt-overlay.show {
-        opacity: 1;
-        visibility: visible;
-        pointer-events: auto;
-        transition:
-          opacity 0.32s cubic-bezier(0.2, 0.85, 0.25, 1) 0s,
-          visibility 0s linear 0s;
-      }
-      body[data-theme="light"] #tng-perm-prompt-overlay {
-        background: rgba(15, 23, 42, 0.3) !important;
-      }
-
-      #tng-perm-prompt-overlay .tng-perm-card {
-        width: 348px !important;
-        max-width: calc(100vw - 32px) !important;
-        padding: 26px 22px 20px !important;
-        border-radius: 28px !important;
-        display: flex !important;
-        flex-direction: column !important;
-        align-items: center !important;
-        text-align: center !important;
-        color: var(--text-main) !important;
-        background: linear-gradient(
-          165deg,
-          rgba(40, 42, 56, 0.9) 0%,
-          rgba(21, 23, 32, 0.95) 100%
-        ) !important;
-        backdrop-filter: blur(42px) saturate(185%) !important;
-        -webkit-backdrop-filter: blur(42px) saturate(185%) !important;
-        border: 1px solid rgba(255, 255, 255, 0.14) !important;
-        box-shadow:
-          0 28px 64px rgba(0, 0, 0, 0.62),
-          0 4px 16px rgba(0, 0, 0, 0.35),
-          inset 0 1px 0 rgba(255, 255, 255, 0.2),
-          inset 0 -1px 0 rgba(0, 0, 0, 0.25) !important;
-        transform: translate3d(0, 0, 0) scale3d(0.02, 0.02, 1);
-        opacity: 0;
-        will-change: transform, opacity;
-        backface-visibility: hidden;
-        -webkit-backface-visibility: hidden;
-        box-sizing: border-box !important;
-      }
-      #tng-perm-prompt-overlay.show .tng-perm-card {
-        transform: translate3d(0, 0, 0) scale3d(1, 1, 1);
-        opacity: 1;
-      }
-      body[data-theme="light"] #tng-perm-prompt-overlay .tng-perm-card {
-        color: #102a43 !important;
-        background: linear-gradient(
-          165deg,
-          rgba(255, 255, 255, 0.97) 0%,
-          rgba(246, 248, 252, 0.95) 100%
-        ) !important;
-        border: 1px solid rgba(15, 23, 42, 0.09) !important;
-        box-shadow:
-          0 24px 56px rgba(15, 23, 42, 0.18),
-          0 4px 12px rgba(15, 23, 42, 0.07),
-          inset 0 1px 0 rgba(255, 255, 255, 1) !important;
-      }
-
-      #tng-perm-prompt-overlay .tng-perm-ic {
-        width: 52px;
-        height: 52px;
-        border-radius: 50%;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        margin-bottom: 14px;
-        background: linear-gradient(
-          160deg,
-          rgba(168, 199, 250, 0.22) 0%,
-          rgba(168, 199, 250, 0.08) 100%
-        );
-        border: 1px solid rgba(168, 199, 250, 0.34);
-        color: var(--btn-blue);
-        box-shadow:
-          inset 0 1px 0 rgba(255, 255, 255, 0.24),
-          0 8px 22px rgba(66, 133, 244, 0.18);
-      }
-      body[data-theme="light"] #tng-perm-prompt-overlay .tng-perm-ic {
-        background: linear-gradient(
-          160deg,
-          rgba(0, 91, 181, 0.12) 0%,
-          rgba(0, 91, 181, 0.05) 100%
-        );
-        border: 1px solid rgba(0, 91, 181, 0.22);
-        color: #005bb5;
-        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85);
-      }
-      #tng-perm-prompt-overlay .tng-perm-title {
-        font-size: 17.5px;
-        font-weight: 600;
-        color: var(--text-main);
-        letter-spacing: -0.2px;
-        line-height: 1.35;
-        margin-bottom: 7px;
-      }
-      body[data-theme="light"] #tng-perm-prompt-overlay .tng-perm-title {
-        color: #102a43 !important;
-      }
-      #tng-perm-prompt-overlay .tng-perm-desc {
-        font-size: 13.5px;
-        line-height: 1.5;
-        color: var(--text-sub);
-        margin-bottom: 18px;
-        padding: 0 4px;
-      }
-      body[data-theme="light"] #tng-perm-prompt-overlay .tng-perm-desc {
-        color: #5f6368 !important;
-      }
-
-      #tng-perm-prompt-overlay .tng-perm-btns {
-        width: 100%;
-        display: flex;
-        flex-direction: column;
-        gap: 9px;
-      }
-      #tng-perm-prompt-overlay .tng-perm-btn {
-        width: 100% !important;
-        height: 43px !important;
-        padding: 0 16px !important;
-        border-radius: 999px !important;
-        border: 1px solid rgba(255, 255, 255, 0.1) !important;
-        background: rgba(255, 255, 255, 0.07) !important;
-        color: var(--text-main) !important;
-        font-size: 14.5px !important;
-        font-weight: 500 !important;
-        display: inline-flex !important;
-        align-items: center !important;
-        justify-content: center !important;
-        gap: 9px !important;
-        cursor: pointer !important;
-        outline: none !important;
-        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.09) !important;
-        transition:
-          transform 0.36s cubic-bezier(0.34, 1.56, 0.64, 1),
-          background 0.2s ease,
-          border-color 0.2s ease !important;
-      }
-      #tng-perm-prompt-overlay .tng-perm-btn .p-dot {
-        width: 18px;
-        height: 18px;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        flex-shrink: 0;
-      }
-      #tng-perm-prompt-overlay .tng-perm-btn .p-dot svg {
-        width: 18px;
-        height: 18px;
-        display: block;
-      }
-
-      #tng-perm-prompt-overlay .tng-perm-btn.is-while {
-        background: linear-gradient(
-          180deg,
-          rgba(66, 121, 245, 0.26) 0%,
-          rgba(66, 121, 245, 0.14) 100%
-        ) !important;
-        border-color: rgba(138, 180, 248, 0.36) !important;
-        color: #d7e6ff !important;
-        font-weight: 600 !important;
-      }
-      #tng-perm-prompt-overlay .tng-perm-btn.is-always {
-        background: linear-gradient(
-          180deg,
-          rgba(34, 197, 94, 0.2) 0%,
-          rgba(34, 197, 94, 0.1) 100%
-        ) !important;
-        border-color: rgba(74, 222, 128, 0.3) !important;
-        color: #bbf7d0 !important;
-        font-weight: 600 !important;
-      }
-      #tng-perm-prompt-overlay .tng-perm-btn.is-ask {
-        background: linear-gradient(
-          180deg,
-          rgba(245, 158, 11, 0.18) 0%,
-          rgba(245, 158, 11, 0.09) 100%
-        ) !important;
-        border-color: rgba(251, 191, 36, 0.28) !important;
-        color: #fde68a !important;
-      }
-      #tng-perm-prompt-overlay .tng-perm-btn.is-deny {
-        background: linear-gradient(
-          180deg,
-          rgba(255, 69, 58, 0.18) 0%,
-          rgba(255, 59, 48, 0.09) 100%
-        ) !important;
-        border-color: rgba(255, 96, 86, 0.3) !important;
-        color: #ff8b84 !important;
-      }
-
-      body[data-theme="light"] #tng-perm-prompt-overlay .tng-perm-btn.is-while {
-        background: rgba(0, 91, 181, 0.11) !important;
-        border-color: rgba(0, 91, 181, 0.25) !important;
-        color: #005bb5 !important;
-      }
-      body[data-theme="light"] #tng-perm-prompt-overlay .tng-perm-btn.is-always {
-        background: rgba(22, 163, 74, 0.11) !important;
-        border-color: rgba(22, 163, 74, 0.24) !important;
-        color: #15803d !important;
-      }
-      body[data-theme="light"] #tng-perm-prompt-overlay .tng-perm-btn.is-ask {
-        background: rgba(217, 119, 6, 0.1) !important;
-        border-color: rgba(217, 119, 6, 0.24) !important;
-        color: #b45309 !important;
-      }
-      body[data-theme="light"] #tng-perm-prompt-overlay .tng-perm-btn.is-deny {
-        background: rgba(220, 38, 38, 0.09) !important;
-        border-color: rgba(220, 38, 38, 0.22) !important;
-        color: #c62828 !important;
-      }
-
-      @media (hover: hover) {
-        #tng-perm-prompt-overlay .tng-perm-btn:hover {
-          filter: brightness(1.12);
-          transform: scale(0.975) !important;
-        }
-      }
-      #tng-perm-prompt-overlay .tng-perm-btn:active {
-        transition-duration: 0.05s !important;
-        transform: scale(0.935) !important;
-      }
-
       /* Thông báo đồng bộ quyền Liquid Glass gọn nhẹ */
       #tng-priv-toast {
         position: fixed !important;
@@ -19960,54 +19714,90 @@
         let notes =
           JSON.parse(localStorage.getItem("tng_notes_" + curA.id)) || [];
 
-        let html = `<div style='display:flex;flex-direction:column;gap:15px;'>`;
+        const escAct = (s) =>
+          String(s == null ? "" : s)
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;");
 
-        // Dùng vòng lặp in ra toàn bộ lịch sử
+        const IC_CURRENT = `<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M12 2.2C12.34 2.2 12.68 2.27 13 2.41L18.85 4.96C19.72 5.34 20.28 6.2 20.28 7.15V11.45C20.28 16.52 16.82 20.18 12.64 21.64C12.22 21.79 11.78 21.79 11.36 21.64C7.18 20.18 3.72 16.52 3.72 11.45V7.15C3.72 6.2 4.28 5.34 5.15 4.96L11 2.41C11.32 2.27 11.66 2.2 12 2.2ZM9.07 11.23L10.9 13.06L15.18 8.78A1.02 1.02 0 0 1 16.62 10.22L11.62 15.22A1.02 1.02 0 0 1 10.18 15.22L7.63 12.67A1.02 1.02 0 0 1 9.07 11.23Z"/></svg>`;
+        const IC_LOGIN = `<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.6 2.8H17.3C19.23 2.8 20.8 4.37 20.8 6.3V17.7C20.8 19.63 19.23 21.2 17.3 21.2H12.6C10.95 21.2 9.55 20.12 9.18 18.62C9.04 18.06 9.48 17.75 10.08 17.75H11.9C12.42 17.75 12.92 17.54 13.28 17.16L16.72 13.56C17.48 12.76 17.48 11.24 16.72 10.44L13.28 6.84C12.92 6.46 12.42 6.25 11.9 6.25H10.08C9.48 6.25 9.04 5.94 9.18 5.38C9.55 3.88 10.95 2.8 12.6 2.8Z"/><path d="M4.15 10.75H10.15V8.55C10.15 7.62 11.24 7.12 11.94 7.74L15.18 11.12C15.64 11.6 15.64 12.4 15.18 12.88L11.94 16.26C11.24 16.88 10.15 16.38 10.15 15.45V13.25H4.15C3.46 13.25 2.9 12.69 2.9 12C2.9 11.31 3.46 10.75 4.15 10.75Z"/></svg>`;
+        const IC_LOGOUT = `<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.7 2.8H11.4C13.22 2.8 14.7 4.28 14.7 6.1V8.35C14.7 8.98 14.19 9.5 13.55 9.5H10.25C8.87 9.5 7.75 10.62 7.75 12C7.75 13.38 8.87 14.5 10.25 14.5H13.55C14.19 14.5 14.7 15.02 14.7 15.65V17.9C14.7 19.72 13.22 21.2 11.4 21.2H6.7C4.77 21.2 3.2 19.63 3.2 17.7V6.3C3.2 4.37 4.77 2.8 6.7 2.8Z"/><path d="M10.45 10.75H15.85V8.55C15.85 7.62 16.94 7.12 17.64 7.74L20.88 11.12C21.34 11.6 21.34 12.4 20.88 12.88L17.64 16.26C16.94 16.88 15.85 16.38 15.85 15.45V13.25H10.45C9.76 13.25 9.2 12.69 9.2 12C9.2 11.31 9.76 10.75 10.45 10.75Z"/></svg>`;
+
+        const MI_STATUS = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m9 12 2 2 4-4"/></svg>`;
+        const MI_TIME = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg>`;
+        const MI_DEVICE = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="13" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>`;
+        const MI_LOC = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>`;
+        const MI_SUM = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>`;
+
+        let html = `<section class="tng-act-list">`;
+
         logs.forEach((log, index) => {
           let isCurrent = index === 0 && log.type === "Đăng nhập";
+          let isLogout = /đăng xuất/i.test(log.type || "") || /đã đóng/i.test(log.statusText || "");
+          let stateCls = isCurrent ? "is-current" : isLogout ? "is-logout" : "is-login";
+          let pillCls = isCurrent ? "is-online" : isLogout ? "is-offline" : "is-history";
+          let iconSvg = isCurrent ? IC_CURRENT : isLogout ? IC_LOGOUT : IC_LOGIN;
 
-          // Giảm margin-right xuống kịch kim còn 2px
-          let icon = isCurrent
-            ? '<div style="width: 10px; height: 10px; border-radius: 50%; background: radial-gradient(circle, #85ff9e 10%, #34c759 70%); box-shadow: 0 0 6px 1.5px rgba(52, 199, 89, 0.7); margin-right: 2px; transform: translateY(-1px); flex-shrink: 0;"></div>'
-            : '<div style="width: 10px; height: 10px; border-radius: 50%; background: radial-gradient(circle, #7a7a7c 10%, #48484a 70%); box-shadow: inset 0 1px 3px rgba(0,0,0,0.8), 0 1px 1px rgba(255,255,255,0.05); margin-right: 2px; transform: translateY(-1px); flex-shrink: 0;"></div>';
+          let title = isCurrent ? "Phiên hiện tại" : `Lịch sử (${escAct(log.type)})`;
+          let safeLocation = escAct(
+            log.location || "Thành phố Thủ Đức, Thành phố Hồ Chí Minh",
+          );
+          let safeDevice = escAct(log.device || "Máy tính Windows");
+          let safeTime = escAct(log.time || "");
+          let safeDate = escAct(log.date || "");
+          let safeDesc = escAct(log.desc || "");
+          let safeStatus = escAct(log.statusText || (isCurrent ? "Trực tuyến" : "Đã đóng"));
 
-          let statusBg = isCurrent ? "var(--btn-blue)" : "var(--glass-border)";
-          let statusColor = isCurrent ? "#000" : "var(--text-sub)";
-          let cardOpacity = isCurrent ? "1" : "0.7";
-          let cardBg = isCurrent
-            ? "var(--chat-user-bg)"
-            : "var(--inner-card-bg)";
-          let cardBorder = isCurrent
-            ? "var(--chat-user-border)"
-            : "var(--glass-border)";
-
-          let title = isCurrent ? "Phiên hiện tại" : `Lịch sử (${log.type})`;
-          let extraAction = isCurrent
-            ? `<br>• <b>Tóm tắt:</b> Đang có ${chatCount} cuộc trò chuyện, ${notes.length} sổ ghi chú và ${files.length} tệp.`
+          let summaryRow = isCurrent
+            ? `
+              <div class="act-meta-row act-meta-summary">
+                <span class="act-meta-ic">${MI_SUM}</span>
+                <span class="act-meta-txt"><span class="act-meta-lbl">Tóm tắt:</span> Đang có ${chatCount} cuộc trò chuyện, ${notes.length} sổ ghi chú và ${files.length} tệp.</span>
+              </div>`
             : "";
 
-          // Bắt lỗi và thay thế chữ "undefined" từ các bản ghi cũ
-          let safeLocation =
-            log.location || "Thành phố Thủ Đức, Thành phố Hồ Chí Minh";
-          let safeDevice = log.device || "Máy tính Windows";
-
           html += `
-                                                    <div class='act-card ${isCurrent ? "is-current" : ""}' style='padding:20px;background:${cardBg};border-radius:15px;border:1px solid ${cardBorder}; box-shadow: 0 5px 15px rgba(0,0,0,0.2); opacity:${cardOpacity};'>
-                                                        <div style='display:flex; justify-content:space-between; align-items:center; margin-bottom:15px; border-bottom:1px solid ${cardBorder}; padding-bottom:10px;'>
-                                                           <div style='font-weight:600; font-size:16px; color:var(--text-main); display:flex; align-items:center; gap:8px;'><span style='font-size:20px;'>${icon}</span> ${title}</div>
-                                                           <span style='font-size:12px; font-weight:600; background:${statusBg}; color:${statusColor}; padding:4px 10px; border-radius:12px;'>${log.statusText}</span>
-                                                        </div>
-                                                        <div style='font-size:14px; color:var(--text-main); line-height:2;'>
-                                                            • <b>Trạng thái:</b> ${log.desc}<br>
-                                                            • <b>Thời gian:</b> ${log.time} - Ngày ${log.date}<br>
-                                                            • <b>Thiết bị:</b> ${safeDevice}<br>
-                                                            • <b>Vị trí:</b> ${safeLocation}${extraAction}
-                                                        </div>
-                                                    </div>
-                                                `;
+            <article class="act-card ${stateCls}">
+              <div class="act-card-hdr">
+                <div class="act-card-hdr-left">
+                  <div class="act-card-ic ${stateCls}">${iconSvg}</div>
+                  <div class="act-card-heading">
+                    <div class="act-card-title">${title}</div>
+                    <div class="act-card-subtime">${safeTime}${safeDate ? " • Ngày " + safeDate : ""}</div>
+                  </div>
+                </div>
+                <span class="act-status-pill ${pillCls}">
+                  ${isCurrent ? '<span class="act-live-dot" aria-hidden="true"></span>' : ""}
+                  <span>${safeStatus}</span>
+                </span>
+              </div>
+              <div class="act-card-divider"></div>
+              <div class="act-meta-list">
+                <div class="act-meta-row">
+                  <span class="act-meta-ic">${MI_STATUS}</span>
+                  <span class="act-meta-txt"><span class="act-meta-lbl">Trạng thái:</span> ${safeDesc}</span>
+                </div>
+                <div class="act-meta-row">
+                  <span class="act-meta-ic">${MI_TIME}</span>
+                  <span class="act-meta-txt"><span class="act-meta-lbl">Thời gian:</span> ${safeTime} - Ngày ${safeDate}</span>
+                </div>
+                <div class="act-meta-row">
+                  <span class="act-meta-ic">${MI_DEVICE}</span>
+                  <span class="act-meta-txt"><span class="act-meta-lbl">Thiết bị:</span> ${safeDevice}</span>
+                </div>
+                <div class="act-meta-row">
+                  <span class="act-meta-ic">${MI_LOC}</span>
+                  <span class="act-meta-txt"><span class="act-meta-lbl">Vị trí:</span> ${safeLocation}</span>
+                </div>
+                ${summaryRow}
+              </div>
+            </article>
+          `;
         });
 
-        html += `</div>`;
+        html += `</section>`;
         return html;
       };
 
@@ -20515,12 +20305,18 @@
             ov._tngCloseBlurTimer = 0;
           }
           ov.classList.remove("tng-ov-closing");
+          delete ov.dataset.tngFromNotif;
         }
         if (anim) {
           if (anim._tngOriginRaf) {
             cancelAnimationFrame(anim._tngOriginRaf);
             anim._tngOriginRaf = 0;
           }
+          if (anim._tngOriginRaf2) {
+            cancelAnimationFrame(anim._tngOriginRaf2);
+            anim._tngOriginRaf2 = 0;
+          }
+          if (ov) ov.classList.remove("show");
           anim.classList.remove("tng-ios-closing");
           anim.style.transition = "none";
           anim.style.opacity = "0";
@@ -20533,9 +20329,13 @@
             anim._tngOriginRaf = 0;
             if (anim._tngOriginToken !== token || !anim.isConnected) return;
             anim.style.transition = "";
-            anim.style.transform = "";
-            anim.style.opacity = "";
-            if (ov) ov.classList.add("show");
+            anim._tngOriginRaf2 = requestAnimationFrame(() => {
+              anim._tngOriginRaf2 = 0;
+              if (anim._tngOriginToken !== token || !anim.isConnected) return;
+              anim.style.transform = "";
+              anim.style.opacity = "";
+              if (ov) ov.classList.add("show");
+            });
           });
         } else if (ov) {
           ov.classList.add("show");
@@ -23706,29 +23506,14 @@
           document.getElementById("tng-fx-mute-btn")?.addEventListener("click", (e) => {
             e.stopPropagation();
             const wantUnmute = SoundEngine.isMuted();
-            if (
-              wantUnmute &&
-              window.tngPrivacy &&
-              !window.tngPrivacy.isAllowed("audio")
-            ) {
-              window.tngPrivacy.request("audio", {
-                event: e,
-                anchorEl: e.currentTarget,
-                onSelect: (choice) => {
-                  if (!choice || choice === "deny") {
-                    window.tngPrivacy.set("audio", "deny", "prompt-deny");
-                    SoundEngine.setMuted(true);
-                    syncMuteBtn();
-                    return;
-                  }
-                  window.tngPrivacy.set("audio", choice, "prompt-allow");
-                  SoundEngine.setMuted(false);
-                  syncMuteBtn();
-                },
-              });
-              return;
+            if (wantUnmute) {
+              if (window.tngPrivacy && !window.tngPrivacy.isAllowed("audio")) {
+                window.tngPrivacy.set("audio", "while_using", "user-unmute");
+              }
+              SoundEngine.setMuted(false);
+            } else {
+              SoundEngine.setMuted(true);
             }
-            SoundEngine.setMuted(!SoundEngine.isMuted());
             syncMuteBtn();
           });
 
@@ -23999,9 +23784,13 @@
             ? locEl.innerText
             : "TP. Hồ Chí Minh, Việt Nam";
 
-        // Chèn log mới nhất lên đầu
+        // Chèn log mới nhất lên đầu (đảm bảo ID tăng dần duy nhất tuyệt đối)
+        const uniqActId = Math.max(
+          Date.now(),
+          logs[0] && Number(logs[0].id) ? Number(logs[0].id) + 1 : 0,
+        );
         logs.unshift({
-          id: Date.now(),
+          id: uniqActId,
           type: type,
           statusText: statusText,
           desc: desc,
@@ -24044,9 +23833,13 @@
             ? locEl.innerText
             : "Thành phố Thủ Đức, Thành phố Hồ Chí Minh";
 
-        // Chèn log mới nhất lên đầu
+        // Chèn log mới nhất lên đầu (đảm bảo ID tăng dần duy nhất tuyệt đối)
+        const uniqActId = Math.max(
+          Date.now(),
+          logs[0] && Number(logs[0].id) ? Number(logs[0].id) + 1 : 0,
+        );
         logs.unshift({
-          id: Date.now(),
+          id: uniqActId,
           type: type,
           statusText: statusText,
           desc: desc,
@@ -30347,6 +30140,9 @@
           syncMicPrivacyMode("deny", "mic-denied");
           try { if (recog) recog.stop(); } catch (_) {}
           if (isLiveMode && isLive) lt.innerText = TNG_MIC_DENIED_TXT;
+          if (!isLiveMode && window.tngPrivacy && typeof window.tngPrivacy.toast === "function") {
+            window.tngPrivacy.toast("Trình duyệt đang chặn quyền Micrô", "deny");
+          }
         };
 
         const launchRecogNow = () => {
@@ -30420,18 +30216,22 @@
           });
       }
 
-      // --- HÀM KHỞI ĐỘNG MICRO (TỪ CHỐI/LUÔN HỎI -> HỎI LẠI MỖI LẦN MỞ; ĐÃ CHO PHÉP -> KHÔNG HỎI LẠI) ---
+      // --- HÀM KHỞI ĐỘNG MICRO (TRÌNH DUYỆT TỰ HỎI QUYỀN + ĐỒNG BỘ 2 CHIỀU VỚI QUYỀN RIÊNG TƯ) ---
       function startMic(isLiveMode, userRetry = false) {
         const seq = ++window.__tngLiveMicSeq;
         const privMode = getMicPrivacyMode();
+        const isUiLockedDeny = !!(
+          privMode === "deny" &&
+          window.tngPrivacy &&
+          typeof window.tngPrivacy.isUiDenied === "function" &&
+          window.tngPrivacy.isUiDenied("mic")
+        );
 
         if (isLiveMode) {
           ls.classList.add("show");
           isLive = !0;
           lt.innerText =
-            (privMode === "while_using" || privMode === "always") &&
-            window.__tngMicPermState !== "denied" &&
-            !window.__tngRecogBlocked
+            !isUiLockedDeny && window.__tngMicPermState !== "denied"
               ? TNG_MIC_LISTEN_TXT
               : TNG_MIC_DENIED_TXT;
         }
@@ -30444,7 +30244,20 @@
           return;
         }
 
-        // Nếu Micro đang chạy sẵn và được phép -> giữ nguyên
+        // Nếu người dùng chủ động tắt Micrô (Từ chối) ngay trong bảng Quyền riêng tư -> tôn trọng, không bật bảng hỏi
+        if (isUiLockedDeny) {
+          window.__tngRecogActive = false;
+          window.__tngRecogBlocked = true;
+          window.__tngMicVerified = false;
+          window.__tngMicSessionPerm = "deny";
+          if (isLiveMode) lt.innerText = TNG_MIC_DENIED_TXT;
+          if (window.tngPrivacy && typeof window.tngPrivacy.toast === "function") {
+            window.tngPrivacy.toast("Quyền Micrô đang tắt trong Quyền riêng tư", "deny");
+          }
+          return;
+        }
+
+        // Nếu Micro đang chạy sẵn -> giữ nguyên
         if (
           window.__tngRecogActive &&
           (privMode === "while_using" || privMode === "always")
@@ -30453,39 +30266,9 @@
           return;
         }
 
-        // Nếu đã chọn "Khi sử dụng ứng dụng" hoặc "Luôn cho phép" và trình duyệt không chặn -> chạy thẳng, KHÔNG hỏi lại nữa!
-        if (
-          (privMode === "while_using" || privMode === "always") &&
-          window.__tngMicPermState !== "denied"
-        ) {
-          executeHardwareMicStart(isLiveMode, seq, privMode);
-          return;
-        }
-
-        // Nếu đang ở trạng thái "Từ chối" (deny) hoặc "Luôn hỏi" (ask) -> MỖI LẦN MỞ AI LIVE đều hiện hộp thoại xin quyền lại!
-        if (window.tngPrivacy && typeof window.tngPrivacy.request === "function") {
-          window.tngPrivacy.request("mic", {
-            onSelect: (choice) => {
-              if (seq !== window.__tngLiveMicSeq || (isLiveMode && !isLive)) {
-                return;
-              }
-              if (!choice || choice === "deny") {
-                window.__tngRecogActive = false;
-                window.__tngRecogBlocked = true;
-                window.__tngMicVerified = false;
-                window.__tngMicSessionPerm = "deny";
-                syncMicPrivacyMode("deny", "prompt-deny");
-                if (isLiveMode && isLive) lt.innerText = TNG_MIC_DENIED_TXT;
-                return;
-              }
-              // Đồng bộ lựa chọn mới (while_using / always / ask) vào bảng Quyền riêng tư và bật Micro ngay trong thao tác nhấn!
-              syncMicPrivacyMode(choice, "prompt-allow");
-              executeHardwareMicStart(isLiveMode, seq, choice);
-            },
-          });
-        } else {
-          executeHardwareMicStart(isLiveMode, seq, "while_using");
-        }
+        // Gọi thẳng phần cứng để trình duyệt tự hiện hộp thoại xin quyền gốc, sau đó tự đồng bộ kết quả vào Quyền riêng tư
+        const targetMode = privMode === "always" ? "always" : "while_using";
+        executeHardwareMicStart(isLiveMode, seq, targetMode);
       }
 
       function voice(f) {
@@ -31434,7 +31217,7 @@
           evTitle.title = titleTxt;
         }
         if (evSub) {
-          const subTxt = calDenied ? "Chạm để cấp quyền truy cập Lịch" : evInfo.sub;
+          const subTxt = calDenied ? "Bật lại trong Quyền riêng tư" : evInfo.sub;
           evSub.textContent = subTxt;
           evSub.title = subTxt;
         }
@@ -32377,32 +32160,32 @@
           }
         };
 
-        // Đồng bộ 4 quyền Vị trí khi người dùng bấm "Cập nhật vị trí"
+        // Đồng bộ quyền Vị trí: trình duyệt tự hỏi quyền GPS + đồng bộ 2 chiều với bảng Quyền riêng tư
         const locPerm = window.tngPrivacy ? window.tngPrivacy.get("location") : "while_using";
-        if (forceRefresh && !skipPrompt && (locPerm === "deny" || locPerm === "ask") && window.tngPrivacy) {
-          window.tngPrivacy.request("location", {
-            anchorEl: document.getElementById("loc-refresh-btn"),
-            onSelect: (choice) => {
-              if (!choice || choice === "deny") {
-                window.tngPrivacy.set("location", "deny", "prompt-deny");
-                const btn = document.getElementById("loc-refresh-btn");
-                if (btn) btn.classList.remove("is-locating");
-                return;
-              }
-              window.tngPrivacy.set("location", choice, "prompt-allow");
-              runRealGeolocation(choice);
-            },
-          });
+        const locUiDenied = !!(
+          locPerm === "deny" &&
+          window.tngPrivacy &&
+          typeof window.tngPrivacy.isUiDenied === "function" &&
+          window.tngPrivacy.isUiDenied("location")
+        );
+
+        if (forceRefresh && !skipPrompt && locUiDenied) {
+          const btn = document.getElementById("loc-refresh-btn");
+          if (btn) btn.classList.remove("is-locating");
+          if (window.tngPrivacy && typeof window.tngPrivacy.toast === "function") {
+            window.tngPrivacy.toast("Quyền Vị trí đang tắt trong Quyền riêng tư", "deny");
+          }
           return;
         }
 
-        // Lần đầu mở web chưa có vị trí lưu: nếu đang "Từ chối" thì dùng fallback nhẹ nhàng (không bật popup làm phiền lúc mới tải trang)
+        // Lần đầu mở web chưa có vị trí lưu: nếu đang "Từ chối" thì dùng fallback nhẹ nhàng (không hỏi GPS đột ngột lúc mới tải trang)
         if (!forceRefresh && locPerm === "deny" && window.tngPrivacy && window.tngPrivacy.hasSaved("location")) {
           setRandomLoc();
           return;
         }
 
-        runRealGeolocation(locPerm);
+        const nextLocMode = locPerm === "always" ? "always" : "while_using";
+        runRealGeolocation(nextLocMode);
       }
       // Xử lý Sổ ghi chú
       let currentNoteId = null;
@@ -43481,15 +43264,40 @@
           }
           let dx = cx - window.innerWidth / 2;
           let dy = cy - window.innerHeight / 2;
+          delete readerModal.dataset.tngFromNotif;
+          if (readerBox._tngMbRaf) {
+            cancelAnimationFrame(readerBox._tngMbRaf);
+            readerBox._tngMbRaf = 0;
+          }
+          if (readerBox._tngMbRaf2) {
+            cancelAnimationFrame(readerBox._tngMbRaf2);
+            readerBox._tngMbRaf2 = 0;
+          }
+          readerModal.classList.remove("show", "tng-ov-closing");
+          readerBox.classList.remove("tng-ios-closing");
+          readerBox.style.transition = "none";
+          readerBox.style.opacity = "0";
           readerBox.style.setProperty(
             "transform-origin",
             `calc(50% + ${dx}px) calc(50% + ${dy}px)`,
             "important",
           );
-
-          setTimeout(() => {
-            readerModal.classList.add("show");
-          }, 10);
+          readerBox.style.transform = "translate3d(0, 0, 0) scale3d(0.02, 0.02, 1)";
+          void readerBox.offsetWidth;
+          const rTok = (readerBox._tngMbTok || 0) + 1;
+          readerBox._tngMbTok = rTok;
+          readerBox._tngMbRaf = requestAnimationFrame(() => {
+            readerBox._tngMbRaf = 0;
+            if (readerBox._tngMbTok !== rTok || !readerBox.isConnected) return;
+            readerBox.style.transition = "";
+            readerBox._tngMbRaf2 = requestAnimationFrame(() => {
+              readerBox._tngMbRaf2 = 0;
+              if (readerBox._tngMbTok !== rTok || !readerBox.isConnected) return;
+              readerBox.style.transform = "";
+              readerBox.style.opacity = "";
+              readerModal.classList.add("show");
+            });
+          });
         };
 
         window.closeMailboxReader = function (e) {
@@ -43538,10 +43346,34 @@
               clearTimeout(modal._tngCloseBlurTimer);
               modal._tngCloseBlurTimer = 0;
             }
-            modal.classList.remove("tng-ov-closing");
+            delete modal.dataset.tngFromNotif;
+            if (box._tngMbRaf) {
+              cancelAnimationFrame(box._tngMbRaf);
+              box._tngMbRaf = 0;
+            }
+            if (box._tngMbRaf2) {
+              cancelAnimationFrame(box._tngMbRaf2);
+              box._tngMbRaf2 = 0;
+            }
+            modal.classList.remove("show", "tng-ov-closing");
+            box.classList.remove("tng-ios-closing");
+            box.style.transition = "none";
+            box.style.opacity = "0";
+            box.style.transform = "translate3d(0, 0, 0) scale3d(0.02, 0.02, 1)";
             void box.offsetWidth;
-            requestAnimationFrame(() => {
-              modal.classList.add("show");
+            const mTok = (box._tngMbTok || 0) + 1;
+            box._tngMbTok = mTok;
+            box._tngMbRaf = requestAnimationFrame(() => {
+              box._tngMbRaf = 0;
+              if (box._tngMbTok !== mTok || !box.isConnected) return;
+              box.style.transition = "";
+              box._tngMbRaf2 = requestAnimationFrame(() => {
+                box._tngMbRaf2 = 0;
+                if (box._tngMbTok !== mTok || !box.isConnected) return;
+                box.style.transform = "";
+                box.style.opacity = "";
+                modal.classList.add("show");
+              });
             });
           }
         };
@@ -54474,6 +54306,15 @@
           }
         };
 
+        const loadUiDeniedMap = () => {
+          const raw = loadRawSaved();
+          return raw && raw._uiDenied && typeof raw._uiDenied === "object"
+            ? raw._uiDenied
+            : {};
+        };
+
+        const isUiDeniedPerm = (permId) => !!loadUiDeniedMap()[permId];
+
         const setPerm = (permId, val, source = "app") => {
           if (!PRIVACY_OPTS.some((o) => o.val === val)) return val;
           const curAll = loadPerms();
@@ -54481,6 +54322,16 @@
           const rawSaved = loadRawSaved();
           rawSaved._v = PRIVACY_SCHEMA_VER;
           rawSaved[permId] = val;
+          const uiDenied =
+            rawSaved._uiDenied && typeof rawSaved._uiDenied === "object"
+              ? { ...rawSaved._uiDenied }
+              : {};
+          if (source === "ui" && val === "deny") {
+            uiDenied[permId] = true;
+          } else if (val !== "deny" || source === "ui" || source === "browser") {
+            delete uiDenied[permId];
+          }
+          rawSaved._uiDenied = uiDenied;
           savePerms(rawSaved);
           updateBadgeDom(permId, val, prev !== val);
           applyPermEffect(permId, val, source);
@@ -54547,215 +54398,17 @@
           }
         });
 
-        // Hộp thoại xin quyền Liquid Glass đồng bộ đủ 4 trạng thái cho cả 7 quyền
-        let activePromptClose = null;
-
-        const closePermissionPrompt = () => {
-          if (typeof activePromptClose === "function") {
-            const fn = activePromptClose;
-            activePromptClose = null;
-            fn(null);
-          }
-        };
-
-        const resolvePermOrigin = (opts = {}) => {
-          let cx =
-            typeof lastClickX === "number" && (lastClickX > 0 || lastClickY > 0)
-              ? lastClickX
-              : window.innerWidth / 2;
-          let cy =
-            typeof lastClickY === "number" && (lastClickX > 0 || lastClickY > 0)
-              ? lastClickY
-              : window.innerHeight / 2;
-
-          const ev = opts.event || window.event || null;
-          if (ev) {
-            if (ev.touches && ev.touches.length > 0) {
-              cx = ev.touches[0].clientX;
-              cy = ev.touches[0].clientY;
-            } else if (ev.changedTouches && ev.changedTouches.length > 0) {
-              cx = ev.changedTouches[0].clientX;
-              cy = ev.changedTouches[0].clientY;
-            } else if (
-              typeof ev.clientX === "number" &&
-              typeof ev.clientY === "number" &&
-              (ev.clientX !== 0 || ev.clientY !== 0)
-            ) {
-              cx = ev.clientX;
-              cy = ev.clientY;
-            } else {
-              const tgt =
-                opts.anchorEl ||
-                (ev.currentTarget && ev.currentTarget.getBoundingClientRect
-                  ? ev.currentTarget
-                  : null) ||
-                (ev.target && ev.target.getBoundingClientRect
-                  ? ev.target
-                  : null);
-              if (tgt) {
-                const r = tgt.getBoundingClientRect();
-                if (r.width > 0 && r.height > 0) {
-                  cx = r.left + r.width / 2;
-                  cy = r.top + r.height / 2;
-                }
-              }
-            }
-          } else if (opts.anchorEl && opts.anchorEl.getBoundingClientRect) {
-            const r = opts.anchorEl.getBoundingClientRect();
-            if (r.width > 0 && r.height > 0) {
-              cx = r.left + r.width / 2;
-              cy = r.top + r.height / 2;
-            }
-          }
-
-          return {
-            dx: Math.round(cx - window.innerWidth / 2),
-            dy: Math.round(cy - window.innerHeight / 2),
-          };
-        };
-
+        // Không hiển thị bảng hỏi quyền giả của app — để trình duyệt tự hỏi gốc và đồng bộ 2 chiều với bảng Quyền riêng tư
+        const closePermissionPrompt = () => {};
         const requestPermissionModal = (permId, opts = {}) => {
-          closePermissionPrompt();
-          const { dx, dy } = resolvePermOrigin(opts);
-          const metaMap = {
-            mic: {
-              title: "Cho phép TNG AI sử dụng Micrô?",
-              desc: "TNG AI cần quyền truy cập Micrô để lắng nghe và trò chuyện trực tiếp cùng bạn.",
-              icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>`,
-            },
-            location: {
-              title: "Cho phép TNG AI truy cập Vị trí?",
-              desc: "Sử dụng vị trí hiện tại để cập nhật thời tiết và khu vực chính xác theo GPS của bạn.",
-              icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0Z"/><circle cx="12" cy="10" r="3"/></svg>`,
-            },
-            audio: {
-              title: "Cho phép TNG AI phát Nhạc và âm thanh?",
-              desc: "Cho phép phát giọng đọc AI, trình phát nhạc và hiệu ứng âm thanh 3D sống động.",
-              icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>`,
-            },
-            calendar: {
-              title: "Cho phép TNG AI truy cập Lịch?",
-              desc: "Hiển thị ngày âm dương, sự kiện cá nhân và đồng bộ lịch trình trực tiếp trên ứng dụng Lịch.",
-              icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>`,
-            },
-            sms: {
-              title: "Cho phép TNG AI truy cập Tin nhắn?",
-              desc: "Cho phép hỗ trợ soạn thảo và gửi tin nhắn nhanh qua ứng dụng được kết nối.",
-              icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>`,
-            },
-            contacts: {
-              title: "Cho phép TNG AI truy cập Liên hệ?",
-              desc: "Cho phép tìm kiếm danh bạ và hỗ trợ gọi điện qua ứng dụng được kết nối.",
-              icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>`,
-            },
-            nearby: {
-              title: "Cho phép TNG AI tìm Thiết bị ở gần?",
-              desc: "Cho phép phát hiện và điều khiển các thiết bị thông minh xung quanh bạn.",
-              icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>`,
-            },
-          };
-          const meta = metaMap[permId] || {
-            title: "Cấp quyền truy cập cho TNG AI?",
-            desc: "Vui lòng chọn mức quyền bạn muốn áp dụng. Lựa chọn sẽ tự động đồng bộ vào Quyền riêng tư.",
-            icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>`,
-          };
-
-          const overlay = document.createElement("div");
-          overlay.id = "tng-perm-prompt-overlay";
-          overlay.innerHTML = `
-            <div class="tng-perm-card" role="dialog" aria-modal="true">
-              <div class="tng-perm-ic">${meta.icon}</div>
-              <div class="tng-perm-title">${meta.title}</div>
-              <div class="tng-perm-desc">${meta.desc}</div>
-              <div class="tng-perm-btns">
-                <button type="button" class="tng-perm-btn is-deny" data-choice="deny">
-                  <span class="p-dot">${renderBadgeSvg("deny")}</span>
-                  <span>Từ chối</span>
-                </button>
-                <button type="button" class="tng-perm-btn is-ask" data-choice="ask">
-                  <span class="p-dot">${renderBadgeSvg("ask")}</span>
-                  <span>Luôn hỏi</span>
-                </button>
-                <button type="button" class="tng-perm-btn is-while" data-choice="while_using">
-                  <span class="p-dot">${renderBadgeSvg("while_using")}</span>
-                  <span>Khi sử dụng ứng dụng</span>
-                </button>
-                <button type="button" class="tng-perm-btn is-always" data-choice="always">
-                  <span class="p-dot">${renderBadgeSvg("always")}</span>
-                  <span>Luôn cho phép</span>
-                </button>
-              </div>
-            </div>
-          `;
-
-          document.body.appendChild(overlay);
-          const card = overlay.querySelector(".tng-perm-card");
-          if (card) {
-            card.style.transition = "none";
-            card.style.opacity = "0";
-            card.style.setProperty(
-              "transform-origin",
-              `calc(50% + ${dx}px) calc(50% + ${dy}px)`,
-              "important",
-            );
-            card.style.transform = "translate3d(0, 0, 0) scale3d(0.02, 0.02, 1)";
+          const cur = getPerm(permId);
+          if (typeof opts.onSelect === "function") {
+            opts.onSelect(cur, false);
           }
-          void overlay.offsetWidth;
-
-          let closed = false;
-          requestAnimationFrame(() => {
-            if (!overlay.isConnected || closed) return;
-            requestAnimationFrame(() => {
-              if (!overlay.isConnected || closed) return;
-              if (card) {
-                card.style.transition = "";
-                card.style.transform = "";
-                card.style.opacity = "";
-              }
-              overlay.classList.add("show");
-            });
-          });
-
-          const finish = (choice, isUserClick = false) => {
-            if (closed) return;
-            closed = true;
-            if (activePromptClose === finish) activePromptClose = null;
-            overlay.style.pointerEvents = "none";
-            if (card) {
-              card.style.setProperty(
-                "transform-origin",
-                `calc(50% + ${dx}px) calc(50% + ${dy}px)`,
-                "important",
-              );
-            }
-            overlay.classList.remove("show");
-            setTimeout(() => {
-              if (overlay.isConnected) overlay.remove();
-            }, 500);
-            if (typeof opts.onSelect === "function") {
-              opts.onSelect(choice, isUserClick);
-            }
-          };
-
-          activePromptClose = finish;
-
-          overlay.addEventListener("click", (ev) => {
-            if (ev.target === overlay) {
-              finish("deny", true);
-            }
-          });
-
-          overlay.querySelectorAll(".tng-perm-btn").forEach((btn) => {
-            btn.addEventListener("click", (ev) => {
-              ev.stopPropagation();
-              const choice = btn.getAttribute("data-choice") || "deny";
-              finish(choice, true);
-            });
-          });
         };
 
-        // Đồng bộ trạng thái quyền thực tế từ trình duyệt (Microphone & Geolocation)
-        const bindBrowserPermissionSync = () => {
+        // Đồng bộ trạng thái quyền thực tế từ trình duyệt (Microphone & Geolocation) 2 chiều theo thời gian thực
+        const syncBrowserPermissionsNow = (isInitial = false) => {
           if (
             !navigator.permissions ||
             typeof navigator.permissions.query !== "function"
@@ -54763,17 +54416,18 @@
             return;
           }
 
-          const watchOne = (browserName, permId) => {
+          const checkOne = (browserName, permId) => {
             navigator.permissions
               .query({ name: browserName })
               .then((status) => {
-                const applyBrowserState = (isInitial) => {
+                const applyBrowserState = (initialRun) => {
                   const savedRaw = loadRawSaved();
                   const hasSaved = Object.prototype.hasOwnProperty.call(
                     savedRaw,
                     permId,
                   );
                   const curVal = getPerm(permId);
+                  const uiLockedDeny = isUiDeniedPerm(permId);
 
                   if (status.state === "denied") {
                     if (permId === "mic") {
@@ -54790,29 +54444,47 @@
                     }
                     if (!hasSaved) {
                       setPerm(permId, "while_using", "browser");
-                    } else if (!isInitial && curVal === "deny") {
+                    } else if (!initialRun && curVal === "deny") {
+                      setPerm(permId, "while_using", "browser");
+                    } else if (initialRun && curVal === "deny" && !uiLockedDeny) {
+                      setPerm(permId, "while_using", "browser");
+                    } else if (!initialRun && curVal === "ask") {
                       setPerm(permId, "while_using", "browser");
                     }
                   } else if (status.state === "prompt") {
                     if (permId === "mic") {
                       window.__tngMicPermState = "prompt";
                     }
-                    if (!isInitial && isAllowedPerm(curVal)) {
+                    if (!hasSaved) {
+                      setPerm(permId, "ask", "browser");
+                    } else if (!initialRun && isAllowedPerm(curVal)) {
+                      setPerm(permId, "ask", "browser");
+                    } else if (initialRun && curVal === "deny" && !uiLockedDeny) {
                       setPerm(permId, "ask", "browser");
                     }
                   }
                 };
-                applyBrowserState(true);
-                status.onchange = () => applyBrowserState(false);
+
+                applyBrowserState(isInitial);
+                if (!status.__tngWatched) {
+                  status.__tngWatched = true;
+                  status.onchange = () => applyBrowserState(false);
+                }
               })
               .catch(() => {});
           };
 
-          watchOne("microphone", "mic");
-          watchOne("geolocation", "location");
+          checkOne("microphone", "mic");
+          checkOne("geolocation", "location");
         };
 
-        bindBrowserPermissionSync();
+        syncBrowserPermissionsNow(true);
+
+        // Quét đồng bộ lại quyền trình duyệt mỗi khi quay lại tab (bảo đảm đồng bộ 2 chiều cả trên Safari / Mobile)
+        window.addEventListener("focus", () => syncBrowserPermissionsNow(false), { passive: true });
+        document.addEventListener("visibilitychange", () => {
+          if (!document.hidden) syncBrowserPermissionsNow(false);
+        });
 
         // Đồng bộ trạng thái ban đầu các quyền đã từng được người dùng thiết lập
         if (document.readyState === "loading") {
@@ -54827,7 +54499,9 @@
           get: getPerm,
           set: setPerm,
           syncAll,
+          syncBrowser: () => syncBrowserPermissionsNow(false),
           isAllowed: (permId) => isAllowedPerm(getPerm(permId)),
+          isUiDenied: isUiDeniedPerm,
           hasSaved: (permId) =>
             Object.prototype.hasOwnProperty.call(loadRawSaved(), permId),
           request: requestPermissionModal,
@@ -60663,6 +60337,9 @@
             subtitle: "Đang đăng xuất an toàn",
             delayMs: 460,
             beforeReload: () => {
+              try {
+                sessionStorage.setItem("tng_just_relogged_v1", "1");
+              } catch (_) {}
               localStorage.clear();
             },
           });
@@ -64761,7 +64438,34 @@
           }
         };
 
+        const applyReturnBellOriginIfNeeded = (el) => {
+          if (!el || el.dataset.tngFromNotif !== "1") return;
+          delete el.dataset.tngFromNotif;
+          const bellBtn = document.getElementById("tng-notif-btn");
+          if (!bellBtn || !bellBtn.isConnected) return;
+          const br = bellBtn.getBoundingClientRect();
+          if (br.width <= 0 || br.height <= 0) return;
+          const bx = Math.round(br.left + br.width * 0.5);
+          const by = Math.round(br.top + br.height * 0.5);
+          if (el.classList.contains("settings-page-overlay")) {
+            const anim = el.querySelector(".anim-wrapper");
+            if (anim) anim.style.transformOrigin = `${bx}px ${by}px`;
+          } else if (el.classList.contains("tng-mailbox-overlay")) {
+            const box = el.querySelector(".tng-mailbox-box, .holiday-letter-reader");
+            if (box) {
+              const dx = Math.round(bx - window.innerWidth / 2);
+              const dy = Math.round(by - window.innerHeight / 2);
+              box.style.setProperty(
+                "transform-origin",
+                `calc(50% + ${dx}px) calc(50% + ${dy}px)`,
+                "important",
+              );
+            }
+          }
+        };
+
         const markClose = (el) => {
+          applyReturnBellOriginIfNeeded(el);
           const isLarge = el.matches && el.matches(LARGE_SEL);
           const shell = resolveShell(el);
           if (shell) {
@@ -70724,39 +70428,11 @@
         window.openCalendarApp = function (ev, cardEl, _skipPermCheck) {
           if (!_skipPermCheck && window.tngPrivacy) {
             const calPerm = window.tngPrivacy.get("calendar");
-            const allowedNow =
-              window.tngPrivacy.isAllowed("calendar") ||
-              (calPerm === "ask" && window.__tngCalAskGrantedOnce === true);
-
-            if (!allowedNow) {
-              window.tngPrivacy.request("calendar", {
-                event: ev,
-                anchorEl: cardEl,
-                onSelect: (choice) => {
-                  if (!choice || choice === "deny") {
-                    window.__tngCalAskGrantedOnce = false;
-                    window.tngPrivacy.set("calendar", "deny", "prompt-deny");
-                    return;
-                  }
-                  // Khi chọn "Luôn hỏi", cấp 1 lượt mở cho lần bấm kế tiếp vào Widget Lịch
-                  window.__tngCalAskGrantedOnce = choice === "ask";
-                  window.tngPrivacy.set("calendar", choice, "prompt-allow");
-                  // Chỉ thu hộp thoại về mượt mà & mở khóa Widget Lịch, để người dùng tự bấm vào Widget Lịch để mở
-                  if (typeof window.tngPrivacy.toast === "function") {
-                    const lbl =
-                      choice === "always"
-                        ? "Luôn cho phép"
-                        : choice === "while_using"
-                          ? "Khi sử dụng ứng dụng"
-                          : "Luôn hỏi";
-                    window.tngPrivacy.toast("Lịch: " + lbl, choice);
-                  }
-                },
-              });
+            if (calPerm === "deny") {
+              if (typeof window.tngPrivacy.toast === "function") {
+                window.tngPrivacy.toast("Quyền Lịch đang tắt trong Quyền riêng tư", "deny");
+              }
               return;
-            }
-            if (calPerm === "ask") {
-              window.__tngCalAskGrantedOnce = false;
             }
           }
           captureOriginFromTrigger(ev, cardEl);
@@ -81572,7 +81248,7 @@
         -webkit-backface-visibility: hidden;
       }
     </style>
-    <style id="tng-v151-ios27-header-notif-and-mailbox">
+    <style id="tng-v158-ios27-header-notif-and-mailbox">
       /* ====================================================================== */
       /* V128:                                                                  */
       /* 1. QUAN SÁT THÔNG MINH THEO ID MỤC MỚI (KHÔNG BẮT NHẦM CŨ / KHÔNG SÓT) */
@@ -85691,10 +85367,1005 @@
           font-size: 14.5px !important;
         }
       }
-    </style>    <script id="tng-v151-header-notif-and-mailbox-engine">
+    
+      /* ====================================================================== */
+      /* 18. GIỮ MÀU ĐỎ RUBY-ROSE TINH TẾ CHO NÚT XÓA HÒM THƯ (DÁNG GỐC V152)  */
+      /*     + TĂNG NHẸ LỚP KÍNH BỌC LÁ THƯ BÊN NGOÀI & BÊN TRONG              */
+      /* ====================================================================== */
+
+      /* 1. Màu đỏ Ruby-Rose kính lỏng tinh tế cho nút Xóa trong Hòm thư (giữ nguyên hình dáng gốc) */
+      html body #tng-mailbox-list .tng-mb-swipe-del {
+        background:
+          linear-gradient(
+            158deg,
+            rgba(255, 118, 110, 0.34) 0%,
+            rgba(255, 69, 58, 0.20) 52%,
+            rgba(244, 63, 94, 0.26) 100%
+          ),
+          rgba(34, 18, 24, 0.36) !important;
+        color: #ff8e86 !important;
+        box-shadow:
+          0 10px 24px -10px rgba(255, 59, 48, 0.34),
+          0 2px 6px rgba(0, 0, 0, 0.22),
+          inset 0 1px 0 rgba(255, 232, 228, 0.34),
+          inset 0 -1px 0 rgba(255, 69, 58, 0.16) !important;
+      }
+      html body #tng-mailbox-list .tng-mb-swipe-del::before {
+        background: linear-gradient(
+          138deg,
+          rgba(255, 224, 220, 0.66) 0%,
+          rgba(255, 128, 120, 0.24) 30%,
+          rgba(255, 69, 58, 0.08) 56%,
+          rgba(255, 196, 190, 0.44) 100%
+        ) !important;
+      }
+      html body #tng-mailbox-list .tng-mb-swipe-del::after {
+        background: radial-gradient(
+          ellipse 72% 62% at 50% 0%,
+          rgba(255, 236, 234, 0.22) 0%,
+          transparent 76%
+        ) !important;
+      }
+
+      /* Đồng bộ Giao diện Sáng cho nút Xóa Hòm thư */
+      html body[data-theme="light"] #tng-mailbox-list .tng-mb-swipe-del {
+        background:
+          linear-gradient(
+            158deg,
+            rgba(255, 242, 242, 0.94) 0%,
+            rgba(255, 224, 222, 0.82) 52%,
+            rgba(255, 212, 210, 0.90) 100%
+          ),
+          rgba(255, 255, 255, 0.72) !important;
+        color: #dc2626 !important;
+        box-shadow:
+          0 8px 20px -8px rgba(220, 38, 38, 0.18),
+          0 1px 4px rgba(15, 23, 42, 0.05),
+          inset 0 1px 0 #ffffff,
+          inset 0 -1px 0 rgba(220, 38, 38, 0.08) !important;
+      }
+      html body[data-theme="light"] #tng-mailbox-list .tng-mb-swipe-del::before {
+        background: linear-gradient(
+          138deg,
+          rgba(255, 255, 255, 0.98) 0%,
+          rgba(239, 68, 68, 0.24) 40%,
+          rgba(239, 68, 68, 0.14) 60%,
+          rgba(255, 255, 255, 0.90) 100%
+        ) !important;
+      }
+
+      /* Trạng thái kéo dài "Thả để xóa" bên Hòm thư */
+      html body #tng-mailbox-list .tng-mb-swipe-row.is-full-armed .tng-mb-swipe-del {
+        background:
+          linear-gradient(
+            155deg,
+            rgba(255, 112, 104, 0.56) 0%,
+            rgba(255, 59, 48, 0.42) 52%,
+            rgba(244, 63, 94, 0.48) 100%
+          ),
+          rgba(38, 16, 22, 0.42) !important;
+        color: #ffffff !important;
+        box-shadow:
+          0 12px 28px -8px rgba(255, 59, 48, 0.48),
+          0 0 18px rgba(255, 105, 97, 0.24),
+          inset 0 1px 0 rgba(255, 236, 234, 0.48) !important;
+      }
+      html body[data-theme="light"] #tng-mailbox-list .tng-mb-swipe-row.is-full-armed .tng-mb-swipe-del {
+        background: linear-gradient(
+          155deg,
+          rgba(255, 224, 222, 0.96) 0%,
+          rgba(255, 196, 192, 0.92) 100%
+        ) !important;
+        color: #b91c1c !important;
+        box-shadow:
+          0 10px 24px -6px rgba(220, 38, 38, 0.24),
+          inset 0 1px 0 #ffffff !important;
+      }
+
+      @media (hover: hover) {
+        html body #tng-mailbox-list .tng-mb-swipe-del:hover {
+          background:
+            linear-gradient(
+              158deg,
+              rgba(255, 128, 120, 0.44) 0%,
+              rgba(255, 69, 58, 0.30) 52%,
+              rgba(244, 63, 94, 0.36) 100%
+            ),
+            rgba(40, 18, 24, 0.40) !important;
+          color: #ffaaa4 !important;
+          transform: scale(0.96) !important;
+        }
+        html body[data-theme="light"] #tng-mailbox-list .tng-mb-swipe-del:hover {
+          background: linear-gradient(
+            158deg,
+            rgba(255, 232, 232, 0.98) 0%,
+            rgba(255, 210, 208, 0.94) 100%
+          ) !important;
+          color: #b91c1c !important;
+        }
+      }
+
+      @media (max-width: 768px) {
+        html body #tng-mailbox-list .tng-mb-swipe-del {
+          border: 1px solid rgba(255, 148, 140, 0.36) !important;
+        }
+        html body[data-theme="light"] #tng-mailbox-list .tng-mb-swipe-del {
+          border: 1px solid rgba(239, 68, 68, 0.24) !important;
+        }
+      }
+
+      /* 2. Tăng nhẹ lớp kính bọc lá thư bên ngoài (thẻ danh sách) & bên trong (khung đọc thư) thêm 1 xíu tinh tế */
+      html body #tng-mailbox-list .holiday-letter-card::before,
+      html body #tng-mailbox-reader-box.holiday-letter-reader::before {
+        padding: 1.45px !important;
+        opacity: 0.98;
+      }
+      html body #tng-mailbox-list .tng-mb-swipe-row:not(.is-swiping-row):not(.is-open) .holiday-letter-card:not(.is-swiping):not([data-is-open="true"]):not(.is-selected):is(:active, .tng-ios-active, .tng-ms-holding, :has(.letter-detail-btn:is(:active, .tng-ios-active)))::before {
+        padding: 1.55px !important;
+      }
+
+      html body #tng-mailbox-list .holiday-letter-card {
+        box-shadow:
+          0 13px 30px -10px rgba(0, 0, 0, 0.46),
+          0 2px 8px rgba(0, 0, 0, 0.22),
+          inset 0 1.25px 0 var(--lg-bevel-top, rgba(255, 255, 255, 0.38)),
+          inset 0 8px 18px -12px rgba(255, 255, 255, 0.24),
+          inset 0 -1px 0 rgba(0, 0, 0, 0.24) !important;
+      }
+      html body[data-theme="light"] #tng-mailbox-list .holiday-letter-card {
+        box-shadow:
+          0 11px 26px -8px rgba(15, 23, 42, 0.21),
+          0 2px 6px rgba(15, 23, 42, 0.08),
+          inset 0 1.25px 0 var(--lg-bevel-top, rgba(255, 255, 255, 0.44)),
+          inset 0 8px 18px -12px rgba(255, 255, 255, 0.28),
+          inset 0 -1px 0 rgba(15, 23, 42, 0.14) !important;
+      }
+
+      html body #tng-mailbox-reader-box.holiday-letter-reader {
+        box-shadow:
+          0 32px 74px -14px rgba(0, 0, 0, 0.62),
+          0 10px 24px rgba(0, 0, 0, 0.28),
+          -8px -6px 34px -14px var(--lg-glow-tl, transparent),
+          8px 8px 36px -14px var(--lg-glow-br, transparent),
+          inset 0 1.5px 0 var(--lg-bevel-top, rgba(255, 255, 255, 0.42)),
+          inset 0 12px 26px -16px rgba(255, 255, 255, 0.26),
+          inset 0 -1px 0 rgba(0, 0, 0, 0.26) !important;
+      }
+      html body[data-theme="light"] #tng-mailbox-reader-box.holiday-letter-reader {
+        box-shadow:
+          0 29px 66px -12px rgba(15, 23, 42, 0.25),
+          0 8px 20px rgba(15, 23, 42, 0.10),
+          -8px -6px 30px -14px var(--lg-glow-tl, transparent),
+          8px 8px 32px -14px var(--lg-glow-br, transparent),
+          inset 0 1.5px 0 var(--lg-bevel-top, rgba(255, 255, 255, 0.46)),
+          inset 0 12px 26px -16px rgba(255, 255, 255, 0.30),
+          inset 0 -1px 0 rgba(15, 23, 42, 0.16) !important;
+      }
+
+      html body #tng-mailbox-list .holiday-letter-card .letter-glass-overlay,
+      html body #tng-mailbox-reader-box .letter-glass-overlay {
+        background:
+          var(
+            --lg-overlay-sheen,
+            linear-gradient(
+              138deg,
+              rgba(255, 255, 255, 0.15) 0%,
+              rgba(255, 255, 255, 0.045) 30%,
+              rgba(255, 255, 255, 0.01) 62%,
+              rgba(0, 0, 0, 0.11) 100%
+            )
+          ),
+          rgba(10, 14, 24, 0.22) !important;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12) !important;
+      }
+      html body[data-theme="light"] #tng-mailbox-list .holiday-letter-card .letter-glass-overlay,
+      html body[data-theme="light"] #tng-mailbox-reader-box .letter-glass-overlay {
+        background:
+          var(
+            --lg-overlay-sheen,
+            linear-gradient(
+              138deg,
+              rgba(255, 255, 255, 0.16) 0%,
+              rgba(255, 255, 255, 0.05) 30%,
+              rgba(255, 255, 255, 0.015) 62%,
+              rgba(0, 0, 0, 0.085) 100%
+            )
+          ),
+          rgba(14, 20, 34, 0.18) !important;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16) !important;
+      }
+    
+      /* ====================================================================== */
+      /* 19. BỌC KÍNH TRONG SUỐT CHUẨN LIQUID GLASS IOS 27 CHO HOẠT ĐỘNG TÔI   */
+      /*     (Viền khúc xạ Fresnel 2 cực mượt mịn, bỏ viền kép thô ở mép trên)  */
+      /* ====================================================================== */
+      html body #sp-body .tng-act-list {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        width: 100%;
+        padding: 2px 0 8px;
+        box-sizing: border-box;
+        background: transparent !important;
+      }
+
+      /* Vỏ thẻ kính lỏng trong suốt — bỏ hẳn inset 0 1px 0 cứng để không bị viền kép */
+      html body #sp-body .tng-act-list .act-card,
+      html body #sp-body .tng-act-list .act-card:not(.is-current) {
+        position: relative !important;
+        z-index: 2;
+        isolation: isolate;
+        overflow: hidden !important;
+        border-radius: 24px !important;
+        padding: 18px 20px !important;
+        border: none !important;
+        opacity: 1 !important;
+        background:
+          radial-gradient(
+            70% 80% at 10% 0%,
+            rgba(255, 255, 255, 0.085) 0%,
+            rgba(255, 255, 255, 0.015) 48%,
+            transparent 76%
+          ),
+          linear-gradient(
+            162deg,
+            rgba(255, 255, 255, 0.055) 0%,
+            rgba(255, 255, 255, 0.014) 52%,
+            rgba(168, 199, 250, 0.048) 100%
+          ),
+          rgba(22, 27, 44, 0.36) !important;
+        box-shadow:
+          0 14px 32px -12px rgba(0, 0, 0, 0.48),
+          0 2px 8px rgba(0, 0, 0, 0.20),
+          inset 0 14px 28px -18px rgba(255, 255, 255, 0.14),
+          inset 0 -12px 24px -18px rgba(168, 199, 250, 0.09) !important;
+        cursor: pointer;
+        text-align: left;
+        user-select: none;
+        -webkit-user-select: none;
+        transform: scale(1) translateY(0) translateZ(0);
+        transform-origin: center center;
+        transition:
+          transform 0.42s cubic-bezier(0.26, 1.38, 0.48, 1),
+          background 0.24s ease,
+          box-shadow 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+          filter 0.24s ease !important;
+      }
+
+      /* Phiên hiện tại: kính pha lê ánh xanh trong trẻo */
+      html body #sp-body .tng-act-list .act-card.is-current {
+        background:
+          radial-gradient(
+            68% 76% at 10% 0%,
+            rgba(168, 210, 255, 0.13) 0%,
+            rgba(255, 255, 255, 0.02) 48%,
+            transparent 76%
+          ),
+          linear-gradient(
+            162deg,
+            rgba(168, 199, 250, 0.085) 0%,
+            rgba(255, 255, 255, 0.018) 52%,
+            rgba(130, 196, 255, 0.062) 100%
+          ),
+          rgba(24, 33, 54, 0.42) !important;
+        box-shadow:
+          0 16px 34px -12px rgba(0, 0, 0, 0.50),
+          0 2px 8px rgba(0, 0, 0, 0.22),
+          inset 0 16px 30px -18px rgba(215, 236, 255, 0.18),
+          inset 0 -12px 26px -18px rgba(140, 200, 255, 0.11) !important;
+      }
+
+      /* Lịch sử đăng xuất: kính pha lê trong ánh hồng san hô rất dịu */
+      html body #sp-body .tng-act-list .act-card.is-logout {
+        background:
+          radial-gradient(
+            66% 74% at 10% 0%,
+            rgba(255, 224, 222, 0.08) 0%,
+            rgba(255, 255, 255, 0.015) 48%,
+            transparent 76%
+          ),
+          linear-gradient(
+            162deg,
+            rgba(255, 255, 255, 0.048) 0%,
+            rgba(255, 255, 255, 0.012) 52%,
+            rgba(255, 132, 128, 0.055) 100%
+          ),
+          rgba(26, 28, 44, 0.36) !important;
+        box-shadow:
+          0 14px 32px -12px rgba(0, 0, 0, 0.48),
+          0 2px 8px rgba(0, 0, 0, 0.20),
+          inset 0 14px 28px -18px rgba(255, 232, 230, 0.13),
+          inset 0 -12px 24px -18px rgba(255, 136, 130, 0.09) !important;
+      }
+
+      /* VIỀN KÍNH KHÚC XẠ FRESNEL 2 CỰC MỊN ĐỀU QUANH 4 CẠNH (KHÔNG ĐỨT ĐOẠN, KHÔNG GẮT) */
+      html body #sp-body .tng-act-list .act-card::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        padding: 1.15px;
+        background:
+          radial-gradient(
+            52% 85% at 6% 0%,
+            rgba(255, 255, 255, 0.64) 0%,
+            rgba(220, 236, 255, 0.24) 38%,
+            transparent 72%
+          ),
+          radial-gradient(
+            48% 82% at 94% 100%,
+            rgba(206, 228, 255, 0.38) 0%,
+            rgba(168, 199, 250, 0.14) 44%,
+            transparent 74%
+          ),
+          linear-gradient(
+            180deg,
+            rgba(255, 255, 255, 0.16) 0%,
+            rgba(255, 255, 255, 0.09) 50%,
+            rgba(255, 255, 255, 0.13) 100%
+          );
+        -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+        -webkit-mask-composite: xor;
+        mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+        mask-composite: exclude;
+        pointer-events: none;
+        z-index: 4;
+        opacity: 0.90;
+        transition: opacity 0.28s ease;
+      }
+      html body #sp-body .tng-act-list .act-card.is-current::before {
+        background:
+          radial-gradient(
+            54% 88% at 6% 0%,
+            rgba(235, 246, 255, 0.72) 0%,
+            rgba(176, 212, 255, 0.28) 40%,
+            transparent 74%
+          ),
+          radial-gradient(
+            50% 84% at 94% 100%,
+            rgba(168, 208, 255, 0.46) 0%,
+            rgba(130, 186, 255, 0.16) 44%,
+            transparent 76%
+          ),
+          linear-gradient(
+            180deg,
+            rgba(216, 234, 255, 0.18) 0%,
+            rgba(186, 212, 250, 0.11) 50%,
+            rgba(190, 218, 255, 0.16) 100%
+          );
+        opacity: 0.94;
+      }
+      html body #sp-body .tng-act-list .act-card.is-logout::before {
+        background:
+          radial-gradient(
+            52% 85% at 6% 0%,
+            rgba(255, 236, 234, 0.56) 0%,
+            rgba(255, 178, 174, 0.20) 40%,
+            transparent 74%
+          ),
+          radial-gradient(
+            48% 82% at 94% 100%,
+            rgba(255, 160, 154, 0.34) 0%,
+            rgba(244, 63, 94, 0.12) 44%,
+            transparent 76%
+          ),
+          linear-gradient(
+            180deg,
+            rgba(255, 224, 222, 0.15) 0%,
+            rgba(255, 255, 255, 0.08) 50%,
+            rgba(255, 192, 188, 0.13) 100%
+          );
+      }
+
+      /* Lớp ánh gương mặt kính cong mềm góc trên-trái */
+      html body #sp-body .tng-act-list .act-card::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        background:
+          radial-gradient(
+            58% 48% at 10% 0%,
+            rgba(255, 255, 255, 0.095) 0%,
+            rgba(255, 255, 255, 0.02) 46%,
+            transparent 74%
+          ),
+          radial-gradient(
+            44% 40% at 92% 100%,
+            rgba(168, 199, 250, 0.06) 0%,
+            transparent 70%
+          );
+        pointer-events: none;
+        z-index: 1;
+        opacity: 0.72;
+        transition: opacity 0.30s ease;
+      }
+
+      html body #sp-body .tng-act-list .act-card > * {
+        position: relative;
+        z-index: 2;
+      }
+
+      /* Đồng bộ Giao diện Sáng (Light Mode) với viền pha lê sắc nét */
+      html body[data-theme="light"] #sp-body .tng-act-list .act-card,
+      html body[data-theme="light"] #sp-body .tng-act-list .act-card:not(.is-current) {
+        background:
+          linear-gradient(
+            160deg,
+            rgba(255, 255, 255, 0.90) 0%,
+            rgba(246, 250, 255, 0.76) 52%,
+            rgba(235, 244, 255, 0.85) 100%
+          ),
+          rgba(255, 255, 255, 0.70) !important;
+        box-shadow:
+          0 10px 26px -10px rgba(15, 23, 42, 0.12),
+          0 1px 4px rgba(15, 23, 42, 0.05),
+          inset 0 12px 24px -16px rgba(255, 255, 255, 0.95) !important;
+      }
+      html body[data-theme="light"] #sp-body .tng-act-list .act-card.is-current {
+        background:
+          linear-gradient(
+            160deg,
+            rgba(236, 245, 255, 0.96) 0%,
+            rgba(255, 255, 255, 0.88) 54%,
+            rgba(222, 238, 255, 0.90) 100%
+          ) !important;
+        box-shadow:
+          0 12px 28px -10px rgba(0, 91, 181, 0.14),
+          0 1px 4px rgba(15, 23, 42, 0.05),
+          inset 0 12px 24px -16px rgba(255, 255, 255, 0.98) !important;
+      }
+      html body[data-theme="light"] #sp-body .tng-act-list .act-card.is-logout {
+        background:
+          linear-gradient(
+            160deg,
+            rgba(255, 255, 255, 0.92) 0%,
+            rgba(255, 246, 246, 0.80) 54%,
+            rgba(252, 238, 240, 0.88) 100%
+          ),
+          rgba(255, 255, 255, 0.70) !important;
+      }
+      html body[data-theme="light"] #sp-body .tng-act-list .act-card::before {
+        background:
+          radial-gradient(
+            52% 85% at 6% 0%,
+            rgba(255, 255, 255, 1) 0%,
+            rgba(255, 255, 255, 0.55) 42%,
+            transparent 74%
+          ),
+          radial-gradient(
+            48% 82% at 94% 100%,
+            rgba(255, 255, 255, 0.92) 0%,
+            rgba(0, 91, 181, 0.10) 48%,
+            transparent 76%
+          ),
+          linear-gradient(
+            180deg,
+            rgba(15, 23, 42, 0.07) 0%,
+            rgba(15, 23, 42, 0.11) 50%,
+            rgba(15, 23, 42, 0.08) 100%
+          );
+        opacity: 0.95;
+      }
+      html body[data-theme="light"] #sp-body .tng-act-list .act-card.is-current::before {
+        background:
+          radial-gradient(
+            52% 85% at 6% 0%,
+            rgba(255, 255, 255, 1) 0%,
+            rgba(186, 220, 255, 0.58) 42%,
+            transparent 74%
+          ),
+          radial-gradient(
+            48% 82% at 94% 100%,
+            rgba(255, 255, 255, 0.95) 0%,
+            rgba(0, 91, 181, 0.20) 48%,
+            transparent 76%
+          ),
+          linear-gradient(
+            180deg,
+            rgba(0, 91, 181, 0.12) 0%,
+            rgba(0, 91, 181, 0.16) 50%,
+            rgba(0, 91, 181, 0.13) 100%
+          );
+      }
+
+      /* Phản hồi di chuột (PC) & nhấn đè (PC & Mobile) mượt 120fps */
+      @media (hover: hover) {
+        html body #sp-body .tng-act-list .act-card:hover,
+        html body #sp-body .tng-act-list .act-card:not(.is-current):hover,
+        html body #sp-body .tng-act-list .act-card.is-current:hover {
+          transform: scale(0.975) translateY(1px) translateZ(0) !important;
+          filter: brightness(1.08);
+          box-shadow:
+            0 18px 40px -12px rgba(0, 0, 0, 0.54),
+            0 0 22px rgba(255, 255, 255, 0.11),
+            inset 0 16px 32px -18px rgba(255, 255, 255, 0.22),
+            inset 0 -14px 26px -18px rgba(168, 199, 250, 0.14) !important;
+        }
+        html body #sp-body .tng-act-list .act-card.is-current:hover {
+          box-shadow:
+            0 18px 40px -12px rgba(0, 0, 0, 0.54),
+            0 0 24px rgba(168, 199, 250, 0.18),
+            inset 0 18px 34px -18px rgba(226, 240, 255, 0.24),
+            inset 0 -14px 28px -18px rgba(140, 200, 255, 0.16) !important;
+        }
+        html body #sp-body .tng-act-list .act-card:hover::before,
+        html body #sp-body .tng-act-list .act-card:hover::after {
+          opacity: 1;
+        }
+        html body[data-theme="light"] #sp-body .tng-act-list .act-card:hover,
+        html body[data-theme="light"] #sp-body .tng-act-list .act-card:not(.is-current):hover,
+        html body[data-theme="light"] #sp-body .tng-act-list .act-card.is-current:hover {
+          filter: brightness(1.025);
+          box-shadow:
+            0 14px 32px -10px rgba(15, 23, 42, 0.16),
+            0 0 18px rgba(0, 118, 210, 0.10),
+            inset 0 14px 26px -16px rgba(255, 255, 255, 1) !important;
+        }
+      }
+
+      html body #sp-body .tng-act-list .act-card:is(:active, .tng-ios-active),
+      html body #sp-body .tng-act-list .act-card:not(.is-current):is(:active, .tng-ios-active),
+      html body #sp-body .tng-act-list .act-card.is-current:is(:active, .tng-ios-active) {
+        transform: scale(0.945) translateY(2px) translateZ(0) !important;
+        filter: brightness(1.10);
+        transition-duration: 0.05s !important;
+        box-shadow:
+          0 8px 20px rgba(0, 0, 0, 0.48),
+          0 0 18px rgba(255, 255, 255, 0.13),
+          inset 0 14px 28px -18px rgba(255, 255, 255, 0.24) !important;
+      }
+      html body[data-theme="light"] #sp-body .tng-act-list .act-card:is(:active, .tng-ios-active),
+      html body[data-theme="light"] #sp-body .tng-act-list .act-card:not(.is-current):is(:active, .tng-ios-active),
+      html body[data-theme="light"] #sp-body .tng-act-list .act-card.is-current:is(:active, .tng-ios-active) {
+        filter: none;
+        box-shadow:
+          0 6px 16px rgba(15, 23, 42, 0.14),
+          inset 0 10px 20px -14px rgba(255, 255, 255, 0.96) !important;
+      }
+
+      /* Bố cục phần đầu thẻ Hoạt động */
+      html body #sp-body .act-card-hdr {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      html body #sp-body .act-card-hdr-left {
+        display: flex;
+        align-items: center;
+        gap: 13px;
+        min-width: 0;
+        flex: 1 1 auto;
+      }
+
+      /* Ô biểu tượng bọc kính Fresnel 2 cực sắc nét (bỏ viền phẳng thô) */
+      html body #sp-body .act-card-ic {
+        position: relative;
+        isolation: isolate;
+        overflow: hidden;
+        width: 42px;
+        height: 42px;
+        border-radius: 13.5px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        border: none !important;
+        background:
+          radial-gradient(115% 105% at 18% 0%, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0.03) 56%, transparent 100%),
+          rgba(255, 255, 255, 0.05);
+        color: var(--btn-blue);
+        box-shadow:
+          0 8px 18px -6px rgba(0, 0, 0, 0.30),
+          inset 0 8px 14px -10px rgba(255, 255, 255, 0.24);
+      }
+      html body #sp-body .act-card-ic::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        padding: 1px;
+        background: var(--i27-btn-rim);
+        -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+        -webkit-mask-composite: xor;
+        mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+        mask-composite: exclude;
+        pointer-events: none;
+        z-index: 2;
+      }
+      html body #sp-body .act-card-ic.is-current {
+        background:
+          radial-gradient(115% 105% at 18% 0%, rgba(110, 238, 152, 0.26) 0%, rgba(52, 199, 89, 0.08) 58%, rgba(52, 199, 89, 0.14) 100%);
+        color: #72ec9d;
+        box-shadow:
+          0 8px 18px -6px rgba(52, 199, 89, 0.28),
+          inset 0 8px 14px -10px rgba(215, 255, 228, 0.30);
+      }
+      html body #sp-body .act-card-ic.is-current::before {
+        background: var(--i27-rim-green);
+      }
+      html body #sp-body .act-card-ic.is-login {
+        background:
+          radial-gradient(115% 105% at 18% 0%, rgba(186, 214, 255, 0.24) 0%, rgba(168, 199, 250, 0.07) 58%, rgba(168, 199, 250, 0.13) 100%);
+        color: #c2daff;
+        box-shadow:
+          0 8px 18px -6px rgba(100, 165, 255, 0.24),
+          inset 0 8px 14px -10px rgba(230, 242, 255, 0.28);
+      }
+      html body #sp-body .act-card-ic.is-login::before {
+        background: var(--i27-rim-blue);
+      }
+      html body #sp-body .act-card-ic.is-logout {
+        background:
+          radial-gradient(115% 105% at 18% 0%, rgba(255, 146, 138, 0.24) 0%, rgba(244, 63, 94, 0.07) 58%, rgba(255, 96, 86, 0.13) 100%);
+        color: #ff9c96;
+        box-shadow:
+          0 8px 18px -6px rgba(255, 76, 68, 0.24),
+          inset 0 8px 14px -10px rgba(255, 224, 220, 0.28);
+      }
+      html body #sp-body .act-card-ic.is-logout::before {
+        background: var(--i27-rim-danger);
+      }
+      html body[data-theme="light"] #sp-body .act-card-ic {
+        background: linear-gradient(160deg, rgba(255, 255, 255, 0.96), rgba(238, 244, 255, 0.88));
+        color: #005bb5;
+        box-shadow: 0 5px 12px -4px rgba(15, 23, 42, 0.09);
+      }
+      html body[data-theme="light"] #sp-body .act-card-ic::before {
+        background: linear-gradient(138deg, rgba(255, 255, 255, 0.98) 0%, rgba(15, 23, 42, 0.10) 48%, rgba(255, 255, 255, 0.90) 100%);
+      }
+      html body[data-theme="light"] #sp-body .act-card-ic.is-current {
+        background: linear-gradient(155deg, rgba(52, 199, 89, 0.16), rgba(52, 199, 89, 0.08));
+        color: #15803d;
+      }
+      html body[data-theme="light"] #sp-body .act-card-ic.is-current::before {
+        background: linear-gradient(138deg, rgba(255, 255, 255, 0.95) 0%, rgba(34, 197, 94, 0.30) 48%, rgba(255, 255, 255, 0.85) 100%);
+      }
+      html body[data-theme="light"] #sp-body .act-card-ic.is-login::before {
+        background: linear-gradient(138deg, rgba(255, 255, 255, 0.95) 0%, rgba(0, 91, 181, 0.24) 48%, rgba(255, 255, 255, 0.85) 100%);
+      }
+      html body[data-theme="light"] #sp-body .act-card-ic.is-logout {
+        background: linear-gradient(155deg, rgba(255, 95, 87, 0.14), rgba(255, 95, 87, 0.06));
+        color: #dc2626;
+      }
+      html body[data-theme="light"] #sp-body .act-card-ic.is-logout::before {
+        background: linear-gradient(138deg, rgba(255, 255, 255, 0.95) 0%, rgba(239, 68, 68, 0.28) 48%, rgba(255, 255, 255, 0.85) 100%);
+      }
+      html body #sp-body .act-card-ic svg {
+        position: relative;
+        z-index: 1;
+        width: 22px;
+        height: 22px;
+        display: block;
+        color: inherit !important;
+        filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.24));
+      }
+      html body #sp-body .act-card-ic.is-current svg {
+        filter: drop-shadow(0 2px 7px rgba(52, 199, 89, 0.36));
+      }
+      html body #sp-body .act-card-ic.is-login svg {
+        filter: drop-shadow(0 2px 7px rgba(168, 199, 250, 0.32));
+      }
+      html body #sp-body .act-card-ic.is-logout svg {
+        filter: drop-shadow(0 2px 7px rgba(255, 105, 97, 0.34));
+      }
+      html body[data-theme="light"] #sp-body .act-card-ic svg {
+        color: inherit !important;
+        filter: drop-shadow(0 1px 2px rgba(15, 23, 42, 0.12));
+      }
+
+      html body #sp-body .act-card-heading {
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+      }
+      html body #sp-body .act-card-title {
+        font-size: 16px;
+        font-weight: 600;
+        letter-spacing: -0.2px;
+        line-height: 1.28;
+        color: var(--text-main);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      html body #sp-body .act-card-subtime {
+        font-size: 12.5px;
+        font-weight: 500;
+        color: var(--text-sub);
+        opacity: 0.88;
+        line-height: 1.25;
+        font-variant-numeric: tabular-nums;
+      }
+
+      /* Nhãn trạng thái bọc kính lỏng Fresnel đồng bộ nút < Trở lại (bỏ viền kép phẳng) */
+      html body #sp-body .act-status-pill {
+        position: relative;
+        isolation: isolate;
+        overflow: hidden;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        height: 29px;
+        padding: 0 13px;
+        border-radius: 999px;
+        border: none !important;
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: -0.1px;
+        white-space: nowrap;
+        flex-shrink: 0;
+        box-shadow:
+          0 6px 14px -6px rgba(0, 0, 0, 0.30),
+          inset 0 6px 12px -9px rgba(255, 255, 255, 0.24);
+      }
+      html body #sp-body .act-status-pill::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        padding: 1px;
+        background: var(--i27-btn-rim);
+        -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+        -webkit-mask-composite: xor;
+        mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+        mask-composite: exclude;
+        pointer-events: none;
+        z-index: 2;
+      }
+      html body #sp-body .act-status-pill > * {
+        position: relative;
+        z-index: 1;
+      }
+      html body #sp-body .act-status-pill.is-online {
+        background:
+          radial-gradient(120% 110% at 18% 0%, rgba(102, 236, 146, 0.24) 0%, rgba(52, 199, 89, 0.08) 58%, rgba(52, 199, 89, 0.14) 100%);
+        color: #7df2a4;
+      }
+      html body #sp-body .act-status-pill.is-online::before {
+        background: var(--i27-rim-green);
+      }
+      html body #sp-body .act-status-pill.is-history {
+        background:
+          radial-gradient(120% 110% at 18% 0%, rgba(186, 214, 255, 0.22) 0%, rgba(168, 199, 250, 0.07) 58%, rgba(168, 199, 250, 0.12) 100%);
+        color: #c7dcff;
+      }
+      html body #sp-body .act-status-pill.is-history::before {
+        background: var(--i27-rim-blue);
+      }
+      html body #sp-body .act-status-pill.is-offline {
+        background:
+          radial-gradient(120% 110% at 18% 0%, rgba(255, 136, 130, 0.22) 0%, rgba(244, 63, 94, 0.07) 58%, rgba(255, 96, 86, 0.12) 100%);
+        color: #ff9c96;
+      }
+      html body #sp-body .act-status-pill.is-offline::before {
+        background: var(--i27-rim-danger);
+      }
+      html body[data-theme="light"] #sp-body .act-status-pill {
+        box-shadow: 0 4px 10px -4px rgba(15, 23, 42, 0.09);
+      }
+      html body[data-theme="light"] #sp-body .act-status-pill.is-online {
+        background: linear-gradient(160deg, rgba(52, 199, 89, 0.16), rgba(52, 199, 89, 0.08));
+        color: #15803d;
+      }
+      html body[data-theme="light"] #sp-body .act-status-pill.is-online::before {
+        background: linear-gradient(138deg, rgba(255, 255, 255, 0.96) 0%, rgba(34, 197, 94, 0.30) 50%, rgba(255, 255, 255, 0.88) 100%);
+      }
+      html body[data-theme="light"] #sp-body .act-status-pill.is-history {
+        background: linear-gradient(160deg, rgba(0, 91, 181, 0.12), rgba(0, 91, 181, 0.06));
+        color: #005bb5;
+      }
+      html body[data-theme="light"] #sp-body .act-status-pill.is-history::before {
+        background: linear-gradient(138deg, rgba(255, 255, 255, 0.96) 0%, rgba(0, 91, 181, 0.24) 50%, rgba(255, 255, 255, 0.88) 100%);
+      }
+      html body[data-theme="light"] #sp-body .act-status-pill.is-offline {
+        background: linear-gradient(160deg, rgba(255, 59, 48, 0.12), rgba(255, 59, 48, 0.06));
+        color: #dc2626;
+      }
+      html body[data-theme="light"] #sp-body .act-status-pill.is-offline::before {
+        background: linear-gradient(138deg, rgba(255, 255, 255, 0.96) 0%, rgba(239, 68, 68, 0.26) 50%, rgba(255, 255, 255, 0.88) 100%);
+      }
+
+      html body #sp-body .act-live-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: #34c759;
+        box-shadow: 0 0 8px rgba(52, 199, 89, 0.85);
+        flex-shrink: 0;
+      }
+
+      /* Đường phân cách kính mảnh */
+      html body #sp-body .act-card-divider {
+        height: 1px;
+        width: 100%;
+        margin: 14px 0 13px;
+        background: linear-gradient(
+          90deg,
+          rgba(255, 255, 255, 0.03) 0%,
+          rgba(255, 255, 255, 0.11) 20%,
+          rgba(255, 255, 255, 0.10) 80%,
+          rgba(255, 255, 255, 0.03) 100%
+        );
+      }
+      html body[data-theme="light"] #sp-body .act-card-divider {
+        background: linear-gradient(
+          90deg,
+          rgba(15, 23, 42, 0.02) 0%,
+          rgba(15, 23, 42, 0.08) 20%,
+          rgba(15, 23, 42, 0.07) 80%,
+          rgba(15, 23, 42, 0.02) 100%
+        );
+      }
+
+      /* Danh sách chi tiết bên trong thẻ kính */
+      html body #sp-body .act-meta-list {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      html body #sp-body .act-meta-row {
+        display: flex;
+        align-items: flex-start;
+        gap: 9px;
+        font-size: 14px;
+        line-height: 1.5;
+        color: rgba(235, 240, 248, 0.90);
+      }
+      html body[data-theme="light"] #sp-body .act-meta-row {
+        color: #1e293b;
+      }
+      html body #sp-body .act-meta-ic {
+        width: 18px;
+        height: 21px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--text-sub);
+        opacity: 0.85;
+        flex-shrink: 0;
+      }
+      html body[data-theme="light"] #sp-body .act-meta-ic svg {
+        color: #64748b !important;
+      }
+      html body #sp-body .act-meta-txt {
+        flex: 1;
+        min-width: 0;
+        word-break: break-word;
+      }
+      html body #sp-body .act-meta-lbl {
+        font-weight: 600;
+        color: var(--text-main);
+      }
+      html body[data-theme="light"] #sp-body .act-meta-lbl {
+        color: #0f172a;
+      }
+
+      /* Khung Tóm tắt: bọc kính chìm mịn với viền Fresnel mảnh (bỏ viền xám thô) */
+      html body #sp-body .act-meta-row.act-meta-summary {
+        position: relative;
+        isolation: isolate;
+        overflow: hidden;
+        margin-top: 6px;
+        padding: 10px 13px;
+        border-radius: 15px;
+        border: none !important;
+        background:
+          linear-gradient(
+            180deg,
+            rgba(10, 14, 26, 0.24) 0%,
+            rgba(255, 255, 255, 0.032) 100%
+          );
+        box-shadow: inset 0 2px 6px -3px rgba(0, 0, 0, 0.36);
+      }
+      html body #sp-body .act-meta-row.act-meta-summary::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        padding: 1px;
+        background: linear-gradient(
+          162deg,
+          rgba(255, 255, 255, 0.07) 0%,
+          rgba(255, 255, 255, 0.05) 50%,
+          rgba(200, 224, 255, 0.20) 100%
+        );
+        -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+        -webkit-mask-composite: xor;
+        mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+        mask-composite: exclude;
+        pointer-events: none;
+        z-index: 2;
+      }
+      html body[data-theme="light"] #sp-body .act-meta-row.act-meta-summary {
+        background: linear-gradient(180deg, rgba(15, 23, 42, 0.04) 0%, rgba(255, 255, 255, 0.65) 100%);
+        box-shadow: inset 0 1px 3px rgba(15, 23, 42, 0.05);
+      }
+      html body[data-theme="light"] #sp-body .act-meta-row.act-meta-summary::before {
+        background: linear-gradient(
+          162deg,
+          rgba(15, 23, 42, 0.08) 0%,
+          rgba(15, 23, 42, 0.05) 55%,
+          rgba(255, 255, 255, 0.92) 100%
+        );
+      }
+
+      /* Tối ưu điện thoại (<= 768px): viền đơn gọn 120fps không viền kép */
+      @media (max-width: 768px) {
+        html body #sp-body .tng-act-list .act-card::before,
+        html body #sp-body .act-card-ic::before,
+        html body #sp-body .act-status-pill::before,
+        html body #sp-body .act-meta-row.act-meta-summary::before {
+          display: none !important;
+          content: none !important;
+        }
+        html body #sp-body .tng-act-list .act-card,
+        html body #sp-body .tng-act-list .act-card:not(.is-current) {
+          padding: 15px 16px !important;
+          border-radius: 22px !important;
+          border: 1px solid rgba(255, 255, 255, 0.16) !important;
+        }
+        html body #sp-body .tng-act-list .act-card.is-current {
+          border-color: rgba(168, 199, 250, 0.30) !important;
+        }
+        html body #sp-body .tng-act-list .act-card.is-logout {
+          border-color: rgba(255, 148, 140, 0.22) !important;
+        }
+        html body #sp-body .act-card-ic {
+          width: 38px;
+          height: 38px;
+          border-radius: 12px;
+          border: 1px solid rgba(255, 255, 255, 0.18) !important;
+        }
+        html body #sp-body .act-card-ic.is-current {
+          border-color: rgba(82, 224, 120, 0.34) !important;
+        }
+        html body #sp-body .act-card-ic.is-login {
+          border-color: rgba(168, 199, 250, 0.30) !important;
+        }
+        html body #sp-body .act-card-ic.is-logout {
+          border-color: rgba(255, 136, 130, 0.30) !important;
+        }
+        html body #sp-body .act-status-pill.is-online {
+          border: 1px solid rgba(82, 224, 120, 0.34) !important;
+        }
+        html body #sp-body .act-status-pill.is-history {
+          border: 1px solid rgba(168, 199, 250, 0.28) !important;
+        }
+        html body #sp-body .act-status-pill.is-offline {
+          border: 1px solid rgba(255, 128, 120, 0.28) !important;
+        }
+        html body #sp-body .act-meta-row.act-meta-summary {
+          border: 1px solid rgba(255, 255, 255, 0.08) !important;
+        }
+        html body[data-theme="light"] #sp-body .tng-act-list .act-card,
+        html body[data-theme="light"] #sp-body .tng-act-list .act-card:not(.is-current) {
+          border: 1px solid rgba(15, 23, 42, 0.10) !important;
+        }
+        html body[data-theme="light"] #sp-body .tng-act-list .act-card.is-current {
+          border-color: rgba(0, 91, 181, 0.22) !important;
+        }
+        html body[data-theme="light"] #sp-body .act-meta-row.act-meta-summary {
+          border-color: rgba(15, 23, 42, 0.07) !important;
+        }
+        html body #sp-body .act-card-ic svg {
+          width: 20px;
+          height: 20px;
+        }
+        html body #sp-body .act-card-title {
+          font-size: 15px;
+        }
+        html body #sp-body .act-meta-row {
+          font-size: 13.5px;
+        }
+      }
+    </style>    <script id="tng-v158-header-notif-and-mailbox-engine">
       (function () {
-        if (window.__tngV151Init) return;
-        window.__tngV151Init = true;
+        if (window.__tngV158Init) return;
+        window.__tngV158Init = true;
 
         /* ==================================================================== */
         /* 1. ĐỒNG BỘ TÀI KHOẢN (CURA <-> WINDOW.CURA) & THANH CUỘN HEADER      */
@@ -85981,11 +86652,11 @@
           } catch (_) {}
         };
 
-        const getReadSet = () => new Set(readJson("tng_notif_read_v2_" + getUid(), []));
-        const saveReadSet = (s) => writeJson("tng_notif_read_v2_" + getUid(), Array.from(s));
+        const getReadSet = (targetUid) => new Set(readJson("tng_notif_read_v2_" + (targetUid || getUid()), []));
+        const saveReadSet = (s, targetUid) => writeJson("tng_notif_read_v2_" + (targetUid || getUid()), Array.from(s));
 
-        const getDeletedSet = () => new Set(readJson("tng_notif_del_v2_" + getUid(), []));
-        const saveDeletedSet = (s) => writeJson("tng_notif_del_v2_" + getUid(), Array.from(s));
+        const getDeletedSet = (targetUid) => new Set(readJson("tng_notif_del_v2_" + (targetUid || getUid()), []));
+        const saveDeletedSet = (s, targetUid) => writeJson("tng_notif_del_v2_" + (targetUid || getUid()), Array.from(s));
 
         const getLiveList = () => {
           const arr = readJson("tng_notif_live_v2_" + getUid(), []);
@@ -86153,11 +86824,12 @@
           return { ids: Array.from(ids), keys: Array.from(keys) };
         };
 
-        const getNotifStoreKey = () => "tng_notif_store_v3_" + getUid();
-        const getNotifTombstoneKey = () => "tng_notif_tombstone_v3_" + getUid();
+        const getNotifStoreKey = (targetUid) => "tng_notif_store_v3_" + (targetUid || getUid());
+        const getNotifTombstoneKey = (targetUid) => "tng_notif_tombstone_v3_" + (targetUid || getUid());
 
-        const getNotifTombstone = () => {
-          const raw = readJson(getNotifTombstoneKey(), null);
+        const getNotifTombstone = (targetUid) => {
+          const effUid = targetUid || getUid();
+          const raw = readJson(getNotifTombstoneKey(effUid), null);
           const tb =
             raw && typeof raw === "object"
               ? {
@@ -86169,7 +86841,7 @@
               : { ids: [], keys: [], sigs: [], samples: [] };
 
           // Hợp nhất các ID đã xóa từ bản v2 cũ để không bao giờ hiện lại thông báo đã từng xóa
-          const legacyDel = getDeletedSet();
+          const legacyDel = getDeletedSet(effUid);
           if (legacyDel.size > 0) {
             const idSet = new Set(tb.ids);
             const keySet = new Set(tb.keys);
@@ -86186,14 +86858,14 @@
             if (merged) {
               tb.ids = Array.from(idSet);
               tb.keys = Array.from(keySet);
-              writeJson(getNotifTombstoneKey(), tb);
+              writeJson(getNotifTombstoneKey(effUid), tb);
             }
           }
           return tb;
         };
 
-        const saveNotifTombstone = (tb) => {
-          writeJson(getNotifTombstoneKey(), {
+        const saveNotifTombstone = (tb, targetUid) => {
+          writeJson(getNotifTombstoneKey(targetUid), {
             ids: Array.from(new Set(tb.ids || [])).slice(-800),
             keys: Array.from(new Set(tb.keys || [])).slice(-600),
             sigs: Array.from(new Set(tb.sigs || [])).slice(-600),
@@ -86201,13 +86873,13 @@
           });
         };
 
-        const getNotifStore = () => {
-          const arr = readJson(getNotifStoreKey(), null);
+        const getNotifStore = (targetUid) => {
+          const arr = readJson(getNotifStoreKey(targetUid), null);
           return Array.isArray(arr) ? arr : [];
         };
 
-        const saveNotifStore = (arr) => {
-          writeJson(getNotifStoreKey(), Array.isArray(arr) ? arr.slice(0, 260) : []);
+        const saveNotifStore = (arr, targetUid) => {
+          writeJson(getNotifStoreKey(targetUid), Array.isArray(arr) ? arr.slice(0, 260) : []);
         };
 
         const prepareNotifRecord = (raw) => {
@@ -86242,31 +86914,36 @@
         // Hàm thêm/cập nhật duy nhất vào Sổ cái bền vững (chặn 100% hồi sinh & trùng/na ná nhau)
         const upsertNotifIntoStore = (raw, opts = {}) => {
           if (!raw || !raw.title) return { added: false, updated: false, id: null };
-          const { allowUpdateSameKey = false } = opts;
+          const { allowUpdateSameKey = false, uid: explicitUid = null } = opts;
+          const targetUid = explicitUid || getUid();
           const rec = prepareNotifRecord(raw);
-          const readSet = getReadSet();
+          const readSet = getReadSet(targetUid);
           if (readSet.has(rec.id)) rec.unread = false;
 
-          const tb = getNotifTombstone();
+          const tb = getNotifTombstone(targetUid);
           const delIdSet = new Set(tb.ids);
           const delKeySet = new Set(tb.keys);
           const delSigSet = new Set(tb.sigs);
           const aliases = buildCanonicalAliases(rec);
 
-          // 1. CHẶN TUYỆT ĐỐI THÔNG BÁO ĐÃ TỪNG XÓA (theo ID, khóa gốc, alias, hoặc nội dung na ná)
+          // Nhật ký hoạt động (Đăng nhập / Đăng xuất) là chuỗi sự kiện theo thời gian có ID phiên duy nhất:
+          // chỉ chặn trùng/hồi sinh theo đúng ID hoặc dedupKey của phiên đó, KHÔNG chặn theo nội dung giống phiên cũ!
+          const isEventStream = rec.cat === "activity";
+
+          // 1. CHẶN TUYỆT ĐỐI THÔNG BÁO ĐÃ TỪNG XÓA
           if (
             aliases.ids.some((x) => delIdSet.has(x)) ||
             aliases.keys.some((x) => delKeySet.has(x)) ||
-            delSigSet.has(rec.contentSig)
+            (!isEventStream && delSigSet.has(rec.contentSig))
           ) {
             return { added: false, updated: false, id: null, blocked: "deleted" };
           }
-          if (tb.samples.some((s) => isNearDuplicateSample(rec, s))) {
+          if (!isEventStream && tb.samples.some((s) => isNearDuplicateSample(rec, s))) {
             return { added: false, updated: false, id: null, blocked: "deleted_similar" };
           }
 
           // 2. CHẶN TRÙNG & NỘI DUNG NA NÁ NHAU VỚI THÔNG BÁO ĐANG HIỆN TRONG SỔ CÁI
-          const store = getNotifStore();
+          const store = getNotifStore(targetUid);
           const existingIdx = store.findIndex(
             (x) =>
               x &&
@@ -86289,21 +86966,21 @@
                 cur.contentSig = rec.contentSig;
                 cur.tokens = rec.tokens;
                 if (rec.timeLabelFixed) cur.timeLabelFixed = rec.timeLabelFixed;
-                saveNotifStore(store);
+                saveNotifStore(store, targetUid);
                 return { added: false, updated: true, id: cur.id };
               }
             }
             return { added: false, updated: false, id: store[existingIdx].id, blocked: "exists" };
           }
 
-          if (store.some((x) => x && isNearDuplicateSample(rec, x))) {
+          if (!isEventStream && store.some((x) => x && isNearDuplicateSample(rec, x))) {
             return { added: false, updated: false, id: null, blocked: "similar" };
           }
 
           // 3. GHI VĨNH VIỄN VÀO SỔ CÁI (chỉ biến mất khi người dùng tự xóa)
           store.unshift(rec);
           store.sort((a, b) => (b.ts || 0) - (a.ts || 0) || String(a.id).localeCompare(String(b.id)));
-          saveNotifStore(store);
+          saveNotifStore(store, targetUid);
           return { added: true, updated: false, id: rec.id };
         };
 
@@ -87175,6 +87852,25 @@
               } catch (_) {}
             }
           };
+
+          // Gắn chuẩn nút Chuông làm đích thu về SAU KHI bảng đã bật .show (tránh MutationObserver ghi đè)
+          const bindNotifReturnMorph = (overlayId) => {
+            const ov = document.getElementById(overlayId);
+            const bellBtn = document.getElementById("tng-notif-btn");
+            if (!ov) return;
+            ov.dataset.tngFromNotif = "1";
+            if (!bellBtn || typeof window.__tngUpdateMorphTrigger !== "function") return;
+            requestAnimationFrame(() => {
+              requestAnimationFrame(() => {
+                requestAnimationFrame(() => {
+                  if (ov.classList.contains("show")) {
+                    window.__tngUpdateMorphTrigger(ov, bellBtn);
+                  }
+                });
+              });
+            });
+          };
+
           const callOpenSetting = (title, content, showConfirm = false) => {
             applyOriginCoords();
             if (typeof window.openSetting === "function") {
@@ -87182,14 +87878,11 @@
             } else if (typeof openSetting === "function") {
               openSetting(title, content, showConfirm);
             }
-            const bellBtn = document.getElementById("tng-notif-btn");
-            const spOv = document.getElementById("settings-page-overlay");
-            if (bellBtn && spOv && typeof window.__tngUpdateMorphTrigger === "function") {
-              window.__tngUpdateMorphTrigger(spOv, bellBtn);
-            }
+            bindNotifReturnMorph("settings-page-overlay");
           };
 
           try {
+            applyOriginCoords();
             if (act === "mailbox") {
               const lid =
                 (item && item.extra && item.extra.letterId != null && String(item.extra.letterId)) ||
@@ -87202,26 +87895,20 @@
                 lid && Array.isArray(letters)
                   ? letters.find((l) => l && !l.isDeleted && String(l.id) === lid)
                   : null;
-              applyOriginCoords();
-              const bellBtn = document.getElementById("tng-notif-btn");
               if (targetLt && typeof window.openMailboxReader === "function") {
                 window.openMailboxReader(targetLt.id, ev);
-                const rMod = document.getElementById("tng-mailbox-reader-modal");
-                if (bellBtn && rMod && typeof window.__tngUpdateMorphTrigger === "function") {
-                  window.__tngUpdateMorphTrigger(rMod, bellBtn);
-                }
+                bindNotifReturnMorph("tng-mailbox-reader-modal");
               } else if (typeof window.toggleMailbox === "function") {
                 window.toggleMailbox(ev);
-                const mbMod = document.getElementById("tng-mailbox-modal");
-                if (bellBtn && mbMod && typeof window.__tngUpdateMorphTrigger === "function") {
-                  window.__tngUpdateMorphTrigger(mbMod, bellBtn);
-                }
+                bindNotifReturnMorph("tng-mailbox-modal");
               }
             } else if (act === "update" && typeof window.openUpdateSetting === "function") {
               window.openUpdateSetting();
+              bindNotifReturnMorph("settings-page-overlay");
             } else if (act === "subscription") {
               if (typeof window.openSubscriptionDashboard === "function") {
                 window.openSubscriptionDashboard();
+                bindNotifReturnMorph("settings-page-overlay");
               } else {
                 callOpenSetting("Quản lý gói thuê bao", SC ? SC.quanLyGoi : "");
               }
@@ -87247,11 +87934,14 @@
             } else if (act === "help" && SC) {
               callOpenSetting("Câu hỏi thường gặp", SC.troGiup);
             } else if (act === "calendar" && typeof window.openCalendarApp === "function") {
-              window.openCalendarApp(ev);
+              window.openCalendarApp(ev, ev && ev.target ? ev.target : null);
+              bindNotifReturnMorph("tng-app-calendar");
             } else if (act === "clock" && typeof window.openClockApp === "function") {
-              window.openClockApp(ev);
+              window.openClockApp(ev, ev && ev.target ? ev.target : null);
+              bindNotifReturnMorph("tng-app-clock");
             } else if (act === "weather" && typeof window.openWeatherApp === "function") {
-              window.openWeatherApp(ev);
+              window.openWeatherApp(ev, ev && ev.target ? ev.target : null);
+              bindNotifReturnMorph("tng-app-weather");
             } else if (act === "notes" && typeof window.showAllNotes === "function") {
               window.showAllNotes();
             } else if (act === "library" && typeof window.showMyContent === "function") {
@@ -88651,7 +89341,13 @@
             const cr = card.getBoundingClientRect();
             const tapX = cr.width > 0 ? Math.round(cr.left + cr.width * 0.5) : (ev.clientX || window.innerWidth / 2);
             const tapY = cr.height > 0 ? Math.round(cr.top + cr.height * 0.5) : (ev.clientY || window.innerHeight / 2);
-            const originEv = { clientX: tapX, clientY: tapY, stopPropagation() {} };
+            const originEv = {
+              clientX: tapX,
+              clientY: tapY,
+              target: card,
+              currentTarget: card,
+              stopPropagation() {},
+            };
             try {
               if (typeof lastClickX !== "undefined") {
                 lastClickX = tapX;
@@ -88678,11 +89374,10 @@
             if (dotEl) dotEl.remove();
             syncSelectDOMInPlace(readStableNotifications());
 
-            openNotifAction(act, originEv, item);
+            // Đóng gọn bảng Thông báo trước, sau đó bung trang đích bằng Double-rAF iOS 18 (không xung đột khung hình)
             const nm = document.getElementById("tng-notif-modal");
-            if (nm) {
-              requestAnimationFrame(() => closeNotifModalClean(nm));
-            }
+            if (nm) closeNotifModalClean(nm);
+            openNotifAction(act, originEv, item);
           });
         };
 
@@ -89670,19 +90365,19 @@
           const p100 = tintRimRgb(c100, 0.64);
 
           return {
-            "--lg-rim": `linear-gradient(${angle}, ${rgbaStr(r0, 0.78)} 0%, ${rgbaStr(r25, 0.46)} 24%, ${rgbaStr(r50, 0.34)} 50%, ${rgbaStr(r75, 0.48)} 76%, ${rgbaStr(r100, 0.72)} 100%)`,
-            "--lg-rim-hover": `linear-gradient(${angle}, ${rgbaStr(h0, 0.94)} 0%, ${rgbaStr(h25, 0.62)} 24%, ${rgbaStr(h50, 0.48)} 50%, ${rgbaStr(h75, 0.64)} 76%, ${rgbaStr(h100, 0.88)} 100%)`,
-            "--lg-rim-active": `linear-gradient(${angle}, ${rgbaStr(p0, 0.98)} 0%, ${rgbaStr(p25, 0.76)} 24%, ${rgbaStr(p50, 0.60)} 50%, ${rgbaStr(p75, 0.78)} 76%, ${rgbaStr(p100, 0.94)} 100%)`,
-            "--lg-bevel-top": rgbaStr(r0, 0.36),
-            "--lg-bevel-top-hover": rgbaStr(h0, 0.52),
-            "--lg-bevel-top-active": rgbaStr(p0, 0.64),
-            "--lg-glow-tl": rgbaStr(c0, 0.28),
-            "--lg-glow-br": rgbaStr(c100, 0.28),
-            "--lg-glow-tl-hot": rgbaStr(c0, 0.42),
-            "--lg-glow-br-hot": rgbaStr(c100, 0.42),
-            "--lg-overlay-sheen": `linear-gradient(${angle}, ${rgbaStr(r0, 0.14)} 0%, ${rgbaStr(r25, 0.035)} 28%, rgba(0, 0, 0, 0.02) 64%, rgba(0, 0, 0, 0.12) 100%)`,
-            "--lg-overlay-hover": `linear-gradient(${angle}, ${rgbaStr(h0, 0.22)} 0%, ${rgbaStr(h50, 0.07)} 38%, ${rgbaStr(h100, 0.13)} 100%)`,
-            "--lg-overlay-active": `linear-gradient(${angle}, ${rgbaStr(p0, 0.30)} 0%, ${rgbaStr(p50, 0.12)} 40%, ${rgbaStr(p100, 0.18)} 100%)`,
+            "--lg-rim": `linear-gradient(${angle}, ${rgbaStr(r0, 0.84)} 0%, ${rgbaStr(r25, 0.52)} 24%, ${rgbaStr(r50, 0.40)} 50%, ${rgbaStr(r75, 0.54)} 76%, ${rgbaStr(r100, 0.78)} 100%)`,
+            "--lg-rim-hover": `linear-gradient(${angle}, ${rgbaStr(h0, 0.96)} 0%, ${rgbaStr(h25, 0.66)} 24%, ${rgbaStr(h50, 0.52)} 50%, ${rgbaStr(h75, 0.68)} 76%, ${rgbaStr(h100, 0.92)} 100%)`,
+            "--lg-rim-active": `linear-gradient(${angle}, ${rgbaStr(p0, 0.99)} 0%, ${rgbaStr(p25, 0.80)} 24%, ${rgbaStr(p50, 0.64)} 50%, ${rgbaStr(p75, 0.82)} 76%, ${rgbaStr(p100, 0.96)} 100%)`,
+            "--lg-bevel-top": rgbaStr(r0, 0.43),
+            "--lg-bevel-top-hover": rgbaStr(h0, 0.58),
+            "--lg-bevel-top-active": rgbaStr(p0, 0.70),
+            "--lg-glow-tl": rgbaStr(c0, 0.30),
+            "--lg-glow-br": rgbaStr(c100, 0.30),
+            "--lg-glow-tl-hot": rgbaStr(c0, 0.44),
+            "--lg-glow-br-hot": rgbaStr(c100, 0.44),
+            "--lg-overlay-sheen": `linear-gradient(${angle}, ${rgbaStr(r0, 0.18)} 0%, ${rgbaStr(r25, 0.055)} 30%, rgba(255, 255, 255, 0.015) 62%, rgba(0, 0, 0, 0.11) 100%)`,
+            "--lg-overlay-hover": `linear-gradient(${angle}, ${rgbaStr(h0, 0.25)} 0%, ${rgbaStr(h50, 0.09)} 38%, ${rgbaStr(h100, 0.15)} 100%)`,
+            "--lg-overlay-active": `linear-gradient(${angle}, ${rgbaStr(p0, 0.33)} 0%, ${rgbaStr(p50, 0.14)} 40%, ${rgbaStr(p100, 0.20)} 100%)`,
           };
         };
 
@@ -89767,28 +90462,13 @@
         };
 
         const origOpenMailboxReader = window.openMailboxReader;
-        if (typeof origOpenMailboxReader === "function" && !origOpenMailboxReader.__tngV151Wrapped) {
+        if (typeof origOpenMailboxReader === "function" && !origOpenMailboxReader.__tngV158Wrapped) {
           window.openMailboxReader = function (id, e) {
             syncCurABridge();
-            const readerModal = document.getElementById("tng-mailbox-reader-modal");
             const readerBox = document.getElementById("tng-mailbox-reader-box");
-            if (readerModal && readerBox) {
-              readerModal.classList.remove("show");
-              readerBox.style.transition = "none";
-              readerBox.style.opacity = "0";
-              readerBox.style.transform = "translate3d(0, 0, 0) scale3d(0.02, 0.02, 1)";
-            }
             const res = origOpenMailboxReader.apply(this, arguments);
             if (readerBox) {
               applyLetterGlassVars(readerBox, readerBox.style.background || readerBox.style.backgroundImage);
-            }
-            if (readerModal && readerBox) {
-              void readerBox.offsetWidth;
-              requestAnimationFrame(() => {
-                readerBox.style.transition = "";
-                readerBox.style.transform = "";
-                readerBox.style.opacity = "";
-              });
             }
             try {
               const lid = String(id || "");
@@ -89815,11 +90495,11 @@
             } catch (_) {}
             return res;
           };
-          window.openMailboxReader.__tngV151Wrapped = true;
+          window.openMailboxReader.__tngV158Wrapped = true;
         }
 
         const origToggleMailbox = window.toggleMailbox;
-        if (typeof origToggleMailbox === "function" && !origToggleMailbox.__tngV151Wrapped) {
+        if (typeof origToggleMailbox === "function" && !origToggleMailbox.__tngV158Wrapped) {
           window.toggleMailbox = function (e, forceClose = false) {
             syncCurABridge();
             const modal = document.getElementById("tng-mailbox-modal");
@@ -89835,7 +90515,7 @@
             }
             return origToggleMailbox.apply(this, arguments);
           };
-          window.toggleMailbox.__tngV151Wrapped = true;
+          window.toggleMailbox.__tngV158Wrapped = true;
         }
 
         /* ==================================================================== */
@@ -89904,12 +90584,83 @@
 
           if (typeof window.logAccountActivity === "function" && !window.logAccountActivity.__tngBadgeHooked) {
             const origActLog = window.logAccountActivity;
-            window.logAccountActivity = function () {
+            window.logAccountActivity = function (accId, type, statusText, desc) {
               const res = origActLog.apply(this, arguments);
+              try {
+                const targetUid = accId || getUid();
+                const logs = readJson("tng_act_" + targetUid, []) || [];
+                const lg = Array.isArray(logs) && logs.length > 0 ? logs[0] : null;
+                if (lg) {
+                  const sig = makeActSig(lg);
+                  const lgTs = parseActLogTs(lg) || Date.now();
+                  const payload = {
+                    id: "act_" + sig,
+                    dedupKey: "act:" + sig,
+                    cat: "activity",
+                    app: "Hoạt động",
+                    title:
+                      (lg.type || type || "Hoạt động mới") +
+                      (lg.statusText || lg.status || statusText
+                        ? " • " + (lg.statusText || lg.status || statusText)
+                        : ""),
+                    desc:
+                      (lg.desc || desc || "Vừa ghi nhận hoạt động mới trên tài khoản.") +
+                      (lg.device ? " (" + lg.device + ")" : ""),
+                    ts: lgTs,
+                    action: "activity",
+                    unread: true,
+                  };
+                  // Đánh dấu đã biết vào mốc quan sát của đúng tài khoản để không bắn lặp
+                  const stateKey = "tng_smart_seen_v1_" + targetUid;
+                  const stSeen = readJson(stateKey, null);
+                  if (stSeen && typeof stSeen === "object") {
+                    const seenSet = new Set(Array.isArray(stSeen.actSigs) ? stSeen.actSigs : []);
+                    if (!seenSet.has(sig)) {
+                      seenSet.add(sig);
+                      stSeen.actSigs = Array.from(seenSet).slice(-120);
+                      writeJson(stateKey, stSeen);
+                    }
+                  }
+                  if (String(targetUid) === String(getUid())) {
+                    window.tngPushNotification(payload);
+                  } else {
+                    upsertNotifIntoStore(payload, { uid: targetUid });
+                  }
+                }
+              } catch (_) {}
               setTimeout(observeSmartRedBadges, 60);
               return res;
             };
             window.logAccountActivity.__tngBadgeHooked = true;
+          }
+
+          if (typeof window.switchAcc === "function" && !window.switchAcc.__tngNotifHooked) {
+            const origSwitchAcc = window.switchAcc;
+            window.switchAcc = function () {
+              const res = origSwitchAcc.apply(this, arguments);
+              setTimeout(() => {
+                try {
+                  syncCurABridge();
+                  syncSourcesIntoStore();
+                  observeSmartRedBadges();
+                  const items = readStableNotifications();
+                  syncSelectDOMInPlace(items);
+                  const nm = document.getElementById("tng-notif-modal");
+                  if (nm && nm.classList.contains("show")) {
+                    window.renderNotifModal({ skipSync: true });
+                  }
+                  const btn = document.getElementById("tng-notif-btn");
+                  if (btn) {
+                    btn.classList.remove("is-ringing");
+                    void btn.offsetWidth;
+                    btn.classList.add("is-ringing");
+                    setTimeout(() => btn.classList.remove("is-ringing"), 660);
+                  }
+                } catch (_) {}
+              }, 80);
+              return res;
+            };
+            window.switchAcc.__tngNotifHooked = true;
           }
 
           if (typeof window.scheduleNightUpdate === "function" && !window.scheduleNightUpdate.__tngNotifHooked) {
@@ -90062,7 +90813,7 @@
           }
         };
 
-        const bootV151 = () => {
+        const bootV158 = () => {
           syncCurABridge();
           document.querySelectorAll("#tng-mailbox-list .holiday-letter-card").forEach((c) => {
             applyLetterGlassVars(c, c.style.background || c.style.backgroundImage);
@@ -90093,6 +90844,26 @@
               closeNotifModalClean(nm);
             }
           });
+
+          try {
+            if (sessionStorage.getItem("tng_just_relogged_v1") === "1") {
+              sessionStorage.removeItem("tng_just_relogged_v1");
+              setTimeout(() => {
+                try {
+                  syncCurABridge();
+                  syncSourcesIntoStore();
+                  syncSelectDOMInPlace(readStableNotifications());
+                  const btn = document.getElementById("tng-notif-btn");
+                  if (btn) {
+                    btn.classList.remove("is-ringing");
+                    void btn.offsetWidth;
+                    btn.classList.add("is-ringing");
+                    setTimeout(() => btn.classList.remove("is-ringing"), 660);
+                  }
+                } catch (_) {}
+              }, 320);
+            }
+          } catch (_) {}
 
           ensureNotifBackdrop();
           const nmSyncEl = document.getElementById("tng-notif-modal");
@@ -90128,9 +90899,9 @@
         };
 
         if (document.readyState === "loading") {
-          document.addEventListener("DOMContentLoaded", bootV151, { once: true });
+          document.addEventListener("DOMContentLoaded", bootV158, { once: true });
         } else {
-          bootV151();
+          bootV158();
         }
       })();
     </script>
