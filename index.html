@@ -17,8 +17,8 @@
       /* Ẩn ngay lập tức bảng Thông báo & chấm đỏ trên <head> để tuyệt đối không hiện chữ thừa khi mở web */
       #tng-notif-modal {
         position: fixed;
-        top: 68px;
-        right: 18px;
+        top: 7.5dvh;
+        left: calc((100vw - min(800px, 95vw)) / 2);
         opacity: 0;
         visibility: hidden;
         pointer-events: none;
@@ -11612,7 +11612,7 @@
         max-height: 100dvh !important;
         overflow: hidden !important;
         transform: none !important;
-        z-index: 100000000;
+        z-index: 100000000 !important;
         pointer-events: none;
         display: none;
         flex-direction: column;
@@ -11624,7 +11624,7 @@
         touch-action: none;
       }
       #tng-fx-hud.is-visible {
-        opacity: 1;
+        opacity: 1 !important;
       }
       #tng-fx-hud .tng-fx-top {
         display: flex;
@@ -11686,7 +11686,8 @@
         flex-shrink: 0;
       }
       #tng-fx-hud .tng-fx-btn {
-        pointer-events: auto;
+        pointer-events: auto !important;
+        touch-action: manipulation !important;
         cursor: pointer;
         transition:
           transform 0.34s cubic-bezier(0.34, 1.56, 0.64, 1),
@@ -12094,7 +12095,7 @@
         display: none;
       "
     ></canvas>
-    <div id="tng-fx-hud" aria-hidden="true" style="display: none; opacity: 0; pointer-events: none;">
+    <div id="tng-fx-hud" aria-hidden="true" style="display: none;">
       <div class="tng-fx-top">
         <div class="tng-fx-pill tng-fx-badge">
           <span class="tng-fx-badge-dot" id="tng-fx-badge-dot"></span>
@@ -23827,7 +23828,7 @@
             cancelAnimationFrame(fwTimer);
             disposeScene(); sceneCtrl = null;
             if (fwCanvas) { fwCanvas.classList.remove("is-closing"); fwCanvas.style.display = "none"; }
-            if (hud) { hud.classList.remove("is-closing"); hud.style.display = "none"; }
+            if (hud) { hud.classList.remove("is-closing"); hud.setAttribute("aria-hidden", "true"); hud.style.display = "none"; }
           };
           if (immediate) finalize();
           else fadeOutTimer = setTimeout(finalize, 600);
@@ -23896,7 +23897,7 @@
           fwCanvas.classList.remove("is-closing", "is-visible");
           fwCanvas.style.display = "block";
           fwCanvas.style.pointerEvents = "auto";
-          if (hud) { hud.classList.remove("is-closing", "is-visible"); hud.style.display = "flex"; }
+          if (hud) { hud.classList.remove("is-closing", "is-visible"); hud.style.removeProperty("opacity"); hud.setAttribute("aria-hidden", "false"); hud.style.display = "flex"; }
 
           void fwCanvas.offsetWidth;
           requestAnimationFrame(() => {
@@ -81571,7 +81572,7 @@
         -webkit-backface-visibility: hidden;
       }
     </style>
-    <style id="tng-v149-ios27-header-notif-and-mailbox">
+    <style id="tng-v151-ios27-header-notif-and-mailbox">
       /* ====================================================================== */
       /* V128:                                                                  */
       /* 1. QUAN SÁT THÔNG MINH THEO ID MỤC MỚI (KHÔNG BẮT NHẦM CŨ / KHÔNG SÓT) */
@@ -82391,13 +82392,15 @@
       /* ====================================================================== */
       html body #tng-notif-modal.tng-notif-modal {
         position: fixed;
-        top: 68px;
-        right: 18px;
-        width: 416px;
-        max-width: calc(100vw - 24px);
-        max-height: min(600px, calc(100dvh - 88px));
+        top: 7.5dvh !important;
+        left: calc((100vw - min(800px, 95vw)) / 2) !important;
+        right: auto !important;
+        width: min(800px, 95vw) !important;
+        max-width: 800px !important;
+        height: 85dvh !important;
+        max-height: 85dvh !important;
         padding: 0;
-        border-radius: 30px !important;
+        border-radius: 32px !important;
         display: flex;
         flex-direction: column;
         overflow: hidden;
@@ -82488,7 +82491,7 @@
         position: relative;
         display: grid;
         align-items: center;
-        padding: 15px 16px 13px 18px;
+        padding: 18px 22px 16px 24px;
         background: rgba(255, 255, 255, 0.032);
         border-bottom: 1px solid rgba(255, 255, 255, 0.095);
         box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.09);
@@ -82689,10 +82692,10 @@
         min-height: 0;
         display: flex;
         flex-direction: column;
-        gap: 10px;
+        gap: 11px;
         overflow-y: auto;
         overflow-x: hidden;
-        padding: 14px 14px 16px;
+        padding: 20px 3% 24px;
         scrollbar-width: none;
         overscroll-behavior: contain;
         -webkit-overflow-scrolling: touch;
@@ -83494,8 +83497,8 @@
         background: rgba(255, 255, 255, 0.72);
       }
       html body #tng-notif-modal.is-select-mode .tng-notif-bulk-bar {
-        height: 60px;
-        padding: 12px 16px;
+        height: 64px;
+        padding: 12px 20px;
         opacity: 1;
         border-top: 1px solid rgba(255, 255, 255, 0.095);
         transition:
@@ -83603,51 +83606,75 @@
         transition-duration: 0.05s !important;
       }
 
-      /* --- 10. TRẠNG THÁI TRỐNG TỐI GIẢN CHUẨN IOS 27 --- */
+      /* --- 10. TRẠNG THÁI TRỐNG ĐỒNG BỘ 1:1 VỚI "HÒM THƯ TRỐNG" (100px ICON / 22px TITLE / 15px DESC) --- */
       html body #tng-notif-modal .tng-notif-empty {
-        padding: 36px 20px 38px;
+        flex: 1 1 auto;
+        height: 100%;
+        min-height: 280px;
+        padding: 36px 24px;
         text-align: center;
         display: flex;
         flex-direction: column;
         align-items: center;
         justify-content: center;
-        gap: 8px;
+        gap: 0;
         user-select: none;
         -webkit-user-select: none;
       }
       html body #tng-notif-modal .tng-notif-empty-ic {
-        width: 48px;
-        height: 48px;
+        width: 100px;
+        height: 100px;
         border-radius: 50%;
         display: flex;
         align-items: center;
         justify-content: center;
-        margin-bottom: 4px;
-        background: linear-gradient(160deg, rgba(255, 255, 255, 0.10), rgba(255, 255, 255, 0.03));
-        border: 1px solid rgba(255, 255, 255, 0.14);
-        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
-        color: rgba(226, 232, 240, 0.62);
+        margin-bottom: 18px;
+        background: linear-gradient(
+          135deg,
+          rgba(255, 255, 255, 0.12),
+          rgba(255, 255, 255, 0.02)
+        );
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        backdrop-filter: blur(15px);
+        -webkit-backdrop-filter: blur(15px);
+        box-shadow:
+          inset 0 2px 10px rgba(255, 255, 255, 0.15),
+          0 10px 30px rgba(0, 0, 0, 0.3);
+        color: var(--text-sub, #a1a1aa);
+      }
+      html body #tng-notif-modal .tng-notif-empty-ic svg {
+        width: 44px;
+        height: 44px;
+        display: block;
       }
       html body[data-theme="light"] #tng-notif-modal .tng-notif-empty-ic {
-        background: rgba(255, 255, 255, 0.78);
-        border-color: rgba(15, 23, 42, 0.08);
-        color: rgba(15, 23, 42, 0.45);
+        background: linear-gradient(
+          135deg,
+          rgba(0, 0, 0, 0.05),
+          rgba(0, 0, 0, 0.01)
+        );
+        border-color: rgba(0, 0, 0, 0.1);
+        box-shadow:
+          inset 0 2px 10px rgba(0, 0, 0, 0.05),
+          0 10px 30px rgba(0, 0, 0, 0.1);
+        color: var(--text-sub, #627d98);
       }
       html body #tng-notif-modal .tng-notif-empty-title {
-        font-size: 15px;
+        font-size: 22px;
         font-weight: 600;
         letter-spacing: -0.2px;
-        color: rgba(241, 245, 249, 0.78);
+        color: var(--text-main);
+        margin-bottom: 12px;
       }
       html body[data-theme="light"] #tng-notif-modal .tng-notif-empty-title {
-        color: rgba(15, 23, 42, 0.68);
+        color: var(--text-main);
       }
       html body #tng-notif-modal .tng-notif-empty-desc {
-        font-size: 12.8px;
+        font-size: 15px;
         color: var(--text-sub);
-        opacity: 0.76;
-        line-height: 1.48;
-        max-width: 240px;
+        opacity: 1;
+        line-height: 1.5;
+        max-width: 320px;
       }
 
       /* ====================================================================== */
@@ -84965,41 +84992,38 @@
       /* 15. ĐỒNG BỘ KÍCH THƯỚC MOBILE = HÒM THƯ + LÚN NHẤN ĐÈ + NẢY CHỌN/FLIP */
       /* ====================================================================== */
 
-      /* A. Lớp nền mờ cho Thông báo trên điện thoại (tương xứng Hòm thư TNG AI) */
+      /* A. Lớp nền mờ cho Thông báo trên cả PC & điện thoại (đồng bộ 1:1 Hòm thư TNG AI) */
       html body #tng-notif-backdrop {
         position: fixed;
         inset: 0;
         width: 100vw;
         height: 100dvh;
-        background: rgba(0, 0, 0, 0.50);
-        backdrop-filter: blur(11px);
-        -webkit-backdrop-filter: blur(11px);
+        background: rgba(0, 0, 0, 0.56);
+        backdrop-filter: blur(13px);
+        -webkit-backdrop-filter: blur(13px);
         z-index: 999998;
         opacity: 0;
         visibility: hidden;
         pointer-events: none;
-        display: none;
+        display: block;
         transition:
-          opacity 0.34s cubic-bezier(0.22, 1, 0.36, 1),
-          visibility 0s linear 0.34s;
+          opacity 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+          visibility 0s linear 0.38s;
       }
       html body[data-theme="light"] #tng-notif-backdrop {
-        background: rgba(15, 23, 42, 0.28);
+        background: rgba(15, 23, 42, 0.30);
+      }
+      html body #tng-notif-backdrop.show {
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+        transition:
+          opacity 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+          visibility 0s linear 0s;
       }
 
       /* B. Điện thoại (<= 768px): Kích thước bảng Thông báo ngang bằng 1:1 Hòm thư TNG AI (95% x 85dvh) */
       @media (max-width: 768px) {
-        html body #tng-notif-backdrop {
-          display: block;
-        }
-        html body #tng-notif-backdrop.show {
-          opacity: 1;
-          visibility: visible;
-          pointer-events: auto;
-          transition:
-            opacity 0.34s cubic-bezier(0.22, 1, 0.36, 1),
-            visibility 0s linear 0s;
-        }
         html body #tng-notif-modal.tng-notif-modal {
           top: 7.5dvh !important;
           left: 2.5vw !important;
@@ -85019,8 +85043,26 @@
         }
         html body #tng-notif-modal .tng-notif-empty {
           flex: 1 1 auto !important;
+          height: 100% !important;
           min-height: 260px;
-          padding: 40px 24px !important;
+          padding: 36px 20px !important;
+        }
+        html body #tng-notif-modal .tng-notif-empty-ic {
+          width: 94px !important;
+          height: 94px !important;
+          margin-bottom: 14px !important;
+        }
+        html body #tng-notif-modal .tng-notif-empty-ic svg {
+          width: 40px !important;
+          height: 40px !important;
+        }
+        html body #tng-notif-modal .tng-notif-empty-title {
+          font-size: 19px !important;
+          margin-bottom: 8px !important;
+        }
+        html body #tng-notif-modal .tng-notif-empty-desc {
+          font-size: 13.5px !important;
+          padding: 0 20px !important;
         }
         html body #tng-notif-modal.is-select-mode .tng-notif-bulk-bar {
           height: 64px !important;
@@ -85424,10 +85466,235 @@
           var(--flip-ease, cubic-bezier(0.24, 1.03, 0.34, 1))
           var(--flip-delay, 0ms) !important;
       }
-    </style>    <script id="tng-v149-header-notif-and-mailbox-engine">
+    
+      /* ====================================================================== */
+      /* 17. ĐỒNG BỘ 1:1 CỠ CHỮ, TIÊU ĐỀ & THẺ THÔNG BÁO = HÒM THƯ (PC & MOBILE)*/
+      /* ====================================================================== */
+
+      /* 1. Thanh tiêu đề bảng Thông báo khớp 1:1 .sp-header của Hòm thư TNG AI */
+      html body #tng-notif-modal .tng-notif-hdr {
+        padding: 20px !important;
+      }
+      html body #tng-notif-modal .tng-notif-hdr-normal,
+      html body #tng-notif-modal .tng-notif-hdr-select {
+        min-height: 34px !important;
+        gap: 10px !important;
+      }
+      html body #tng-notif-modal .tng-notif-hdr-left {
+        gap: 10px !important;
+      }
+      html body #tng-notif-modal .tng-notif-title {
+        font-size: 18px !important;
+        font-weight: 600 !important;
+        letter-spacing: -0.2px !important;
+        line-height: 1.25 !important;
+      }
+      html body #tng-notif-modal .tng-notif-count {
+        font-size: 13px !important;
+        font-weight: 600 !important;
+        padding: 4px 12px !important;
+        line-height: 1.2 !important;
+      }
+      html body #tng-notif-modal .tng-notif-close {
+        width: 34px !important;
+        height: 34px !important;
+        min-width: 34px !important;
+        font-size: 16px !important;
+      }
+      html body #tng-notif-modal .tng-notif-pill-btn,
+      html body #tng-mailbox-box .tng-mb-pill-btn {
+        height: 34px !important;
+        padding: 0 14px !important;
+        font-size: 13.5px !important;
+      }
+      html body #tng-notif-modal .tng-notif-sel-meta,
+      html body #tng-mailbox-box .tng-mb-sel-meta {
+        font-size: 14px !important;
+      }
+
+      /* 2. Thẻ thông báo & logo đồng bộ 1:1 .holiday-letter-card (44px icon / 15.5px title / 14px desc) */
+      html body #tng-notif-modal .tng-notif-list {
+        gap: 13px !important;
+        padding: 22px 3% 24px !important;
+      }
+      html body #tng-notif-modal .tng-notif-group-lbl {
+        font-size: 13px !important;
+        padding: 4px 6px 2px !important;
+        letter-spacing: 0.04em !important;
+      }
+      html body #tng-notif-list .tng-notif-item {
+        padding: 14px 18px !important;
+        gap: 14px !important;
+        border-radius: 22px !important;
+      }
+      html body #tng-notif-modal.is-select-mode #tng-notif-list .tng-notif-item {
+        padding-left: 50px !important;
+      }
+      html body #tng-notif-modal .tng-notif-ic {
+        width: 44px !important;
+        height: 44px !important;
+        border-radius: 14px !important;
+      }
+      html body #tng-notif-modal .tng-notif-ic.is-full-art svg {
+        width: 44px !important;
+        height: 44px !important;
+      }
+      html body #tng-notif-modal .tng-notif-ic.is-glass-art svg {
+        width: 31px !important;
+        height: 31px !important;
+      }
+      html body #tng-notif-modal .tng-notif-ic.ic-mailbox svg {
+        width: 26px !important;
+        height: 26px !important;
+      }
+      html body #tng-notif-modal .tng-notif-cal-top {
+        height: 14px !important;
+        font-size: 8px !important;
+      }
+      html body #tng-notif-modal .tng-notif-cal-day {
+        font-size: 18px !important;
+      }
+
+      /* 3. Cỡ chữ nội dung thẻ rõ ràng, tương đương .letter-title (15.5px) & mô tả Hòm thư (14px-15px) */
+      html body #tng-notif-modal .tng-notif-row1 {
+        gap: 12px !important;
+        margin-bottom: 4px !important;
+      }
+      html body #tng-notif-modal .tng-notif-row1 .tng-notif-item-title,
+      html body #tng-notif-modal .tng-notif-item-title {
+        font-size: 15.5px !important;
+        font-weight: 700 !important;
+        letter-spacing: -0.2px !important;
+        line-height: 1.35 !important;
+      }
+      html body #tng-notif-modal .tng-notif-meta {
+        gap: 6px !important;
+      }
+      html body #tng-notif-modal .tng-notif-time {
+        font-size: 12.5px !important;
+        font-weight: 500 !important;
+      }
+      html body #tng-notif-modal .tng-notif-dot {
+        width: 8px !important;
+        height: 8px !important;
+      }
+      html body #tng-notif-modal .tng-notif-item-desc {
+        font-size: 14px !important;
+        line-height: 1.46 !important;
+      }
+
+      /* 4. Chồng thông báo, tiêu đề nhóm khi xổ, nút vuốt xóa & thanh xóa tổng */
+      html body #tng-notif-modal .tng-stack-more {
+        margin-top: 8px !important;
+        padding-top: 8px !important;
+        font-size: 13px !important;
+      }
+      html body #tng-notif-modal .tng-stack-more-chev {
+        width: 15px !important;
+        height: 15px !important;
+      }
+      html body #tng-notif-list .tng-stack-hdr-title {
+        font-size: 15px !important;
+      }
+      html body #tng-notif-list .tng-stack-hdr-cnt {
+        font-size: 12px !important;
+        padding: 2px 8px !important;
+      }
+      html body #tng-notif-list .tng-stack-btn {
+        height: 30px !important;
+        padding: 0 12px !important;
+        font-size: 13px !important;
+      }
+      html body #tng-notif-list .tng-stack-btn.is-clear {
+        width: 30px !important;
+        padding: 0 !important;
+      }
+      html body #tng-notif-list .tng-notif-swipe-del {
+        font-size: 13.5px !important;
+      }
+      html body #tng-notif-list .tng-notif-swipe-row.is-full-armed .tng-notif-swipe-del {
+        font-size: 14px !important;
+      }
+      html body #tng-notif-modal .tng-notif-bulk-info,
+      html body #tng-mailbox-box .tng-mb-bulk-info {
+        font-size: 14px !important;
+      }
+      html body #tng-notif-modal .tng-notif-bulk-del,
+      html body #tng-mailbox-box .tng-mb-bulk-del {
+        height: 38px !important;
+        font-size: 14px !important;
+      }
+      html body #tng-notif-list .tng-notif-stack.is-multi.is-collapsed > .tng-stack-rest > .tng-notif-swipe-row.is-stack-child {
+        height: var(--stack-top-h, 88px);
+      }
+
+      /* 5. Điện thoại (<= 768px): Đồng bộ sát 1:1 với Hòm thư trên màn hình nhỏ, to rõ dễ quan sát */
+      @media (max-width: 768px) {
+        html body #tng-notif-modal .tng-notif-hdr {
+          padding: 15px 20px !important;
+        }
+        html body #tng-notif-modal .tng-notif-title {
+          font-size: 18px !important;
+        }
+        html body #tng-notif-modal .tng-notif-count {
+          font-size: 12.5px !important;
+          padding: 3px 10px !important;
+        }
+        html body #tng-notif-modal .tng-notif-list {
+          padding: 18px 3% 22px !important;
+          gap: 12px !important;
+        }
+        html body #tng-notif-modal .tng-notif-group-lbl {
+          font-size: 12.5px !important;
+        }
+        html body #tng-notif-list .tng-notif-item {
+          padding: 13px 16px !important;
+          gap: 13px !important;
+        }
+        html body #tng-notif-modal.is-select-mode #tng-notif-list .tng-notif-item {
+          padding-left: 48px !important;
+        }
+        html body #tng-notif-modal .tng-notif-ic {
+          width: 42px !important;
+          height: 42px !important;
+          border-radius: 13px !important;
+        }
+        html body #tng-notif-modal .tng-notif-ic.is-full-art svg {
+          width: 42px !important;
+          height: 42px !important;
+        }
+        html body #tng-notif-modal .tng-notif-ic.is-glass-art svg {
+          width: 30px !important;
+          height: 30px !important;
+        }
+        html body #tng-notif-modal .tng-notif-ic.ic-mailbox svg {
+          width: 25px !important;
+          height: 25px !important;
+        }
+        html body #tng-notif-modal .tng-notif-cal-day {
+          font-size: 17px !important;
+        }
+        html body #tng-notif-modal .tng-notif-row1 .tng-notif-item-title,
+        html body #tng-notif-modal .tng-notif-item-title {
+          font-size: 15px !important;
+        }
+        html body #tng-notif-modal .tng-notif-item-desc {
+          font-size: 13.5px !important;
+        }
+        html body #tng-notif-modal .tng-notif-time {
+          font-size: 12px !important;
+        }
+        html body #tng-notif-modal .tng-stack-more {
+          font-size: 12.5px !important;
+        }
+        html body #tng-notif-list .tng-stack-hdr-title {
+          font-size: 14.5px !important;
+        }
+      }
+    </style>    <script id="tng-v151-header-notif-and-mailbox-engine">
       (function () {
-        if (window.__tngV149Init) return;
-        window.__tngV149Init = true;
+        if (window.__tngV151Init) return;
+        window.__tngV151Init = true;
 
         /* ==================================================================== */
         /* 1. ĐỒNG BỘ TÀI KHOẢN (CURA <-> WINDOW.CURA) & THANH CUỘN HEADER      */
@@ -86192,8 +86459,11 @@
         let modalHeightSeq = 0;
 
         const animateModalHeight = (mutateFn, opts = {}) => {
+          // Bảng Thông báo đồng bộ chiều cao cố định 85dvh ngang Hòm thư TNG AI trên cả PC & Mobile
+          if (typeof mutateFn === "function") mutateFn();
+          return;
           const modal = document.getElementById("tng-notif-modal");
-          if (!modal || !modal.classList.contains("show") || window.innerWidth <= 768) {
+          if (!modal || !modal.classList.contains("show")) {
             if (typeof mutateFn === "function") mutateFn();
             return;
           }
@@ -87421,9 +87691,8 @@
         const buildNotifEmptyHtml = () => `
           <div class="tng-notif-empty">
             <div class="tng-notif-empty-ic">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/>
-                <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+              <svg width="44" height="44" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M12 22a2.1 2.1 0 0 0 2.05-1.65h-4.1A2.1 2.1 0 0 0 12 22zm6.35-5.22-1.15-1.18V10.5a5.2 5.2 0 0 0-4.1-5.08V4.4a1.1 1.1 0 1 0-2.2 0v1.02A5.2 5.2 0 0 0 6.8 10.5v5.1l-1.15 1.18a.85.85 0 0 0 .6 1.45h11.5a.85.85 0 0 0 .6-1.45z"/>
               </svg>
             </div>
             <div class="tng-notif-empty-title">Không có thông báo</div>
@@ -88638,16 +88907,15 @@
 
         const computeBellTransformOrigin = (nm) => {
           const btn = document.getElementById("tng-notif-btn");
-          const isMob = window.innerWidth <= 768;
-          const modalW = isMob ? Math.round(window.innerWidth * 0.95) : Math.min(416, window.innerWidth - 24);
-          const modalLeft = isMob ? Math.round(window.innerWidth * 0.025) : window.innerWidth - 18 - modalW;
-          const modalTop = isMob ? Math.round(window.innerHeight * 0.075) : 68;
+          const modalW = Math.min(800, Math.round(window.innerWidth * 0.95));
+          const modalLeft = Math.round((window.innerWidth - modalW) * 0.5);
+          const modalTop = Math.round(window.innerHeight * 0.075);
           if (!btn) return `${Math.round(modalW - 56)}px -14px`;
           const br = btn.getBoundingClientRect();
           const bx = br.left + br.width * 0.5;
           const by = br.top + br.height * 0.5;
-          const ox = Math.max(24, Math.min(modalW - 12, Math.round(bx - modalLeft)));
-          const oy = Math.max(-90, Math.min(64, Math.round(by - modalTop)));
+          const ox = Math.round(bx - modalLeft);
+          const oy = Math.round(by - modalTop);
           return `${ox}px ${oy}px`;
         };
 
@@ -89499,7 +89767,7 @@
         };
 
         const origOpenMailboxReader = window.openMailboxReader;
-        if (typeof origOpenMailboxReader === "function" && !origOpenMailboxReader.__tngV149Wrapped) {
+        if (typeof origOpenMailboxReader === "function" && !origOpenMailboxReader.__tngV151Wrapped) {
           window.openMailboxReader = function (id, e) {
             syncCurABridge();
             const readerModal = document.getElementById("tng-mailbox-reader-modal");
@@ -89547,11 +89815,11 @@
             } catch (_) {}
             return res;
           };
-          window.openMailboxReader.__tngV149Wrapped = true;
+          window.openMailboxReader.__tngV151Wrapped = true;
         }
 
         const origToggleMailbox = window.toggleMailbox;
-        if (typeof origToggleMailbox === "function" && !origToggleMailbox.__tngV149Wrapped) {
+        if (typeof origToggleMailbox === "function" && !origToggleMailbox.__tngV151Wrapped) {
           window.toggleMailbox = function (e, forceClose = false) {
             syncCurABridge();
             const modal = document.getElementById("tng-mailbox-modal");
@@ -89567,7 +89835,7 @@
             }
             return origToggleMailbox.apply(this, arguments);
           };
-          window.toggleMailbox.__tngV149Wrapped = true;
+          window.toggleMailbox.__tngV151Wrapped = true;
         }
 
         /* ==================================================================== */
@@ -89794,7 +90062,7 @@
           }
         };
 
-        const bootV149 = () => {
+        const bootV151 = () => {
           syncCurABridge();
           document.querySelectorAll("#tng-mailbox-list .holiday-letter-card").forEach((c) => {
             applyLetterGlassVars(c, c.style.background || c.style.backgroundImage);
@@ -89860,9 +90128,9 @@
         };
 
         if (document.readyState === "loading") {
-          document.addEventListener("DOMContentLoaded", bootV149, { once: true });
+          document.addEventListener("DOMContentLoaded", bootV151, { once: true });
         } else {
-          bootV149();
+          bootV151();
         }
       })();
     </script>
