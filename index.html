@@ -79098,7 +79098,7 @@
         background-color: transparent !important;
       }
       html.tng-touch-device body :is(
-        .header .icon-btn, .sb-header .icon-btn, #notebook-overlay .icon-btn,
+        .header .icon-btn:not(.btn-out), .sb-header .icon-btn:not(.btn-in):not([onclick*="toggleMailbox"]), #notebook-overlay .icon-btn,
         .ai-action-btn, .tng-u-act-btn, .tng-ultimate-btn[onclick*="toggleHanhDongMenu"]
       ):hover:not(.tng-ios-active):not(.active):not(.active-tool):not(.active-edit):not(.tng-att-open) {
         background-color: transparent !important;
@@ -81571,7 +81571,7 @@
         -webkit-backface-visibility: hidden;
       }
     </style>
-    <style id="tng-v145-ios27-header-notif-and-mailbox">
+    <style id="tng-v147-ios27-header-notif-and-mailbox">
       /* ====================================================================== */
       /* V128:                                                                  */
       /* 1. QUAN SÁT THÔNG MINH THEO ID MỤC MỚI (KHÔNG BẮT NHẦM CŨ / KHÔNG SÓT) */
@@ -82147,6 +82147,242 @@
         html body button.tng-brand-pill {
           padding: 0 12px !important;
           font-size: 16px !important;
+        }
+      }
+
+      /* --- 4B. BỌC KÍNH LỎNG ĐỒNG BỘ CHO DẤU 3 GẠCH (.btn-in) & LÁ THƯ TRONG THANH BÊN --- */
+      /* Chiều cao khớp 1:1 với 2 viên kính & nút ≡ ngoài màn hình chính (46px PC / 44px Mobile) */
+      html body #sidebar .sb-header {
+        overflow: visible !important;
+      }
+
+      html body #sidebar .sb-header > button.icon-btn.btn-in,
+      html body #sidebar .sb-header > button.icon-btn[onclick*="toggleMailbox"] {
+        position: relative !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        width: 46px !important;
+        min-width: 46px !important;
+        height: 46px !important;
+        min-height: 46px !important;
+        max-height: 46px !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        border-radius: 50% !important;
+        border: none !important;
+        box-sizing: border-box !important;
+        overflow: visible !important;
+        isolation: isolate;
+        cursor: pointer !important;
+        background:
+          linear-gradient(
+            165deg,
+            rgba(255, 255, 255, 0.092) 0%,
+            rgba(255, 255, 255, 0.024) 52%,
+            rgba(168, 199, 250, 0.056) 100%
+          ),
+          rgba(16, 20, 34, 0.24) !important;
+        box-shadow:
+          0 8px 22px -8px rgba(0, 0, 0, 0.44),
+          0 1px 4px rgba(0, 0, 0, 0.18),
+          inset 0 0.75px 0 rgba(255, 255, 255, 0.26),
+          inset 0 -0.75px 0 rgba(0, 0, 0, 0.20) !important;
+        will-change: transform, box-shadow, background;
+        transition:
+          transform 0.54s cubic-bezier(0.30, 1.56, 0.56, 1),
+          box-shadow 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+          background 0.24s ease,
+          color 0.22s ease !important;
+      }
+
+      html body #sidebar .sb-header > button.icon-btn.btn-in {
+        font-size: 30px !important;
+        line-height: 1 !important;
+        color: rgba(241, 245, 249, 0.92) !important;
+      }
+      html body #sidebar .sb-header > button.icon-btn[onclick*="toggleMailbox"] {
+        color: var(--text-sub, #8e918f) !important;
+      }
+
+      /* Viền khúc xạ Fresnel 1px đồng bộ 1:1 với viên kính đầu trang màn hình chính */
+      html body #sidebar .sb-header > button.icon-btn.btn-in::before,
+      html body #sidebar .sb-header > button.icon-btn[onclick*="toggleMailbox"]::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        padding: 1px;
+        background: linear-gradient(
+          138deg,
+          rgba(255, 255, 255, 0.44) 0%,
+          rgba(255, 255, 255, 0.11) 28%,
+          rgba(255, 255, 255, 0.03) 54%,
+          rgba(196, 222, 255, 0.15) 80%,
+          rgba(255, 255, 255, 0.28) 100%
+        );
+        -webkit-mask:
+          linear-gradient(#fff 0 0) content-box,
+          linear-gradient(#fff 0 0);
+        -webkit-mask-composite: xor;
+        mask:
+          linear-gradient(#fff 0 0) content-box,
+          linear-gradient(#fff 0 0);
+        mask-composite: exclude;
+        pointer-events: none;
+        z-index: 3;
+      }
+
+      /* Đồng bộ Giao diện Sáng (Light Mode) */
+      html body[data-theme="light"] #sidebar .sb-header > button.icon-btn.btn-in,
+      html body[data-theme="light"] #sidebar .sb-header > button.icon-btn[onclick*="toggleMailbox"] {
+        background:
+          linear-gradient(
+            165deg,
+            rgba(255, 255, 255, 0.76) 0%,
+            rgba(248, 251, 255, 0.50) 52%,
+            rgba(232, 242, 255, 0.66) 100%
+          ),
+          rgba(255, 255, 255, 0.36) !important;
+        box-shadow:
+          0 6px 20px -6px rgba(15, 23, 42, 0.10),
+          0 1px 3px rgba(15, 23, 42, 0.05),
+          inset 0 1px 0 #ffffff,
+          inset 0 -0.75px 0 rgba(15, 23, 42, 0.05) !important;
+      }
+      html body[data-theme="light"] #sidebar .sb-header > button.icon-btn.btn-in {
+        color: #102a43 !important;
+      }
+      html body[data-theme="light"] #sidebar .sb-header > button.icon-btn[onclick*="toggleMailbox"] {
+        color: #475569 !important;
+      }
+      html body[data-theme="light"] #sidebar .sb-header > button.icon-btn.btn-in::before,
+      html body[data-theme="light"] #sidebar .sb-header > button.icon-btn[onclick*="toggleMailbox"]::before {
+        background: linear-gradient(
+          138deg,
+          rgba(255, 255, 255, 0.96) 0%,
+          rgba(15, 23, 42, 0.075) 38%,
+          rgba(15, 23, 42, 0.05) 62%,
+          rgba(255, 255, 255, 0.86) 100%
+        );
+      }
+
+      /* Hiệu ứng di chuột trên PC */
+      @media (hover: hover) {
+        html body #sidebar .sb-header > button.icon-btn.btn-in:hover,
+        html body #sidebar .sb-header > button.icon-btn[onclick*="toggleMailbox"]:hover {
+          transform: translateZ(0) scale(0.955) !important;
+          color: #ffffff !important;
+          background:
+            linear-gradient(
+              165deg,
+              rgba(255, 255, 255, 0.15) 0%,
+              rgba(255, 255, 255, 0.048) 52%,
+              rgba(168, 199, 250, 0.095) 100%
+            ),
+            rgba(22, 27, 44, 0.30) !important;
+          box-shadow:
+            0 8px 24px -8px rgba(0, 0, 0, 0.48),
+            0 0 16px rgba(168, 199, 250, 0.14),
+            inset 0 0.75px 0 rgba(255, 255, 255, 0.36),
+            inset 0 -0.75px 0 rgba(0, 0, 0, 0.22) !important;
+        }
+        html body[data-theme="light"] #sidebar .sb-header > button.icon-btn.btn-in:hover,
+        html body[data-theme="light"] #sidebar .sb-header > button.icon-btn[onclick*="toggleMailbox"]:hover {
+          color: #0f172a !important;
+          background:
+            linear-gradient(
+              165deg,
+              rgba(255, 255, 255, 0.90) 0%,
+              rgba(248, 251, 255, 0.68) 52%,
+              rgba(232, 242, 255, 0.80) 100%
+            ),
+            rgba(255, 255, 255, 0.50) !important;
+          box-shadow:
+            0 8px 22px -6px rgba(15, 23, 42, 0.13),
+            0 0 14px rgba(0, 118, 210, 0.09),
+            inset 0 1px 0 #ffffff !important;
+        }
+      }
+
+      /* Hiệu ứng nhấn/chạm lún nảy lò xo (PC & Mobile) */
+      html body #sidebar .sb-header > button.icon-btn.btn-in:is(:active, .tng-ios-active),
+      html body #sidebar .sb-header > button.icon-btn[onclick*="toggleMailbox"]:is(:active, .tng-ios-active) {
+        transform: translateZ(0) scale(0.875) !important;
+        opacity: 0.96 !important;
+        color: #ffffff !important;
+        transition:
+          transform 0.07s cubic-bezier(0.22, 1, 0.36, 1),
+          box-shadow 0.08s ease,
+          background 0.08s ease,
+          color 0.08s ease !important;
+        background:
+          linear-gradient(
+            165deg,
+            rgba(255, 255, 255, 0.19) 0%,
+            rgba(255, 255, 255, 0.07) 52%,
+            rgba(168, 199, 250, 0.12) 100%
+          ),
+          rgba(26, 32, 50, 0.36) !important;
+        box-shadow:
+          0 2px 10px -2px rgba(0, 0, 0, 0.42),
+          0 0 16px rgba(168, 199, 250, 0.18),
+          inset 0 2px 6px rgba(0, 0, 0, 0.22),
+          inset 0 0.75px 0 rgba(255, 255, 255, 0.38) !important;
+      }
+      html body[data-theme="light"] #sidebar .sb-header > button.icon-btn.btn-in:is(:active, .tng-ios-active),
+      html body[data-theme="light"] #sidebar .sb-header > button.icon-btn[onclick*="toggleMailbox"]:is(:active, .tng-ios-active) {
+        color: #0f172a !important;
+        background:
+          linear-gradient(
+            165deg,
+            rgba(255, 255, 255, 0.94) 0%,
+            rgba(238, 244, 255, 0.78) 100%
+          ),
+          rgba(255, 255, 255, 0.62) !important;
+        box-shadow:
+          0 2px 8px -2px rgba(15, 23, 42, 0.12),
+          inset 0 1px 4px rgba(15, 23, 42, 0.08),
+          inset 0 1px 0 #ffffff !important;
+      }
+
+      /* Đồng bộ chấm đỏ số thư chưa đọc trên nút lá thư bọc kính với chấm chuông màn hình chính */
+      html body #sidebar .sb-header #nav-mailbox-badge {
+        top: -1px !important;
+        right: -2px !important;
+        box-shadow: 0 0 0 2px rgba(16, 20, 34, 0.88) !important;
+      }
+      html body[data-theme="light"] #sidebar .sb-header #nav-mailbox-badge {
+        box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.94) !important;
+      }
+
+      /* Mobile (<= 768px): đồng bộ đúng 44px x 44px bằng 2 viên kính & nút ≡ ngoài màn hình chính */
+      @media (max-width: 768px) {
+        html body #sidebar .sb-header > button.icon-btn.btn-in,
+        html body #sidebar .sb-header > button.icon-btn[onclick*="toggleMailbox"] {
+          width: 44px !important;
+          min-width: 44px !important;
+          height: 44px !important;
+          min-height: 44px !important;
+          max-height: 44px !important;
+        }
+        html body #sidebar .sb-header > button.icon-btn.btn-in {
+          font-size: 29px !important;
+        }
+      }
+
+      /* Màn hình ngang rất thấp (<= 460px): tự co nhẹ theo chiều cao thanh tiêu đề để không bị tràn */
+      @media (max-height: 460px) and (orientation: landscape) {
+        html body #sidebar .sb-header > button.icon-btn.btn-in,
+        html body #sidebar .sb-header > button.icon-btn[onclick*="toggleMailbox"] {
+          width: 36px !important;
+          min-width: 36px !important;
+          height: 36px !important;
+          min-height: 36px !important;
+          max-height: 36px !important;
+        }
+        html body #sidebar .sb-header > button.icon-btn.btn-in {
+          font-size: 24px !important;
         }
       }
 
@@ -83661,9 +83897,9 @@
         transform: scale(1) translateY(0) translateZ(0) !important;
       }
 
-      /* Thẻ thư trong Hòm thư: hỗ trợ nhấn giữ chọn nhiều mượt 120fps */
+      /* Thẻ thư trong Hòm thư: hỗ trợ nhấn giữ chọn nhiều mượt 120fps (chỉ nút Chi tiết mở thư) */
       html body #tng-mailbox-list .holiday-letter-card {
-        cursor: pointer;
+        cursor: default;
         border-radius: 22px;
         transition:
           transform 0.42s cubic-bezier(0.26, 1.38, 0.48, 1) var(--sel-delay, 0ms),
@@ -83674,6 +83910,7 @@
           filter 0.24s ease !important;
       }
       html body #tng-mailbox-box.is-select-mode #tng-mailbox-list .holiday-letter-card {
+        cursor: pointer !important;
         padding-left: 50px !important;
       }
       html body #tng-mailbox-box.is-select-mode #tng-mailbox-list .holiday-letter-card:not(.is-selected) {
@@ -85173,10 +85410,10 @@
           var(--flip-ease, cubic-bezier(0.24, 1.03, 0.34, 1))
           var(--flip-delay, 0ms) !important;
       }
-    </style>    <script id="tng-v145-header-notif-and-mailbox-engine">
+    </style>    <script id="tng-v147-header-notif-and-mailbox-engine">
       (function () {
-        if (window.__tngV145Init) return;
-        window.__tngV145Init = true;
+        if (window.__tngV147Init) return;
+        window.__tngV147Init = true;
 
         /* ==================================================================== */
         /* 1. ĐỒNG BỘ TÀI KHOẢN (CURA <-> WINDOW.CURA) & THANH CUỘN HEADER      */
@@ -88823,9 +89060,15 @@
             });
           }
 
+          let startX = 0, startY = 0, baseOffset = 0, curX = 0;
+          let pointerId = null, dragging = false, lockedAxis = null;
+          let lpTimer = 0, didLongPress = false, lastDragTs = 0;
+
           if (detailBtn) {
             detailBtn.addEventListener("click", (ev) => {
               ev.stopPropagation();
+              if (didLongPress) { didLongPress = false; return; }
+              if (Date.now() - lastDragTs < 260) return;
               if (mbSelectMode) {
                 if (mbSelectedIds.has(lid)) mbSelectedIds.delete(lid);
                 else mbSelectedIds.add(lid);
@@ -88845,10 +89088,6 @@
               }
             });
           }
-
-          let startX = 0, startY = 0, baseOffset = 0, curX = 0;
-          let pointerId = null, dragging = false, lockedAxis = null;
-          let lpTimer = 0, didLongPress = false, lastDragTs = 0;
 
           // Ngưỡng kéo để hiện "Thả để xóa" vừa tay trên cả PC rộng 800px lẫn Mobile
           const getFullThreshold = () => Math.min(200, Math.max(145, Math.round(row.offsetWidth * 0.32)));
@@ -89003,13 +89242,7 @@
               }
               return;
             }
-            if (typeof window.openMailboxReader === "function") {
-              window.openMailboxReader(lid, ev);
-              setTimeout(() => {
-                observeSmartRedBadges();
-                window.renderNotifModal();
-              }, 60);
-            }
+            // Chỉ nút "Chi tiết" mới mở nội dung thư; nhấn vào thân thư giữ nguyên hiệu ứng nảy
           });
         };
 
@@ -89186,7 +89419,7 @@
         };
 
         const origOpenMailboxReader = window.openMailboxReader;
-        if (typeof origOpenMailboxReader === "function" && !origOpenMailboxReader.__tngV145Wrapped) {
+        if (typeof origOpenMailboxReader === "function" && !origOpenMailboxReader.__tngV147Wrapped) {
           window.openMailboxReader = function (id, e) {
             syncCurABridge();
             const readerModal = document.getElementById("tng-mailbox-reader-modal");
@@ -89234,11 +89467,11 @@
             } catch (_) {}
             return res;
           };
-          window.openMailboxReader.__tngV145Wrapped = true;
+          window.openMailboxReader.__tngV147Wrapped = true;
         }
 
         const origToggleMailbox = window.toggleMailbox;
-        if (typeof origToggleMailbox === "function" && !origToggleMailbox.__tngV145Wrapped) {
+        if (typeof origToggleMailbox === "function" && !origToggleMailbox.__tngV147Wrapped) {
           window.toggleMailbox = function (e, forceClose = false) {
             syncCurABridge();
             const modal = document.getElementById("tng-mailbox-modal");
@@ -89254,7 +89487,7 @@
             }
             return origToggleMailbox.apply(this, arguments);
           };
-          window.toggleMailbox.__tngV145Wrapped = true;
+          window.toggleMailbox.__tngV147Wrapped = true;
         }
 
         /* ==================================================================== */
@@ -89481,7 +89714,7 @@
           }
         };
 
-        const bootV145 = () => {
+        const bootV147 = () => {
           syncCurABridge();
           document.querySelectorAll("#tng-mailbox-list .holiday-letter-card").forEach((c) => {
             applyLetterGlassVars(c, c.style.background || c.style.backgroundImage);
@@ -89547,9 +89780,9 @@
         };
 
         if (document.readyState === "loading") {
-          document.addEventListener("DOMContentLoaded", bootV145, { once: true });
+          document.addEventListener("DOMContentLoaded", bootV147, { once: true });
         } else {
-          bootV145();
+          bootV147();
         }
       })();
     </script>
