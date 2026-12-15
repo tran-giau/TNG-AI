@@ -20305,7 +20305,6 @@
             ov._tngCloseBlurTimer = 0;
           }
           ov.classList.remove("tng-ov-closing");
-          delete ov.dataset.tngFromNotif;
         }
         if (anim) {
           if (anim._tngOriginRaf) {
@@ -43262,9 +43261,10 @@
               cy = e.clientY;
             }
           }
-          let dx = cx - window.innerWidth / 2;
-          let dy = cy - window.innerHeight / 2;
-          delete readerModal.dataset.tngFromNotif;
+          let oxBase = (readerModal && readerModal.clientWidth) || window.innerWidth;
+          let oyBase = (readerModal && readerModal.clientHeight) || window.innerHeight;
+          let dx = Math.round(cx - oxBase / 2);
+          let dy = Math.round(cy - oyBase / 2);
           if (readerBox._tngMbRaf) {
             cancelAnimationFrame(readerBox._tngMbRaf);
             readerBox._tngMbRaf = 0;
@@ -43333,8 +43333,10 @@
               }
             }
 
-            let dx = cx - window.innerWidth / 2;
-            let dy = cy - window.innerHeight / 2;
+            let oxBase = (modal && modal.clientWidth) || window.innerWidth;
+            let oyBase = (modal && modal.clientHeight) || window.innerHeight;
+            let dx = Math.round(cx - oxBase / 2);
+            let dy = Math.round(cy - oyBase / 2);
 
             box.style.setProperty(
               "transform-origin",
@@ -43346,7 +43348,6 @@
               clearTimeout(modal._tngCloseBlurTimer);
               modal._tngCloseBlurTimer = 0;
             }
-            delete modal.dataset.tngFromNotif;
             if (box._tngMbRaf) {
               cancelAnimationFrame(box._tngMbRaf);
               box._tngMbRaf = 0;
@@ -64438,34 +64439,7 @@
           }
         };
 
-        const applyReturnBellOriginIfNeeded = (el) => {
-          if (!el || el.dataset.tngFromNotif !== "1") return;
-          delete el.dataset.tngFromNotif;
-          const bellBtn = document.getElementById("tng-notif-btn");
-          if (!bellBtn || !bellBtn.isConnected) return;
-          const br = bellBtn.getBoundingClientRect();
-          if (br.width <= 0 || br.height <= 0) return;
-          const bx = Math.round(br.left + br.width * 0.5);
-          const by = Math.round(br.top + br.height * 0.5);
-          if (el.classList.contains("settings-page-overlay")) {
-            const anim = el.querySelector(".anim-wrapper");
-            if (anim) anim.style.transformOrigin = `${bx}px ${by}px`;
-          } else if (el.classList.contains("tng-mailbox-overlay")) {
-            const box = el.querySelector(".tng-mailbox-box, .holiday-letter-reader");
-            if (box) {
-              const dx = Math.round(bx - window.innerWidth / 2);
-              const dy = Math.round(by - window.innerHeight / 2);
-              box.style.setProperty(
-                "transform-origin",
-                `calc(50% + ${dx}px) calc(50% + ${dy}px)`,
-                "important",
-              );
-            }
-          }
-        };
-
         const markClose = (el) => {
-          applyReturnBellOriginIfNeeded(el);
           const isLarge = el.matches && el.matches(LARGE_SEL);
           const shell = resolveShell(el);
           if (shell) {
@@ -81248,7 +81222,7 @@
         -webkit-backface-visibility: hidden;
       }
     </style>
-    <style id="tng-v158-ios27-header-notif-and-mailbox">
+    <style id="tng-v159-ios27-header-notif-and-mailbox">
       /* ====================================================================== */
       /* V128:                                                                  */
       /* 1. QUAN SÁT THÔNG MINH THEO ID MỤC MỚI (KHÔNG BẮT NHẦM CŨ / KHÔNG SÓT) */
@@ -86362,10 +86336,10 @@
           font-size: 13.5px;
         }
       }
-    </style>    <script id="tng-v158-header-notif-and-mailbox-engine">
+    </style>    <script id="tng-v159-header-notif-and-mailbox-engine">
       (function () {
-        if (window.__tngV158Init) return;
-        window.__tngV158Init = true;
+        if (window.__tngV159Init) return;
+        window.__tngV159Init = true;
 
         /* ==================================================================== */
         /* 1. ĐỒNG BỘ TÀI KHOẢN (CURA <-> WINDOW.CURA) & THANH CUỘN HEADER      */
@@ -87858,7 +87832,6 @@
             const ov = document.getElementById(overlayId);
             const bellBtn = document.getElementById("tng-notif-btn");
             if (!ov) return;
-            ov.dataset.tngFromNotif = "1";
             if (!bellBtn || typeof window.__tngUpdateMorphTrigger !== "function") return;
             requestAnimationFrame(() => {
               requestAnimationFrame(() => {
@@ -89338,9 +89311,29 @@
               return;
             }
 
+            const hasEvPt =
+              typeof ev.clientX === "number" &&
+              typeof ev.clientY === "number" &&
+              (ev.clientX > 0 || ev.clientY > 0);
+            const hasStartPt =
+              typeof startX === "number" &&
+              typeof startY === "number" &&
+              (startX > 0 || startY > 0);
             const cr = card.getBoundingClientRect();
-            const tapX = cr.width > 0 ? Math.round(cr.left + cr.width * 0.5) : (ev.clientX || window.innerWidth / 2);
-            const tapY = cr.height > 0 ? Math.round(cr.top + cr.height * 0.5) : (ev.clientY || window.innerHeight / 2);
+            const tapX = hasEvPt
+              ? Math.round(ev.clientX)
+              : hasStartPt
+                ? Math.round(startX)
+                : cr.width > 0
+                  ? Math.round(cr.left + cr.width * 0.5)
+                  : Math.round(window.innerWidth / 2);
+            const tapY = hasEvPt
+              ? Math.round(ev.clientY)
+              : hasStartPt
+                ? Math.round(startY)
+                : cr.height > 0
+                  ? Math.round(cr.top + cr.height * 0.5)
+                  : Math.round(window.innerHeight / 2);
             const originEv = {
               clientX: tapX,
               clientY: tapY,
@@ -90462,7 +90455,7 @@
         };
 
         const origOpenMailboxReader = window.openMailboxReader;
-        if (typeof origOpenMailboxReader === "function" && !origOpenMailboxReader.__tngV158Wrapped) {
+        if (typeof origOpenMailboxReader === "function" && !origOpenMailboxReader.__tngV159Wrapped) {
           window.openMailboxReader = function (id, e) {
             syncCurABridge();
             const readerBox = document.getElementById("tng-mailbox-reader-box");
@@ -90495,11 +90488,11 @@
             } catch (_) {}
             return res;
           };
-          window.openMailboxReader.__tngV158Wrapped = true;
+          window.openMailboxReader.__tngV159Wrapped = true;
         }
 
         const origToggleMailbox = window.toggleMailbox;
-        if (typeof origToggleMailbox === "function" && !origToggleMailbox.__tngV158Wrapped) {
+        if (typeof origToggleMailbox === "function" && !origToggleMailbox.__tngV159Wrapped) {
           window.toggleMailbox = function (e, forceClose = false) {
             syncCurABridge();
             const modal = document.getElementById("tng-mailbox-modal");
@@ -90515,7 +90508,7 @@
             }
             return origToggleMailbox.apply(this, arguments);
           };
-          window.toggleMailbox.__tngV158Wrapped = true;
+          window.toggleMailbox.__tngV159Wrapped = true;
         }
 
         /* ==================================================================== */
@@ -90813,7 +90806,7 @@
           }
         };
 
-        const bootV158 = () => {
+        const bootV159 = () => {
           syncCurABridge();
           document.querySelectorAll("#tng-mailbox-list .holiday-letter-card").forEach((c) => {
             applyLetterGlassVars(c, c.style.background || c.style.backgroundImage);
@@ -90899,9 +90892,9 @@
         };
 
         if (document.readyState === "loading") {
-          document.addEventListener("DOMContentLoaded", bootV158, { once: true });
+          document.addEventListener("DOMContentLoaded", bootV159, { once: true });
         } else {
-          bootV158();
+          bootV159();
         }
       })();
     </script>
