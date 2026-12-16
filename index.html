@@ -3186,7 +3186,7 @@
         }
         .mc-file-square,
         .mc-img-card {
-          padding: 0;
+          padding: 7px;
         }
         .model-menu {
           width: 280px;
@@ -26924,7 +26924,7 @@
         -webkit-backface-visibility: hidden;
       }
     </style>
-    <style id="tng-v177-ios27-header-notif-and-mailbox">
+    <style id="tng-v178-ios27-header-notif-and-mailbox">
       /* ====================================================================== */
       /* V128:                                                                  */
       /* 1. QUAN SÁT THÔNG MINH THEO ID MỤC MỚI (KHÔNG BẮT NHẦM CŨ / KHÔNG SÓT) */
@@ -32094,7 +32094,7 @@
           .tng-tm-glass-pill
         ):not(.tng-sub-water-pill):not(svg[width="0"]) {
         opacity: 0 !important;
-        transition: opacity 0.12s cubic-bezier(0.4, 0, 0.72, 1) 0.13s !important;
+        transition: opacity 0.14s cubic-bezier(0.4, 0, 0.7, 1) 0.10s !important;
       }
 
       /* B. Tắt backdrop-filter thừa trên thanh tiêu đề & vỏ đặc để không bị blur 2 tầng gây lag */
@@ -32131,7 +32131,7 @@
       /* #viewer-modal giữ nguyên cấu trúc nút đóng/tác vụ nhưng trễ mờ nền để ảnh thu gọn đúng chiều cao thẻ gốc */
       html body #viewer-modal.custom-modal-overlay {
         transition:
-          opacity 0.14s cubic-bezier(0.38, 0, 0.72, 1) 0.21s,
+          opacity 0.18s cubic-bezier(0.35, 0, 0.68, 1) 0.17s,
           visibility 0s linear 0.37s !important;
       }
       html body #viewer-modal.custom-modal-overlay.show {
@@ -32238,10 +32238,10 @@
             var(--tng-morph-sy, var(--tng-morph-scale, 0.06)),
             1
           );
-        filter: blur(3.5px);
+        filter: blur(5.5px);
       }
       html body #viewer-modal:not(.show) .anim-wrapper {
-        filter: blur(2.5px);
+        filter: blur(4px);
       }
 
       html body .settings-page-overlay.show .anim-wrapper,
@@ -32262,15 +32262,15 @@
       html body .tng-subpage-box:not([style*="transition: none"]):not([style*="transition:none"]) {
         transition:
           transform 0.35s cubic-bezier(0.32, 0.04, 0.14, 1),
-          opacity 0.14s cubic-bezier(0.38, 0, 0.72, 1) 0.21s,
-          filter 0.13s cubic-bezier(0.4, 0, 0.78, 1) 0.215s !important;
+          opacity 0.18s cubic-bezier(0.35, 0, 0.68, 1) 0.17s,
+          filter 0.21s cubic-bezier(0.32, 0, 0.72, 1) 0.14s !important;
       }
 
       html body #tng-notif-modal.tng-notif-modal:not([style*="transition: none"]):not([style*="transition:none"]):not(.tng-nm-h-expand):not(.tng-nm-h-shrink):not(.tng-nm-h-lock) {
         transition:
           transform 0.35s cubic-bezier(0.32, 0.04, 0.14, 1),
-          opacity 0.14s cubic-bezier(0.38, 0, 0.72, 1) 0.21s,
-          filter 0.13s cubic-bezier(0.4, 0, 0.78, 1) 0.215s,
+          opacity 0.18s cubic-bezier(0.35, 0, 0.68, 1) 0.17s,
+          filter 0.21s cubic-bezier(0.32, 0, 0.72, 1) 0.14s,
           visibility 0s linear 0.35s !important;
       }
 
@@ -32302,14 +32302,14 @@
       html body .account-modal:not(.show),
       html body .ai-options-menu:not(.show) {
         transform: translate3d(0, 0, 0) scale3d(var(--tng-morph-scale, 0.12), var(--tng-morph-scale, 0.12), 1);
-        filter: blur(3px);
+        filter: blur(5px);
       }
       html body .tng-modal-overlay:not(.show) .tng-modal-box,
       html body #tng-perm-prompt-overlay:not(.show) .tng-perm-card,
       html body #custom-modal-overlay:not(.show) .anim-wrapper {
         transform: translate3d(var(--tng-morph-tx, 0px), var(--tng-morph-ty, 0px), 0)
           scale3d(var(--tng-morph-scale, 0.12), var(--tng-morph-scale, 0.12), 1);
-        filter: blur(3px);
+        filter: blur(5px);
       }
 
       html body .drop-menu.show,
@@ -32333,8 +32333,8 @@
       html body .ai-options-menu:not([style*="transition: none"]):not([style*="transition:none"]) {
         transition:
           transform 0.32s cubic-bezier(0.32, 0.04, 0.14, 1),
-          opacity 0.13s cubic-bezier(0.38, 0, 0.72, 1) 0.19s,
-          filter 0.125s cubic-bezier(0.4, 0, 0.78, 1) 0.195s,
+          opacity 0.17s cubic-bezier(0.35, 0, 0.68, 1) 0.15s,
+          filter 0.19s cubic-bezier(0.32, 0, 0.72, 1) 0.13s,
           visibility 0s linear 0.32s !important;
       }
 
@@ -32353,7 +32353,7 @@
       @media (min-width: 769px) {
         html body .sub-menu:not(.show) {
           transform: translate3d(0, 0, 0) scale3d(0.02, 0.02, 1);
-          filter: blur(2.5px);
+          filter: blur(4.5px);
         }
         html body .sub-menu.show {
           filter: none;
@@ -32361,8 +32361,8 @@
         html body .sub-menu:not([style*="transition: none"]):not([style*="transition:none"]) {
           transition:
             transform 0.38s cubic-bezier(0.36, 0.06, 0.2, 1),
-            opacity 0.13s cubic-bezier(0.38, 0, 0.72, 1) 0.19s,
-            filter 0.125s cubic-bezier(0.4, 0, 0.78, 1) 0.195s,
+            opacity 0.18s cubic-bezier(0.35, 0, 0.68, 1) 0.18s,
+            filter 0.20s cubic-bezier(0.32, 0, 0.72, 1) 0.16s,
             visibility 0s linear 0.38s !important;
         }
         html body .sub-menu.show:not([style*="transition: none"]):not([style*="transition:none"]) {
@@ -32379,8 +32379,8 @@
       html body #custom-modal-overlay .anim-wrapper:not([style*="transition: none"]):not([style*="transition:none"]) {
         transition:
           transform 0.32s cubic-bezier(0.32, 0.04, 0.14, 1),
-          opacity 0.13s cubic-bezier(0.38, 0, 0.72, 1) 0.19s,
-          filter 0.125s cubic-bezier(0.4, 0, 0.78, 1) 0.195s !important;
+          opacity 0.17s cubic-bezier(0.35, 0, 0.68, 1) 0.15s,
+          filter 0.19s cubic-bezier(0.32, 0, 0.72, 1) 0.13s !important;
       }
 
       html body .tng-modal-overlay.show .tng-modal-box:not([style*="transition: none"]):not([style*="transition:none"]),
@@ -32417,7 +32417,7 @@
           #tng-media-alert > div,
           #note-saved-modal > div
         ):is([style*="opacity: 0"], [style*="opacity:0"]) {
-        filter: blur(3px);
+        filter: blur(5px);
       }
 
       html
@@ -32472,8 +32472,8 @@
         ):not([style*="transition: none"]):not([style*="transition:none"]) {
         transition:
           transform 0.32s cubic-bezier(0.32, 0.04, 0.14, 1),
-          opacity 0.13s cubic-bezier(0.38, 0, 0.72, 1) 0.19s,
-          filter 0.125s cubic-bezier(0.4, 0, 0.78, 1) 0.195s !important;
+          opacity 0.17s cubic-bezier(0.35, 0, 0.68, 1) 0.15s,
+          filter 0.19s cubic-bezier(0.32, 0, 0.72, 1) 0.13s !important;
       }
 
       html
@@ -32527,7 +32527,7 @@
           #tng-media-alert,
           #note-saved-modal
         ) {
-        transition: opacity 0.14s cubic-bezier(0.38, 0, 0.72, 1) 0.19s !important;
+        transition: opacity 0.17s cubic-bezier(0.35, 0, 0.68, 1) 0.15s !important;
       }
       html
         body
@@ -32574,21 +32574,21 @@
       html body .hist-options-menu:not(.show),
       html body .ai-options-menu:not(.show) {
         transform: translate3d(0, 0, 0) scale3d(0.02, 0.02, 1);
-        filter: blur(2.8px);
+        filter: blur(4.5px);
       }
       html body .hist-options-menu:not(.show):not([style*="transition: none"]):not([style*="transition:none"]),
       html body .ai-options-menu:not(.show):not([style*="transition: none"]):not([style*="transition:none"]) {
         transition:
           transform 0.38s cubic-bezier(0.36, 0.06, 0.2, 1),
-          opacity 0.13s cubic-bezier(0.38, 0, 0.72, 1) 0.19s,
-          filter 0.125s cubic-bezier(0.4, 0, 0.78, 1) 0.195s,
+          opacity 0.18s cubic-bezier(0.35, 0, 0.68, 1) 0.18s,
+          filter 0.20s cubic-bezier(0.32, 0, 0.72, 1) 0.16s,
           visibility 0s linear 0.38s !important;
       }
       html body #tng-hd-menu-overlay-v37 > .tng-rp-menu:not([style*="scale(1)"]):not([style*="transition: none"]):not([style*="transition:none"]) {
         transition:
           transform 0.38s cubic-bezier(0.36, 0.06, 0.2, 1),
-          opacity 0.13s cubic-bezier(0.38, 0, 0.72, 1) 0.19s,
-          filter 0.125s cubic-bezier(0.4, 0, 0.78, 1) 0.195s !important;
+          opacity 0.18s cubic-bezier(0.35, 0, 0.68, 1) 0.18s,
+          filter 0.20s cubic-bezier(0.32, 0, 0.72, 1) 0.16s !important;
       }
 
       /* 5. V171: Hiệu ứng bung/thu mượt 120fps chuẩn iOS 18 Photos & Notes cho Ảnh, Video & Sổ ghi chú (.tng-exact-morph) */
@@ -32624,7 +32624,7 @@
       /* Ảnh & Video (#viewer-modal.tng-exact-morph): nổi trực tiếp từ thẻ gốc, không chớp tối, không nhân đôi opacity khi thu */
       html body #viewer-modal.tng-exact-morph.custom-modal-overlay:not(.show) {
         transition:
-          opacity 0.12s cubic-bezier(0.35, 0, 0.72, 1) 0.27s,
+          opacity 0.17s cubic-bezier(0.35, 0, 0.68, 1) 0.21s,
           visibility 0s linear 0.40s !important;
       }
       html body #viewer-modal.tng-exact-morph.custom-modal-overlay.show {
@@ -32639,14 +32639,14 @@
         transition: opacity 0.15s ease-out 0s !important;
       }
       html body #viewer-modal.tng-exact-morph:not(.show) .anim-wrapper {
-        opacity: 0.18;
-        filter: blur(1.2px);
+        opacity: 0.14;
+        filter: blur(3.5px);
       }
       html body #viewer-modal.tng-exact-morph .anim-wrapper:not([style*="transition: none"]):not([style*="transition:none"]) {
         transition:
           transform 0.38s cubic-bezier(0.28, 0.04, 0.14, 1),
-          opacity 0.12s cubic-bezier(0.35, 0, 0.72, 1) 0.26s,
-          filter 0.11s cubic-bezier(0.4, 0, 0.78, 1) 0.26s !important;
+          opacity 0.17s cubic-bezier(0.35, 0, 0.68, 1) 0.21s,
+          filter 0.20s cubic-bezier(0.32, 0, 0.72, 1) 0.18s !important;
       }
       html body #viewer-modal.tng-exact-morph.show .anim-wrapper:not([style*="transition: none"]):not([style*="transition:none"]) {
         transition:
@@ -32655,7 +32655,7 @@
           filter 0.14s ease-out 0s !important;
       }
 
-      /* Sổ ghi chú mở từ Tất cả sổ ghi chú (#notebook-overlay.tng-exact-morph): bung/thu 1:1 mượt như lụa, ruột giữ rõ tới cuối nhịp */
+      /* Sổ ghi chú mở từ Tất cả sổ ghi chú (#notebook-overlay.tng-exact-morph): bung/thu 1:1 mượt như lụa + mờ dịu rõ ở cuối */
       html body #notebook-overlay.tng-exact-morph.custom-modal-overlay:not(.show) {
         transition: visibility 0s linear 0.40s !important;
       }
@@ -32663,13 +32663,13 @@
         transition: visibility 0s linear 0s !important;
       }
       html body #notebook-overlay.tng-exact-morph:not(.show) .anim-wrapper {
-        filter: blur(1.8px);
+        filter: blur(4.5px);
       }
       html body #notebook-overlay.tng-exact-morph .anim-wrapper:not([style*="transition: none"]):not([style*="transition:none"]) {
         transition:
           transform 0.38s cubic-bezier(0.28, 0.04, 0.14, 1),
-          opacity 0.12s cubic-bezier(0.35, 0, 0.72, 1) 0.26s,
-          filter 0.11s cubic-bezier(0.4, 0, 0.78, 1) 0.26s !important;
+          opacity 0.17s cubic-bezier(0.35, 0, 0.68, 1) 0.21s,
+          filter 0.20s cubic-bezier(0.32, 0, 0.72, 1) 0.18s !important;
       }
       html body #notebook-overlay.tng-exact-morph.show .anim-wrapper:not([style*="transition: none"]):not([style*="transition:none"]) {
         transition:
@@ -32678,7 +32678,33 @@
           filter 0.16s ease-out 0s !important;
       }
       html body #notebook-overlay.tng-exact-morph .tng-ios-closing > :not(.tng-glow-pill):not(svg[width="0"]) {
-        transition: opacity 0.13s cubic-bezier(0.4, 0, 0.72, 1) 0.17s !important;
+        transition: opacity 0.14s cubic-bezier(0.4, 0, 0.7, 1) 0.13s !important;
+      }
+
+      /* 6. V178: KHÔI PHỤC KHUNG BỌC KÍNH LIQUID GLASS CHO THẺ HÌNH ẢNH & VIDEO TRÊN ĐIỆN THOẠI (<= 768px) */
+      html body #my-content-body .mc-img-card:not(.tng-ctx-item-pop):not(.tng-ctx-item-glow) {
+        background: var(--i27-list-card-bg) !important;
+        border: 1px solid var(--i27-list-card-border) !important;
+        box-shadow: var(--i27-list-card-shadow) !important;
+      }
+      html body #my-content-body .mc-img-card > img,
+      html body #my-content-body .mc-img-card > video {
+        border-radius: 13px !important;
+        display: block;
+      }
+      @media (max-width: 768px) {
+        html body #my-content-body .mc-grid {
+          gap: 10px !important;
+        }
+        html body #my-content-body .mc-img-card,
+        html body #my-content-body .mc-file-square {
+          padding: 7px !important;
+          border-radius: 20px !important;
+        }
+        html body #my-content-body .mc-img-card > img,
+        html body #my-content-body .mc-img-card > video {
+          border-radius: 13px !important;
+        }
       }
 </style>
   </head>
@@ -88225,10 +88251,10 @@
       })();
     </script>
 
-<script id="tng-v177-header-notif-and-mailbox-engine">
+<script id="tng-v178-header-notif-and-mailbox-engine">
       (function () {
-        if (window.__tngV177Init) return;
-        window.__tngV177Init = true;
+        if (window.__tngV178Init) return;
+        window.__tngV178Init = true;
 
         /* ==================================================================== */
         /* 1. ĐỒNG BỘ TÀI KHOẢN (CURA <-> WINDOW.CURA) & THANH CUỘN HEADER      */
@@ -92425,7 +92451,7 @@
         };
 
         const origOpenMailboxReader = window.openMailboxReader;
-        if (typeof origOpenMailboxReader === "function" && !origOpenMailboxReader.__tngV177Wrapped) {
+        if (typeof origOpenMailboxReader === "function" && !origOpenMailboxReader.__tngV178Wrapped) {
           window.openMailboxReader = function (id, e) {
             syncCurABridge();
             const readerBox = document.getElementById("tng-mailbox-reader-box");
@@ -92458,11 +92484,11 @@
             } catch (_) {}
             return res;
           };
-          window.openMailboxReader.__tngV177Wrapped = true;
+          window.openMailboxReader.__tngV178Wrapped = true;
         }
 
         const origToggleMailbox = window.toggleMailbox;
-        if (typeof origToggleMailbox === "function" && !origToggleMailbox.__tngV177Wrapped) {
+        if (typeof origToggleMailbox === "function" && !origToggleMailbox.__tngV178Wrapped) {
           window.toggleMailbox = function (e, forceClose = false) {
             syncCurABridge();
             const modal = document.getElementById("tng-mailbox-modal");
@@ -92478,7 +92504,7 @@
             }
             return origToggleMailbox.apply(this, arguments);
           };
-          window.toggleMailbox.__tngV177Wrapped = true;
+          window.toggleMailbox.__tngV178Wrapped = true;
         }
 
         /* ==================================================================== */
@@ -92776,7 +92802,7 @@
           }
         };
 
-        const bootV177 = () => {
+        const bootV178 = () => {
           syncCurABridge();
           document.querySelectorAll("#tng-mailbox-list .holiday-letter-card").forEach((c) => {
             applyLetterGlassVars(c, c.style.background || c.style.backgroundImage);
@@ -92862,9 +92888,9 @@
         };
 
         if (document.readyState === "loading") {
-          document.addEventListener("DOMContentLoaded", bootV177, { once: true });
+          document.addEventListener("DOMContentLoaded", bootV178, { once: true });
         } else {
-          bootV177();
+          bootV178();
         }
       })();
     </script>
