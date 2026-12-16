@@ -1507,7 +1507,7 @@
       }
       .sub-menu {
         bottom: auto;
-        top: -10px;
+        top: 0;
         left: calc(100% + 10px);
         min-width: 220px;
       }
@@ -6673,6 +6673,8 @@
 
       @media (min-width: 769px) {
         body .sub-menu {
+          top: 2px !important;
+          bottom: auto !important;
           padding: 0 !important;
           overflow: hidden !important;
         }
@@ -20147,14 +20149,81 @@
           rHeight = rect.height;
         }
 
-        let ox = lastClickX - rLeft,
-          oy = lastClickY - rTop;
-        ox = Math.max(0, Math.min(ox, rWidth));
-        oy = Math.max(0, Math.min(oy, rHeight));
+        let ax = lastClickX,
+          ay = lastClickY;
+        const isChatDropMenu =
+          elementId === "m-att-h" ||
+          elementId === "m-att-c" ||
+          elementId === "m-tool-h" ||
+          elementId === "m-tool-c" ||
+          elementId === "m-mod-h" ||
+          elementId === "m-mod-c";
+        if (elementId === "acc-modal") {
+          const avtBtn = document.getElementById("avt");
+          if (avtBtn) {
+            const ar = avtBtn.getBoundingClientRect();
+            if (ar.width > 0 && ar.height > 0) {
+              ax = ar.left + ar.width * 0.5;
+              ay = ar.top + ar.height * 0.5;
+            }
+          }
+        } else if (elementId === "set-menu") {
+          const gearBtn = document.querySelector('.sb-item[onclick*="toggleSet"]');
+          if (gearBtn) {
+            const gr = gearBtn.getBoundingClientRect();
+            if (gr.width > 0 && gr.height > 0) {
+              ax = gr.left + gr.width * 0.5;
+              ay = gr.top + gr.height * 0.5;
+            }
+          }
+        } else if (isChatDropMenu) {
+          const dropBtn = document.querySelector(
+            `[onclick*="toggleD('${elementId}'"]`,
+          );
+          if (dropBtn) {
+            const dr = dropBtn.getBoundingClientRect();
+            if (dr.width > 0 && dr.height > 0) {
+              ax = dr.left + dr.width * 0.5;
+              ay = dr.top + dr.height * 0.5;
+            }
+          }
+        }
+        const isSubMenu =
+          elementId === "theme-menu" ||
+          elementId === "help-menu" ||
+          m.classList.contains("sub-menu");
+        let ox = Math.round(ax - rLeft),
+          oy = Math.round(ay - rTop);
+        if (isSubMenu) {
+          // Khóa tâm bung/thu đúng điểm giữa theo chiều cao của mục cha (Giao diện / Trợ giúp), không theo vị trí ngón tay
+          const parentItem = m.parentElement;
+          ox = 0;
+          if (parentItem && m.offsetParent === parentItem && parentItem.offsetHeight > 0) {
+            oy = Math.round(parentItem.offsetHeight * 0.5 - (m.offsetTop || 0));
+          } else if (parentItem && parentItem.getBoundingClientRect) {
+            const pr = parentItem.getBoundingClientRect();
+            oy = pr.height > 0 ? Math.round(pr.top + pr.height * 0.5 - rTop) : 20;
+          } else {
+            oy = 20;
+          }
+        } else if (elementId === "acc-modal") {
+          ox = Math.max(0, Math.min(ox, rWidth + 24));
+          oy = Math.max(-72, Math.min(oy, rHeight));
+        } else if (elementId === "set-menu" || isChatDropMenu) {
+          ox = Math.max(-24, Math.min(ox, rWidth + 24));
+          oy = Math.max(0, Math.min(oy, rHeight + 72));
+        } else {
+          ox = Math.max(0, Math.min(ox, rWidth));
+          oy = Math.max(0, Math.min(oy, rHeight));
+        }
         m.style.transition = "none";
         m.style.opacity = "0";
         m.style.transformOrigin = `${ox}px ${oy}px`;
-        m.style.transform = "translate3d(0, 0, 0) scale3d(0.02, 0.02, 1)";
+        const _sStart =
+          typeof window.__tngComputeHeightScale === "function"
+            ? window.__tngComputeHeightScale(m)
+            : 0.1;
+        m.style.transform = `translate3d(0, 0, 0) scale3d(${_sStart}, ${_sStart}, 1)`;
         void m.offsetWidth;
         m.style.transition = "";
         const token = (m._tngOriginToken || 0) + 1;
@@ -20321,9 +20390,38 @@
           }
           anim.classList.remove("tng-ios-closing");
           anim.style.transition = "none";
-          anim.style.opacity = "0";
-          anim.style.transformOrigin = `${lastClickX}px ${lastClickY}px`;
-          anim.style.transform = "translate3d(0, 0, 0) scale3d(0.02, 0.02, 1)";
+          const _exactStart =
+            typeof window.__tngComputeExactMorph === "function"
+              ? window.__tngComputeExactMorph(ov || overlayId)
+              : null;
+          if (_exactStart) {
+            anim.style.opacity = overlayId === "viewer-modal" ? "0.82" : "0.42";
+            anim.style.filter = "none";
+            anim.style.transformOrigin = "50% 50%";
+            anim.style.transform = `translate3d(${_exactStart.tx}px, ${_exactStart.ty}px, 0) scale3d(${_exactStart.sx}, ${_exactStart.sy}, 1)`;
+          } else {
+            anim.style.opacity = "0";
+            anim.style.filter = "";
+            let originX = lastClickX,
+              originY = lastClickY;
+            if (
+              overlayId !== "custom-modal-overlay" &&
+              overlayId !== "viewer-modal" &&
+              typeof window.__tngResolvePanelCenter === "function"
+            ) {
+              const cPt = window.__tngResolvePanelCenter(ov || overlayId);
+              if (cPt) {
+                originX = cPt.x;
+                originY = cPt.y;
+              }
+            }
+            anim.style.transformOrigin = `${originX}px ${originY}px`;
+            const _sStart =
+              typeof window.__tngComputeHeightScale === "function"
+                ? window.__tngComputeHeightScale(ov || anim)
+                : 0.06;
+            anim.style.transform = `translate3d(0, 0, 0) scale3d(${_sStart}, ${_sStart}, 1)`;
+          }
           void anim.offsetWidth;
           const token = (anim._tngOriginToken || 0) + 1;
           anim._tngOriginToken = token;
@@ -20336,6 +20434,7 @@
               if (anim._tngOriginToken !== token || !anim.isConnected) return;
               anim.style.transform = "";
               anim.style.opacity = "";
+              anim.style.filter = "";
               if (ov) ov.classList.add("show");
             });
           });
@@ -25834,9 +25933,9 @@
         if (!f) return;
         let html = "";
         if (f.type === "image" || f.type.startsWith("image/")) {
-          html = `<img src="${f.data}" style="max-width:100%;max-height:100%;width:100%;height:100%;object-fit:contain;border-radius:10px;display:block;margin:auto;">`;
+          html = `<img src="${f.data}" style="position:absolute;top:0;bottom:0;left:0;right:0;margin:auto;max-width:100%;max-height:calc(100vh - 160px);width:100%;height:auto;object-fit:contain;border-radius:10px;display:block;">`;
         } else if (f.type === "video") {
-          html = `<video src="${f.data}" controls autoplay style="max-width:100%;max-height:100%;width:100%;height:100%;object-fit:contain;border-radius:10px;display:block;margin:auto;"></video>`;
+          html = `<video src="${f.data}" controls autoplay style="position:absolute;top:0;bottom:0;left:0;right:0;margin:auto;max-width:100%;max-height:calc(100vh - 160px);width:100%;height:auto;object-fit:contain;border-radius:10px;display:block;"></video>`;
         } else if (f.type === "audio") {
           window.TNG_50_MUSIC_COVERS = window.TNG_50_MUSIC_COVERS || [
             "https://picsum.photos/id/10/500/500",
@@ -34493,8 +34592,11 @@
               optMenu.style.transition = "none";
               optMenu.style.opacity = "0";
               optMenu.style.transformOrigin = "16px calc(100% + 24px)";
-              optMenu.style.transform =
-                "translate3d(0, 0, 0) scale3d(0.02, 0.02, 1)";
+              const _sAi =
+                typeof window.__tngComputeHeightScale === "function"
+                  ? window.__tngComputeHeightScale(optMenu)
+                  : 0.22;
+              optMenu.style.transform = `translate3d(0, 0, 0) scale3d(${_sAi}, ${_sAi}, 1)`;
               void optMenu.offsetWidth;
               optMenu.style.transition = "";
               const token = (optMenu._tngOriginToken || 0) + 1;
@@ -36996,16 +37098,42 @@
             }
           };
 
-          const openSubPageModal = (htmlContent, e) => {
+          const openSubPageModal = (htmlContent, e, preferFinger = false) => {
             let cx = window.innerWidth / 2;
             let cy = window.innerHeight / 2;
-            if (e && e.currentTarget) {
-              let rect = e.currentTarget.getBoundingClientRect();
-              cx = rect.left + rect.width / 2;
-              cy = rect.top + rect.height / 2;
-            } else if (e && e.clientX) {
-              cx = e.clientX;
-              cy = e.clientY;
+            if (preferFinger) {
+              if (e && e.touches && e.touches.length > 0) {
+                cx = e.touches[0].clientX;
+                cy = e.touches[0].clientY;
+              } else if (e && typeof e.clientX === "number" && (e.clientX || e.clientY)) {
+                cx = e.clientX;
+                cy = e.clientY;
+              } else if (typeof lastClickX === "number") {
+                cx = lastClickX;
+                cy = lastClickY;
+              }
+            } else {
+              const spTrig =
+                (e && e.currentTarget && e.currentTarget.getBoundingClientRect
+                  ? e.currentTarget
+                  : null) ||
+                (e && e.target && e.target.closest
+                  ? e.target.closest("button, .d-item, .sb-item, .am-item, [onclick]")
+                  : null);
+              const spRect = spTrig ? spTrig.getBoundingClientRect() : null;
+              if (spRect && spRect.width > 0 && spRect.height > 0) {
+                cx = Math.round(spRect.left + spRect.width * 0.5);
+                cy = Math.round(spRect.top + spRect.height * 0.5);
+              } else if (typeof window.__tngResolvePanelCenter === "function") {
+                const c = window.__tngResolvePanelCenter(null);
+                if (c) {
+                  cx = c.x;
+                  cy = c.y;
+                }
+              } else if (e && e.clientX) {
+                cx = e.clientX;
+                cy = e.clientY;
+              }
             }
 
             let dx = cx - window.innerWidth / 2;
@@ -37262,7 +37390,7 @@
                 </div>
             `;
 
-            let { overlay, box, dx, dy } = openSubPageModal(html, e);
+            let { overlay, box, dx, dy } = openSubPageModal(html, e, true);
             overlay.style.zIndex = "99999999";
 
             const closeModal = () => closeSubPageModal(overlay, box, dx, dy);
@@ -43258,7 +43386,26 @@
 
           let cx = window.innerWidth / 2,
             cy = window.innerHeight / 2;
-          if (e) {
+          const lrCardEl = document.getElementById("card-" + id);
+          const lrTrig =
+            (e && e.target && e.target.closest
+              ? e.target.closest(
+                  ".letter-detail-btn, .tng-notif-item, .holiday-letter-card",
+                )
+              : null) ||
+            (e && e.currentTarget && e.currentTarget.nodeType === 1
+              ? e.currentTarget
+              : null) ||
+            (lrCardEl && lrCardEl.querySelector(".letter-detail-btn")) ||
+            lrCardEl;
+          const lrCenter =
+            typeof window.__tngResolvePanelCenter === "function"
+              ? window.__tngResolvePanelCenter(readerModal, lrTrig)
+              : null;
+          if (lrCenter) {
+            cx = lrCenter.x;
+            cy = lrCenter.y;
+          } else if (e) {
             if (e.touches && e.touches.length > 0) {
               cx = e.touches[0].clientX;
               cy = e.touches[0].clientY;
@@ -43288,7 +43435,11 @@
             `calc(50% + ${dx}px) calc(50% + ${dy}px)`,
             "important",
           );
-          readerBox.style.transform = "translate3d(0, 0, 0) scale3d(0.02, 0.02, 1)";
+          const _sLr =
+            typeof window.__tngComputeHeightScale === "function"
+              ? window.__tngComputeHeightScale(readerModal, lrTrig)
+              : 0.1;
+          readerBox.style.transform = `translate3d(0, 0, 0) scale3d(${_sLr}, ${_sLr}, 1)`;
           void readerBox.offsetWidth;
           const rTok = (readerBox._tngMbTok || 0) + 1;
           readerBox._tngMbTok = rTok;
@@ -43318,15 +43469,28 @@
           let box = document.getElementById("tng-mailbox-box");
           if (!modal || !box) return;
 
-          window.checkAndDeliverMailbox();
-          window.renderMailboxList();
-
           if (forceClose || modal.classList.contains("show")) {
             modal.classList.remove("show");
           } else {
+            window.checkAndDeliverMailbox();
+            window.renderMailboxList();
             let cx = window.innerWidth / 2,
               cy = window.innerHeight / 2;
-            if (
+            const mbTrig =
+              (e && e.currentTarget && e.currentTarget.nodeType === 1
+                ? e.currentTarget
+                : null) ||
+              (e && e.target && e.target.closest
+                ? e.target.closest(".icon-btn, .sb-item, .d-item, .tng-notif-item, button")
+                : null);
+            const mbCenter =
+              typeof window.__tngResolvePanelCenter === "function"
+                ? window.__tngResolvePanelCenter(modal, mbTrig)
+                : null;
+            if (mbCenter) {
+              cx = mbCenter.x;
+              cy = mbCenter.y;
+            } else if (
               e &&
               (e.clientX !== undefined || (e.touches && e.touches.length > 0))
             ) {
@@ -43366,7 +43530,11 @@
             box.classList.remove("tng-ios-closing");
             box.style.transition = "none";
             box.style.opacity = "0";
-            box.style.transform = "translate3d(0, 0, 0) scale3d(0.02, 0.02, 1)";
+            const _sMb =
+              typeof window.__tngComputeHeightScale === "function"
+                ? window.__tngComputeHeightScale(modal)
+                : 0.055;
+            box.style.transform = `translate3d(0, 0, 0) scale3d(${_sMb}, ${_sMb}, 1)`;
             void box.offsetWidth;
             const mTok = (box._tngMbTok || 0) + 1;
             box._tngMbTok = mTok;
@@ -64033,13 +64201,13 @@
         window.__tngIos18MorphEngineV3 = true;
 
         const TRIGGER_SEL =
-          "button, .avatar, .avt-wrapper, .acc-manage-btn, .icon-btn, .upgrade-btn, .tool-chip, .chip, .sb-item, .d-item, .m-item, .s-item, .sv-item, .qa-item, .note-card, .mc-item-wrap, .mc-img-card, .mc-file-square, .chat-img, .holiday-letter-card, .tng-notif-item, .hist-dots, .am-item, .act-card, .tng-wcard, .plan-card, .sub-btn, .tng-ultimate-btn, .tng-priv-row, .acc-collapse-header, .acc-row-btn, .acc-wrap-box, .ai-action-btn, .ai-option-item, .tng-hd-opt, .tng-saved-btn, [onclick], [onmouseup], [ontouchend]";
+          "button, .avatar, .avt-wrapper, .acc-manage-btn, .icon-btn, .upgrade-btn, .tool-chip, .chip, .sb-item, .d-item, .m-item, .s-item, .sv-item, .qa-item, .note-card, .mc-item-wrap, .mc-img-card, .mc-file-square, .chat-img, .letter-detail-btn, .holiday-letter-card, .tng-notif-item, .hist-dots, .am-item, .act-card, .tng-wcard, .plan-card, .sub-btn, .tng-ultimate-btn, .tng-priv-row, .acc-collapse-header, .acc-row-btn, .acc-wrap-box, .ai-action-btn, .ai-option-item, .tng-hd-opt, .tng-saved-btn, [onclick], [onmouseup], [ontouchend]";
         const CLASS_SEL =
           ".drop-menu, #set-menu, .hist-options-menu, .account-modal, #tng-notif-modal, .ai-options-menu, .sub-menu, .settings-page-overlay, .custom-modal-overlay, .tng-modal-overlay, #tng-perm-prompt-overlay, .tng-mailbox-overlay, .tng-routine-box, .tng-alert-bung";
         const INLINE_SEL =
           ".tng-zf-box:not(.tng-routine-box):not(.tng-modal-box):not(.tng-mailbox-box), .tng-saved-card, .tng-del-box, .tng-del-hd-box, .tng-alert-box, .tng-tp-box, .tng-subpage-box, #tng-hd-menu-overlay-v37 > .tng-rp-menu, #custom-gender-modal > div, #custom-dob-modal > div, #custom-child-manage-modal > div, #custom-child-add-modal > div, #custom-manage-modal > div, #custom-add-modal > div, #custom-detail-modal > div, #liquid-color-modal > div, #tng-alert-modal-v27 > div, #tng-copy-alert-modal > div, #tng-media-alert > div, #note-saved-modal > div";
         const LARGE_SEL =
-          ".settings-page-overlay, .tng-mailbox-overlay, .tng-routine-box, .tng-subpage-box, #notebook-overlay, #crop-modal-overlay, #viewer-modal";
+          ".settings-page-overlay, .tng-mailbox-overlay, #tng-notif-modal, .tng-routine-box, .tng-subpage-box, #notebook-overlay, #crop-modal-overlay, #viewer-modal";
         const HOST_SEL =
           ".drop-menu, #set-menu, .hist-options-menu, .account-modal, #tng-notif-modal, .ai-options-menu, .sub-menu, .tng-modal-overlay, #tng-hd-menu-overlay-v37 > .tng-rp-menu, #custom-manage-modal > div, #custom-child-manage-modal > div, #custom-add-modal > div, #custom-child-add-modal > div, #custom-detail-modal > div";
 
@@ -64182,10 +64350,12 @@
 
         const captureTriggerSnap = (btn) => {
           if (!btn || btn.nodeType !== 1) return null;
-          if (btn.classList.contains("letter-detail-btn")) {
-            const letterCard = btn.closest(".holiday-letter-card");
-            if (letterCard) btn = letterCard;
-          }
+          const isLetterDetail = btn.classList.contains("letter-detail-btn");
+          const parentLetterCard = isLetterDetail
+            ? btn.closest(".holiday-letter-card")
+            : null;
+          const letterCardId =
+            (parentLetterCard && parentLetterCard.id) || "";
           let fallbackEl = null;
           let parentRec = null;
           let hostMenuId = "";
@@ -64227,6 +64397,8 @@
             fallbackEl = resolveAnchorElByKind(closeAnchorKind);
           } else if (btn.classList.contains("hist-dots")) {
             fallbackEl = btn.closest(".sb-item");
+          } else if (isLetterDetail && parentLetterCard) {
+            fallbackEl = parentLetterCard;
           } else if (
             btn.classList.contains("icon-btn") &&
             btn.closest(".mc-item-wrap, .note-card")
@@ -64244,6 +64416,30 @@
           const fromOverlayEl = btn.closest
             ? btn.closest(".settings-page-overlay")
             : null;
+          const btnRect =
+            btn.getBoundingClientRect ? btn.getBoundingClientRect() : null;
+          const triggerW =
+            btn.offsetWidth || (btnRect ? btnRect.width : 0) || 0;
+          const triggerH =
+            btn.offsetHeight || (btnRect ? btnRect.height : 0) || 0;
+          const triggerCenter =
+            btnRect && btnRect.width > 0 && btnRect.height > 0
+              ? {
+                  x: Math.round(btnRect.left + btnRect.width * 0.5),
+                  y: Math.round(btnRect.top + btnRect.height * 0.5),
+                }
+              : null;
+          let anchorW = 0;
+          let anchorH = 0;
+          if (closeAnchorKind) {
+            const aEl = resolveAnchorElByKind(closeAnchorKind);
+            if (aEl && aEl.isConnected) {
+              const aRect =
+                aEl.getBoundingClientRect ? aEl.getBoundingClientRect() : null;
+              anchorW = aEl.offsetWidth || (aRect ? aRect.width : 0) || 0;
+              anchorH = aEl.offsetHeight || (aRect ? aRect.height : 0) || 0;
+            }
+          }
 
           return {
             el: btn,
@@ -64254,8 +64450,17 @@
             hostMenuId,
             closeAnchorKind,
             anchorPt: closeAnchorKind ? measureAnchorPoint(closeAnchorKind) : null,
+            triggerW,
+            triggerH,
+            triggerCenter,
+            anchorW,
+            anchorH,
+            panelW: 0,
+            panelH: 0,
             returnOriginApplied: false,
             fromOverlayEl,
+            letterCardId,
+            isLetterDetail,
             isNoteCard: btn.classList.contains("note-card"),
             isMcCard: btn.classList.contains("mc-item-wrap"),
             fallbackEl,
@@ -64339,14 +64544,21 @@
           if (el.id === "crop-modal-overlay") {
             const avtWrap = document.querySelector("#acc-modal .avt-wrapper");
             const avtMain = document.getElementById("avt");
+            const trig = avtWrap || avtMain;
             return {
-              el: avtWrap || avtMain,
+              el: trig,
               id: "",
               dataId: "",
               onclick: "",
               hostMenuId: "acc-modal",
               closeAnchorKind: "account",
               anchorPt: measureAnchorPoint("account"),
+              triggerW: (trig && trig.offsetWidth) || 80,
+              triggerH: (trig && trig.offsetHeight) || 80,
+              anchorW: (avtMain && avtMain.offsetWidth) || 38,
+              anchorH: (avtMain && avtMain.offsetHeight) || 38,
+              panelW: 0,
+              panelH: 0,
               returnOriginApplied: false,
               fallbackEl: avtMain,
               parentRec: null,
@@ -64364,11 +64576,18 @@
           // 10. Menu con trên PC có thể mở bằng rê chuột -> gắn về mục cha .d-item
           if (el.classList.contains("sub-menu")) {
             const parentItem = el.closest(".d-item");
+            const trig = parentItem || (snap && snap.el) || null;
             return {
-              el: parentItem || (snap && snap.el) || null,
+              el: trig,
               id: "",
               dataId: "",
               onclick: "",
+              triggerW: (trig && trig.offsetWidth) || 260,
+              triggerH: (trig && trig.offsetHeight) || 44,
+              anchorW: 0,
+              anchorH: 0,
+              panelW: 0,
+              panelH: 0,
               fallbackEl: document.querySelector(
                 '.sb-item[onclick*="toggleSet"]',
               ),
@@ -64407,6 +64626,11 @@
                 `#sp-body .am-item[onclick*="handleAccItemClick('${rec.amKey}'"]`,
               );
               if (isTriggerVisible(byAm)) return byAm;
+            }
+            if (rec.isLetterDetail && rec.letterCardId) {
+              const cardNow = document.getElementById(rec.letterCardId);
+              const detailNow = cardNow && cardNow.querySelector(".letter-detail-btn");
+              if (isTriggerVisible(detailNow)) return detailNow;
             }
             if (rec.id) {
               const byId = document.getElementById(rec.id);
@@ -64523,8 +64747,11 @@
           // Icon nhỏ (~28-40px): lún ~8.5-9.4%, chip vừa: ~7-7.5%, thẻ vuông: ~4.5-5.2%, thẻ lớn: ~3.2-3.6%
           let dipAmt = 0.094 - 0.062 * Math.pow(t, 0.85);
 
-          // Thanh/dòng ngang dài (.sb-item, .d-item, .am-item...): giới hạn co tối đa ~5px/cạnh để không hở viền
-          if (aspect > 3.2 || btn.matches(".sb-item, .d-item, .am-item")) {
+          // Thẻ lá thư (.holiday-letter-card): giữ nhịp nhún hứng lực iOS 18 tinh tế, rõ ràng cho cả lá thư
+          if (btn.classList && btn.classList.contains("holiday-letter-card")) {
+            dipAmt = Math.max(0.032, Math.min(0.042, dipAmt));
+          } else if (aspect > 3.2 || btn.matches(".sb-item, .d-item, .am-item")) {
+            // Thanh/dòng ngang dài (.sb-item, .d-item, .am-item...): giới hạn co tối đa ~5px/cạnh để không hở viền
             dipAmt = Math.min(dipAmt, 10.5 / maxDim);
             dipAmt = Math.max(dipAmt, 0.026);
           }
@@ -64537,30 +64764,494 @@
           runWaapiScale(btn, dip, peak, duration);
         };
 
-        const resolveShell = (el) => {
-          if (el.id === "viewer-modal") return null;
+        const measureElSize = (node) => {
+          if (!node || !node.isConnected) return { w: 0, h: 0 };
+          let w = node.offsetWidth || 0;
+          let h = node.offsetHeight || 0;
+          if (w > 0 && h > 0) return { w, h };
+          try {
+            const r = node.getBoundingClientRect();
+            if (r) {
+              if (!w && r.width > 0) w = r.width;
+              if (!h && r.height > 0) h = r.height;
+            }
+          } catch (_) {}
+          return { w, h };
+        };
+
+        const resolvePanelBox = (el) => {
+          if (!el) return null;
+          if (el.id === "viewer-modal") {
+            return (
+              el.querySelector("#viewer-modal-body") ||
+              el.querySelector(".media-viewer-content") ||
+              el
+            );
+          }
           if (el.classList.contains("settings-page-overlay")) {
-            return el.querySelector(".settings-page-content");
+            return (
+              el.querySelector(".settings-page-content, .tng-i27-shell") || el
+            );
           }
           if (el.classList.contains("custom-modal-overlay")) {
-            return el.querySelector(".custom-modal, .settings-page-content");
+            return (
+              el.querySelector(".custom-modal, .settings-page-content") || el
+            );
           }
           if (el.classList.contains("tng-modal-overlay")) {
-            return el.querySelector(".tng-modal-box");
+            return el.querySelector(".tng-modal-box") || el;
           }
           if (el.id === "tng-perm-prompt-overlay") {
-            return el.querySelector(".tng-perm-card");
+            return el.querySelector(".tng-perm-card") || el;
           }
           if (el.classList.contains("tng-mailbox-overlay")) {
-            return el.querySelector(".tng-mailbox-box, .holiday-letter-reader");
+            return (
+              el.querySelector(".tng-mailbox-box, .holiday-letter-reader") || el
+            );
           }
           return el;
+        };
+
+        const resolveAnimNode = (el) => {
+          if (!el) return null;
+          if (
+            el.classList.contains("settings-page-overlay") ||
+            el.classList.contains("custom-modal-overlay")
+          ) {
+            return el.querySelector(".anim-wrapper") || el;
+          }
+          if (el.classList.contains("tng-modal-overlay")) {
+            return el.querySelector(".tng-modal-box") || el;
+          }
+          if (el.id === "tng-perm-prompt-overlay") {
+            return el.querySelector(".tng-perm-card") || el;
+          }
+          if (el.classList.contains("tng-mailbox-overlay")) {
+            return (
+              el.querySelector(".tng-mailbox-box, .holiday-letter-reader") || el
+            );
+          }
+          return el;
+        };
+
+        const resolveShell = (el) => {
+          if (el.id === "viewer-modal") return null;
+          return resolvePanelBox(el);
+        };
+
+        // Quy tắc V168: Ưu tiên khớp chiều cao nếu bề ngang bảng sau khi thu <= bề ngang mục;
+        // nếu bề ngang bảng bị dài hơn mục -> tự động lấy theo chiều ngang để bảng nằm gọn 100% trong mục!
+        const computeFitScale = (
+          el,
+          targetW,
+          targetH,
+          cachedPanelW,
+          cachedPanelH,
+        ) => {
+          const box = resolvePanelBox(el);
+          const liveSz =
+            cachedPanelW > 20 && cachedPanelH > 20
+              ? { w: cachedPanelW, h: cachedPanelH }
+              : measureElSize(box);
+          const panelW = cachedPanelW > 20 ? cachedPanelW : liveSz.w;
+          const panelH = cachedPanelH > 20 ? cachedPanelH : liveSz.h;
+          if (!panelH || panelH <= 20 || !targetH || targetH <= 0) {
+            return null;
+          }
+          const scaleByH = targetH / panelH;
+          let ratio = scaleByH;
+          if (panelW > 20 && targetW > 0 && panelW * scaleByH > targetW) {
+            ratio = targetW / panelW;
+          }
+          return Number(Math.max(0.02, Math.min(0.88, ratio)).toFixed(4));
+        };
+
+        // Nhóm menu nhỏ bung/thu tinh gọn từ 0.02 như bản gốc (V171):
+        // • 2 menu con trong Cài đặt trên PC (#theme-menu Giao diện, #help-menu Trợ giúp)
+        // • Toàn bộ menu dấu 3 chấm (Sidebar, Thư viện, Sổ ghi chú, Câu trả lời AI, Hành động lên lịch)
+        const isTinyScaleMenu = (el) => {
+          if (!el || el.nodeType !== 1) return false;
+          if (el.id === "theme-menu" || el.id === "help-menu") return true;
+          if (
+            el.classList.contains("sub-menu") ||
+            el.classList.contains("hist-options-menu") ||
+            el.classList.contains("ai-options-menu")
+          ) {
+            return true;
+          }
+          if (
+            el.classList.contains("tng-rp-menu") &&
+            el.parentElement &&
+            el.parentElement.id === "tng-hd-menu-overlay-v37"
+          ) {
+            return true;
+          }
+          return false;
+        };
+
+        const clearExactMorphVars = (el) => {
+          if (el && el.classList) el.classList.remove("tng-exact-morph");
+          const anim = resolveAnimNode(el);
+          if (!anim) return;
+          anim.style.removeProperty("--tng-morph-tx");
+          anim.style.removeProperty("--tng-morph-ty");
+          anim.style.removeProperty("--tng-morph-sx");
+          anim.style.removeProperty("--tng-morph-sy");
+        };
+
+        const applyMorphScale = (el, scaleVal) => {
+          const anim = resolveAnimNode(el);
+          if (!anim || typeof scaleVal !== "number" || !isFinite(scaleVal)) {
+            return false;
+          }
+          clearExactMorphVars(el);
+          anim.style.setProperty("--tng-morph-scale", String(scaleVal));
+          return true;
+        };
+
+        // Kiểm tra khung có áp dụng bung/thu đúng bằng chiều dài & chiều rộng mục gốc không (V170):
+        // 1) Ảnh & Video trong #viewer-modal (Thư viện .mc-img-card hoặc ảnh/video trong chat .chat-img)
+        // 2) Sổ ghi chú mở từ thẻ .note-card trong Tất cả sổ ghi chú (#all-notes-grid)
+        const isExactBoxMorphTarget = (el, trigEl) => {
+          if (!el || !trigEl || trigEl.nodeType !== 1) return false;
+          if (el.id === "notebook-overlay") {
+            return !!(
+              trigEl.classList.contains("note-card") ||
+              (trigEl.closest && trigEl.closest("#all-notes-grid .note-card"))
+            );
+          }
+          if (el.id === "viewer-modal") {
+            const body = el.querySelector("#viewer-modal-body");
+            const isImgOrVidModal = !!(
+              body &&
+              !body.querySelector(".tng-ios-music-card") &&
+              (body.querySelector("img") || body.querySelector("video"))
+            );
+            if (!isImgOrVidModal) return false;
+            return !!(
+              trigEl.classList.contains("mc-img-card") ||
+              trigEl.classList.contains("chat-img") ||
+              (trigEl.closest && trigEl.closest(".mc-img-card"))
+            );
+          }
+          return false;
+        };
+
+        // Đo kích thước hiển thị thực của ảnh/video (theo object-fit: contain) hoặc khung sổ ghi chú
+        const measureVisiblePanelSize = (el, trigEl) => {
+          const box = resolvePanelBox(el);
+          const baseSz = measureElSize(box);
+          let panelW = baseSz.w;
+          let panelH = baseSz.h;
+          if (el && el.id === "viewer-modal" && panelW > 20 && panelH > 20) {
+            // Khớp chính xác chiều cao tối đa calc(100vh - 160px) của vùng hiển thị ảnh/video (V171)
+            const availH = Math.max(120, window.innerHeight - 160);
+            panelH = Math.min(panelH, availH);
+            const modalMedia =
+              box && box.querySelector
+                ? box.querySelector("img, video")
+                : null;
+            const trigMedia =
+              trigEl && trigEl.matches && trigEl.matches("img, video")
+                ? trigEl
+                : trigEl && trigEl.querySelector
+                  ? trigEl.querySelector("img, video")
+                  : null;
+            const readNat = (m) => {
+              if (!m) return null;
+              const nw = m.naturalWidth || m.videoWidth || 0;
+              const nh = m.naturalHeight || m.videoHeight || 0;
+              return nw > 0 && nh > 0 ? { w: nw, h: nh } : null;
+            };
+            const nat = readNat(modalMedia) || readNat(trigMedia);
+            if (nat) {
+              const natRatio = nat.w / nat.h;
+              const boxRatio = panelW / panelH;
+              if (boxRatio > natRatio) {
+                panelW = panelH * natRatio;
+              } else {
+                panelH = panelW / natRatio;
+              }
+            }
+          }
+          return { w: panelW, h: panelH };
+        };
+
+        const computeExactBoxMorph = (el, trigEl, fallbackSnap) => {
+          const anim = resolveAnimNode(el);
+          if (!anim || !el) return null;
+          let cardEl = trigEl;
+          if (cardEl && cardEl.closest) {
+            if (el.id === "notebook-overlay") {
+              cardEl = cardEl.closest("#all-notes-grid .note-card") || cardEl;
+            } else if (el.id === "viewer-modal") {
+              cardEl = cardEl.closest(".mc-img-card, .chat-img") || cardEl;
+            }
+          }
+          if (!isExactBoxMorphTarget(el, cardEl)) return null;
+
+          let targetW = 0,
+            targetH = 0,
+            cx = 0,
+            cy = 0;
+          if (cardEl && cardEl.isConnected && cardEl.getBoundingClientRect) {
+            const r = cardEl.getBoundingClientRect();
+            if (r.width > 0 && r.height > 0) {
+              // Ưu tiên offsetWidth/offsetHeight để không bị lệch bởi :hover/:active scale(0.96)
+              targetW = cardEl.offsetWidth || r.width;
+              targetH = cardEl.offsetHeight || r.height;
+              cx = r.left + r.width * 0.5;
+              cy = r.top + r.height * 0.5;
+            }
+          }
+          if ((!targetW || !targetH) && fallbackSnap) {
+            targetW = fallbackSnap.triggerW || 0;
+            targetH = fallbackSnap.triggerH || 0;
+            if (fallbackSnap.triggerCenter) {
+              cx = fallbackSnap.triggerCenter.x;
+              cy = fallbackSnap.triggerCenter.y;
+            }
+          }
+          if (!targetW || !targetH) return null;
+
+          const vis = measureVisiblePanelSize(el, cardEl);
+          if (!vis.w || vis.w <= 20 || !vis.h || vis.h <= 20) return null;
+
+          const animW = anim.offsetWidth || window.innerWidth;
+          const animH = anim.offsetHeight || window.innerHeight;
+          const sx = Number(
+            Math.max(0.02, Math.min(1, targetW / vis.w)).toFixed(4),
+          );
+          const sy = Number(
+            Math.max(0.02, Math.min(1, targetH / vis.h)).toFixed(4),
+          );
+          const tx = Math.round(cx - animW * 0.5);
+          const ty = Math.round(cy - animH * 0.5);
+          return { tx, ty, sx, sy, panelW: vis.w, panelH: vis.h };
+        };
+
+        const applyExactBoxMorph = (el, spec) => {
+          const anim = resolveAnimNode(el);
+          if (!anim || !spec) return false;
+          if (el && el.classList) el.classList.add("tng-exact-morph");
+          anim.style.transformOrigin = "50% 50%";
+          anim.style.setProperty("--tng-morph-tx", `${spec.tx}px`);
+          anim.style.setProperty("--tng-morph-ty", `${spec.ty}px`);
+          anim.style.setProperty("--tng-morph-sx", String(spec.sx));
+          anim.style.setProperty("--tng-morph-sy", String(spec.sy));
+          anim.style.setProperty(
+            "--tng-morph-scale",
+            String(Math.min(spec.sx, spec.sy)),
+          );
+          return true;
+        };
+
+        // API toàn cục V170: tính khung bung/thu khớp đúng chiều dài & chiều rộng mục gốc
+        window.__tngComputeExactMorph = (elOrId, triggerBtnOpt) => {
+          const el =
+            typeof elOrId === "string"
+              ? document.getElementById(elOrId)
+              : elOrId;
+          if (!el) return null;
+          const trig =
+            triggerBtnOpt ||
+            (lastTriggerSnap && performance.now() - lastTriggerTs < 2500
+              ? lastTriggerSnap.el
+              : null);
+          const spec = computeExactBoxMorph(el, trig, lastTriggerSnap);
+          if (spec) {
+            applyExactBoxMorph(el, spec);
+            return spec;
+          }
+          clearExactMorphVars(el);
+          return null;
         };
 
         const isHostMenuClosed = (rec) => {
           if (!rec || !rec.closeAnchorKind || !rec.hostMenuId) return false;
           const hostEl = document.getElementById(rec.hostMenuId);
           return !hostEl || !hostEl.classList.contains("show");
+        };
+
+        const shouldUseParentAnchor = (el, rec) =>
+          !!(
+            rec &&
+            rec.closeAnchorKind &&
+            el.id !== "set-menu" &&
+            el.id !== "acc-modal" &&
+            el.id !== "tng-notif-modal" &&
+            !el.classList.contains("drop-menu") &&
+            !el.classList.contains("sub-menu") &&
+            isHostMenuClosed(rec)
+          );
+
+        const refreshRecScale = (el, rec, useParent) => {
+          if (!el || !rec) return null;
+          if (isTinyScaleMenu(el)) {
+            rec.isExactBox = false;
+            applyMorphScale(el, 0.02);
+            return 0.02;
+          }
+          const liveNode =
+            !useParent
+              ? (rec.el && rec.el.isConnected ? rec.el : resolveLiveTrigger(rec))
+              : null;
+          if (liveNode && isExactBoxMorphTarget(el, liveNode)) {
+            const exactSpec = computeExactBoxMorph(el, liveNode, rec);
+            if (exactSpec) {
+              rec.isExactBox = true;
+              rec.panelW = exactSpec.panelW;
+              rec.panelH = exactSpec.panelH;
+              applyExactBoxMorph(el, exactSpec);
+              return Math.min(exactSpec.sx, exactSpec.sy);
+            }
+          }
+          rec.isExactBox = false;
+          const box = resolvePanelBox(el);
+          const livePanel = measureElSize(box);
+          if (livePanel.w > 20) rec.panelW = livePanel.w;
+          if (livePanel.h > 20) rec.panelH = livePanel.h;
+          let targetW = 0;
+          let targetH = 0;
+          if (useParent) {
+            const aEl = resolveAnchorElByKind(rec.closeAnchorKind);
+            const liveAnchor = measureElSize(aEl);
+            if (liveAnchor.w > 0) rec.anchorW = liveAnchor.w;
+            if (liveAnchor.h > 0) rec.anchorH = liveAnchor.h;
+            targetW = rec.anchorW || rec.triggerW || 0;
+            targetH = rec.anchorH || rec.triggerH || 0;
+          } else {
+            const liveTrig = liveNode ? measureElSize(liveNode) : { w: 0, h: 0 };
+            if (liveTrig.w > 0) rec.triggerW = liveTrig.w;
+            if (liveTrig.h > 0) rec.triggerH = liveTrig.h;
+            targetW = rec.triggerW || rec.anchorW || 0;
+            targetH = rec.triggerH || rec.anchorH || 0;
+          }
+          const s = computeFitScale(el, targetW, targetH, rec.panelW, rec.panelH);
+          if (s !== null) applyMorphScale(el, s);
+          return s;
+        };
+
+        // API toàn cục: lấy tâm nút hoặc tâm mục gốc cho các khung dạng bảng (V167)
+        window.__tngResolvePanelCenter = (elOrId, triggerBtnOpt) => {
+          const el =
+            typeof elOrId === "string"
+              ? document.getElementById(elOrId)
+              : elOrId;
+          const readCenter = (node) => {
+            if (!node || !node.isConnected || !node.getBoundingClientRect) {
+              return null;
+            }
+            const r = node.getBoundingClientRect();
+            if (r.width <= 0 || r.height <= 0) return null;
+            return {
+              x: Math.round(r.left + r.width * 0.5),
+              y: Math.round(r.top + r.height * 0.5),
+            };
+          };
+
+          if (triggerBtnOpt && triggerBtnOpt.nodeType === 1) {
+            const c = readCenter(triggerBtnOpt);
+            if (c) return c;
+          }
+
+          if (el) {
+            if (
+              el.id === "m-att-h" ||
+              el.id === "m-att-c" ||
+              el.id === "m-tool-h" ||
+              el.id === "m-tool-c" ||
+              el.id === "m-mod-h" ||
+              el.id === "m-mod-c"
+            ) {
+              const c = readCenter(
+                document.querySelector(`[onclick*="toggleD('${el.id}'"]`),
+              );
+              if (c) return c;
+            } else if (el.id === "set-menu") {
+              const c = readCenter(
+                document.querySelector('.sb-item[onclick*="toggleSet"]'),
+              );
+              if (c) return c;
+            } else if (el.id === "acc-modal") {
+              const c = readCenter(document.getElementById("avt"));
+              if (c) return c;
+            } else if (el.id === "tng-notif-modal") {
+              const c = readCenter(document.getElementById("tng-notif-btn"));
+              if (c) return c;
+            } else if (el.id === "crop-modal-overlay") {
+              const c =
+                readCenter(document.querySelector("#acc-modal .avt-wrapper")) ||
+                readCenter(document.getElementById("avt"));
+              if (c) return c;
+            }
+          }
+
+          if (lastTriggerSnap && performance.now() - lastTriggerTs < 2500) {
+            const liveC = readCenter(lastTriggerSnap.el);
+            if (liveC) return liveC;
+            if (lastTriggerSnap.triggerCenter) {
+              return lastTriggerSnap.triggerCenter;
+            }
+          }
+
+          return null;
+        };
+
+        // API toàn cục: tính tỷ lệ scale vừa khít (ưu tiên chiều cao, tự chuyển sang chiều ngang nếu bảng bị rộng hơn mục - V168)
+        window.__tngComputeHeightScale = (elOrId, triggerBtnOpt) => {
+          const el =
+            typeof elOrId === "string"
+              ? document.getElementById(elOrId)
+              : elOrId;
+          if (!el) return 0.08;
+          if (isTinyScaleMenu(el)) {
+            applyMorphScale(el, 0.02);
+            return 0.02;
+          }
+          let btn = triggerBtnOpt || null;
+          let fallbackW = 0;
+          let fallbackH = 0;
+
+          if (!btn) {
+            if (
+              el.id === "m-att-h" ||
+              el.id === "m-att-c" ||
+              el.id === "m-tool-h" ||
+              el.id === "m-tool-c" ||
+              el.id === "m-mod-h" ||
+              el.id === "m-mod-c"
+            ) {
+              btn = document.querySelector(`[onclick*="toggleD('${el.id}'"]`);
+            } else if (el.id === "set-menu") {
+              btn = document.querySelector('.sb-item[onclick*="toggleSet"]');
+            } else if (el.id === "acc-modal") {
+              btn = document.getElementById("avt");
+            } else if (el.id === "tng-notif-modal") {
+              btn = document.getElementById("tng-notif-btn");
+            } else if (el.classList.contains("ai-options-menu")) {
+              btn =
+                el.previousElementSibling ||
+                el.parentElement?.querySelector(".ai-action-btn");
+            } else if (
+              lastTriggerSnap &&
+              performance.now() - lastTriggerTs < 2500
+            ) {
+              btn = lastTriggerSnap.el;
+              fallbackW = lastTriggerSnap.triggerW || 0;
+              fallbackH = lastTriggerSnap.triggerH || 0;
+            }
+          }
+
+          const btnSz = measureElSize(btn);
+          const targetW = btnSz.w || fallbackW;
+          const targetH = btnSz.h || fallbackH;
+          const s = computeFitScale(el, targetW, targetH, 0, 0);
+          if (s !== null) {
+            applyMorphScale(el, s);
+            return s;
+          }
+          return el.matches && el.matches(LARGE_SEL) ? 0.05 : 0.11;
         };
 
         const scheduleReturnAnchorSettle = (el, rec) => {
@@ -64570,36 +65261,46 @@
             settleOriginTimers.delete(el);
           }
           activeOriginEls.delete(el);
-          if (
-            !rec ||
-            !rec.closeAnchorKind ||
-            el.id === "set-menu" ||
-            el.id === "acc-modal" ||
-            el.id === "tng-notif-modal" ||
-            el.classList.contains("drop-menu") ||
-            el.classList.contains("sub-menu")
-          ) {
-            return;
-          }
-          rec.returnOriginApplied = false;
-          const freshPt = measureAnchorPoint(rec.closeAnchorKind);
-          if (freshPt) rec.anchorPt = freshPt;
-          activeOriginEls.add(el);
+          if (!rec) return;
 
-          // Sau khi nhịp bung 0.85s chạm scale(1), cập nhật trước tâm thu về nút cha (0px dịch chuyển, không giật khi đóng)
+          const hasParentAnchor = !!(
+            rec.closeAnchorKind &&
+            el.id !== "set-menu" &&
+            el.id !== "acc-modal" &&
+            el.id !== "tng-notif-modal" &&
+            !el.classList.contains("drop-menu") &&
+            !el.classList.contains("sub-menu")
+          );
+
+          if (hasParentAnchor) {
+            rec.returnOriginApplied = false;
+            const freshPt = measureAnchorPoint(rec.closeAnchorKind);
+            if (freshPt) rec.anchorPt = freshPt;
+            const aEl = resolveAnchorElByKind(rec.closeAnchorKind);
+            const aSz = measureElSize(aEl);
+            if (aSz.w > 0) rec.anchorW = aSz.w;
+            if (aSz.h > 0) rec.anchorH = aSz.h;
+            activeOriginEls.add(el);
+          }
+
+          // Sau khi nhịp bung 0.85s chạm scale(1), cập nhật trước tâm thu & tỷ lệ chiều cao khớp 1:1 với nút đích (0px dịch chuyển)
           const stId = setTimeout(() => {
             settleOriginTimers.delete(el);
             if (!wasOpen.get(el) || !el.isConnected) return;
             const curRec = triggerMap.get(el);
-            if (!curRec || !curRec.closeAnchorKind) return;
-            if (!isHostMenuClosed(curRec)) return;
-            const ptNow = measureAnchorPoint(curRec.closeAnchorKind) || curRec.anchorPt;
-            if (ptNow) {
-              curRec.anchorPt = ptNow;
-              if (applyReturnAnchorOrigin(el, ptNow)) {
-                curRec.returnOriginApplied = true;
+            if (!curRec) return;
+            const useParent = shouldUseParentAnchor(el, curRec);
+            if (useParent) {
+              const ptNow =
+                measureAnchorPoint(curRec.closeAnchorKind) || curRec.anchorPt;
+              if (ptNow) {
+                curRec.anchorPt = ptNow;
+                if (applyReturnAnchorOrigin(el, ptNow)) {
+                  curRec.returnOriginApplied = true;
+                }
               }
             }
+            refreshRecScale(el, curRec, useParent);
           }, 875);
           settleOriginTimers.set(el, stId);
         };
@@ -64619,6 +65320,7 @@
                 rec.anchorPt = ptNow;
                 if (rec.returnOriginApplied && isHostMenuClosed(rec)) {
                   applyReturnAnchorOrigin(el, ptNow);
+                  refreshRecScale(el, rec, true);
                 }
               }
             });
@@ -64649,6 +65351,9 @@
           if (fromSameOverlay) {
             const prevRec = triggerMap.get(el);
             if (prevRec) {
+              const pSz = measureElSize(resolvePanelBox(el));
+              if (pSz.w > 20) prevRec.panelW = pSz.w;
+              if (pSz.h > 20) prevRec.panelH = pSz.h;
               scheduleReturnAnchorSettle(el, prevRec);
               return;
             }
@@ -64669,13 +65374,39 @@
           );
           if (rec) {
             triggerMap.set(el, rec);
+            // Ghi nhận chiều cao thực của bảng & gắn sẵn tỷ lệ thu khớp chiều cao nút gốc
+            refreshRecScale(el, rec, false);
+            if (el.id === "viewer-modal" || el.id === "settings-page-overlay") {
+              setTimeout(() => {
+                if (!wasOpen.get(el) || !el.isConnected) return;
+                const curRec = triggerMap.get(el);
+                if (curRec) {
+                  const pSz = measureElSize(resolvePanelBox(el));
+                  if (pSz.w > 20) curRec.panelW = pSz.w;
+                  if (pSz.h > 20) curRec.panelH = pSz.h;
+                  if (!curRec.returnOriginApplied) {
+                    refreshRecScale(el, curRec, shouldUseParentAnchor(el, curRec));
+                  }
+                }
+              }, 160);
+            }
             scheduleReturnAnchorSettle(el, rec);
-            // Hủy lịch nảy đang chờ trên chính nút vừa mở lại menu
+            // Hủy lịch nảy đang chờ trên chính nút (hoặc thẻ thư) vừa mở lại
             if (rec.el) {
               const oldBtnTimer = btnCatchTimers.get(rec.el);
               if (oldBtnTimer) {
                 clearTimeout(oldBtnTimer);
                 btnCatchTimers.delete(rec.el);
+              }
+            }
+            if (rec.isLetterDetail && rec.letterCardId) {
+              const cardRef = document.getElementById(rec.letterCardId);
+              if (cardRef) {
+                const oldCardTimer = btnCatchTimers.get(cardRef);
+                if (oldCardTimer) {
+                  clearTimeout(oldCardTimer);
+                  btnCatchTimers.delete(cardRef);
+                }
               }
             }
           }
@@ -64695,22 +65426,78 @@
           }
 
           const recAtClose = triggerMap.get(el);
-          // Nếu người dùng đóng sớm trước khi hết 0.85s: dùng tọa độ đã đo sẵn (TUYỆT ĐỐI không gọi getBoundingClientRect để tránh ép flush layout làm lệch tâm thu!)
+          const useParent = shouldUseParentAnchor(el, recAtClose);
+          // Nếu người dùng đóng sớm trước khi hết 0.85s: dùng tọa độ & chiều cao đã đo sẵn (0 reflow!)
           if (
             recAtClose &&
-            recAtClose.closeAnchorKind &&
+            useParent &&
             !recAtClose.returnOriginApplied &&
-            recAtClose.anchorPt &&
-            el.id !== "set-menu" &&
-            el.id !== "acc-modal" &&
-            el.id !== "tng-notif-modal" &&
-            !el.classList.contains("drop-menu") &&
-            !el.classList.contains("sub-menu") &&
-            isHostMenuClosed(recAtClose)
+            recAtClose.anchorPt
           ) {
             if (applyReturnAnchorOrigin(el, recAtClose.anchorPt)) {
               recAtClose.returnOriginApplied = true;
             }
+          }
+
+          // Đồng bộ tỷ lệ thu: Menu con Cài đặt & menu 3 chấm giữ nhỏ 0.02 gọn đẹp như bản gốc;
+          // Ảnh, Video & Thẻ Sổ ghi chú khớp 100% chiều dài + chiều rộng mục gốc; bảng khác thu vừa khít
+          let sClose = null;
+          if (isTinyScaleMenu(el)) {
+            sClose = 0.02;
+            applyMorphScale(el, 0.02);
+          } else if (recAtClose) {
+            let appliedExact = false;
+            if (!useParent && (recAtClose.isExactBox || el.id === "viewer-modal" || el.id === "notebook-overlay")) {
+              const liveCard =
+                recAtClose.el && recAtClose.el.isConnected
+                  ? recAtClose.el
+                  : resolveLiveTrigger(recAtClose);
+              if (liveCard && isExactBoxMorphTarget(el, liveCard)) {
+                const exactClose = computeExactBoxMorph(el, liveCard, recAtClose);
+                if (exactClose) {
+                  applyExactBoxMorph(el, exactClose);
+                  sClose = Math.min(exactClose.sx, exactClose.sy);
+                  appliedExact = true;
+                }
+              }
+            }
+            if (!appliedExact) {
+              const targetW = useParent
+                ? recAtClose.anchorW || recAtClose.triggerW || 0
+                : recAtClose.triggerW || recAtClose.anchorW || 0;
+              const targetH = useParent
+                ? recAtClose.anchorH || recAtClose.triggerH || 0
+                : recAtClose.triggerH || recAtClose.anchorH || 0;
+              sClose = computeFitScale(
+                el,
+                targetW,
+                targetH,
+                recAtClose.panelW,
+                recAtClose.panelH,
+              );
+              if (sClose !== null) {
+                applyMorphScale(el, sClose);
+              }
+            }
+          }
+
+          // Với popup điều khiển inline style (vốn gán scale(0.02)): nâng lên đúng tỷ lệ mục (trừ menu 3 chấm giữ 0.02)
+          if (el.matches && el.matches(INLINE_SEL) && sClose !== null && !isTinyScaleMenu(el)) {
+            const curTf = (el.style && el.style.transform) || "";
+            if (curTf.includes("scale(0.02)")) {
+              el.style.transform = `translate3d(0, 0, 0) scale3d(${sClose}, ${sClose}, 1)`;
+            }
+          }
+
+          if (el.classList && el.classList.contains("tng-modal-overlay")) {
+            el.classList.add("tng-ov-closing");
+            if (el._tngCloseBlurTimer) clearTimeout(el._tngCloseBlurTimer);
+            el._tngCloseBlurTimer = setTimeout(() => {
+              el._tngCloseBlurTimer = 0;
+              if (!el.classList.contains("show")) {
+                el.classList.remove("tng-ov-closing");
+              }
+            }, 260);
           }
 
           const isLarge = el.matches && el.matches(LARGE_SEL);
@@ -64733,7 +65520,12 @@
           if (prevElTimer) clearTimeout(prevElTimer);
 
           const nowAtClose = performance.now();
-          const baseDelay = isLarge ? 185 : 155;
+          const baseDelay =
+            el.classList && el.classList.contains("tng-exact-morph")
+              ? 295
+              : isLarge
+                ? 265
+                : 230;
           // Nếu người dùng vừa bấm chính nút gốc để tắt, nhích thêm 35ms để :active nhả xong hoàn toàn rồi mới đệm êm
           const selfTapped =
             rec.el &&
@@ -64759,16 +65551,38 @@
             // Nếu ngón tay vẫn đang nhấn đè trực tiếp trên nút thì không chồng thêm nhịp
             if (btn.matches && btn.matches(":active")) return;
 
+            // V174: Đóng trình đọc thư (#tng-mailbox-reader-modal) thu về đúng nút "Chi tiết",
+            // nhưng truyền lực nảy iOS 18 tinh tế lên TOÀN BỘ lá thư (.holiday-letter-card) như bản gốc
+            let bounceTarget = btn;
+            if (
+              el.id === "tng-mailbox-reader-modal" &&
+              (rec.isLetterDetail ||
+                (btn.classList && btn.classList.contains("letter-detail-btn")))
+            ) {
+              const cardEl =
+                (btn.closest && btn.closest(".holiday-letter-card")) ||
+                (rec.letterCardId
+                  ? document.getElementById(rec.letterCardId)
+                  : null);
+              if (cardEl && isTriggerVisible(cardEl)) {
+                bounceTarget = cardEl;
+              }
+            }
+
             const now = performance.now();
-            const lastBtnTs = btnLastCatchTs.get(btn) || 0;
+            const lastBtnTs = btnLastCatchTs.get(bounceTarget) || 0;
             if (now - lastBtnTs < 190) return;
 
-            btnLastCatchTs.set(btn, now);
-            playCatchBounce(btn);
+            btnLastCatchTs.set(bounceTarget, now);
+            playCatchBounce(bounceTarget);
           }, delayMs);
 
           elCatchTimers.set(el, timerId);
           if (rec.el) btnCatchTimers.set(rec.el, timerId);
+          if (rec.isLetterDetail && rec.letterCardId) {
+            const cardRef = document.getElementById(rec.letterCardId);
+            if (cardRef) btnCatchTimers.set(cardRef, timerId);
+          }
         };
 
         const attrObs = new MutationObserver((mutations) => {
@@ -64812,8 +65626,11 @@
               }
             } else if (el.matches(INLINE_SEL)) {
               const tf = (el.style && el.style.transform) || "";
-              const open = tf.includes("scale(1)");
-              const closing = tf.includes("scale(0.02)");
+              const open = tf.includes("scale(1)") || tf.includes("scale3d(1,");
+              const closing =
+                tf.includes("scale(0.02)") ||
+                (tf.includes("scale3d(") && !open) ||
+                (el.style && el.style.opacity === "0");
               const prev = !!wasOpen.get(el);
               if (open && !prev) {
                 wasOpen.set(el, true);
@@ -64845,9 +65662,29 @@
             });
           } else {
             const tf = (el.style && el.style.transform) || "";
-            const open = tf.includes("scale(1)");
+            const open = tf.includes("scale(1)") || tf.includes("scale3d(1,");
             wasOpen.set(el, open);
-            if (open) markOpen(el, el.parentElement || el);
+            if (open) {
+              markOpen(el, el.parentElement || el);
+            } else if (
+              !isTinyScaleMenu(el) &&
+              tf.includes("scale(0.02)") &&
+              lastTriggerSnap &&
+              performance.now() - lastTriggerTs < 1200
+            ) {
+              // Đồng bộ tỷ lệ khởi đầu lúc mở popup inline vừa khít chiều cao & bề ngang mục gốc
+              const liveSnapSz = measureElSize(lastTriggerSnap.el);
+              const sStart = computeFitScale(
+                el,
+                lastTriggerSnap.triggerW || liveSnapSz.w,
+                lastTriggerSnap.triggerH || liveSnapSz.h,
+                0,
+                0,
+              );
+              if (sStart !== null) {
+                el.style.transform = `translate3d(0, 0, 0) scale3d(${sStart}, ${sStart}, 1)`;
+              }
+            }
             attrObs.observe(el, {
               attributes: true,
               attributeFilter: ["style"],
@@ -64895,7 +65732,7 @@
           }).observe(box, { childList: true, subtree: true });
         });
 
-        // Cho phép cập nhật nút gốc khi menu 3 chấm lướt sang mục mới cùng loại (V91)
+        // Cho phép cập nhật nút gốc khi menu 3 chấm lướt sang mục mới cùng loại (V91) hoặc gắn đích thu (V166)
         window.__tngUpdateMorphTrigger = (el, btnEl) => {
           if (!el || !btnEl) return;
           const oldElTimer = elCatchTimers.get(el);
@@ -64907,6 +65744,7 @@
           const rec = buildTriggerRecord(el, snap);
           if (rec) {
             triggerMap.set(el, rec);
+            refreshRecScale(el, rec, shouldUseParentAnchor(el, rec));
             if (wasOpen.get(el)) {
               scheduleReturnAnchorSettle(el, rec);
             }
@@ -69239,11 +70077,22 @@
         };
 
         const captureOriginFromTrigger = (ev, cardEl) => {
-          if (ev && typeof ev.clientX === "number" && (ev.clientX || ev.clientY)) {
+          const trigNode =
+            (cardEl && cardEl.getBoundingClientRect ? cardEl : null) ||
+            (ev && ev.currentTarget && ev.currentTarget.getBoundingClientRect
+              ? ev.currentTarget
+              : null) ||
+            (ev && ev.target && ev.target.closest
+              ? ev.target.closest(".tng-wcard, .tng-notif-item, .d-item, .sb-item, button")
+              : null);
+          const r = trigNode ? trigNode.getBoundingClientRect() : null;
+          if (r && r.width > 0 && r.height > 0) {
+            if (typeof lastClickX !== "undefined") {
+              lastClickX = Math.round(r.left + r.width * 0.5);
+              lastClickY = Math.round(r.top + r.height * 0.5);
+            }
+          } else if (ev && typeof ev.clientX === "number" && (ev.clientX || ev.clientY)) {
             if (typeof lastClickX !== "undefined") { lastClickX = ev.clientX; lastClickY = ev.clientY; }
-          } else if (cardEl && cardEl.getBoundingClientRect) {
-            const r = cardEl.getBoundingClientRect();
-            if (typeof lastClickX !== "undefined") { lastClickX = r.left + r.width / 2; lastClickY = r.top + r.height / 2; }
           }
           document.getElementById("set-menu")?.classList.remove("show");
           document.querySelectorAll(".sub-menu").forEach((x) => x.classList.remove("show"));
@@ -76621,7 +77470,7 @@
                   if (!el.classList.contains("show")) {
                     el.classList.remove("tng-ov-closing");
                   }
-                }, 340);
+                }, 260);
               }
               prevOpenMap.set(el, isOpen);
             }
@@ -81498,7 +82347,7 @@
         -webkit-backface-visibility: hidden;
       }
     </style>
-    <style id="tng-v164-ios27-header-notif-and-mailbox">
+    <style id="tng-v175-ios27-header-notif-and-mailbox">
       /* ====================================================================== */
       /* V128:                                                                  */
       /* 1. QUAN SÁT THÔNG MINH THEO ID MỤC MỚI (KHÔNG BẮT NHẦM CŨ / KHÔNG SÓT) */
@@ -86649,10 +87498,608 @@
           font-size: 13.5px;
         }
       }
-    </style>    <script id="tng-v164-header-notif-and-mailbox-engine">
+    
+      /* ====================================================================== */
+      /* 17. V171: MENU CON & 3 CHẤM THU 0.02 + ẢNH/VIDEO/SỔ BUNG THU MƯỢT 1:1 */
+      /*           + LÀM MỜ NHẸ GIAI ĐOẠN CUỐI CHUẨN IOS 18 120FPS              */
+      /*     • Dạng bảng: bung & thu ngay tại tâm nút/mục, khớp 100% chiều cao  */
+      /*     • Dạng nhỏ (Quản lý tài khoản, xác nhận, alert...): giữ vị trí     */
+      /*       ngón tay nhưng kích thước bung/thu vẫn chuẩn chiều cao mục       */
+      /*     • Khôi phục lớp tan ruột dịu + làm mờ nhẹ (blur 3–3.5px) ở nửa     */
+      /*       cuối khi thu về, nền mở giữ filter: none sắc nét 100%            */
+      /* ====================================================================== */
+
+      /* A. Khôi phục nhịp tan nhẹ nội dung ruột khi thu gọn (chỉ mờ dần từ 0.10s, không cắt gắt) */
+      html
+        body
+        .tng-ios-closing
+        > :not(.tng-glow-pill):not(.tng-set-glass-pill):not(
+          .tng-tm-glass-pill
+        ):not(.tng-sub-water-pill):not(svg[width="0"]) {
+        opacity: 0 !important;
+        transition: opacity 0.12s cubic-bezier(0.4, 0, 0.72, 1) 0.13s !important;
+      }
+
+      /* B. Tắt backdrop-filter thừa trên thanh tiêu đề & vỏ đặc để không bị blur 2 tầng gây lag */
+      html body .sp-header,
+      html body #acc-modal.account-modal {
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+      }
+
+      /* C. Tách nền tối mờ của lớp phủ ra ::before độc lập -> không nhân đôi opacity khi thu */
+      html body .settings-page-overlay,
+      html body .custom-modal-overlay:not(#viewer-modal),
+      html body .tng-modal-overlay,
+      html body .tng-mailbox-overlay {
+        background: transparent !important;
+        background-color: transparent !important;
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+        opacity: 1 !important;
+        visibility: hidden;
+        pointer-events: none;
+        transition: visibility 0s linear 0.37s !important;
+      }
+      html body .settings-page-overlay.show,
+      html body .custom-modal-overlay:not(#viewer-modal).show,
+      html body .tng-modal-overlay.show,
+      html body .tng-mailbox-overlay.show {
+        opacity: 1 !important;
+        visibility: visible;
+        pointer-events: auto;
+        transition: visibility 0s linear 0s !important;
+      }
+
+      /* #viewer-modal giữ nguyên cấu trúc nút đóng/tác vụ nhưng trễ mờ nền để ảnh thu gọn đúng chiều cao thẻ gốc */
+      html body #viewer-modal.custom-modal-overlay {
+        transition:
+          opacity 0.14s cubic-bezier(0.38, 0, 0.72, 1) 0.21s,
+          visibility 0s linear 0.37s !important;
+      }
+      html body #viewer-modal.custom-modal-overlay.show {
+        transition:
+          opacity 0.26s cubic-bezier(0.2, 0.85, 0.25, 1) 0s,
+          visibility 0s linear 0s !important;
+      }
+
+      /* Nâng khung bảng lên trên lớp ::before */
+      html body .settings-page-overlay > .anim-wrapper,
+      html body .custom-modal-overlay:not(#viewer-modal) > .anim-wrapper {
+        z-index: 1 !important;
+      }
+      html body .tng-modal-overlay > .tng-modal-box,
+      html body .tng-mailbox-overlay > .tng-mailbox-box,
+      html body .tng-mailbox-overlay > .holiday-letter-reader {
+        position: relative;
+        z-index: 1 !important;
+      }
+
+      /* Lớp nền tối mờ ::before riêng biệt (chỉ fade opacity thuần GPU, không ảnh hưởng bảng con) */
+      html body .settings-page-overlay::before,
+      html body .custom-modal-overlay:not(#viewer-modal)::before,
+      html body .tng-modal-overlay::before,
+      html body .tng-mailbox-overlay::before {
+        content: "" !important;
+        display: block !important;
+        position: absolute !important;
+        inset: 0 !important;
+        z-index: 0 !important;
+        pointer-events: none !important;
+        background-color: rgba(6, 8, 16, 0.52) !important;
+        opacity: 0 !important;
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+        will-change: opacity;
+        transition: opacity 0.25s cubic-bezier(0.35, 0.1, 0.25, 1) !important;
+      }
+      html body[data-theme="light"] .settings-page-overlay::before,
+      html body[data-theme="light"] .custom-modal-overlay:not(#viewer-modal)::before,
+      html body[data-theme="light"] .tng-modal-overlay::before,
+      html body[data-theme="light"] .tng-mailbox-overlay::before {
+        background-color: rgba(15, 23, 42, 0.28) !important;
+      }
+      html body .settings-page-overlay.show::before,
+      html body .custom-modal-overlay:not(#viewer-modal).show::before,
+      html body .tng-modal-overlay.show::before,
+      html body .tng-mailbox-overlay.show::before {
+        opacity: 1 !important;
+        transition: opacity 0.28s cubic-bezier(0.2, 0.85, 0.25, 1) !important;
+      }
+
+      @media (min-width: 769px) {
+        html body .settings-page-overlay:is(.show, .tng-ov-closing)::before,
+        html body .custom-modal-overlay:not(#viewer-modal):is(.show, .tng-ov-closing)::before,
+        html body .tng-modal-overlay:is(.show, .tng-ov-closing)::before,
+        html body .tng-mailbox-overlay:is(.show, .tng-ov-closing)::before,
+        html body #tng-notif-backdrop:is(.show, .tng-ov-closing) {
+          backdrop-filter: blur(10px) saturate(135%) !important;
+          -webkit-backdrop-filter: blur(10px) saturate(135%) !important;
+        }
+      }
+      @media (max-width: 768px) {
+        html body .settings-page-overlay:is(.show, .tng-ov-closing)::before,
+        html body .custom-modal-overlay:not(#viewer-modal):is(.show, .tng-ov-closing)::before,
+        html body .tng-modal-overlay:is(.show, .tng-ov-closing)::before,
+        html body .tng-mailbox-overlay:is(.show, .tng-ov-closing)::before,
+        html body #tng-notif-backdrop:is(.show, .tng-ov-closing) {
+          backdrop-filter: blur(7px) saturate(130%) !important;
+          -webkit-backdrop-filter: blur(7px) saturate(130%) !important;
+        }
+      }
+
+      /* Tắt hoàn toàn blur của #tng-notif-backdrop khi đã đóng -> giải phóng GPU lúc nghỉ */
+      html body #tng-notif-backdrop:not(.show):not(.tng-ov-closing) {
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+      }
+      html body #tng-notif-backdrop {
+        will-change: opacity;
+        transition:
+          opacity 0.25s cubic-bezier(0.35, 0.1, 0.25, 1),
+          visibility 0s linear 0.27s !important;
+      }
+      html body #tng-notif-backdrop.show {
+        transition:
+          opacity 0.28s cubic-bezier(0.2, 0.85, 0.25, 1),
+          visibility 0s linear 0s !important;
+      }
+
+      /* D. TỶ LỆ THU KHỚP 100% CHIỀU CAO NÚT / MỤC + LÀM MỜ NHẸ GIAI ĐOẠN CUỐI */
+
+      /* 1. Bảng lớn (Cài đặt, Hòm thư, Sổ ghi chú, Trình xem Media, Studio ảnh, App 3D, Thông báo, Hành động đã lên lịch):
+            350ms thu mượt về đúng chiều cao nút/thẻ, mờ dịu + làm mờ nhẹ (blur 3.5px) từ 180ms -> 350ms */
+      html body .settings-page-overlay:not(.show) .anim-wrapper,
+      html body .custom-modal-overlay:not(#custom-modal-overlay):not(.show) .anim-wrapper,
+      html body .tng-mailbox-overlay:not(.show) .tng-mailbox-box,
+      html body .tng-mailbox-overlay:not(.show) .holiday-letter-reader,
+      html body #tng-notif-modal.tng-notif-modal:not(.show),
+      html body .tng-routine-box:not(.show) {
+        transform: translate3d(var(--tng-morph-tx, 0px), var(--tng-morph-ty, 0px), 0)
+          scale3d(
+            var(--tng-morph-sx, var(--tng-morph-scale, 0.06)),
+            var(--tng-morph-sy, var(--tng-morph-scale, 0.06)),
+            1
+          );
+        filter: blur(3.5px);
+      }
+      html body #viewer-modal:not(.show) .anim-wrapper {
+        filter: blur(2.5px);
+      }
+
+      html body .settings-page-overlay.show .anim-wrapper,
+      html body .custom-modal-overlay:not(#custom-modal-overlay).show .anim-wrapper,
+      html body .tng-mailbox-overlay.show .tng-mailbox-box,
+      html body .tng-mailbox-overlay.show .holiday-letter-reader,
+      html body #tng-notif-modal.tng-notif-modal.show,
+      html body .tng-routine-box.show {
+        transform: translate3d(0, 0, 0) scale3d(1, 1, 1);
+        filter: none;
+      }
+
+      html body .settings-page-overlay .anim-wrapper:not([style*="transition: none"]):not([style*="transition:none"]),
+      html body .custom-modal-overlay:not(#custom-modal-overlay) .anim-wrapper:not([style*="transition: none"]):not([style*="transition:none"]),
+      html body .tng-mailbox-box:not([style*="transition: none"]):not([style*="transition:none"]),
+      html body .holiday-letter-reader:not([style*="transition: none"]):not([style*="transition:none"]),
+      html body .tng-routine-box:not([style*="transition: none"]):not([style*="transition:none"]),
+      html body .tng-subpage-box:not([style*="transition: none"]):not([style*="transition:none"]) {
+        transition:
+          transform 0.35s cubic-bezier(0.32, 0.04, 0.14, 1),
+          opacity 0.14s cubic-bezier(0.38, 0, 0.72, 1) 0.21s,
+          filter 0.13s cubic-bezier(0.4, 0, 0.78, 1) 0.215s !important;
+      }
+
+      html body #tng-notif-modal.tng-notif-modal:not([style*="transition: none"]):not([style*="transition:none"]):not(.tng-nm-h-expand):not(.tng-nm-h-shrink):not(.tng-nm-h-lock) {
+        transition:
+          transform 0.35s cubic-bezier(0.32, 0.04, 0.14, 1),
+          opacity 0.14s cubic-bezier(0.38, 0, 0.72, 1) 0.21s,
+          filter 0.13s cubic-bezier(0.4, 0, 0.78, 1) 0.215s,
+          visibility 0s linear 0.35s !important;
+      }
+
+      /* Giữ nguyên nhịp bung lò xo chuẩn iOS 18 khi MỞ (.show) + xóa mờ mượt trong 0.18s đầu */
+      html body .settings-page-overlay.show .anim-wrapper:not([style*="transition: none"]):not([style*="transition:none"]),
+      html body .custom-modal-overlay:not(#custom-modal-overlay).show .anim-wrapper:not([style*="transition: none"]):not([style*="transition:none"]),
+      html body .tng-mailbox-overlay.show .tng-mailbox-box:not([style*="transition: none"]):not([style*="transition:none"]),
+      html body .tng-mailbox-overlay.show .holiday-letter-reader:not([style*="transition: none"]):not([style*="transition:none"]),
+      html body .tng-routine-box.show:not([style*="transition: none"]):not([style*="transition:none"]),
+      html body .tng-subpage-box[style*="scale(1)"]:not([style*="transition: none"]):not([style*="transition:none"]) {
+        transition:
+          transform 0.85s var(--tng-ios18-app),
+          opacity 0.16s var(--tng-ios18-fade-in) 0s,
+          filter 0.18s cubic-bezier(0.16, 1, 0.3, 1) 0s !important;
+      }
+      html body #tng-notif-modal.tng-notif-modal.show:not([style*="transition: none"]):not([style*="transition:none"]):not(.tng-nm-h-expand):not(.tng-nm-h-shrink):not(.tng-nm-h-lock) {
+        transition:
+          transform 0.62s var(--tng-ios18-pop, cubic-bezier(0.22, 1.08, 0.36, 1)),
+          opacity 0.16s var(--tng-ios18-fade-in, cubic-bezier(0.16, 1, 0.3, 1)) 0s,
+          filter 0.18s cubic-bezier(0.16, 1, 0.3, 1) 0s,
+          visibility 0s linear 0s !important;
+      }
+
+      /* 2. Menu nổi & hộp thoại vừa/nhỏ (Avatar #acc-modal, Cài đặt #set-menu, Drop-menu thanh chat, Menu 3 chấm, Modal xác nhận/nhập/quyền):
+            320ms thu gọn đúng 1.00x chiều cao nút gốc, mờ dịu + blur nhẹ 3px ở nửa cuối 160ms -> 320ms */
+      html body .drop-menu:not(.show),
+      html body #set-menu.set-menu:not(.show),
+      html body .hist-options-menu:not(.show),
+      html body .account-modal:not(.show),
+      html body .ai-options-menu:not(.show),
+      html body .tng-modal-overlay:not(.show) .tng-modal-box,
+      html body #tng-perm-prompt-overlay:not(.show) .tng-perm-card,
+      html body #custom-modal-overlay:not(.show) .anim-wrapper {
+        transform: translate3d(0, 0, 0) scale3d(var(--tng-morph-scale, 0.12), var(--tng-morph-scale, 0.12), 1);
+        filter: blur(3px);
+      }
+
+      html body .drop-menu.show,
+      html body #set-menu.set-menu.show,
+      html body .hist-options-menu.show,
+      html body .account-modal.show,
+      html body .ai-options-menu.show,
+      html body .tng-modal-overlay.show .tng-modal-box,
+      html body #tng-perm-prompt-overlay.show .tng-perm-card,
+      html body #custom-modal-overlay.show .anim-wrapper {
+        filter: none;
+      }
+
+      html body .drop-menu:not([style*="transition: none"]):not([style*="transition:none"]),
+      html body #set-menu.set-menu:not([style*="transition: none"]):not([style*="transition:none"]),
+      html body .hist-options-menu:not([style*="transition: none"]):not([style*="transition:none"]),
+      html body .account-modal:not([style*="transition: none"]):not([style*="transition:none"]),
+      html body .ai-options-menu:not([style*="transition: none"]):not([style*="transition:none"]) {
+        transition:
+          transform 0.32s cubic-bezier(0.32, 0.04, 0.14, 1),
+          opacity 0.13s cubic-bezier(0.38, 0, 0.72, 1) 0.19s,
+          filter 0.125s cubic-bezier(0.4, 0, 0.78, 1) 0.195s,
+          visibility 0s linear 0.32s !important;
+      }
+
+      html body .drop-menu.show:not([style*="transition: none"]):not([style*="transition:none"]),
+      html body #set-menu.set-menu.show:not([style*="transition: none"]):not([style*="transition:none"]),
+      html body .hist-options-menu.show:not([style*="transition: none"]):not([style*="transition:none"]),
+      html body .account-modal.show:not([style*="transition: none"]):not([style*="transition:none"]),
+      html body .ai-options-menu.show:not([style*="transition: none"]):not([style*="transition:none"]) {
+        transition:
+          transform 0.85s var(--tng-ios18-pop),
+          opacity 0.15s var(--tng-ios18-fade-in) 0s,
+          filter 0.16s cubic-bezier(0.16, 1, 0.3, 1) 0s,
+          visibility 0s linear 0s !important;
+      }
+
+      @media (min-width: 769px) {
+        html body .sub-menu:not(.show) {
+          transform: translate3d(0, 0, 0) scale3d(0.02, 0.02, 1);
+          filter: blur(2.5px);
+        }
+        html body .sub-menu.show {
+          filter: none;
+        }
+        html body .sub-menu:not([style*="transition: none"]):not([style*="transition:none"]) {
+          transition:
+            transform 0.38s cubic-bezier(0.36, 0.06, 0.2, 1),
+            opacity 0.13s cubic-bezier(0.38, 0, 0.72, 1) 0.19s,
+            filter 0.125s cubic-bezier(0.4, 0, 0.78, 1) 0.195s,
+            visibility 0s linear 0.38s !important;
+        }
+        html body .sub-menu.show:not([style*="transition: none"]):not([style*="transition:none"]) {
+          transition:
+            transform 0.85s var(--tng-ios18-pop),
+            opacity 0.15s var(--tng-ios18-fade-in) 0s,
+            filter 0.16s cubic-bezier(0.16, 1, 0.3, 1) 0s,
+            visibility 0s linear 0s !important;
+        }
+      }
+
+      html body .tng-modal-box:not([style*="transition: none"]):not([style*="transition:none"]),
+      html body #tng-perm-prompt-overlay .tng-perm-card:not([style*="transition: none"]):not([style*="transition:none"]),
+      html body #custom-modal-overlay .anim-wrapper:not([style*="transition: none"]):not([style*="transition:none"]) {
+        transition:
+          transform 0.32s cubic-bezier(0.32, 0.04, 0.14, 1),
+          opacity 0.13s cubic-bezier(0.38, 0, 0.72, 1) 0.19s,
+          filter 0.125s cubic-bezier(0.4, 0, 0.78, 1) 0.195s !important;
+      }
+
+      html body .tng-modal-overlay.show .tng-modal-box:not([style*="transition: none"]):not([style*="transition:none"]),
+      html body #tng-perm-prompt-overlay.show .tng-perm-card:not([style*="transition: none"]):not([style*="transition:none"]),
+      html body #custom-modal-overlay.show .anim-wrapper:not([style*="transition: none"]):not([style*="transition:none"]) {
+        transition:
+          transform 0.85s var(--tng-ios18-pop),
+          opacity 0.15s var(--tng-ios18-fade-in) 0s,
+          filter 0.16s cubic-bezier(0.16, 1, 0.3, 1) 0s !important;
+      }
+
+      /* 3. Toàn bộ Popup / Modal điều khiển inline style (Quản lý tài khoản, Lưu sổ, Xóa, Thông báo, Chọn giờ, 3 chấm Hành động) */
+      html
+        body
+        :is(
+          .tng-subpage-box,
+          .tng-zf-box:not(.tng-routine-box):not(.tng-subpage-box),
+          .tng-saved-card,
+          .tng-del-box,
+          .tng-del-hd-box,
+          .tng-alert-box,
+          .tng-tp-box,
+          #tng-hd-menu-overlay-v37 > .tng-rp-menu,
+          #custom-gender-modal > div,
+          #custom-dob-modal > div,
+          #custom-child-manage-modal > div,
+          #custom-child-add-modal > div,
+          #custom-manage-modal > div,
+          #custom-add-modal > div,
+          #custom-detail-modal > div,
+          #liquid-color-modal > div,
+          #tng-alert-modal-v27 > div,
+          #tng-copy-alert-modal > div,
+          #tng-media-alert > div,
+          #note-saved-modal > div
+        ):is([style*="opacity: 0"], [style*="opacity:0"]) {
+        filter: blur(3px);
+      }
+
+      html
+        body
+        :is(
+          .tng-subpage-box,
+          .tng-zf-box:not(.tng-routine-box):not(.tng-subpage-box),
+          .tng-saved-card,
+          .tng-del-box,
+          .tng-del-hd-box,
+          .tng-alert-box,
+          .tng-tp-box,
+          #tng-hd-menu-overlay-v37 > .tng-rp-menu,
+          #custom-gender-modal > div,
+          #custom-dob-modal > div,
+          #custom-child-manage-modal > div,
+          #custom-child-add-modal > div,
+          #custom-manage-modal > div,
+          #custom-add-modal > div,
+          #custom-detail-modal > div,
+          #liquid-color-modal > div,
+          #tng-alert-modal-v27 > div,
+          #tng-copy-alert-modal > div,
+          #tng-media-alert > div,
+          #note-saved-modal > div
+        )[style*="scale(1)"]:not([style*="opacity: 0"]):not([style*="opacity:0"]) {
+        filter: none;
+      }
+
+      html
+        body
+        :is(
+          .tng-zf-box:not(.tng-routine-box):not(.tng-subpage-box),
+          .tng-saved-card,
+          .tng-del-box,
+          .tng-del-hd-box,
+          .tng-alert-box,
+          .tng-tp-box,
+          #tng-hd-menu-overlay-v37 > .tng-rp-menu,
+          #custom-gender-modal > div,
+          #custom-dob-modal > div,
+          #custom-child-manage-modal > div,
+          #custom-child-add-modal > div,
+          #custom-manage-modal > div,
+          #custom-add-modal > div,
+          #custom-detail-modal > div,
+          #liquid-color-modal > div,
+          #tng-alert-modal-v27 > div,
+          #tng-copy-alert-modal > div,
+          #tng-media-alert > div,
+          #note-saved-modal > div
+        ):not([style*="transition: none"]):not([style*="transition:none"]) {
+        transition:
+          transform 0.32s cubic-bezier(0.32, 0.04, 0.14, 1),
+          opacity 0.13s cubic-bezier(0.38, 0, 0.72, 1) 0.19s,
+          filter 0.125s cubic-bezier(0.4, 0, 0.78, 1) 0.195s !important;
+      }
+
+      html
+        body
+        :is(
+          .tng-zf-box:not(.tng-routine-box):not(.tng-subpage-box),
+          .tng-saved-card,
+          .tng-del-box,
+          .tng-del-hd-box,
+          .tng-alert-box,
+          .tng-tp-box,
+          #tng-hd-menu-overlay-v37 > .tng-rp-menu,
+          #custom-gender-modal > div,
+          #custom-dob-modal > div,
+          #custom-child-manage-modal > div,
+          #custom-child-add-modal > div,
+          #custom-manage-modal > div,
+          #custom-add-modal > div,
+          #custom-detail-modal > div,
+          #liquid-color-modal > div,
+          #tng-alert-modal-v27 > div,
+          #tng-copy-alert-modal > div,
+          #tng-media-alert > div,
+          #note-saved-modal > div
+        )[style*="scale(1)"]:not([style*="transition: none"]):not(
+          [style*="transition:none"]
+        ) {
+        transition:
+          transform 0.85s var(--tng-ios18-pop),
+          opacity 0.15s var(--tng-ios18-fade-in) 0s,
+          filter 0.16s cubic-bezier(0.16, 1, 0.3, 1) 0s !important;
+      }
+
+      /* Giữ nền overlay inline không làm mờ sớm hộp con trước khi hộp co bằng đúng chiều cao nút */
+      html
+        body
+        :is(
+          .tng-saved-overlay,
+          .tng-routine-subpage,
+          .tng-zf-overlay,
+          #custom-gender-modal,
+          #custom-dob-modal,
+          #custom-child-manage-modal,
+          #custom-child-add-modal,
+          #custom-manage-modal,
+          #custom-add-modal,
+          #custom-detail-modal,
+          #liquid-color-modal,
+          #tng-alert-modal-v27,
+          #tng-copy-alert-modal,
+          #tng-media-alert,
+          #note-saved-modal
+        ) {
+        transition: opacity 0.14s cubic-bezier(0.38, 0, 0.72, 1) 0.19s !important;
+      }
+      html
+        body
+        :is(
+          .tng-saved-overlay,
+          .tng-routine-subpage,
+          .tng-zf-overlay,
+          #custom-gender-modal,
+          #custom-dob-modal,
+          #custom-child-manage-modal,
+          #custom-child-add-modal,
+          #custom-manage-modal,
+          #custom-add-modal,
+          #custom-detail-modal,
+          #liquid-color-modal,
+          #tng-alert-modal-v27,
+          #tng-copy-alert-modal,
+          #tng-media-alert,
+          #note-saved-modal
+        )[style*="opacity: 1"],
+      html
+        body
+        :is(
+          .tng-saved-overlay,
+          .tng-routine-subpage,
+          .tng-zf-overlay,
+          #custom-gender-modal,
+          #custom-dob-modal,
+          #custom-child-manage-modal,
+          #custom-child-add-modal,
+          #custom-manage-modal,
+          #custom-add-modal,
+          #custom-detail-modal,
+          #liquid-color-modal,
+          #tng-alert-modal-v27,
+          #tng-copy-alert-modal,
+          #tng-media-alert,
+          #note-saved-modal
+        )[style*="opacity:1"] {
+        transition: opacity 0.26s cubic-bezier(0.2, 0.85, 0.25, 1) 0s !important;
+      }
+
+      /* 4. V171: Khóa toàn bộ menu 3 chấm thu/bung tinh gọn từ 0.02 mượt mà như bản gốc */
+      html body .hist-options-menu:not(.show),
+      html body .ai-options-menu:not(.show) {
+        transform: translate3d(0, 0, 0) scale3d(0.02, 0.02, 1);
+        filter: blur(2.8px);
+      }
+      html body .hist-options-menu:not(.show):not([style*="transition: none"]):not([style*="transition:none"]),
+      html body .ai-options-menu:not(.show):not([style*="transition: none"]):not([style*="transition:none"]) {
+        transition:
+          transform 0.38s cubic-bezier(0.36, 0.06, 0.2, 1),
+          opacity 0.13s cubic-bezier(0.38, 0, 0.72, 1) 0.19s,
+          filter 0.125s cubic-bezier(0.4, 0, 0.78, 1) 0.195s,
+          visibility 0s linear 0.38s !important;
+      }
+      html body #tng-hd-menu-overlay-v37 > .tng-rp-menu:not([style*="scale(1)"]):not([style*="transition: none"]):not([style*="transition:none"]) {
+        transition:
+          transform 0.38s cubic-bezier(0.36, 0.06, 0.2, 1),
+          opacity 0.13s cubic-bezier(0.38, 0, 0.72, 1) 0.19s,
+          filter 0.125s cubic-bezier(0.4, 0, 0.78, 1) 0.195s !important;
+      }
+
+      /* 5. V171: Hiệu ứng bung/thu mượt 120fps chuẩn iOS 18 Photos & Notes cho Ảnh, Video & Sổ ghi chú (.tng-exact-morph) */
+      :root {
+        --tng-ios18-exact-open: cubic-bezier(0.22, 1.04, 0.32, 1);
+      }
+      @supports (transition-timing-function: linear(0, 1)) {
+        :root {
+          --tng-ios18-exact-open: linear(
+            0,
+            0.092,
+            0.278,
+            0.486,
+            0.668,
+            0.812,
+            0.912,
+            0.974,
+            1.007,
+            1.019,
+            1.019,
+            1.014,
+            1.008,
+            1.003,
+            1,
+            0.999,
+            0.999,
+            1,
+            1
+          );
+        }
+      }
+
+      /* Ảnh & Video (#viewer-modal.tng-exact-morph): nổi trực tiếp từ thẻ gốc, không chớp tối, không nhân đôi opacity khi thu */
+      html body #viewer-modal.tng-exact-morph.custom-modal-overlay:not(.show) {
+        transition:
+          opacity 0.12s cubic-bezier(0.35, 0, 0.72, 1) 0.27s,
+          visibility 0s linear 0.40s !important;
+      }
+      html body #viewer-modal.tng-exact-morph.custom-modal-overlay.show {
+        transition:
+          opacity 0.22s cubic-bezier(0.2, 0.85, 0.25, 1) 0s,
+          visibility 0s linear 0s !important;
+      }
+      html body #viewer-modal.tng-exact-morph:not(.show) .viewer-close,
+      html body #viewer-modal.tng-exact-morph:not(.show) #tng-top-actions,
+      html body #viewer-modal.tng-exact-morph:not(.show) #tng-bottom-actions {
+        opacity: 0 !important;
+        transition: opacity 0.15s ease-out 0s !important;
+      }
+      html body #viewer-modal.tng-exact-morph:not(.show) .anim-wrapper {
+        opacity: 0.18;
+        filter: blur(1.2px);
+      }
+      html body #viewer-modal.tng-exact-morph .anim-wrapper:not([style*="transition: none"]):not([style*="transition:none"]) {
+        transition:
+          transform 0.38s cubic-bezier(0.28, 0.04, 0.14, 1),
+          opacity 0.12s cubic-bezier(0.35, 0, 0.72, 1) 0.26s,
+          filter 0.11s cubic-bezier(0.4, 0, 0.78, 1) 0.26s !important;
+      }
+      html body #viewer-modal.tng-exact-morph.show .anim-wrapper:not([style*="transition: none"]):not([style*="transition:none"]) {
+        transition:
+          transform 0.58s var(--tng-ios18-exact-open),
+          opacity 0.14s cubic-bezier(0.2, 0.9, 0.3, 1) 0s,
+          filter 0.14s ease-out 0s !important;
+      }
+
+      /* Sổ ghi chú mở từ Tất cả sổ ghi chú (#notebook-overlay.tng-exact-morph): bung/thu 1:1 mượt như lụa, ruột giữ rõ tới cuối nhịp */
+      html body #notebook-overlay.tng-exact-morph.custom-modal-overlay:not(.show) {
+        transition: visibility 0s linear 0.40s !important;
+      }
+      html body #notebook-overlay.tng-exact-morph.custom-modal-overlay.show {
+        transition: visibility 0s linear 0s !important;
+      }
+      html body #notebook-overlay.tng-exact-morph:not(.show) .anim-wrapper {
+        filter: blur(1.8px);
+      }
+      html body #notebook-overlay.tng-exact-morph .anim-wrapper:not([style*="transition: none"]):not([style*="transition:none"]) {
+        transition:
+          transform 0.38s cubic-bezier(0.28, 0.04, 0.14, 1),
+          opacity 0.12s cubic-bezier(0.35, 0, 0.72, 1) 0.26s,
+          filter 0.11s cubic-bezier(0.4, 0, 0.78, 1) 0.26s !important;
+      }
+      html body #notebook-overlay.tng-exact-morph.show .anim-wrapper:not([style*="transition: none"]):not([style*="transition:none"]) {
+        transition:
+          transform 0.60s var(--tng-ios18-exact-open),
+          opacity 0.16s cubic-bezier(0.2, 0.9, 0.3, 1) 0s,
+          filter 0.16s ease-out 0s !important;
+      }
+      html body #notebook-overlay.tng-exact-morph .tng-ios-closing > :not(.tng-glow-pill):not(svg[width="0"]) {
+        transition: opacity 0.13s cubic-bezier(0.4, 0, 0.72, 1) 0.17s !important;
+      }
+</style>    <script id="tng-v175-header-notif-and-mailbox-engine">
       (function () {
-        if (window.__tngV164Init) return;
-        window.__tngV164Init = true;
+        if (window.__tngV175Init) return;
+        window.__tngV175Init = true;
 
         /* ==================================================================== */
         /* 1. ĐỒNG BỘ TÀI KHOẢN (CURA <-> WINDOW.CURA) & THANH CUỘN HEADER      */
@@ -88130,7 +89577,22 @@
         const openNotifAction = (act, ev, item = null) => {
           const SC = getSC();
           const applyOriginCoords = () => {
-            if (ev && typeof ev.clientX === "number" && typeof ev.clientY === "number") {
+            const cardEl =
+              (ev && ev.target && ev.target.closest
+                ? ev.target.closest(".tng-notif-item")
+                : null) ||
+              (ev && ev.currentTarget && ev.currentTarget.getBoundingClientRect
+                ? ev.currentTarget
+                : null);
+            const r = cardEl ? cardEl.getBoundingClientRect() : null;
+            if (r && r.width > 0 && r.height > 0) {
+              try {
+                if (typeof lastClickX !== "undefined") {
+                  lastClickX = Math.round(r.left + r.width * 0.5);
+                  lastClickY = Math.round(r.top + r.height * 0.5);
+                }
+              } catch (_) {}
+            } else if (ev && typeof ev.clientX === "number" && typeof ev.clientY === "number") {
               try {
                 if (typeof lastClickX !== "undefined") {
                   lastClickX = ev.clientX;
@@ -89906,19 +91368,32 @@
           return bd;
         };
 
+        let _tngCachedBellOrigin = "";
         const computeBellTransformOrigin = (nm) => {
           const btn = document.getElementById("tng-notif-btn");
           const modalW = Math.min(800, Math.round(window.innerWidth * 0.95));
           const modalLeft = Math.round((window.innerWidth - modalW) * 0.5);
           const modalTop = Math.round(window.innerHeight * 0.075);
-          if (!btn) return `${Math.round(modalW - 56)}px -14px`;
+          if (!btn) {
+            _tngCachedBellOrigin = `${Math.round(modalW - 56)}px -14px`;
+            return _tngCachedBellOrigin;
+          }
           const br = btn.getBoundingClientRect();
           const bx = br.left + br.width * 0.5;
           const by = br.top + br.height * 0.5;
           const ox = Math.round(bx - modalLeft);
           const oy = Math.round(by - modalTop);
-          return `${ox}px ${oy}px`;
+          _tngCachedBellOrigin = `${ox}px ${oy}px`;
+          return _tngCachedBellOrigin;
         };
+
+        window.addEventListener(
+          "resize",
+          () => {
+            _tngCachedBellOrigin = "";
+          },
+          { passive: true },
+        );
 
         const closeNotifModalClean = (nm) => {
           if (!nm) return;
@@ -89930,28 +91405,58 @@
             cancelAnimationFrame(nm._tngNotifRaf2);
             nm._tngNotifRaf2 = 0;
           }
+          if (nm._tngCloseCleanupTimer) {
+            clearTimeout(nm._tngCloseCleanupTimer);
+            nm._tngCloseCleanupTimer = 0;
+          }
           if (notifExitFoldTimer) {
             clearTimeout(notifExitFoldTimer);
             notifExitFoldTimer = 0;
           }
           modalHeightSeq += 1;
           stackAnimSeq += 1;
+
           const bd = document.getElementById("tng-notif-backdrop");
-          if (bd) bd.classList.remove("show");
-          nm.style.transformOrigin = computeBellTransformOrigin(nm);
+          if (bd) {
+            if (bd.classList.contains("show")) {
+              bd.classList.add("tng-ov-closing");
+              if (bd._tngCloseBlurTimer) clearTimeout(bd._tngCloseBlurTimer);
+              bd._tngCloseBlurTimer = setTimeout(() => {
+                bd._tngCloseBlurTimer = 0;
+                if (!bd.classList.contains("show")) {
+                  bd.classList.remove("tng-ov-closing");
+                }
+              }, 260);
+            }
+            bd.classList.remove("show");
+          }
+
+          // Dùng tâm chuông đã đo sẵn khi mở -> tuyệt đối 0 reflow lúc đóng (120fps)
+          if (_tngCachedBellOrigin) {
+            nm.style.transformOrigin = _tngCachedBellOrigin;
+          } else {
+            nm.style.transformOrigin = computeBellTransformOrigin(nm);
+          }
           nm.style.transition = "";
           nm.style.transform = "";
           nm.style.opacity = "";
-          nm.style.height = "";
-          nm.classList.remove("show", "tng-nm-h-expand", "tng-nm-h-shrink", "tng-nm-h-lock", "is-select-mode");
-          notifSelectMode = false;
-          notifSelectedIds.clear();
-          expandedStacks.clear();
-          savedExpandedBeforeSelect = null;
-          lastStackAction = null;
-          lastNotifSelActive = false;
-          lastNotifSelCount = 0;
-          if (activeSwipeRow) closeNotifSwipeRow(activeSwipeRow, true);
+          nm.classList.remove("show", "tng-nm-h-expand", "tng-nm-h-shrink", "tng-nm-h-lock");
+
+          // Hoãn dọn trạng thái chọn/height/vuốt sau khi hiệu ứng thu 360ms kết thúc để không giật khung hình
+          nm._tngCloseCleanupTimer = setTimeout(() => {
+            nm._tngCloseCleanupTimer = 0;
+            if (nm.classList.contains("show")) return;
+            nm.style.height = "";
+            nm.classList.remove("is-select-mode");
+            notifSelectMode = false;
+            notifSelectedIds.clear();
+            expandedStacks.clear();
+            savedExpandedBeforeSelect = null;
+            lastStackAction = null;
+            lastNotifSelActive = false;
+            lastNotifSelCount = 0;
+            if (activeSwipeRow) closeNotifSwipeRow(activeSwipeRow, true);
+          }, 380);
         };
 
         window.toggleNotifModal = function (e, forceClose = false) {
@@ -89981,14 +91486,31 @@
               cancelAnimationFrame(nm._tngNotifRaf2);
               nm._tngNotifRaf2 = 0;
             }
+            if (nm._tngCloseCleanupTimer) {
+              clearTimeout(nm._tngCloseCleanupTimer);
+              nm._tngCloseCleanupTimer = 0;
+            }
             modalHeightSeq += 1;
             stackAnimSeq += 1;
             notifSelectMode = false;
             notifSelectedIds.clear();
+            expandedStacks.clear();
+            savedExpandedBeforeSelect = null;
+            lastStackAction = null;
+            lastNotifSelActive = false;
+            lastNotifSelCount = 0;
+            if (activeSwipeRow) closeNotifSwipeRow(activeSwipeRow, true);
             nm.classList.remove("tng-ios-closing", "tng-nm-h-expand", "tng-nm-h-shrink", "tng-nm-h-lock", "is-select-mode");
             nm.style.height = "";
 
             const bd = ensureNotifBackdrop();
+            if (bd) {
+              if (bd._tngCloseBlurTimer) {
+                clearTimeout(bd._tngCloseBlurTimer);
+                bd._tngCloseBlurTimer = 0;
+              }
+              bd.classList.remove("tng-ov-closing");
+            }
             observeSmartRedBadges();
             checkScheduledReminders();
             window.renderNotifModal();
@@ -89996,7 +91518,11 @@
             nm.style.transition = "none";
             nm.style.transformOrigin = computeBellTransformOrigin(nm);
             nm.style.opacity = "0";
-            nm.style.transform = "translate3d(0, 0, 0) scale3d(0.02, 0.02, 1)";
+            const _sNotif =
+              typeof window.__tngComputeHeightScale === "function"
+                ? window.__tngComputeHeightScale(nm, btn)
+                : 0.055;
+            nm.style.transform = `translate3d(0, 0, 0) scale3d(${_sNotif}, ${_sNotif}, 1)`;
             void nm.offsetWidth;
             syncAllStackTopHeights(document.getElementById("tng-notif-list"));
 
@@ -90768,7 +92294,7 @@
         };
 
         const origOpenMailboxReader = window.openMailboxReader;
-        if (typeof origOpenMailboxReader === "function" && !origOpenMailboxReader.__tngV164Wrapped) {
+        if (typeof origOpenMailboxReader === "function" && !origOpenMailboxReader.__tngV175Wrapped) {
           window.openMailboxReader = function (id, e) {
             syncCurABridge();
             const readerBox = document.getElementById("tng-mailbox-reader-box");
@@ -90801,11 +92327,11 @@
             } catch (_) {}
             return res;
           };
-          window.openMailboxReader.__tngV164Wrapped = true;
+          window.openMailboxReader.__tngV175Wrapped = true;
         }
 
         const origToggleMailbox = window.toggleMailbox;
-        if (typeof origToggleMailbox === "function" && !origToggleMailbox.__tngV164Wrapped) {
+        if (typeof origToggleMailbox === "function" && !origToggleMailbox.__tngV175Wrapped) {
           window.toggleMailbox = function (e, forceClose = false) {
             syncCurABridge();
             const modal = document.getElementById("tng-mailbox-modal");
@@ -90821,7 +92347,7 @@
             }
             return origToggleMailbox.apply(this, arguments);
           };
-          window.toggleMailbox.__tngV164Wrapped = true;
+          window.toggleMailbox.__tngV175Wrapped = true;
         }
 
         /* ==================================================================== */
@@ -91119,7 +92645,7 @@
           }
         };
 
-        const bootV164 = () => {
+        const bootV175 = () => {
           syncCurABridge();
           document.querySelectorAll("#tng-mailbox-list .holiday-letter-card").forEach((c) => {
             applyLetterGlassVars(c, c.style.background || c.style.backgroundImage);
@@ -91205,9 +92731,9 @@
         };
 
         if (document.readyState === "loading") {
-          document.addEventListener("DOMContentLoaded", bootV164, { once: true });
+          document.addEventListener("DOMContentLoaded", bootV175, { once: true });
         } else {
-          bootV164();
+          bootV175();
         }
       })();
     </script>
