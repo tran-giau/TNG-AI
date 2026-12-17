@@ -1095,7 +1095,7 @@
         opacity: 0;
         visibility: hidden;
         pointer-events: none;
-        transition: opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.42s;
+        transition: opacity 0.85s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.85s;
       }
       .sb-overlay.show {
         opacity: 1;
@@ -1327,7 +1327,7 @@
         line-height: 1.6;
         font-size: 16px;
         width: 100%;
-        animation: iosLiquidPopFull 0.48s cubic-bezier(0.22, 1, 0.36, 1) both;
+        animation: iosLiquidPopFull 0.85s cubic-bezier(0.16, 1, 0.3, 1) both;
         will-change: transform, opacity;
       }
       .user-row {
@@ -1347,7 +1347,7 @@
         border-radius: 15px;
         margin-bottom: 8px;
         box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
-        animation: iosLiquidPopFull 0.48s cubic-bezier(0.22, 1, 0.36, 1) both;
+        animation: iosLiquidPopFull 0.85s cubic-bezier(0.16, 1, 0.3, 1) both;
         will-change: transform, opacity;
         cursor: pointer;
       }
@@ -2902,8 +2902,8 @@
         visibility: hidden;
         pointer-events: none;
         transition:
-          opacity 0.46s cubic-bezier(0.20, 0.90, 0.28, 1),
-          visibility 0.46s;
+          opacity 0.85s cubic-bezier(0.16, 1, 0.3, 1),
+          visibility 0.85s;
       }
       .live-overlay.show {
         opacity: 1;
@@ -2921,7 +2921,7 @@
         font-size: 13px;
         font-weight: 600;
         border: 1px solid var(--chat-user-border);
-        transition: transform 0.42s var(--tng-ios18-pop, cubic-bezier(0.22, 1.12, 0.36, 1)), opacity 0.22s ease;
+        transition: all 0.85s cubic-bezier(0.16, 1, 0.3, 1);
         transform: scale(0.02);
         transform-origin: left center;
       }
@@ -4930,13 +4930,13 @@
         pointer-events: none !important;
         will-change: max-height, padding, row-gap, opacity;
         transition:
-          max-height 0.48s cubic-bezier(0.34, -2.4, 0.64, 1),
-          padding-top 0.48s cubic-bezier(0.34, -2.8, 0.64, 1),
-          padding-bottom 0.48s cubic-bezier(0.34, -2.8, 0.64, 1),
-          row-gap 0.48s cubic-bezier(0.34, -2.8, 0.64, 1),
-          opacity 0.14s ease 0.34s,
-          border-width 0s linear 0.44s,
-          visibility 0s linear 0.48s !important;
+          max-height 0.78s cubic-bezier(0.34, -3.1, 0.64, 1),
+          padding-top 0.78s cubic-bezier(0.34, -3.8, 0.64, 1),
+          padding-bottom 0.78s cubic-bezier(0.34, -3.8, 0.64, 1),
+          row-gap 0.78s cubic-bezier(0.34, -3.8, 0.64, 1),
+          opacity 0.15s ease 0.62s,
+          border-width 0s linear 0.72s,
+          visibility 0s linear 0.78s !important;
       }
 
       /* Đồng bộ Giao diện Sáng */
@@ -4956,11 +4956,11 @@
         pointer-events: auto !important;
         border-width: 1px !important;
         transition:
-          max-height 0.56s cubic-bezier(0.34, 3.4, 0.64, 1),
-          padding-top 0.56s cubic-bezier(0.34, 4.0, 0.64, 1),
-          padding-bottom 0.56s cubic-bezier(0.34, 4.0, 0.64, 1),
-          row-gap 0.56s cubic-bezier(0.34, 4.0, 0.64, 1),
-          opacity 0.12s ease 0s,
+          max-height 0.78s cubic-bezier(0.34, 4.5, 0.64, 1),
+          padding-top 0.78s cubic-bezier(0.34, 5.2, 0.64, 1),
+          padding-bottom 0.78s cubic-bezier(0.34, 5.2, 0.64, 1),
+          row-gap 0.78s cubic-bezier(0.34, 5.2, 0.64, 1),
+          opacity 0.1s ease 0s,
           border-width 0s linear 0s,
           visibility 0s linear 0s !important;
       }
@@ -18793,7 +18793,7 @@
         gap: 0;
         will-change: transform;
         transform: translate3d(0%, 0, 0);
-        transition: transform 0.50s cubic-bezier(0.18, 0.96, 0.28, 1);
+        transition: transform 0.72s cubic-bezier(0.16, 1, 0.3, 1);
       }
       .tng-i27-track.is-instant {
         transition: none !important;
@@ -25051,12 +25051,20 @@
         content-visibility: hidden !important;
       }
 
-      /* 2. Đóng băng mọi animation nền phía sau khi đang mở bất kỳ bảng lớn nào */
+      /* 2. Đóng băng animation trang trí nền khi mở bảng lớn, KHÔNG chạm tới khung nhắn tin (#chat / #cb) của người dùng & AI */
       html body.tng-overlay-open #tng-ios27-ambient-stage,
       html body.tng-overlay-open #tng-ios27-ambient-stage *,
-      html body.tng-overlay-open .main *,
       html body.tng-overlay-open .sidebar:not(.open) * {
         animation-play-state: paused !important;
+      }
+      html body #chat,
+      html body #chat *,
+      html body #cb,
+      html body #cb .msg-row,
+      html body #cb .user-msg,
+      html body #cb .ai-msg,
+      html body #cb .chat-img {
+        animation-play-state: running !important;
       }
 
       /* 3. Kiến trúc tối ưu toàn diện trên điện thoại (<= 768px) */
@@ -26930,7 +26938,7 @@
         align-items: center !important;
         gap: 0 !important;
         transform: translate3d(0, 0, 0);
-        transition: transform 0.50s cubic-bezier(0.18, 0.96, 0.28, 1);
+        transition: transform 0.72s cubic-bezier(0.16, 1, 0.3, 1);
         will-change: transform;
         backface-visibility: hidden;
         -webkit-backface-visibility: hidden;
@@ -26966,7 +26974,7 @@
         -webkit-backface-visibility: hidden;
       }
     </style>
-    <style id="tng-v198-ios27-header-notif-and-mailbox">
+    <style id="tng-v202-ios27-header-notif-and-mailbox">
       /* ====================================================================== */
       /* V128:                                                                  */
       /* 1. QUAN SÁT THÔNG MINH THEO ID MỤC MỚI (KHÔNG BẮT NHẦM CŨ / KHÔNG SÓT) */
@@ -33308,6 +33316,617 @@
       }
       html body #custom-modal-overlay.tng-exact-morph.tng-am-classic-modal.show .anim-wrapper {
         transform: translate3d(0, 0, 0) scale3d(1, 1, 1) !important;
+      }
+
+      /* 15. V200: GIỮ ĐÚNG ÉP 1:1 HÌNH DẠNG MỤC + LÒ XO ÊM (~1.8% NẢY) & TAN CHỮ ĐÚNG PHA CHO MỤC ÉP NGANG */
+      :root {
+        --tng-ios18-horiz-open: cubic-bezier(0.22, 1.03, 0.32, 1);
+        --tng-ios18-horiz-close: cubic-bezier(0.20, 0.90, 0.28, 1);
+      }
+      @supports (transition-timing-function: linear(0, 1)) {
+        :root {
+          /* Lò xo siêu êm riêng cho ép ngang 1:1 (nảy tinh tế ~1.8%, không bóp eo khi co ngang từ 2.0 -> 1.0) */
+          --tng-ios18-horiz-open: linear(
+            0.0,
+            0.0766,
+            0.1788,
+            0.2922,
+            0.4065,
+            0.515,
+            0.6137,
+            0.7003,
+            0.7742,
+            0.8355,
+            0.8851,
+            0.9242,
+            0.9542,
+            0.9766,
+            0.9926,
+            1.0036,
+            1.0106,
+            1.0146,
+            1.0165,
+            1.0168,
+            1.016,
+            1.0146,
+            1.0129,
+            1.011,
+            1.0092,
+            1.0074,
+            1.0059,
+            1.0045,
+            1.0034,
+            1.0024,
+            1.0017,
+            1.0011,
+            1.0
+          );
+          --tng-ios18-horiz-close: linear(
+            0.0,
+            0.1233,
+            0.2422,
+            0.3522,
+            0.4513,
+            0.5387,
+            0.6147,
+            0.68,
+            0.7355,
+            0.7822,
+            0.8214,
+            0.854,
+            0.881,
+            0.9032,
+            0.9215,
+            0.9365,
+            0.9487,
+            0.9586,
+            0.9667,
+            0.9733,
+            0.9785,
+            0.9828,
+            0.9862,
+            0.989,
+            0.9912,
+            0.993,
+            0.9944,
+            0.9955,
+            1.0
+          );
+        }
+      }
+
+      /* Phân tầng z-index chuẩn để các bảng con xếp chồng lên bảng mẹ không bị che khuất */
+      html body #custom-modal-overlay.custom-modal-overlay,
+      html body .tng-modal-overlay {
+        z-index: 10000004 !important;
+      }
+      html body #crop-modal-overlay.custom-modal-overlay {
+        z-index: 10000006 !important;
+      }
+      html body #tng-alert-modal-v27 {
+        z-index: 10000008 !important;
+      }
+
+      /* Đường cong lò xo êm hài hòa riêng cho mọi bảng & hộp thoại ép 1:1 từ mục ngang (.tng-horiz-morph) */
+      html body .settings-page-overlay.tng-horiz-morph:not(.show) .anim-wrapper:not([style*="transition: none"]):not([style*="transition:none"]),
+      html body .custom-modal-overlay.tng-horiz-morph:not(.show) .anim-wrapper:not([style*="transition: none"]):not([style*="transition:none"]),
+      html body #custom-modal-overlay.tng-horiz-morph.tng-am-classic-modal:not(.show) .anim-wrapper:not([style*="transition: none"]):not([style*="transition:none"]) {
+        transition:
+          transform var(--tng-dur-close, 0.38s) var(--tng-ios18-horiz-close),
+          opacity var(--tng-fade-out-dur, 0.16s) var(--tng-ios18-fade-out) var(--tng-fade-out-delay, 0.16s) !important;
+      }
+      html body .settings-page-overlay.tng-horiz-morph.show .anim-wrapper:not([style*="transition: none"]):not([style*="transition:none"]),
+      html body .custom-modal-overlay.tng-horiz-morph.show .anim-wrapper:not([style*="transition: none"]):not([style*="transition:none"]),
+      html body #custom-modal-overlay.tng-horiz-morph.tng-am-classic-modal.show .anim-wrapper:not([style*="transition: none"]):not([style*="transition:none"]) {
+        transition:
+          transform var(--tng-dur-open, 0.58s) var(--tng-ios18-horiz-open),
+          opacity var(--tng-fade-in-dur, 0.20s) var(--tng-ios18-fade-in) 0s !important;
+      }
+      html body .settings-page-overlay.tng-horiz-morph .settings-page-content,
+      html body .settings-page-overlay.tng-horiz-morph .tng-i27-shell,
+      html body .custom-modal-overlay.tng-horiz-morph .custom-modal,
+      html body #custom-modal-overlay.tng-horiz-morph .custom-modal {
+        transition: border-radius var(--tng-dur-close, 0.38s) var(--tng-ios18-horiz-close) !important;
+      }
+      html body .settings-page-overlay.tng-horiz-morph.show .settings-page-content,
+      html body .settings-page-overlay.tng-horiz-morph.show .tng-i27-shell,
+      html body .custom-modal-overlay.tng-horiz-morph.show .custom-modal,
+      html body #custom-modal-overlay.tng-horiz-morph.show .custom-modal {
+        transition: border-radius var(--tng-dur-open, 0.58s) var(--tng-ios18-horiz-open) !important;
+      }
+
+      html body :is(
+        .tng-plan-pay-box,
+        .tng-sub-activity-box,
+        .tng-routine-box,
+        .tng-subpage-box,
+        .tng-zf-box,
+        .tng-saved-card,
+        .tng-del-box,
+        .tng-del-hd-box,
+        .tng-alert-box,
+        .tng-tp-box,
+        #custom-gender-modal > div,
+        #custom-dob-modal > div,
+        #custom-child-manage-modal > div,
+        #custom-child-add-modal > div,
+        #custom-manage-modal > div,
+        #custom-add-modal > div,
+        #custom-detail-modal > div,
+        #liquid-color-modal > div,
+        #tng-alert-modal-v27 > div,
+        #tng-copy-alert-modal > div,
+        #tng-media-alert > div,
+        #note-saved-modal > div
+      ).tng-horiz-morph:not([style*="transition: none"]):not([style*="transition:none"]) {
+        transition:
+          transform var(--tng-dur-close, 0.38s) var(--tng-ios18-horiz-close),
+          border-radius var(--tng-dur-close, 0.38s) var(--tng-ios18-horiz-close),
+          opacity var(--tng-fade-out-dur, 0.16s) var(--tng-ios18-fade-out) var(--tng-fade-out-delay, 0.16s) !important;
+      }
+      html body :is(
+        .tng-plan-pay-box,
+        .tng-sub-activity-box,
+        .tng-routine-box,
+        .tng-subpage-box,
+        .tng-zf-box,
+        .tng-saved-card,
+        .tng-del-box,
+        .tng-del-hd-box,
+        .tng-alert-box,
+        .tng-tp-box,
+        #custom-gender-modal > div,
+        #custom-dob-modal > div,
+        #custom-child-manage-modal > div,
+        #custom-child-add-modal > div,
+        #custom-manage-modal > div,
+        #custom-add-modal > div,
+        #custom-detail-modal > div,
+        #liquid-color-modal > div,
+        #tng-alert-modal-v27 > div,
+        #tng-copy-alert-modal > div,
+        #tng-media-alert > div,
+        #note-saved-modal > div
+      ).tng-horiz-morph[style*="scale(1)"]:not([style*="transition: none"]):not([style*="transition:none"]) {
+        transition:
+          transform var(--tng-dur-open, 0.58s) var(--tng-ios18-horiz-open),
+          border-radius var(--tng-dur-open, 0.58s) var(--tng-ios18-horiz-open),
+          opacity var(--tng-fade-in-dur, 0.20s) var(--tng-ios18-fade-in) 0s !important;
+      }
+
+      /* Tan mờ chữ ĐÚNG PHA cho mục ép ngang 1:1:
+         - Lúc đóng: ruột tan sạch ngay trong 0.09s đầu trước khi vỏ kính ép dẹt thành thanh dòng
+         - Lúc mở: chờ vỏ kính thoát khỏi trạng thái thanh ngang (0.10s) rồi mới hiện chữ êm trong 0.22s */
+      html body .settings-page-overlay.tng-horiz-morph:not(.show) .settings-page-content > *,
+      html body .custom-modal-overlay.tng-horiz-morph:not(.show) .custom-modal > *,
+      html body #custom-modal-overlay.tng-horiz-morph:not(.show) .custom-modal > *,
+      html body :is(
+        .tng-plan-pay-box,
+        .tng-sub-activity-box,
+        .tng-routine-box,
+        .tng-subpage-box,
+        .tng-zf-box,
+        .tng-saved-card,
+        .tng-del-box,
+        .tng-del-hd-box,
+        .tng-alert-box,
+        .tng-tp-box,
+        #custom-gender-modal > div,
+        #custom-dob-modal > div,
+        #custom-child-manage-modal > div,
+        #custom-child-add-modal > div,
+        #custom-manage-modal > div,
+        #custom-add-modal > div,
+        #custom-detail-modal > div,
+        #liquid-color-modal > div,
+        #tng-alert-modal-v27 > div,
+        #tng-copy-alert-modal > div,
+        #tng-media-alert > div,
+        #note-saved-modal > div
+      ).tng-exact-morph:not([style*="scale(1)"]) > * {
+        opacity: 0 !important;
+        transition: opacity 0.09s cubic-bezier(0.32, 0.04, 0.58, 1) 0s !important;
+      }
+      html body .settings-page-overlay.tng-horiz-morph.show .settings-page-content > *,
+      html body .custom-modal-overlay.tng-horiz-morph.show .custom-modal > *,
+      html body #custom-modal-overlay.tng-horiz-morph.show .custom-modal > *,
+      html body :is(
+        .tng-plan-pay-box,
+        .tng-sub-activity-box,
+        .tng-routine-box,
+        .tng-subpage-box,
+        .tng-zf-box,
+        .tng-saved-card,
+        .tng-del-box,
+        .tng-del-hd-box,
+        .tng-alert-box,
+        .tng-tp-box,
+        #custom-gender-modal > div,
+        #custom-dob-modal > div,
+        #custom-child-manage-modal > div,
+        #custom-child-add-modal > div,
+        #custom-manage-modal > div,
+        #custom-add-modal > div,
+        #custom-detail-modal > div,
+        #liquid-color-modal > div,
+        #tng-alert-modal-v27 > div,
+        #tng-copy-alert-modal > div,
+        #tng-media-alert > div,
+        #note-saved-modal > div
+      ).tng-exact-morph[style*="scale(1)"] > * {
+        opacity: 1 !important;
+        transition: opacity 0.22s cubic-bezier(0.16, 1, 0.3, 1) 0.10s !important;
+      }
+
+      /* Đồng bộ giao diện Sáng & Tối cho lớp Thanh toán VietQR độc lập (#tng-plan-payment-overlay) */
+      html body[data-theme="light"] #tng-plan-payment-overlay .tng-plan-pay-box,
+      html body[data-theme="light"] #tng-sub-activity-overlay .tng-sub-activity-box {
+        background: #ffffff !important;
+        border: 1px solid #dadce0 !important;
+      }
+      html body[data-theme="light"] #tng-plan-payment-overlay .tng-plan-pay-body,
+      html body[data-theme="light"] #tng-plan-payment-overlay .tng-plan-pay-body > div {
+        background: #ffffff !important;
+        color: #202124 !important;
+      }
+      html body[data-theme="light"] #tng-plan-payment-overlay .tng-plan-pay-body > div > div:nth-child(2),
+      html body[data-theme="light"] #tng-plan-payment-overlay .tng-plan-pay-body > div > div:nth-child(3) {
+        background: #f8f9fa !important;
+        border: 1px solid #dadce0 !important;
+        box-shadow: none !important;
+      }
+      html body[data-theme="light"] #tng-plan-payment-overlay .tng-plan-pay-body > div > div:nth-child(2) img {
+        border: 1px solid #dadce0 !important;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05) !important;
+      }
+      html body[data-theme="light"] #tng-plan-payment-overlay .tng-plan-pay-body > div > div:nth-child(3) > div {
+        border-bottom-color: #dadce0 !important;
+      }
+      html body[data-theme="light"] #tng-plan-payment-overlay .tng-plan-pay-body > div > div:nth-child(3) > div > div:first-child,
+      html body[data-theme="light"] #tng-plan-payment-overlay .tng-plan-pay-body > div > div:nth-child(1),
+      html body[data-theme="light"] #tng-plan-payment-overlay .tng-plan-pay-body > div > div:nth-child(2) > div {
+        color: #5f6368 !important;
+      }
+      html body[data-theme="light"] #tng-plan-payment-overlay .tng-plan-pay-body > div > div:nth-child(3) > div > div:last-child,
+      html body[data-theme="light"] #tng-plan-payment-overlay .tng-plan-pay-body span[style*="color: #fff"],
+      html body[data-theme="light"] #tng-plan-payment-overlay .tng-plan-pay-body span[style*="color:#fff"] {
+        color: #202124 !important;
+      }
+      html body[data-theme="light"] #tng-plan-payment-overlay .tng-plan-pay-body > div > div:nth-child(3) > div:nth-child(4) > div:last-child {
+        color: #1a73e8 !important;
+      }
+      html body[data-theme="light"] #tng-plan-payment-overlay .tng-plan-pay-body button[style*="transparent"] {
+        color: #5f6368 !important;
+      }
+      html body[data-theme="light"] #tng-plan-payment-overlay .tng-plan-pay-body button[onclick*="verifyMockPayment"]:not([style*="pointer-events"]) {
+        background: #1a73e8 !important;
+        color: #ffffff !important;
+        border: none !important;
+        box-shadow: 0 4px 15px rgba(26, 115, 232, 0.3) !important;
+      }
+      html body[data-theme="light"] #tng-plan-payment-overlay .tng-plan-pay-body button[onclick*="verifyMockPayment"][style*="pointer-events"] {
+        background: #e8eaed !important;
+        color: #5f6368 !important;
+        box-shadow: none !important;
+      }
+
+      /* 16. V202: KIẾN TRÚC THUẦN GPU COMPOSITOR 120FPS CHO HIỆU ỨNG BUNG THU IOS 18 (CÔ LẬP HOÀN TOÀN, KHÔNG ĐỤNG HIỆU ỨNG KHÁC) */
+
+      /* A. Giải phóng VRAM khi đứng yên: chỉ cấp will-change: transform, opacity ĐÚNG lúc phần tử đang bay (.tng-morph-active) */
+      html body .settings-page-overlay:not(.tng-morph-active) .anim-wrapper,
+      html body .custom-modal-overlay:not(.tng-morph-active) .anim-wrapper,
+      html body .tng-mailbox-overlay:not(.tng-morph-active) .tng-mailbox-box,
+      html body .tng-mailbox-overlay:not(.tng-morph-active) .holiday-letter-reader,
+      html body .tng-modal-overlay:not(.tng-morph-active) .tng-modal-box,
+      html body #tng-notif-modal:not(.tng-morph-active),
+      html body #acc-modal:not(.tng-morph-active),
+      html body #set-menu:not(.tng-morph-active),
+      html body .drop-menu:not(.tng-morph-active),
+      html body .sub-menu:not(.tng-morph-active),
+      html body .hist-options-menu:not(.tng-morph-active),
+      html body .ai-options-menu:not(.tng-morph-active),
+      html body .tng-routine-box:not(.tng-morph-active),
+      html body .tng-subpage-box:not(.tng-morph-active),
+      html body .tng-plan-pay-box:not(.tng-morph-active),
+      html body .tng-sub-activity-box:not(.tng-morph-active) {
+        will-change: auto !important;
+      }
+
+      html body .tng-morph-active {
+        will-change: transform, opacity !important;
+        backface-visibility: hidden !important;
+        -webkit-backface-visibility: hidden !important;
+      }
+
+      /* B. Cách ly layout/style để đóng/mở 1 bảng không lan truyền reflow sang các khu vực khác */
+      html body .settings-page-content,
+      html body .custom-modal,
+      html body .tng-mailbox-box,
+      html body .holiday-letter-reader,
+      html body .tng-modal-box,
+      html body #tng-notif-modal,
+      html body #acc-modal,
+      html body .drop-menu,
+      html body .hist-options-menu,
+      html body .ai-options-menu,
+      html body .tng-routine-box,
+      html body .tng-plan-pay-box,
+      html body .tng-sub-activity-box {
+        contain: layout style;
+      }
+
+      /* C. TRIỆT TIÊU 100% MAIN-THREAD PAINT TRÊN BẢNG LỚN:
+            Bỏ animation border-radius (vốn chạy CPU repaint 20MB/frame) trên toàn bộ bảng lớn & menu chính -> 100% GPU Compositor Thread! */
+      html body .settings-page-overlay.tng-exact-morph .settings-page-content,
+      html body .settings-page-overlay.tng-exact-morph .tng-i27-shell,
+      html body .settings-page-overlay.tng-horiz-morph .settings-page-content,
+      html body .settings-page-overlay.tng-horiz-morph .tng-i27-shell {
+        transition: none !important;
+      }
+      html body .settings-page-overlay.tng-exact-morph:not(.show) .settings-page-content,
+      html body .settings-page-overlay.tng-exact-morph:not(.show) .tng-i27-shell,
+      html body .tng-mailbox-overlay.tng-exact-morph:not(.show) .tng-mailbox-box,
+      html body .tng-mailbox-overlay.tng-exact-morph:not(.show) .holiday-letter-reader,
+      html body #tng-notif-modal.tng-notif-modal.tng-exact-morph:not(.show),
+      html body #acc-modal.account-modal.tng-exact-morph:not(.show),
+      html body #set-menu.set-menu.tng-exact-morph:not(.show),
+      html body .drop-menu.tng-exact-morph:not(.show),
+      html body .tng-routine-box.tng-exact-morph:not(.show) {
+        border-radius: revert-layer !important;
+      }
+      html body .tng-mailbox-overlay.tng-exact-morph:not(.show) .tng-mailbox-box:not([style*="transition: none"]):not([style*="transition:none"]),
+      html body .tng-mailbox-overlay.tng-exact-morph:not(.show) .holiday-letter-reader:not([style*="transition: none"]):not([style*="transition:none"]),
+      html body .tng-routine-box.tng-exact-morph:not(.show):not([style*="transition: none"]):not([style*="transition:none"]),
+      html body .tng-subpage-box.tng-exact-morph:not([style*="scale(1)"]):not([style*="transition: none"]):not([style*="transition:none"]),
+      html body .tng-plan-pay-box.tng-exact-morph:not([style*="scale(1)"]):not([style*="transition: none"]):not([style*="transition:none"]),
+      html body .tng-sub-activity-box.tng-exact-morph:not([style*="scale(1)"]):not([style*="transition: none"]):not([style*="transition:none"]) {
+        transition:
+          transform var(--tng-dur-close, 0.36s) var(--tng-ios18-exact-close),
+          opacity var(--tng-fade-out-dur, 0.15s) cubic-bezier(0.35, 0, 0.68, 1) var(--tng-fade-out-delay, 0.16s) !important;
+      }
+      html body .tng-mailbox-overlay.tng-exact-morph.show .tng-mailbox-box:not([style*="transition: none"]):not([style*="transition:none"]),
+      html body .tng-mailbox-overlay.tng-exact-morph.show .holiday-letter-reader:not([style*="transition: none"]):not([style*="transition:none"]),
+      html body .tng-routine-box.tng-exact-morph.show:not([style*="transition: none"]):not([style*="transition:none"]),
+      html body .tng-subpage-box.tng-exact-morph[style*="scale(1)"]:not([style*="transition: none"]):not([style*="transition:none"]),
+      html body .tng-plan-pay-box.tng-exact-morph[style*="scale(1)"]:not([style*="transition: none"]):not([style*="transition:none"]),
+      html body .tng-sub-activity-box.tng-exact-morph[style*="scale(1)"]:not([style*="transition: none"]):not([style*="transition:none"]) {
+        transition:
+          transform var(--tng-dur-open, 0.58s) var(--tng-ios18-exact-open),
+          opacity var(--tng-fade-in-dur, 0.18s) cubic-bezier(0.2, 0.9, 0.3, 1) 0s !important;
+      }
+      html body #tng-notif-modal.tng-notif-modal.tng-exact-morph:not(.show):not([style*="transition: none"]):not([style*="transition:none"]):not(.tng-nm-h-expand):not(.tng-nm-h-shrink):not(.tng-nm-h-lock),
+      html body #acc-modal.account-modal.tng-exact-morph:not(.show):not([style*="transition: none"]):not([style*="transition:none"]),
+      html body #set-menu.set-menu.tng-exact-morph:not(.show):not([style*="transition: none"]):not([style*="transition:none"]),
+      html body .drop-menu.tng-exact-morph:not(.show):not([style*="transition: none"]):not([style*="transition:none"]) {
+        transition:
+          transform var(--tng-dur-close, 0.35s) var(--tng-ios18-exact-close),
+          opacity var(--tng-fade-out-dur, 0.16s) cubic-bezier(0.35, 0, 0.68, 1) var(--tng-fade-out-delay, 0.15s),
+          visibility 0s linear var(--tng-vis-delay, 0.37s) !important;
+      }
+      html body #tng-notif-modal.tng-notif-modal.tng-exact-morph.show:not([style*="transition: none"]):not([style*="transition:none"]):not(.tng-nm-h-expand):not(.tng-nm-h-shrink):not(.tng-nm-h-lock),
+      html body #acc-modal.account-modal.tng-exact-morph.show:not([style*="transition: none"]):not([style*="transition:none"]),
+      html body #set-menu.set-menu.tng-exact-morph.show:not([style*="transition: none"]):not([style*="transition:none"]),
+      html body .drop-menu.tng-exact-morph.show:not([style*="transition: none"]):not([style*="transition:none"]) {
+        transition:
+          transform var(--tng-dur-open, 0.56s) var(--tng-ios18-exact-open),
+          opacity var(--tng-fade-in-dur, 0.18s) cubic-bezier(0.2, 0.9, 0.3, 1) 0s,
+          visibility 0s linear 0s !important;
+      }
+
+      /* D. Gỡ tạo hàng chục lớp opacity con (> *) trên các bảng lớn (bảng mẹ đã mờ êm trên GPU rồi -> cắt 10-25 layer thừa!) */
+      html body .settings-page-overlay.tng-exact-morph:not(.show) .settings-page-content > *,
+      html body .settings-page-overlay.tng-exact-morph.show .settings-page-content > *,
+      html body .settings-page-overlay.tng-horiz-morph:not(.show) .settings-page-content > *,
+      html body .settings-page-overlay.tng-horiz-morph.show .settings-page-content > *,
+      html body .tng-mailbox-overlay.tng-exact-morph:not(.show) .tng-mailbox-box > *,
+      html body .tng-mailbox-overlay.tng-exact-morph.show .tng-mailbox-box > *,
+      html body #acc-modal.account-modal.tng-exact-morph:not(.show) > *,
+      html body #acc-modal.account-modal.tng-exact-morph.show > *,
+      html body #tng-notif-modal.tng-notif-modal.tng-exact-morph:not(.show) > *,
+      html body #tng-notif-modal.tng-notif-modal.tng-exact-morph.show > *,
+      html body .tng-plan-pay-box.tng-exact-morph:not([style*="scale(1)"]) > *,
+      html body .tng-plan-pay-box.tng-exact-morph[style*="scale(1)"] > *,
+      html body .tng-sub-activity-box.tng-exact-morph:not([style*="scale(1)"]) > *,
+      html body .tng-sub-activity-box.tng-exact-morph[style*="scale(1)"] > *,
+      html body .tng-routine-box.tng-exact-morph:not([style*="scale(1)"]) > *,
+      html body .tng-routine-box.tng-exact-morph[style*="scale(1)"] > * {
+        opacity: 1 !important;
+        transition: none !important;
+      }
+
+      /* E. TỐI ƯU SÂU GPU DI ĐỘNG (<= 768px): KHÓA 100% COMPOSITOR THREAD (0% MAIN-THREAD REPAINT & 0% BLUR READBACK KHI ĐANG BAY!) */
+      @media (max-width: 768px) {
+        /* 1. Tắt border-radius transition trên mọi hộp thoại/popup ở mobile (giữ nguyên tròn 50% <-> 16px cho 5 menu 3 chấm nhỏ) */
+        html body .custom-modal-overlay.tng-exact-morph .custom-modal,
+        html body .custom-modal-overlay.tng-horiz-morph .custom-modal,
+        html body #custom-modal-overlay.tng-horiz-morph .custom-modal,
+        html body .custom-modal-overlay.tng-exact-morph.tng-viewer-card-morph #viewer-modal-body:not(.is-music-player-mode),
+        html body .custom-modal-overlay.tng-exact-morph.tng-viewer-card-morph .tng-ios-music-card {
+          transition: none !important;
+        }
+        html body .custom-modal-overlay.tng-exact-morph:not(.show) .custom-modal,
+        html body .tng-modal-overlay.tng-exact-morph:not(.show) .tng-modal-box,
+        html body #tng-perm-prompt-overlay.tng-exact-morph:not(.show) .tng-perm-card {
+          border-radius: revert-layer !important;
+        }
+        html body :is(
+          .tng-zf-box:not(.tng-routine-box):not(.tng-subpage-box),
+          .tng-saved-card,
+          .tng-del-box,
+          .tng-del-hd-box,
+          .tng-alert-box,
+          .tng-tp-box,
+          #custom-gender-modal > div,
+          #custom-dob-modal > div,
+          #custom-child-manage-modal > div,
+          #custom-child-add-modal > div,
+          #custom-manage-modal > div,
+          #custom-add-modal > div,
+          #custom-detail-modal > div,
+          #liquid-color-modal > div,
+          #tng-alert-modal-v27 > div,
+          #tng-copy-alert-modal > div,
+          #tng-media-alert > div,
+          #note-saved-modal > div
+        ).tng-exact-morph:not([style*="transition: none"]):not([style*="transition:none"]) {
+          transition:
+            transform var(--tng-dur-close, 0.36s) var(--tng-ios18-close),
+            opacity var(--tng-fade-out-dur, 0.16s) var(--tng-ios18-fade-out) var(--tng-fade-out-delay, 0.15s) !important;
+        }
+        html body :is(
+          .tng-zf-box:not(.tng-routine-box):not(.tng-subpage-box),
+          .tng-saved-card,
+          .tng-del-box,
+          .tng-del-hd-box,
+          .tng-alert-box,
+          .tng-tp-box,
+          #custom-gender-modal > div,
+          #custom-dob-modal > div,
+          #custom-child-manage-modal > div,
+          #custom-child-add-modal > div,
+          #custom-manage-modal > div,
+          #custom-add-modal > div,
+          #custom-detail-modal > div,
+          #liquid-color-modal > div,
+          #tng-alert-modal-v27 > div,
+          #tng-copy-alert-modal > div,
+          #tng-media-alert > div,
+          #note-saved-modal > div
+        ).tng-exact-morph[style*="scale(1)"]:not([style*="transition: none"]):not([style*="transition:none"]) {
+          transition:
+            transform var(--tng-dur-open, 0.56s) var(--tng-ios18-pop),
+            opacity var(--tng-fade-in-dur, 0.18s) var(--tng-ios18-fade-in) 0s !important;
+        }
+        html body :is(
+          .tng-zf-box:not(.tng-routine-box):not(.tng-subpage-box),
+          .tng-saved-card,
+          .tng-del-box,
+          .tng-del-hd-box,
+          .tng-alert-box,
+          .tng-tp-box,
+          #custom-gender-modal > div,
+          #custom-dob-modal > div,
+          #custom-child-manage-modal > div,
+          #custom-child-add-modal > div,
+          #custom-manage-modal > div,
+          #custom-add-modal > div,
+          #custom-detail-modal > div,
+          #liquid-color-modal > div,
+          #tng-alert-modal-v27 > div,
+          #tng-copy-alert-modal > div,
+          #tng-media-alert > div,
+          #note-saved-modal > div
+        ).tng-horiz-morph:not([style*="transition: none"]):not([style*="transition:none"]) {
+          transition:
+            transform var(--tng-dur-close, 0.38s) var(--tng-ios18-horiz-close),
+            opacity var(--tng-fade-out-dur, 0.16s) var(--tng-ios18-fade-out) var(--tng-fade-out-delay, 0.16s) !important;
+        }
+        html body :is(
+          .tng-zf-box:not(.tng-routine-box):not(.tng-subpage-box),
+          .tng-saved-card,
+          .tng-del-box,
+          .tng-del-hd-box,
+          .tng-alert-box,
+          .tng-tp-box,
+          #custom-gender-modal > div,
+          #custom-dob-modal > div,
+          #custom-child-manage-modal > div,
+          #custom-child-add-modal > div,
+          #custom-manage-modal > div,
+          #custom-add-modal > div,
+          #custom-detail-modal > div,
+          #liquid-color-modal > div,
+          #tng-alert-modal-v27 > div,
+          #tng-copy-alert-modal > div,
+          #tng-media-alert > div,
+          #note-saved-modal > div
+        ).tng-horiz-morph[style*="scale(1)"]:not([style*="transition: none"]):not([style*="transition:none"]) {
+          transition:
+            transform var(--tng-dur-open, 0.58s) var(--tng-ios18-horiz-open),
+            opacity var(--tng-fade-in-dur, 0.20s) var(--tng-ios18-fade-in) 0s !important;
+        }
+
+        /* 2. Bỏ backdrop-filter trùng tầng 2 trên các hộp nền đặc/gần đặc nằm trên lớp nền mờ */
+        html body #custom-modal-overlay .custom-modal,
+        html body #crop-modal-overlay .custom-modal,
+        html body .tng-modal-box,
+        html body .tng-del-box,
+        html body .tng-del-hd-box,
+        html body .tng-alert-box,
+        html body .tng-saved-card,
+        html body .tng-zf-box,
+        html body #custom-gender-modal > div,
+        html body #custom-dob-modal > div,
+        html body #custom-child-manage-modal > div,
+        html body #custom-child-add-modal > div,
+        html body #custom-manage-modal > div,
+        html body #custom-add-modal > div,
+        html body #custom-detail-modal > div,
+        html body #liquid-color-modal > div,
+        html body #tng-alert-modal-v27 > div,
+        html body #tng-copy-alert-modal > div,
+        html body #tng-media-alert > div,
+        html body #note-saved-modal > div,
+        html body #tng-mailbox-confirm-modal .holiday-letter-reader,
+        html body #sp-body #tng-memory-ui-v27 .step-card {
+          backdrop-filter: none !important;
+          -webkit-backdrop-filter: none !important;
+        }
+
+        /* 3. Tạm ngắt backdrop-filter TRỰC TIẾP trên menu nổi trong đúng 0.35s-0.58s đang bay (.tng-morph-active)
+              -> Triệt tiêu 100% framebuffer readback blur mỗi khung hình; chạm đích tự bật lại Liquid Glass ngay lập tức! */
+        html body .drop-menu.tng-morph-active,
+        html body .hist-options-menu.tng-morph-active,
+        html body .ai-options-menu.tng-morph-active,
+        html body #tng-hd-menu-overlay-v37 > .tng-rp-menu.tng-morph-active,
+        html body #tng-notif-modal.tng-morph-active .tng-notif-empty-ic {
+          backdrop-filter: none !important;
+          -webkit-backdrop-filter: none !important;
+        }
+
+        html body .drop-menu:not(.tng-morph-active),
+        html body .hist-options-menu:not(.tng-morph-active),
+        html body .ai-options-menu:not(.tng-morph-active),
+        html body #tng-hd-menu-overlay-v37 > .tng-rp-menu:not(.tng-morph-active) {
+          backdrop-filter: blur(12px) !important;
+          -webkit-backdrop-filter: blur(12px) !important;
+        }
+
+        /* 4. Tối ưu bán kính mờ nền phủ toàn màn hình (4.5px không saturate -> nhẹ gấp ~3 lần trên GPU mobile, nhìn vẫn mịn chuẩn iOS) */
+        html body .settings-page-overlay:is(.show, .tng-ov-closing)::before,
+        html body .custom-modal-overlay:not(#viewer-modal):is(.show, .tng-ov-closing)::before,
+        html body .tng-modal-overlay:is(.show, .tng-ov-closing)::before,
+        html body .tng-mailbox-overlay:is(.show, .tng-ov-closing)::before,
+        html body #tng-notif-backdrop:is(.show, .tng-ov-closing),
+        html body #tng-plan-payment-overlay,
+        html body #tng-sub-activity-overlay,
+        html body #custom-gender-modal,
+        html body #custom-dob-modal,
+        html body #custom-child-manage-modal,
+        html body #custom-child-add-modal,
+        html body #custom-manage-modal,
+        html body #custom-add-modal,
+        html body #custom-detail-modal,
+        html body #liquid-color-modal,
+        html body .tng-routine-subpage,
+        html body .tng-saved-overlay,
+        html body .tng-zf-overlay {
+          backdrop-filter: blur(4.5px) !important;
+          -webkit-backdrop-filter: blur(4.5px) !important;
+        }
+
+        /* 5. Gọn bán kính đổ bóng đa tầng chỉ trong khoảnh khắc đang bay (.tng-morph-active) để giảm tải fill-rate GPU */
+        html body .tng-morph-active .settings-page-content,
+        html body .tng-morph-active .custom-modal,
+        html body .tng-morph-active.tng-mailbox-box,
+        html body .tng-morph-active.holiday-letter-reader,
+        html body .tng-morph-active.tng-modal-box,
+        html body .tng-morph-active#tng-notif-modal,
+        html body .tng-morph-active#acc-modal,
+        html body .tng-morph-active#set-menu,
+        html body .tng-morph-active.drop-menu {
+          box-shadow: 0 10px 24px rgba(0, 0, 0, 0.34) !important;
+        }
       }
 </style>
   </head>
@@ -40225,7 +40844,6 @@
       };
       window.editAccAvatar = function () {
         document.getElementById("avt-inp").click();
-        closeSettingPage();
       };
 
       // 2. Lõi kiến trúc UI danh sách đa năng
@@ -41032,15 +41650,18 @@
           btn.style.background = "#4caf50";
           btn.style.color = "#fff";
           setTimeout(() => {
-            closeSettingPage();
-          }, 1500);
+            if (!btn.isConnected) return;
+            btn.innerHTML = oldHtml;
+            btn.style.background = "var(--btn-blue)";
+            btn.style.color = "#000";
+          }, 2200);
         }
       };
 
       const SETTINGS_CONTENT = {
         triThongMinh: `<div style='text-align:center;padding:20px;'><div style='font-size:50px;margin-bottom:15px;'>🧠</div><h4 style='color:var(--text-main);margin-bottom:10px;font-size:20px;'>Cá nhân hóa trải nghiệm</h4><p style='color:var(--text-sub);margin-bottom:25px;line-height:1.6;'>TNG AI 1.0 đang liên tục phân tích và học hỏi từ các đoạn chat của bạn để đưa ra những đề xuất và câu trả lời mang đậm phong cách cá nhân của riêng bạn.</p><div style='background:var(--inner-card-bg);padding:15px 20px;border-radius:15px;display:flex;justify-content:space-between;align-items:center;border:1px solid var(--glass-border);'><span style='font-weight:500;'>Cho phép AI học hỏi</span><label class='switch'><input type='checkbox' checked><span class='slider'></span></label></div></div>`,
 
-        nhapBoNho: `<div style='text-align:center;padding:10px;'><div style='border:2px dashed var(--btn-blue);border-radius:20px;padding:40px 20px;background:var(--chat-user-bg);margin-bottom:20px;cursor:pointer;transition:0.3s;' onmouseover='this.style.background=\"var(--glass-hover)\"' onmouseout='this.style.background=\"var(--chat-user-bg)\"' onclick='closeSettingPage(); trigFile()'><div style='font-size:45px;margin-bottom:15px;'>📤</div><div style='color:var(--btn-blue);font-weight:600;font-size:16px;'>Nhấn để tải tệp lên</div><div style='font-size:13px;color:var(--text-sub);margin-top:8px;'>Hỗ trợ định dạng .TXT, .JSON, .PDF<br>(Tối đa 100MB)</div></div><p style='font-size:14px;color:var(--text-sub);line-height:1.6;'>Dữ liệu sẽ được mã hóa 256-bit và tích hợp trực tiếp vào vùng nhớ cục bộ của TNG AI để nâng cao khả năng trả lời.</p></div>`,
+        nhapBoNho: `<div style='text-align:center;padding:10px;'><div style='border:2px dashed var(--btn-blue);border-radius:20px;padding:40px 20px;background:var(--chat-user-bg);margin-bottom:20px;cursor:pointer;transition:0.3s;' onmouseover='this.style.background=\"var(--glass-hover)\"' onmouseout='this.style.background=\"var(--chat-user-bg)\"' onclick='trigFile()'><div style='font-size:45px;margin-bottom:15px;'>📤</div><div style='color:var(--btn-blue);font-weight:600;font-size:16px;'>Nhấn để tải tệp lên</div><div style='font-size:13px;color:var(--text-sub);margin-top:8px;'>Hỗ trợ định dạng .TXT, .JSON, .PDF<br>(Tối đa 100MB)</div></div><p style='font-size:14px;color:var(--text-sub);line-height:1.6;'>Dữ liệu sẽ được mã hóa 256-bit và tích hợp trực tiếp vào vùng nhớ cục bộ của TNG AI để nâng cao khả năng trả lời.</p></div>`,
 
         get quanLyGoi() {
           let queryCount = 0;
@@ -41196,20 +41817,34 @@
       let _tngPendingOriginEl = null;
       function showWithOrigin(elementId) {
         let m = document.getElementById(elementId);
-        if (!m || m.classList.contains("show")) return;
+        if (!m) return;
+        if (m.classList.contains("show") && !m._tngOriginRaf && !m._tngOriginRaf2) return;
         m.classList.remove("tng-ios-closing");
         if (_tngPendingOriginEl && _tngPendingOriginEl !== m) {
-          if (_tngPendingOriginEl._tngOriginRaf) {
-            cancelAnimationFrame(_tngPendingOriginEl._tngOriginRaf);
-            _tngPendingOriginEl._tngOriginRaf = 0;
+          if (typeof window.__tngCancelPendingMorph === "function") {
+            window.__tngCancelPendingMorph(_tngPendingOriginEl);
+          } else {
+            if (_tngPendingOriginEl._tngOriginRaf) {
+              cancelAnimationFrame(_tngPendingOriginEl._tngOriginRaf);
+              _tngPendingOriginEl._tngOriginRaf = 0;
+            }
+            if (_tngPendingOriginEl._tngOriginRaf2) {
+              cancelAnimationFrame(_tngPendingOriginEl._tngOriginRaf2);
+              _tngPendingOriginEl._tngOriginRaf2 = 0;
+            }
+            _tngPendingOriginEl._tngOriginToken = (_tngPendingOriginEl._tngOriginToken || 0) + 1;
+            _tngPendingOriginEl.style.transition = "";
+            _tngPendingOriginEl.style.transform = "";
+            _tngPendingOriginEl.style.opacity = "";
           }
-          _tngPendingOriginEl.style.transition = "";
-          _tngPendingOriginEl.style.transform = "";
-          _tngPendingOriginEl.style.opacity = "";
         }
         if (m._tngOriginRaf) {
           cancelAnimationFrame(m._tngOriginRaf);
           m._tngOriginRaf = 0;
+        }
+        if (m._tngOriginRaf2) {
+          cancelAnimationFrame(m._tngOriginRaf2);
+          m._tngOriginRaf2 = 0;
         }
         _tngPendingOriginEl = m;
 
@@ -41314,35 +41949,41 @@
           m.style.transformOrigin = `${ox}px ${oy}px`;
           m.style.transform = "translate3d(0, 0, 0) scale3d(0.02, 0.02, 1)";
           void m.offsetWidth;
+          m.style.transition = "";
           const token = (m._tngOriginToken || 0) + 1;
           m._tngOriginToken = token;
           m._tngOriginRaf = requestAnimationFrame(() => {
             m._tngOriginRaf = 0;
+            if (_tngPendingOriginEl === m) _tngPendingOriginEl = null;
             if (m._tngOriginToken !== token || !m.isConnected) return;
-            m.style.transition = "";
-            m._tngOriginRaf2 = requestAnimationFrame(() => {
-              m._tngOriginRaf2 = 0;
-              if (_tngPendingOriginEl === m) _tngPendingOriginEl = null;
-              if (m._tngOriginToken !== token || !m.isConnected) return;
-              m.style.transform = "";
-              m.style.opacity = "";
-              m.classList.add("show");
-            });
+            m.style.transform = "";
+            m.style.opacity = "";
+            m.classList.add("show");
           });
         } else {
-          // Đo trực tiếp khung nghỉ ở trạng thái scale(1) chưa biến dạng -> tọa độ chuẩn 0.0px trên mọi màn hình
+          // V202: Dùng ngay tọa độ rLeft/rTop/rWidth/rHeight đã đo (tránh ép scale(1) + getBoundingClientRect thêm 1 reflow đồng bộ!)
           m.style.transition = "none";
           m.style.opacity = "0";
-          m.style.transform = "translate3d(0, 0, 0) scale3d(1, 1, 1)";
-          const restR = m.getBoundingClientRect();
-          if (restR && restR.width > 20 && restR.height > 20) {
+          if (!isPortraitLocked && rWidth > 20 && rHeight > 20) {
             m._tngRestRect = {
-              cx: restR.left + restR.width * 0.5,
-              cy: restR.top + restR.height * 0.5,
-              w: restR.width,
-              h: restR.height,
+              cx: rLeft + rWidth * 0.5,
+              cy: rTop + rHeight * 0.5,
+              w: rWidth,
+              h: rHeight,
             };
             m._tngRestRectTs = performance.now();
+          } else {
+            m.style.transform = "translate3d(0, 0, 0) scale3d(1, 1, 1)";
+            const restR = m.getBoundingClientRect();
+            if (restR && restR.width > 20 && restR.height > 20) {
+              m._tngRestRect = {
+                cx: restR.left + restR.width * 0.5,
+                cy: restR.top + restR.height * 0.5,
+                w: restR.width,
+                h: restR.height,
+              };
+              m._tngRestRectTs = performance.now();
+            }
           }
           const _exactStart =
             typeof window.__tngComputeExactMorph === "function"
@@ -41361,24 +42002,17 @@
             m.style.transform = "translate3d(0, 0, 0) scale3d(0.02, 0.02, 1)";
           }
           void m.offsetWidth;
+          m.style.transition = "";
           const token = (m._tngOriginToken || 0) + 1;
           m._tngOriginToken = token;
           m._tngOriginRaf = requestAnimationFrame(() => {
             m._tngOriginRaf = 0;
+            if (_tngPendingOriginEl === m) _tngPendingOriginEl = null;
             if (m._tngOriginToken !== token || !m.isConnected) return;
-            m.style.transition = "";
-            m._tngOriginRaf2 = requestAnimationFrame(() => {
-              m._tngOriginRaf2 = 0;
-              if (_tngPendingOriginEl === m) _tngPendingOriginEl = null;
-              if (m._tngOriginToken !== token || !m.isConnected) return;
-              if (_exactStart && _exactStart.useClip && typeof window.__tngPlayExactClip === "function") {
-                window.__tngPlayExactClip(m, _exactStart, "open");
-              }
-              m.style.transform = "";
-              m.style.opacity = "";
-              m.style.filter = "";
-              m.classList.add("show");
-            });
+            m.style.transform = "";
+            m.style.opacity = "";
+            m.style.filter = "";
+            m.classList.add("show");
           });
         }
       }
@@ -41621,24 +42255,17 @@
             anim.style.transform = `translate3d(${tx}px, ${ty}px, 0) scale3d(${_sStart}, ${_sStart}, 1)`;
           }
           void anim.offsetWidth;
+          anim.style.transition = "";
+          if (_shellBox) _shellBox.style.transition = "";
           const token = (anim._tngOriginToken || 0) + 1;
           anim._tngOriginToken = token;
           anim._tngOriginRaf = requestAnimationFrame(() => {
             anim._tngOriginRaf = 0;
             if (anim._tngOriginToken !== token || !anim.isConnected) return;
-            anim.style.transition = "";
-            if (_shellBox) _shellBox.style.transition = "";
-            anim._tngOriginRaf2 = requestAnimationFrame(() => {
-              anim._tngOriginRaf2 = 0;
-              if (anim._tngOriginToken !== token || !anim.isConnected) return;
-              if (_exactStart && _exactStart.useClip && typeof window.__tngPlayExactClip === "function") {
-                window.__tngPlayExactClip(ov || overlayId, _exactStart, "open");
-              }
-              anim.style.transform = "";
-              anim.style.opacity = "";
-              anim.style.filter = "";
-              if (ov) ov.classList.add("show");
-            });
+            anim.style.transform = "";
+            anim.style.opacity = "";
+            anim.style.filter = "";
+            if (ov) ov.classList.add("show");
           });
         } else if (ov) {
           ov.classList.add("show");
@@ -41646,9 +42273,6 @@
       }
 
       function openSetting(title, content, showConfirm = false) {
-        document
-          .querySelectorAll(".drop-menu")
-          .forEach((x) => x.classList.remove("show"));
         document.getElementById("sp-title").innerHTML = title;
         document.getElementById("sp-body").innerHTML = content;
 
@@ -41673,9 +42297,13 @@
       }
 
       function closeSettingPage() {
-        document
-          .getElementById("settings-page-overlay")
-          .classList.remove("show");
+        const ov = document.getElementById("settings-page-overlay");
+        if (ov) {
+          if (typeof window.__tngCancelPendingMorph === "function") {
+            window.__tngCancelPendingMorph(ov);
+          }
+          ov.classList.remove("show");
+        }
       }
 
       window.currentSphereScale = 1;
@@ -41688,7 +42316,12 @@
 
       window.closeViewer = function () {
         const vm = document.getElementById("viewer-modal");
-        if (vm) vm.classList.remove("show");
+        if (vm) {
+          if (typeof window.__tngCancelPendingMorph === "function") {
+            window.__tngCancelPendingMorph(vm);
+          }
+          vm.classList.remove("show");
+        }
         if (window.viewerTimeout) clearTimeout(window.viewerTimeout);
         window.viewerTimeout = setTimeout(() => {
           window.viewerTimeout = null;
@@ -45926,7 +46559,12 @@
 
       function closeCropModal() {
         let overlay = document.getElementById("crop-modal-overlay");
-        if (overlay) overlay.classList.remove("show");
+        if (overlay) {
+          if (typeof window.__tngCancelPendingMorph === "function") {
+            window.__tngCancelPendingMorph(overlay);
+          }
+          overlay.classList.remove("show");
+        }
       }
 
       function initCropper() {
@@ -46201,6 +46839,17 @@
         safeSetItem("tng_accounts", JSON.stringify(accounts));
         closeCropModal();
         refreshUI();
+        if (
+          typeof window.silentRefreshAccount === "function" &&
+          document.querySelector("#settings-page-overlay.show #sp-body .am-group")
+        ) {
+          window.silentRefreshAccount();
+        }
+        const detailAvt = document.querySelector("#custom-detail-modal .acc-main-avt");
+        if (detailAvt) {
+          detailAvt.style.backgroundImage = `url('${curA.avatar}')`;
+          detailAvt.textContent = "";
+        }
       }
       let modalCallback = null;
       const CM_ICONS = {
@@ -46316,9 +46965,13 @@
         openModalWithOrigin("custom-modal-overlay", "cm-anim-wrapper");
       }
       function closeCustomModal() {
-        document
-          .getElementById("custom-modal-overlay")
-          .classList.remove("show");
+        const ov = document.getElementById("custom-modal-overlay");
+        if (ov) {
+          if (typeof window.__tngCancelPendingMorph === "function") {
+            window.__tngCancelPendingMorph(ov);
+          }
+          ov.classList.remove("show");
+        }
         modalCallback = null;
       }
       document.getElementById("cm-confirm-btn").onclick = () => {
@@ -46557,11 +47210,16 @@
         const keep = exceptEl || null;
         document
           .querySelectorAll(
-            ".drop-menu.show, .sub-menu.show, .ai-options-menu.show, .hist-options-menu.show, #set-menu.show, #acc-modal.show, #tng-notif-modal.show",
+            ".drop-menu, .sub-menu, .ai-options-menu, .hist-options-menu, #set-menu, #acc-modal, #tng-notif-modal",
           )
           .forEach((el) => {
             if (keep && (el === keep || el.contains(keep) || keep.contains(el)))
               return;
+            const hasPending = !!(el._tngOriginRaf || el._tngOriginRaf2 || el._tngNotifRaf || el._tngNotifRaf2);
+            if (!el.classList.contains("show") && !hasPending) return;
+            if (typeof window.__tngCancelPendingMorph === "function") {
+              window.__tngCancelPendingMorph(el);
+            }
             el.classList.remove("show");
           });
         const hdOv = document.getElementById("tng-hd-menu-overlay-v37");
@@ -46572,35 +47230,58 @@
 
       function toggleAcc() {
         let am = document.getElementById("acc-modal");
-        let isOpen = am.classList.contains("show");
+        if (!am) return;
+        let isOpen = am.classList.contains("show") || !!(am._tngOriginRaf || am._tngOriginRaf2);
         window.__tngCloseAllFloatingMenus(isOpen ? null : am);
-        if (isOpen) am.classList.remove("show");
-        else showWithOrigin("acc-modal");
+        if (isOpen) {
+          if (typeof window.__tngCancelPendingMorph === "function") {
+            window.__tngCancelPendingMorph(am);
+          }
+          am.classList.remove("show");
+        } else showWithOrigin("acc-modal");
       }
 
       function toggleSet(e) {
         e.stopPropagation();
         let sm = document.getElementById("set-menu");
-        let isOpen = sm.classList.contains("show");
+        if (!sm) return;
+        let isOpen = sm.classList.contains("show") || !!(sm._tngOriginRaf || sm._tngOriginRaf2);
         window.__tngCloseAllFloatingMenus(isOpen ? null : sm);
-        if (isOpen) sm.classList.remove("show");
-        else showWithOrigin("set-menu");
+        if (isOpen) {
+          if (typeof window.__tngCancelPendingMorph === "function") {
+            window.__tngCancelPendingMorph(sm);
+          }
+          sm.classList.remove("show");
+        } else showWithOrigin("set-menu");
         document
           .querySelectorAll(".sub-menu")
-          .forEach((x) => x.classList.remove("show"));
+          .forEach((x) => {
+            if (typeof window.__tngCancelPendingMorph === "function") {
+              window.__tngCancelPendingMorph(x);
+            }
+            x.classList.remove("show");
+          });
       }
 
       function toggleD(id, e) {
         if (e) e.stopPropagation();
         let m = document.getElementById(id),
-          s = m && m.classList.contains("show");
+          s = !!(m && (m.classList.contains("show") || m._tngOriginRaf || m._tngOriginRaf2));
         window.__tngCloseAllFloatingMenus(m);
         document
           .querySelectorAll(".drop-menu, .sub-menu")
           .forEach((x) => {
-            if (x !== m) x.classList.remove("show");
+            if (x !== m) {
+              if (typeof window.__tngCancelPendingMorph === "function") {
+                window.__tngCancelPendingMorph(x);
+              }
+              x.classList.remove("show");
+            }
           });
         if (s && m) {
+          if (typeof window.__tngCancelPendingMorph === "function") {
+            window.__tngCancelPendingMorph(m);
+          }
           m.classList.remove("show");
         } else if (m) {
           if (
@@ -46618,9 +47299,9 @@
 
       window.__tngIsTopOverlayClick = function (e) {
         const TOP_SEL =
-          "#settings-page-overlay, .custom-modal-overlay, .tng-mailbox-overlay, .tng-modal-overlay, #tng-perm-prompt-overlay, .tng-saved-overlay, .tng-zf-overlay, .tng-routine-subpage, #tng-hd-menu-overlay-v37, #custom-gender-modal, #custom-dob-modal, #custom-child-manage-modal, #custom-child-add-modal, #custom-manage-modal, #custom-add-modal, #custom-detail-modal, #liquid-color-modal, #tng-alert-modal-v27, #tng-copy-alert-modal, #tng-media-alert, #note-saved-modal, #tng-alert-routine-v37";
+          "#settings-page-overlay, #tng-plan-payment-overlay, #tng-sub-activity-overlay, .custom-modal-overlay, .tng-mailbox-overlay, .tng-modal-overlay, #tng-perm-prompt-overlay, .tng-saved-overlay, .tng-zf-overlay, .tng-routine-subpage, #tng-hd-menu-overlay-v37, #custom-gender-modal, #custom-dob-modal, #custom-child-manage-modal, #custom-child-add-modal, #custom-manage-modal, #custom-add-modal, #custom-detail-modal, #liquid-color-modal, #tng-alert-modal-v27, #tng-copy-alert-modal, #tng-media-alert, #note-saved-modal, #tng-alert-routine-v37";
         const OPEN_TOP_SEL =
-          "#settings-page-overlay.show, .custom-modal-overlay.show, .tng-mailbox-overlay.show, .tng-modal-overlay.show, #tng-perm-prompt-overlay.show, .tng-saved-overlay, .tng-zf-overlay, .tng-routine-subpage, #tng-hd-menu-overlay-v37, #custom-gender-modal, #custom-dob-modal, #custom-child-manage-modal, #custom-child-add-modal, #custom-manage-modal, #custom-add-modal, #custom-detail-modal, #liquid-color-modal, #tng-alert-modal-v27, #tng-copy-alert-modal, #tng-media-alert, #note-saved-modal, #tng-alert-routine-v37";
+          "#settings-page-overlay.show, #tng-plan-payment-overlay, #tng-sub-activity-overlay, .custom-modal-overlay.show, .tng-mailbox-overlay.show, .tng-modal-overlay.show, #tng-perm-prompt-overlay.show, .tng-saved-overlay, .tng-zf-overlay, .tng-routine-subpage, #tng-hd-menu-overlay-v37, #custom-gender-modal, #custom-dob-modal, #custom-child-manage-modal, #custom-child-add-modal, #custom-manage-modal, #custom-add-modal, #custom-detail-modal, #liquid-color-modal, #tng-alert-modal-v27, #tng-copy-alert-modal, #tng-media-alert, #note-saved-modal, #tng-alert-routine-v37";
         if (
           window.__tngTopModalJustClosedTs &&
           performance.now() - window.__tngTopModalJustClosedTs < 120
@@ -46640,6 +47321,7 @@
       document.addEventListener("click", (e) => {
         const inTopOverlay = window.__tngIsTopOverlayClick(e);
         if (
+          !inTopOverlay &&
           !e.target.closest(".tool-container") &&
           !e.target.closest(".hist-dots")
         )
@@ -46663,6 +47345,7 @@
             .querySelectorAll(".sub-menu")
             .forEach((x) => x.classList.remove("show"));
         if (
+          !inTopOverlay &&
           !e.target.closest(".hist-options-menu") &&
           !e.target.closest(".hist-dots")
         ) {
@@ -47065,11 +47748,12 @@
         if (anv) anv.style.display = "none";
       }
       function execHist(action) {
-        histMenu.classList.remove("show");
+        if (action === "pin") histMenu.classList.remove("show");
         let idx = sessions.findIndex((x) => x.id === targetHistId);
         if (idx === -1) return;
         if (action === "delete") {
           promptConfirm("Xóa cuộc trò chuyện này?", () => {
+            histMenu.classList.remove("show");
             sessions.splice(idx, 1);
             safeSaveHist();
             renderHist();
@@ -53833,7 +54517,9 @@
 
       // HÀM XỬ LÝ LỆNH TRONG MENU 3 CHẤM CỦA SỔ GHI CHÚ
       window.execNote = function (action) {
-        document.getElementById("note-options-menu").classList.remove("show");
+        if (action === "pin") {
+          document.getElementById("note-options-menu").classList.remove("show");
+        }
         let notes =
           JSON.parse(localStorage.getItem("tng_notes_" + curA.id)) || [];
         let idx = notes.findIndex((x) => x.id === targetNoteId);
@@ -53841,6 +54527,7 @@
 
         if (action === "delete") {
           promptConfirm("Xóa quyển sổ này?", () => {
+            document.getElementById("note-options-menu").classList.remove("show");
             // THÊM CSS HIỆU ỨNG THU NHỎ MƯỢT MÀ VÀO SỔ ĐANG XÓA
             let el = document.querySelector(`[data-id="${targetNoteId}"]`);
             if (el) el.classList.add("deleting-item");
@@ -53921,7 +54608,9 @@
 
       // HÀM XỬ LÝ LỆNH TRONG MENU 3 CHẤM CỦA NỘI DUNG CỦA TÔI
       window.execFile = function (action) {
-        document.getElementById("file-options-menu").classList.remove("show");
+        if (action === "pin") {
+          document.getElementById("file-options-menu").classList.remove("show");
+        }
         let files = JSON.parse(localStorage.getItem("tng_f_" + curA.id)) || [];
         let idx = files.findIndex((x) => x.id.toString() === targetFileId);
         if (idx === -1) return;
@@ -54783,13 +55472,10 @@
       window.scheduleNightUpdate = function () {
         localStorage.setItem("tng_update_tonight", "true");
         localStorage.setItem("tng_update_date", new Date().toDateString());
-        closeSettingPage();
-        setTimeout(() => {
-          promptConfirm(
-            "Đã lên lịch cập nhật qua đêm. Hệ thống sẽ tự động khởi động lại sau 12 giờ đêm nay.",
-            () => {},
-          );
-        }, 500);
+        promptConfirm(
+          "Đã lên lịch cập nhật qua đêm. Hệ thống sẽ tự động khởi động lại sau 12 giờ đêm nay.",
+          () => {},
+        );
       };
 
       // === HỆ THỐNG QUẢN LÝ GÓI ĐĂNG KÝ VÀ KHÓA TÍNH NĂNG CAO CẤP (TNG SUBSCRIPTION ENGINE V34 - THE MASTERPIECE) ===
@@ -54962,9 +55648,6 @@
                 function (e) {
                   e.preventDefault();
                   e.stopImmediatePropagation();
-                  document
-                    .querySelectorAll(".drop-menu, .dropdown-menu")
-                    .forEach((m) => m.classList.remove("show"));
                   window.openSubscriptionDashboard();
                 },
                 true,
@@ -55011,9 +55694,6 @@
 
       // 3. GIAO DIỆN BẢNG QUẢN LÝ GÓI THUÊ BAO
       window.openSubscriptionDashboard = function () {
-        document
-          .querySelectorAll(".drop-menu.show")
-          .forEach((m) => m.classList.remove("show"));
         let spBody = document.getElementById("sp-body");
         if (spBody) {
           spBody.style.padding = "";
@@ -55030,7 +55710,7 @@
                                                 .tab-trigger { position: relative; z-index: 2; flex: 1; text-align: center; padding: 10px 0; border-radius: 10px; font-size: 14px; font-weight: 500; color: var(--text-sub); cursor: pointer; transition: color 0.3s ease; -webkit-tap-highlight-color: transparent; user-select: none; }
                                                 .tab-trigger.active { color: #000 !important; font-weight: 700; }
                                                 .cards-deck { flex: 1 1 0%; min-height: 0; overflow: hidden; position: relative; width: calc(100% + 50px); margin-left: -25px; margin-right: -25px; box-sizing: border-box; }
-                                                .cards-track { display: flex; width: 100%; height: 100%; gap: 0; transition: transform 0.50s cubic-bezier(0.18, 0.96, 0.28, 1); will-change: transform; transform: translate3d(0, 0, 0); }
+                                                .cards-track { display: flex; width: 100%; height: 100%; gap: 0; transition: transform 0.72s cubic-bezier(0.16, 1, 0.3, 1); will-change: transform; transform: translate3d(0, 0, 0); }
                                                 .cards-page { flex: 0 0 100%; width: 100%; height: 100%; overflow-y: auto; overflow-x: hidden; display: flex; flex-direction: column; gap: 16px; padding: 4px 25px 25px 25px; -webkit-overflow-scrolling: touch; box-sizing: border-box; scrollbar-width: none; -ms-overflow-style: none; }
                                                 .cards-page::-webkit-scrollbar { display: none; width: 0; }
                                                 @media (max-width: 768px) {
@@ -55445,24 +56125,93 @@
                                                 </style>
                                             </div>`;
 
-        let spBody = document.getElementById("sp-body");
-        if (spBody) {
-          spBody.style.padding = "0";
-          spBody.style.background = "#141419";
-          spBody.style.borderRadius = "0 0 20px 20px";
+        // V199: Mở Thanh toán gói thuê bao ở lớp phủ riêng phía trên để giữ nguyên bảng Quản lý gói phía sau,
+        // khi bấm ❮ Trở lại sẽ thu mượt khớp đúng nút gói vừa chọn!
+        const evNow = window.event || null;
+        let trigBtn = null;
+        if (evNow && evNow.currentTarget && evNow.currentTarget.nodeType === 1) {
+          trigBtn = evNow.currentTarget;
+        } else if (evNow && evNow.target && evNow.target.closest) {
+          trigBtn = evNow.target.closest("button.sub-btn, button");
+        }
+        if (!trigBtn) {
+          trigBtn = document.querySelector(
+            `#sp-body button[onclick*="initiatePlanPayment('${tierName}'"]`,
+          );
         }
 
-        if (window.originalOpenSetting)
-          window.originalOpenSetting(
-            "Thanh toán gói thuê bao",
-            paymentHtml,
-            false,
-          );
-        else openSetting("Thanh toán gói thuê bao", paymentHtml, false);
+        let oldPayOv = document.getElementById("tng-plan-payment-overlay");
+        if (oldPayOv) oldPayOv.remove();
+
+        let payOv = document.createElement("div");
+        payOv.id = "tng-plan-payment-overlay";
+        payOv.className = "tng-plan-pay-overlay";
+        payOv.style.cssText =
+          "position: fixed; inset: 0; width: 100vw; height: 100dvh; background: rgba(0,0,0,0.56); backdrop-filter: blur(11.5px); -webkit-backdrop-filter: blur(11.5px); z-index: 10000002; display: flex; align-items: center; justify-content: center; opacity: 0; transition: opacity 0.36s cubic-bezier(0.22, 1, 0.36, 1); pointer-events: auto;";
+
+        payOv.innerHTML = `
+          <div class="settings-page-content tng-plan-pay-box" style="transform: scale(0.02); opacity: 0;">
+            <div class="sp-header">
+              <button type="button" class="sp-back-btn" id="tng-pay-back-btn">❮ Trở lại</button>
+              <div class="sp-title">Thanh toán gói thuê bao</div>
+              <div style="width: 60px"></div>
+            </div>
+            <div class="sp-body tng-plan-pay-body" style="padding: 0; background: #141419; border-radius: 0 0 20px 20px;">
+              ${paymentHtml}
+            </div>
+          </div>
+        `;
+        document.body.appendChild(payOv);
+        void payOv.offsetWidth;
+
+        const payBox = payOv.querySelector(".tng-plan-pay-box");
+        const closePayOverlay = () => {
+          if (payOv.dataset.closing === "1") return;
+          payOv.dataset.closing = "1";
+          if (typeof window.__tngCloseInlineBox === "function") {
+            window.__tngCloseInlineBox(payOv, payBox, true);
+          } else {
+            payOv.style.pointerEvents = "none";
+            payOv.style.opacity = "0";
+            setTimeout(() => {
+              if (payOv.isConnected) payOv.remove();
+            }, 420);
+          }
+        };
+        window.tngClosePlanPayment = closePayOverlay;
+
+        const backBtn = payOv.querySelector("#tng-pay-back-btn");
+        if (backBtn) {
+          backBtn.onclick = (ev) => {
+            if (ev) ev.stopPropagation();
+            closePayOverlay();
+          };
+        }
+        payOv.onclick = (ev) => {
+          if (ev.target === payOv) closePayOverlay();
+        };
+
+        if (typeof window.__tngOpenInlineBox === "function") {
+          window.__tngOpenInlineBox(payOv, payBox, trigBtn || evNow, 0, 0);
+        } else {
+          payOv.style.opacity = "1";
+          payBox.style.transform = "scale(1)";
+          payBox.style.opacity = "1";
+        }
       };
 
-      window.verifyMockPayment = function () {
-        let btn = event.target;
+      window.verifyMockPayment = function (ev) {
+        const eObj = ev || window.event;
+        let btn =
+          (eObj && eObj.currentTarget && eObj.currentTarget.nodeType === 1
+            ? eObj.currentTarget
+            : eObj && eObj.target && eObj.target.closest
+              ? eObj.target.closest("button")
+              : null) ||
+          document.querySelector(
+            "#tng-plan-payment-overlay button[onclick*='verifyMockPayment'], #sp-body button[onclick*='verifyMockPayment']",
+          );
+        if (!btn) return;
         if (!document.getElementById("spin-keyframes")) {
           document.head.insertAdjacentHTML(
             "beforeend",
@@ -55988,25 +56737,30 @@
           }
           btn.closest(".ai-options-menu").classList.remove("show");
         } else if (type === "report") {
-          // Truyền vị trí click vào hàm
+          // Giữ menu 3 chấm mở phía sau khi bật hộp Báo cáo để đóng thu về đúng nút (V199)
           window.tngReportUI(window.event);
-          btn.closest(".ai-options-menu").classList.remove("show");
         } else if (type === "delete") {
-          // Truyền vị trí click vào hàm
+          const aiMenu = btn.closest(".ai-options-menu");
           window.tngConfirmUI(
             window.event,
             "Bạn có chắc chắn muốn xóa vĩnh viễn tin nhắn này?",
             () => {
+              if (aiMenu) aiMenu.classList.remove("show");
               let row = btn.closest(".msg-row");
               if (row) row.remove();
               else msgContainer.remove();
             },
           );
-          btn.closest(".ai-options-menu").classList.remove("show");
         }
       };
 
       document.addEventListener("click", function (e) {
+        if (
+          typeof window.__tngIsTopOverlayClick === "function" &&
+          window.__tngIsTopOverlayClick(e)
+        ) {
+          return;
+        }
         if (!e.target.closest(".ai-action-wrap")) {
           document
             .querySelectorAll(".ai-options-menu.show")
@@ -56789,6 +57543,60 @@
           document.head.appendChild(style);
 
           // 3. Các hàm bổ trợ
+          window.tngOpenSubActivityOverlay = function (e, trigEl) {
+            if (e) e.stopPropagation();
+            const oldOv = document.getElementById("tng-sub-activity-overlay");
+            if (oldOv) oldOv.remove();
+            const actHtml =
+              typeof getHoatDongContent === "function"
+                ? getHoatDongContent()
+                : "";
+            const ov = document.createElement("div");
+            ov.id = "tng-sub-activity-overlay";
+            ov.className = "tng-sub-activity-overlay";
+            ov.style.cssText =
+              "position: fixed; inset: 0; width: 100vw; height: 100dvh; background: rgba(0,0,0,0.56); backdrop-filter: blur(11.5px); -webkit-backdrop-filter: blur(11.5px); z-index: 10000002; display: flex; align-items: center; justify-content: center; opacity: 0; transition: opacity 0.36s cubic-bezier(0.22, 1, 0.36, 1); pointer-events: auto;";
+            ov.innerHTML = `
+              <div class="settings-page-content tng-sub-activity-box" style="transform: scale(0.02); opacity: 0;">
+                <div class="sp-header">
+                  <button type="button" class="sp-back-btn" id="tng-sub-act-back">❮ Trở lại</button>
+                  <div class="sp-title">Hoạt động của tôi</div>
+                  <div style="width: 60px"></div>
+                </div>
+                <div class="sp-body">${actHtml}</div>
+              </div>
+            `;
+            document.body.appendChild(ov);
+            void ov.offsetWidth;
+            const box = ov.querySelector(".tng-sub-activity-box");
+            const closeSubAct = () => {
+              if (ov.dataset.closing === "1") return;
+              ov.dataset.closing = "1";
+              if (typeof window.__tngCloseInlineBox === "function") {
+                window.__tngCloseInlineBox(ov, box, true);
+              } else {
+                ov.remove();
+              }
+            };
+            const backBtn = ov.querySelector("#tng-sub-act-back");
+            if (backBtn) {
+              backBtn.onclick = (ev) => {
+                if (ev) ev.stopPropagation();
+                closeSubAct();
+              };
+            }
+            ov.onclick = (ev) => {
+              if (ev.target === ov) closeSubAct();
+            };
+            if (typeof window.__tngOpenInlineBox === "function") {
+              window.__tngOpenInlineBox(ov, box, trigEl || e, 0, 0);
+            } else {
+              ov.style.opacity = "1";
+              box.style.transform = "scale(1)";
+              box.style.opacity = "1";
+            }
+          };
+
           window.tngShowAlertModalV27 = function (e, msg, isSuccess = false) {
             let el = document.getElementById("tng-alert-modal-v27");
             if (el) el.remove();
@@ -56937,16 +57745,6 @@
                 "Đã nhập bộ nhớ TNG AI thành công!",
                 true,
               );
-              setTimeout(() => {
-                let box = document.getElementById("tng-alert-modal-v27");
-                if (box) {
-                  box.style.opacity = "0";
-                  box.children[0].style.transform = "scale(0.02)";
-                  box.children[0].style.opacity = "0";
-                  setTimeout(() => box.remove(), 850);
-                }
-                if (typeof closeSettingPage === "function") closeSettingPage();
-              }, 1500);
             } else {
               tngShowAlertModalV27(
                 e,
@@ -56989,7 +57787,7 @@
                     <button class="btn-add-zip" style="background: #a8c7fa !important; color: #1e1f26 !important; border: none !important; font-weight: 600 !important;" onclick="let fileInp = document.getElementById('file-inp'); if(fileInp) fileInp.click();">
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg> Thêm
 </button>
-                    <div class="import-footer-text">Các cuộc trò chuyện bạn đã nhập và tiếp tục sẽ được lưu trong mục Hoạt động của bạn. Những dữ liệu này được dùng để cải thiện các dịch vụ của chúng tôi (kể cả việc huấn luyện các mô hình AI tạo sinh), cũng như để bảo vệ TNG AI, người dùng của TNG AI và công chúng. Bạn có thể <span class="link-text" onclick="let modal = document.querySelector('.custom-modal-overlay.show'); if(modal) modal.classList.remove('show'); if(typeof openSetting === 'function') openSetting('Hoạt động của tôi', typeof getHoatDongContent === 'function' ? getHoatDongContent() : '');">quản lý hoặc xoá hoạt động của mình</span> bất cứ lúc nào.</div>
+                    <div class="import-footer-text">Các cuộc trò chuyện bạn đã nhập và tiếp tục sẽ được lưu trong mục Hoạt động của bạn. Những dữ liệu này được dùng để cải thiện các dịch vụ của chúng tôi (kể cả việc huấn luyện các mô hình AI tạo sinh), cũng như để bảo vệ TNG AI, người dùng của TNG AI và công chúng. Bạn có thể <span class="link-text" onclick="if(typeof window.tngOpenSubActivityOverlay === 'function') window.tngOpenSubActivityOverlay(event, this); else if(typeof openSetting === 'function') openSetting('Hoạt động của tôi', typeof getHoatDongContent === 'function' ? getHoatDongContent() : '');">quản lý hoặc xoá hoạt động của mình</span> bất cứ lúc nào.</div>
                 </div>
             </div>
         `;
@@ -57070,7 +57868,7 @@
           style.innerHTML = `
             .tp-col::-webkit-scrollbar { display: none; }
             .tp-col { -ms-overflow-style: none; scrollbar-width: none; }
-            .tng-routine-subpage { position: fixed; inset: 0; width: 100vw; height: 100dvh; background: rgba(0,0,0,0.56); backdrop-filter: blur(11.5px); -webkit-backdrop-filter: blur(11.5px); z-index: 9999999; display: flex; justify-content: center; align-items: center; opacity: 0; transition: all 0.85s cubic-bezier(0.16, 1, 0.3, 1); pointer-events: auto; }
+            .tng-routine-subpage { position: fixed; inset: 0; width: 100vw; height: 100dvh; background: rgba(0,0,0,0.56); backdrop-filter: blur(11.5px); -webkit-backdrop-filter: blur(11.5px); z-index: 10000004; display: flex; justify-content: center; align-items: center; opacity: 0; transition: all 0.85s cubic-bezier(0.16, 1, 0.3, 1); pointer-events: auto; }
             .tng-routine-box { width: 95%; max-width: 800px; height: 85dvh; background: rgba(18, 19, 24, 0.98); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 25px; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 20px 60px rgba(0,0,0,0.5); transform: scale(0.02); opacity: 0; transition: all 0.85s cubic-bezier(0.16, 1, 0.3, 1); }
             .tng-routine-box.show { transform: scale(1); opacity: 1; }
             .tng-ultimate-btn { outline: none !important; box-shadow: none !important; -webkit-tap-highlight-color: transparent !important; -webkit-touch-callout: none !important; user-select: none !important; }
@@ -57475,29 +58273,30 @@
             let btn = e.currentTarget;
             let rect = btn.getBoundingClientRect();
 
-            if (typeof window.__tngCloseAllFloatingMenus === "function") {
-              window.__tngCloseAllFloatingMenus(null);
-            }
+            // V199: Không đóng oan #set-menu / #acc-modal / #tng-notif-modal phía sau, chỉ đóng menu 3 chấm khác nếu có
+            document
+              .querySelectorAll(".hist-options-menu.show, .ai-options-menu.show")
+              .forEach((m) => m.classList.remove("show"));
             let existing = document.getElementById("tng-hd-menu-overlay-v37");
             if (existing) existing.remove();
 
             let overlay = document.createElement("div");
             overlay.id = "tng-hd-menu-overlay-v37";
             overlay.style.cssText =
-              "position: fixed; inset: 0; z-index: 99999999; background: transparent; cursor: default;";
+              "position: fixed; inset: 0; z-index: 10000001; background: transparent; cursor: default;";
 
             let topPos = rect.bottom + 8;
             let rightPos = window.innerWidth - rect.right - 10;
 
             overlay.innerHTML = `
                 <div class="tng-rp-menu" style="position: absolute; top: ${topPos}px; right: ${rightPos}px; background: rgba(30, 31, 38, 0.95); backdrop-filter: blur(25px); -webkit-backdrop-filter: blur(25px); border: 1px solid rgba(255,255,255,0.1); border-radius: 16px; box-shadow: 0 15px 40px rgba(0,0,0,0.5); transform-origin: top right; transform: scale(0.02); opacity: 0; transition: all 0.85s cubic-bezier(0.16, 1, 0.3, 1); overflow: hidden; display: flex; flex-direction: column; min-width: 150px;">
-                    <div class="tng-hd-opt" onclick="tngCloseHanhDongMenu(); openHanhDongForm('${id}', event);">
+                    <div class="tng-hd-opt" onclick="openHanhDongForm('${id}', event);">
                         <span class="tng-hd-opt-inner">
                             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
                             <span>Tùy chỉnh</span>
                         </span>
                     </div>
-                    <div class="tng-hd-opt is-danger" onclick="tngCloseHanhDongMenu(); tngConfirmDeleteHanhDong('${id}', event);">
+                    <div class="tng-hd-opt is-danger" onclick="tngConfirmDeleteHanhDong('${id}', event);">
                         <span class="tng-hd-opt-inner">
                             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
                             <span>Xóa</span>
@@ -57718,18 +58517,17 @@
               );
             }
             void box.offsetWidth;
-            requestAnimationFrame(() => {
-              box.style.transition = "";
-              requestAnimationFrame(() => {
-                if (_exRb && _exRb.useClip && typeof window.__tngPlayExactClip === "function") {
-                  window.__tngPlayExactClip(box, _exRb, "open");
-                }
-                box.style.transform = "";
-                box.style.opacity = "";
-                box.style.filter = "";
-                overlay.style.opacity = "1";
-                box.classList.add("show");
-              });
+            box.style.transition = "";
+            const rbTok = (box._tngOriginToken || 0) + 1;
+            box._tngOriginToken = rbTok;
+            box._tngOriginRaf = requestAnimationFrame(() => {
+              box._tngOriginRaf = 0;
+              if (box._tngOriginToken !== rbTok || !box.isConnected) return;
+              box.style.transform = "";
+              box.style.opacity = "";
+              box.style.filter = "";
+              overlay.style.opacity = "1";
+              box.classList.add("show");
             });
 
             setTimeout(() => {
@@ -57814,7 +58612,7 @@
 
             let overlay = document.createElement("div");
             overlay.style.cssText =
-              "position: fixed; inset: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.38); backdrop-filter: blur(11.5px); -webkit-backdrop-filter: blur(11.5px); z-index: 9999999; display: flex; justify-content: center; align-items: center; opacity: 0; transition: all 0.85s cubic-bezier(0.16, 1, 0.3, 1); margin: 0; padding: 0; box-sizing: border-box; pointer-events: auto;";
+              "position: fixed; inset: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.38); backdrop-filter: blur(11.5px); -webkit-backdrop-filter: blur(11.5px); z-index: 10000006; display: flex; justify-content: center; align-items: center; opacity: 0; transition: all 0.85s cubic-bezier(0.16, 1, 0.3, 1); margin: 0; padding: 0; box-sizing: border-box; pointer-events: auto;";
 
             overlay.innerHTML = `
                 <div class="tng-del-hd-box" style="background: rgba(30, 31, 38, 0.98); border-radius: 20px; padding: 24px; width: 320px; max-width: 90%; text-align: center; color: #fff; font-family: 'Google Sans', sans-serif; box-shadow: 0 15px 40px rgba(0,0,0,0.6); border: 1px solid rgba(255,255,255,0.08); transform: scale(0.02); opacity: 0; transition: all 0.85s cubic-bezier(0.16, 1, 0.3, 1);">
@@ -57836,7 +58634,7 @@
             const rDx = Math.round(dx);
             const rDy = Math.round(dy);
             if (typeof window.__tngOpenInlineBox === "function") {
-              window.__tngOpenInlineBox(overlay, box, null, rDx, rDy);
+              window.__tngOpenInlineBox(overlay, box, e && e.currentTarget ? e.currentTarget : e, rDx, rDy);
             }
 
             const closeDelModal = () => {
@@ -57850,6 +58648,9 @@
             overlay.querySelector("#btn-cancel-del").onclick = () =>
               closeDelModal();
             overlay.querySelector("#btn-confirm-del").onclick = () => {
+              if (typeof window.tngCloseHanhDongMenu === "function") {
+                window.tngCloseHanhDongMenu();
+              }
               window.tngHanhDongList = window.tngHanhDongList.filter(
                 (x) => x.id !== id,
               );
@@ -58439,17 +59240,16 @@
               box.style.opacity = "0";
               box.style.filter = "";
               void box.offsetWidth;
-              requestAnimationFrame(() => {
-                box.style.transition = "";
-                requestAnimationFrame(() => {
-                  if (_exSp.useClip && typeof window.__tngPlayExactClip === "function") {
-                    window.__tngPlayExactClip(box, _exSp, "open");
-                  }
-                  overlay.style.opacity = "1";
-                  box.style.opacity = "1";
-                  box.style.filter = "";
-                  box.style.transform = "translate3d(0, 0, 0) scale(1)";
-                });
+              box.style.transition = "";
+              const spTok = (box._tngOriginToken || 0) + 1;
+              box._tngOriginToken = spTok;
+              box._tngOriginRaf = requestAnimationFrame(() => {
+                box._tngOriginRaf = 0;
+                if (box._tngOriginToken !== spTok || !box.isConnected) return;
+                overlay.style.opacity = "1";
+                box.style.opacity = "1";
+                box.style.filter = "";
+                box.style.transform = "translate3d(0, 0, 0) scale(1)";
               });
             } else {
               box.style.setProperty(
@@ -64211,28 +65011,26 @@
           void readerBox.offsetWidth;
           const rTok = (readerBox._tngMbTok || 0) + 1;
           readerBox._tngMbTok = rTok;
+          readerBox.style.transition = "";
           readerBox._tngMbRaf = requestAnimationFrame(() => {
             readerBox._tngMbRaf = 0;
             if (readerBox._tngMbTok !== rTok || !readerBox.isConnected) return;
-            readerBox.style.transition = "";
-            readerBox._tngMbRaf2 = requestAnimationFrame(() => {
-              readerBox._tngMbRaf2 = 0;
-              if (readerBox._tngMbTok !== rTok || !readerBox.isConnected) return;
-              if (_exLr && _exLr.useClip && typeof window.__tngPlayExactClip === "function") {
-                window.__tngPlayExactClip(readerModal, _exLr, "open");
-              }
-              readerBox.style.transform = "";
-              readerBox.style.opacity = "";
-              readerBox.style.filter = "";
-              readerModal.classList.add("show");
-            });
+            readerBox.style.transform = "";
+            readerBox.style.opacity = "";
+            readerBox.style.filter = "";
+            readerModal.classList.add("show");
           });
         };
 
         window.closeMailboxReader = function (e) {
           if (e) e.stopPropagation();
           let readerModal = document.getElementById("tng-mailbox-reader-modal");
-          if (readerModal) readerModal.classList.remove("show");
+          if (readerModal) {
+            if (typeof window.__tngCancelPendingMorph === "function") {
+              window.__tngCancelPendingMorph(readerModal);
+            }
+            readerModal.classList.remove("show");
+          }
         };
 
         window.toggleMailbox = function (e, forceClose = false) {
@@ -64241,7 +65039,10 @@
           let box = document.getElementById("tng-mailbox-box");
           if (!modal || !box) return;
 
-          if (forceClose || modal.classList.contains("show")) {
+          if (forceClose || modal.classList.contains("show") || !!(box._tngMbRaf || box._tngMbRaf2)) {
+            if (typeof window.__tngCancelPendingMorph === "function") {
+              window.__tngCancelPendingMorph(modal);
+            }
             modal.classList.remove("show");
           } else {
             window.checkAndDeliverMailbox();
@@ -64318,21 +65119,14 @@
             void box.offsetWidth;
             const mTok = (box._tngMbTok || 0) + 1;
             box._tngMbTok = mTok;
+            box.style.transition = "";
             box._tngMbRaf = requestAnimationFrame(() => {
               box._tngMbRaf = 0;
               if (box._tngMbTok !== mTok || !box.isConnected) return;
-              box.style.transition = "";
-              box._tngMbRaf2 = requestAnimationFrame(() => {
-                box._tngMbRaf2 = 0;
-                if (box._tngMbTok !== mTok || !box.isConnected) return;
-                if (_exMb && _exMb.useClip && typeof window.__tngPlayExactClip === "function") {
-                  window.__tngPlayExactClip(modal, _exMb, "open");
-                }
-                box.style.transform = "";
-                box.style.opacity = "";
-                box.style.filter = "";
-                modal.classList.add("show");
-              });
+              box.style.transform = "";
+              box.style.opacity = "";
+              box.style.filter = "";
+              modal.classList.add("show");
             });
           }
         };
@@ -64340,8 +65134,15 @@
         document.addEventListener("click", function (e) {
           let modal = document.getElementById("tng-mailbox-modal");
           if (modal && modal.classList.contains("show")) {
+            const topBlocked =
+              typeof window.__tngIsTopOverlayClick === "function" &&
+              (e.target && e.target.closest && (
+                e.target.closest("#settings-page-overlay, #tng-plan-payment-overlay, #tng-sub-activity-overlay, .custom-modal-overlay, .tng-modal-overlay, #tng-perm-prompt-overlay, .tng-saved-overlay, .tng-zf-overlay, .tng-routine-subpage, #tng-hd-menu-overlay-v37, #tng-alert-modal-v27, #tng-copy-alert-modal, #tng-media-alert, #note-saved-modal") ||
+                document.querySelector("#settings-page-overlay.show, #tng-plan-payment-overlay, #tng-sub-activity-overlay, .custom-modal-overlay.show, .tng-modal-overlay.show, #tng-perm-prompt-overlay.show, .tng-saved-overlay, .tng-zf-overlay, .tng-routine-subpage")
+              ));
             let box = document.getElementById("tng-mailbox-box");
             if (
+              !topBlocked &&
               box &&
               !box.contains(e.target) &&
               !e.target.closest('button[title="Thông báo"]') &&
@@ -75678,7 +76479,6 @@
         const _origExecNote = window.execNote;
         window.execNote = function (action) {
           if (action !== "delete") return _origExecNote.apply(this, arguments);
-          document.getElementById("note-options-menu").classList.remove("show");
           const delId = targetNoteId;
           const notesNow =
             JSON.parse(localStorage.getItem("tng_notes_" + curA.id)) || [];
@@ -75686,6 +76486,8 @@
             return;
 
           promptConfirm("Xóa quyển sổ này?", () => {
+            const nm = document.getElementById("note-options-menu");
+            if (nm) nm.classList.remove("show");
             const targets = [];
             const cardEl = document.querySelector(`[data-id="${delId}"]`);
             if (cardEl) targets.push(cardEl);
@@ -75731,7 +76533,6 @@
         const _origExecFile = window.execFile;
         window.execFile = function (action) {
           if (action !== "delete") return _origExecFile.apply(this, arguments);
-          document.getElementById("file-options-menu").classList.remove("show");
           const delId = targetFileId;
           const filesNow =
             JSON.parse(localStorage.getItem("tng_f_" + curA.id)) || [];
@@ -75752,6 +76553,8 @@
             confirmMsg = "Bạn chắc chắn muốn xóa ảnh này chứ?";
 
           promptConfirm(confirmMsg, () => {
+            const fm = document.getElementById("file-options-menu");
+            if (fm) fm.classList.remove("show");
             const el = document.querySelector(`[data-id="${delId}"]`);
             window.tngEvaporateRemove(
               [el],
@@ -75778,12 +76581,12 @@
         const _origExecHist = window.execHist;
         window.execHist = function (action) {
           if (action !== "delete") return _origExecHist.apply(this, arguments);
-          histMenu.classList.remove("show");
           const delId = targetHistId;
           if (sessions.findIndex((x) => String(x.id) === String(delId)) === -1)
             return;
 
           promptConfirm("Xóa cuộc trò chuyện này?", () => {
+            histMenu.classList.remove("show");
             const dot = document.querySelector(
               `#history-list .hist-dots[onclick*="'${delId}'"]`,
             );
@@ -75811,12 +76614,12 @@
           window.tngAiAction = function (type, btn) {
             if (type !== "delete") return _origAiAction.apply(this, arguments);
             const menu = btn && btn.closest(".ai-options-menu");
-            if (menu) menu.classList.remove("show");
 
             window.tngConfirmUI(
               window.event,
               "Bạn có chắc chắn muốn xóa vĩnh viễn tin nhắn này?",
               () => {
+                if (menu) menu.classList.remove("show");
                 const row =
                   (btn && btn.closest(".msg-row")) ||
                   (btn && btn.closest(".ai-msg"));
@@ -75872,6 +76675,9 @@
             if (!confirmBtn) return;
 
             confirmBtn.onclick = () => {
+              if (typeof window.tngCloseHanhDongMenu === "function") {
+                window.tngCloseHanhDongMenu();
+              }
               if (cancelBtn) cancelBtn.click();
               const menuBtn = document.querySelector(
                 `#sp-body [onclick*="toggleHanhDongMenu('${id}'"]`,
@@ -80813,9 +81619,9 @@
         const CLASS_SEL =
           ".drop-menu, #set-menu, .hist-options-menu, .account-modal, #tng-notif-modal, .ai-options-menu, .sub-menu, .settings-page-overlay, .custom-modal-overlay, .tng-modal-overlay, #tng-perm-prompt-overlay, .tng-mailbox-overlay, .tng-routine-box, .tng-alert-bung";
         const INLINE_SEL =
-          ".tng-zf-box:not(.tng-routine-box):not(.tng-modal-box):not(.tng-mailbox-box), .tng-saved-card, .tng-del-box, .tng-del-hd-box, .tng-alert-box, .tng-tp-box, .tng-subpage-box, #tng-hd-menu-overlay-v37 > .tng-rp-menu, #custom-gender-modal > div, #custom-dob-modal > div, #custom-child-manage-modal > div, #custom-child-add-modal > div, #custom-manage-modal > div, #custom-add-modal > div, #custom-detail-modal > div, #liquid-color-modal > div, #tng-alert-modal-v27 > div, #tng-copy-alert-modal > div, #tng-media-alert > div, #note-saved-modal > div";
+          ".tng-zf-box:not(.tng-routine-box):not(.tng-modal-box):not(.tng-mailbox-box), .tng-saved-card, .tng-del-box, .tng-del-hd-box, .tng-alert-box, .tng-tp-box, .tng-subpage-box, .tng-plan-pay-box, .tng-sub-activity-box, #tng-hd-menu-overlay-v37 > .tng-rp-menu, #custom-gender-modal > div, #custom-dob-modal > div, #custom-child-manage-modal > div, #custom-child-add-modal > div, #custom-manage-modal > div, #custom-add-modal > div, #custom-detail-modal > div, #liquid-color-modal > div, #tng-alert-modal-v27 > div, #tng-copy-alert-modal > div, #tng-media-alert > div, #note-saved-modal > div";
         const LARGE_SEL =
-          ".settings-page-overlay, .tng-mailbox-overlay, #tng-notif-modal, .tng-routine-box, .tng-subpage-box, #notebook-overlay, #crop-modal-overlay, #viewer-modal";
+          ".settings-page-overlay, .tng-mailbox-overlay, #tng-notif-modal, .tng-routine-box, .tng-subpage-box, .tng-plan-pay-box, .tng-sub-activity-box, #notebook-overlay, #crop-modal-overlay, #viewer-modal";
         const HOST_SEL =
           ".drop-menu, #set-menu, .hist-options-menu, .account-modal, #tng-notif-modal, .ai-options-menu, .sub-menu, .tng-modal-overlay, #tng-hd-menu-overlay-v37 > .tng-rp-menu, #custom-manage-modal > div, #custom-child-manage-modal > div, #custom-add-modal > div, #custom-child-add-modal > div, #custom-detail-modal > div";
 
@@ -80833,6 +81639,84 @@
         const btnCatchTimers = new WeakMap();
         const btnLastCatchTs = new WeakMap();
         const activeCatchAnims = new WeakMap();
+        // V201: Bộ điều phối GPU theo vòng đời bay bung/thu (tự động cấp & giải phóng will-change + tạm dừng hiệu ứng nền khi đang bay)
+        const flyingMorphEls = new Set();
+        const flightTimers = new WeakMap();
+
+        const setMorphActiveNodes = (el, active) => {
+          if (!el || el.nodeType !== 1) return;
+          const anim = resolveAnimNode(el);
+          const br = resolveBrNode(el);
+          el.classList.toggle("tng-morph-active", active);
+          if (anim && anim !== el) anim.classList.toggle("tng-morph-active", active);
+          if (br && br !== el && br !== anim) br.classList.toggle("tng-morph-active", active);
+        };
+
+        const endMorphFlight = (el) => {
+          if (!el) return;
+          const t = flightTimers.get(el);
+          if (t) {
+            clearTimeout(t);
+            flightTimers.delete(el);
+          }
+          flyingMorphEls.delete(el);
+          setMorphActiveNodes(el, false);
+          if (flyingMorphEls.size === 0) {
+            document.documentElement.classList.remove("tng-morph-flying");
+          }
+        };
+
+        const beginMorphFlight = (el, durMs = 580) => {
+          if (!el || el.nodeType !== 1) return;
+          const prev = flightTimers.get(el);
+          if (prev) clearTimeout(prev);
+          flyingMorphEls.add(el);
+          setMorphActiveNodes(el, true);
+          document.documentElement.classList.add("tng-morph-flying");
+          const hold = Math.max(240, Math.min(820, Math.round(durMs) + 45));
+          flightTimers.set(
+            el,
+            setTimeout(() => {
+              flightTimers.delete(el);
+              flyingMorphEls.delete(el);
+              setMorphActiveNodes(el, false);
+              if (flyingMorphEls.size === 0) {
+                document.documentElement.classList.remove("tng-morph-flying");
+              }
+            }, hold),
+          );
+        };
+
+        window.__tngCancelPendingMorph = (el) => {
+          if (!el) return;
+          const nodes = [el];
+          const anim = resolveAnimNode(el);
+          if (anim && anim !== el) nodes.push(anim);
+          const box = resolvePanelBox(el);
+          if (box && box !== el && box !== anim) nodes.push(box);
+          for (let i = 0; i < nodes.length; i++) {
+            const n = nodes[i];
+            if (!n) continue;
+            let hadPending = false;
+            if (n._tngOriginRaf) { cancelAnimationFrame(n._tngOriginRaf); n._tngOriginRaf = 0; hadPending = true; }
+            if (n._tngOriginRaf2) { cancelAnimationFrame(n._tngOriginRaf2); n._tngOriginRaf2 = 0; hadPending = true; }
+            if (n._tngGlideRaf) { cancelAnimationFrame(n._tngGlideRaf); n._tngGlideRaf = 0; hadPending = true; }
+            if (n._tngMbRaf) { cancelAnimationFrame(n._tngMbRaf); n._tngMbRaf = 0; hadPending = true; }
+            if (n._tngMbRaf2) { cancelAnimationFrame(n._tngMbRaf2); n._tngMbRaf2 = 0; hadPending = true; }
+            if (n._tngNotifRaf) { cancelAnimationFrame(n._tngNotifRaf); n._tngNotifRaf = 0; hadPending = true; }
+            if (n._tngNotifRaf2) { cancelAnimationFrame(n._tngNotifRaf2); n._tngNotifRaf2 = 0; hadPending = true; }
+            if (n._tngInlineRaf) { cancelAnimationFrame(n._tngInlineRaf); n._tngInlineRaf = 0; hadPending = true; }
+            n._tngOriginToken = (n._tngOriginToken || 0) + 1;
+            n._tngMbTok = (n._tngMbTok || 0) + 1;
+            n._tngInlineTok = (n._tngInlineTok || 0) + 1;
+            if (hadPending && n.style) {
+              n.style.transition = "";
+              n.style.transform = "";
+              n.style.opacity = "";
+              n.style.filter = "";
+            }
+          }
+        };
         const settleOriginTimers = new WeakMap();
         const activeOriginEls = new Set();
 
@@ -81483,6 +82367,7 @@
             } catch (_) {}
           }
 
+          if (flyingMorphEls.size > 3) return;
           const anim = node.animate(
             [
               {
@@ -81773,33 +82658,98 @@
         ) => {
           if (forceCircle) return "50%";
           if (!panelW || !panelH || !sx || !sy) return "";
-          let rawR = 14;
+
+          const parseCornerPx = (str, w, h) => {
+            if (!str) return 0;
+            const s = String(str).trim().split(/\s+/)[0] || "";
+            if (s.includes("%")) {
+              const pct = parseFloat(s) || 0;
+              return (Math.min(w, h) * pct) / 100;
+            }
+            const px = parseFloat(s);
+            return isFinite(px) && px >= 0 ? px : 0;
+          };
+
+          let rTL = 14,
+            rTR = 14,
+            rBR = 14,
+            rBL = 14;
+
           if (cardEl && cardEl.isConnected) {
             try {
               const cs = getComputedStyle(cardEl);
-              const rawStr = (cs && cs.borderTopLeftRadius) || "";
-              if (rawStr.includes("%")) {
-                const pct = parseFloat(rawStr) || 0;
-                if (pct >= 48 && Math.abs(targetW - targetH) <= 6) {
-                  return "50%";
+              const tlStr = (cs && cs.borderTopLeftRadius) || "";
+              if (
+                tlStr.includes("%") &&
+                parseFloat(tlStr) >= 48 &&
+                Math.abs(targetW - targetH) <= 6
+              ) {
+                return "50%";
+              }
+              rTL = parseCornerPx(cs.borderTopLeftRadius, targetW, targetH);
+              rTR = parseCornerPx(cs.borderTopRightRadius, targetW, targetH);
+              rBR = parseCornerPx(cs.borderBottomRightRadius, targetW, targetH);
+              rBL = parseCornerPx(cs.borderBottomLeftRadius, targetW, targetH);
+
+              // V200: Nếu dòng gốc có border-radius = 0px nhưng nằm trong khung bo góc overflow:hidden
+              // (như .am-item trong .am-group, .tng-priv-row trong .tng-priv-card, .d-item trong menu)
+              // -> tự kế thừa đúng góc bo 20px cho dòng đầu (trên), 0px cho dòng giữa, 20px cho dòng cuối (dưới)!
+              if (rTL <= 0.5 && rTR <= 0.5 && rBR <= 0.5 && rBL <= 0.5) {
+                const cRect = cardEl.getBoundingClientRect();
+                let anc = cardEl.parentElement;
+                for (let step = 0; step < 3 && anc && anc !== document.body; step++) {
+                  const acs = getComputedStyle(anc);
+                  const ovClip =
+                    acs.overflow === "hidden" ||
+                    acs.overflow === "clip" ||
+                    acs.overflowX === "hidden" ||
+                    acs.overflowY === "hidden";
+                  const aTL = parseCornerPx(acs.borderTopLeftRadius, anc.offsetWidth || targetW, anc.offsetHeight || targetH);
+                  const aTR = parseCornerPx(acs.borderTopRightRadius, anc.offsetWidth || targetW, anc.offsetHeight || targetH);
+                  const aBR = parseCornerPx(acs.borderBottomRightRadius, anc.offsetWidth || targetW, anc.offsetHeight || targetH);
+                  const aBL = parseCornerPx(acs.borderBottomLeftRadius, anc.offsetWidth || targetW, anc.offsetHeight || targetH);
+                  if (ovClip && Math.max(aTL, aTR, aBR, aBL) > 1) {
+                    const aRect = anc.getBoundingClientRect();
+                    const tol = 5;
+                    const atTop = Math.abs(cRect.top - aRect.top) <= tol;
+                    const atBottom = Math.abs(aRect.bottom - cRect.bottom) <= tol;
+                    const atLeft = Math.abs(cRect.left - aRect.left) <= tol;
+                    const atRight = Math.abs(aRect.right - cRect.right) <= tol;
+                    rTL = atTop && atLeft ? aTL : 0;
+                    rTR = atTop && atRight ? aTR : 0;
+                    rBR = atBottom && atRight ? aBR : 0;
+                    rBL = atBottom && atLeft ? aBL : 0;
+                    break;
+                  }
+                  anc = anc.parentElement;
                 }
-                rawR = (Math.min(targetW, targetH) * pct) / 100;
-              } else {
-                const px = parseFloat(rawStr);
-                if (isFinite(px) && px >= 0) rawR = px;
               }
             } catch (_) {}
           }
-          const rTrig = Math.max(
-            0,
-            Math.min(rawR, targetW * 0.5, targetH * 0.5),
-          );
-          const rx = Math.min(panelW * 0.5, rTrig / Math.max(0.02, sx));
-          const ry = Math.min(panelH * 0.5, rTrig / Math.max(0.02, sy));
-          if (rx >= panelW * 0.492 && ry >= panelH * 0.492) {
-            return "50%";
+
+          const maxR = Math.min(targetW * 0.5, targetH * 0.5);
+          const clampR = (v) => Math.max(0, Math.min(v, maxR));
+          const corners = [clampR(rTL), clampR(rTR), clampR(rBR), clampR(rBL)];
+          const safeSx = Math.max(0.02, sx);
+          const safeSy = Math.max(0.02, sy);
+
+          const rxArr = corners.map((r) => Math.min(panelW * 0.5, r / safeSx));
+          const ryArr = corners.map((r) => Math.min(panelH * 0.5, r / safeSy));
+
+          const allSame =
+            Math.abs(corners[0] - corners[1]) < 0.25 &&
+            Math.abs(corners[1] - corners[2]) < 0.25 &&
+            Math.abs(corners[2] - corners[3]) < 0.25;
+
+          if (allSame) {
+            if (corners[0] <= 0.25) return "0px";
+            if (rxArr[0] >= panelW * 0.492 && ryArr[0] >= panelH * 0.492) {
+              return "50%";
+            }
+            return `${rxArr[0].toFixed(1)}px / ${ryArr[0].toFixed(1)}px`;
           }
-          return `${rx.toFixed(1)}px / ${ry.toFixed(1)}px`;
+
+          return `${rxArr[0].toFixed(1)}px ${rxArr[1].toFixed(1)}px ${rxArr[2].toFixed(1)}px ${rxArr[3].toFixed(1)}px / ${ryArr[0].toFixed(1)}px ${ryArr[1].toFixed(1)}px ${ryArr[2].toFixed(1)}px ${ryArr[3].toFixed(1)}px`;
         };
 
         const clearExactMorphVars = (el) => {
@@ -81808,6 +82758,7 @@
               "tng-exact-morph",
               "tng-viewer-card-morph",
               "tng-circle-3dot-morph",
+              "tng-horiz-morph",
             );
           }
           const anim = resolveAnimNode(el);
@@ -81834,6 +82785,7 @@
               "tng-exact-morph",
               "tng-circle-3dot-morph",
               "tng-viewer-card-morph",
+              "tng-horiz-morph",
             );
           }
           anim.style.removeProperty("--tng-morph-tx");
@@ -81873,6 +82825,11 @@
           const isSubMenu = !!(el && isSubMenuEl(el));
           const isCircle3Dot = !!(el && isCircle3DotMenu(el));
           const isSnappyCtx = isSubMenu || isCircle3Dot;
+          const isHorizMorph = !!(
+            el &&
+            ((el.classList && el.classList.contains("tng-horiz-morph")) ||
+              isAccountManagePopup(el))
+          );
           const isTiny = !!(el && isTinyScaleMenu(el));
           const isLarge = !!(el && el.matches && el.matches(LARGE_SEL));
           const isMedPopover = !!(
@@ -81891,6 +82848,10 @@
             // V198: Toàn bộ 5 menu 3 chấm (ép tròn 1:1) — lâu hơn nhẹ để cảm nhận rõ biến hình tròn <-> khung (0.64s mở / 0.44s đóng)
             openDur = 0.64;
             closeDur = 0.44;
+          } else if (isHorizMorph) {
+            // V199: Mục ép ngang & hộp thoại Quản lý tài khoản TNG AI — nhịp lỏng hài hòa, không giật cứng
+            openDur = 0.58 + 0.06 * uDist;
+            closeDur = 0.38 + 0.05 * uDist;
           } else if (isTiny) {
             openDur = 0.52;
             closeDur = 0.34;
@@ -81992,7 +82953,9 @@
             el.parentElement.classList &&
             (el.parentElement.classList.contains("tng-zf-overlay") ||
               el.parentElement.classList.contains("tng-saved-overlay") ||
-              el.parentElement.classList.contains("tng-routine-subpage"))
+              el.parentElement.classList.contains("tng-routine-subpage") ||
+              el.parentElement.classList.contains("tng-plan-pay-overlay") ||
+              el.parentElement.classList.contains("tng-sub-activity-overlay"))
           ) {
             writeTimingVars(el.parentElement, t);
           }
@@ -82284,6 +83247,14 @@
           }
           if (el.id === "crop-modal-overlay") {
             if (useParent) return document.getElementById("avt");
+            const detailAvtBtn = document.querySelector(
+              "#custom-detail-modal button[onclick*='editAccAvatar'], #custom-detail-modal .acc-main-avt",
+            );
+            if (detailAvtBtn) return detailAvtBtn;
+            const amAvtRow = document.querySelector(
+              "#settings-page-overlay.show #sp-body .am-item[onclick*='editAccAvatar']",
+            );
+            if (amAvtRow) return amAvtRow;
             const accOpen = document.querySelector("#acc-modal.show");
             const avtWrap = accOpen
               ? document.querySelector("#acc-modal .avt-wrapper")
@@ -82612,7 +83583,8 @@
             };
           }
 
-          // Toàn bộ các bảng, menu, hộp thoại & popup khác -> ép khít 1:1 cả chiều rộng, chiều cao & góc bo bù trừ hình học
+          // V200: Khôi phục ép đúng chuẩn 1:1 hình dạng, kích thước & tâm mục đang mở/thu (như bản 198),
+          // kết hợp bù 4 góc bo độc lập (tl tr br bl) + lò xo êm (~1.8% nảy) & tan chữ đúng pha cho mục ép ngang!
           const maxRatio = 3.2;
           const sx = Number(
             Math.max(0.03, Math.min(maxRatio, targetW / vis.w)).toFixed(4),
@@ -82620,7 +83592,18 @@
           const sy = Number(
             Math.max(0.03, Math.min(maxRatio, targetH / vis.h)).toFixed(4),
           );
-          const br = isPureMedia
+          const aniso = Math.max(sx / Math.max(0.02, sy), sy / Math.max(0.02, sx));
+          const isHorizMorph =
+            !isPureMedia &&
+            !isLibraryItemExact &&
+            (isAccountManagePopup(el) ||
+              isHorizontalTrigger(el, cardEl, targetW, targetH) ||
+              aniso >= 2.2);
+          // V202: Chỉ tính bù border-radius khi thực sự chạy trên hộp nhỏ ở PC (trên điện thoại & mọi bảng lớn chỉ chạy transform+opacity thuần GPU Compositor -> 120fps tuyệt đối!)
+          const isMobileGpu = window.innerWidth <= 768;
+          const isLargePanel = !!(el.matches && el.matches(LARGE_SEL)) || el.id === "acc-modal" || el.id === "set-menu" || (el.classList && el.classList.contains("drop-menu"));
+          const skipBrPaint = isPureMedia || isMobileGpu || isLargePanel;
+          const br = skipBrPaint
             ? ""
             : computeCompensatedRadius(
                 cardEl,
@@ -82641,6 +83624,7 @@
             isClassic: false,
             isPureMedia,
             isCircle3Dot: false,
+            isHorizMorph,
             isLibraryCard: !!(isLibraryItemExact && !isPureMedia),
             panelW: vis.w,
             panelH: vis.h,
@@ -82658,6 +83642,10 @@
             el.classList.add("tng-exact-morph");
             el.classList.toggle("tng-viewer-card-morph", !!spec.isLibraryCard);
             el.classList.toggle("tng-circle-3dot-morph", !!spec.isCircle3Dot);
+            el.classList.toggle("tng-horiz-morph", !!spec.isHorizMorph);
+          }
+          if (anim && anim !== el && anim.classList) {
+            anim.classList.toggle("tng-horiz-morph", !!spec.isHorizMorph);
           }
           anim.style.transformOrigin = "50% 50%";
           anim.style.setProperty("--tng-morph-tx", `${spec.tx}px`);
@@ -82703,9 +83691,9 @@
             false,
           );
           if (spec) {
-            if (spec.isClassic && spec.fingerPt) {
+            if (spec.fingerPt) {
               el._tngOpenFingerPt = spec.fingerPt;
-              el._tngOpenIsClassic = true;
+              el._tngOpenIsClassic = !!spec.isClassic;
               el._tngOpenFingerTs = performance.now();
             } else {
               el._tngOpenFingerPt = null;
@@ -82713,6 +83701,9 @@
               el._tngOpenFingerTs = 0;
             }
             applyExactBoxMorph(el, spec);
+            el._tngExactAppliedTs = performance.now();
+            el._tngExactAppliedSpec = spec;
+            beginMorphFlight(el, (el._tngTiming && el._tngTiming.openMs) || 580);
             return spec;
           }
           clearExactMorphVars(el);
@@ -82728,12 +83719,15 @@
           if (!el) return null;
           const rec = triggerMap.get(el) || null;
           const useParent = shouldUseParentAnchor(el, rec);
-          const liveCard =
+          let liveCard =
             !useParent && rec
               ? rec.el && rec.el.isConnected
                 ? rec.el
                 : resolveLiveTrigger(rec)
               : null;
+          if (!liveCard && !useParent && el._tngInlineTrigEl && el._tngInlineTrigEl.isConnected) {
+            liveCard = el._tngInlineTrigEl;
+          }
           const spec = computeExactBoxMorph(el, liveCard, rec, useParent, true);
           if (spec) {
             applyExactBoxMorph(el, spec);
@@ -82777,13 +83771,25 @@
 
           const spec = window.__tngComputeExactMorph(box, trigEl);
           const isCircle = !!(spec && spec.isCircle3Dot);
+          const isHoriz = !!(spec && spec.isHorizMorph);
           const dx = spec ? spec.tx : Math.round(fallbackDx || 0);
           const dy = spec ? spec.ty : Math.round(fallbackDy || 0);
           const sx = spec ? spec.sx : 0.16;
           const sy = spec ? spec.sy : 0.16;
           const br = spec && spec.br ? spec.br : "";
 
-          box._tngInlineSpec = { tx: dx, ty: dy, sx, sy, br, isCircle3Dot: isCircle };
+          box._tngInlineSpec = {
+            tx: dx,
+            ty: dy,
+            sx,
+            sy,
+            br,
+            isCircle3Dot: isCircle,
+            isHorizMorph: isHoriz,
+          };
+          if (trigEl && trigEl.nodeType === 1) {
+            box._tngInlineTrigEl = trigEl;
+          }
           if (overlay) {
             overlay._tngInlineSpec = box._tngInlineSpec;
           }
@@ -82793,23 +83799,28 @@
 
           box.classList.add("tng-exact-morph");
           box.classList.toggle("tng-circle-3dot-morph", isCircle);
+          box.classList.toggle("tng-horiz-morph", isHoriz);
           box.style.transition = "none";
           box.style.setProperty("transform-origin", "50% 50%", "important");
           if (br) box.style.setProperty("border-radius", br, "important");
           box.style.transform = `translate3d(${dx}px, ${dy}px, 0) scale3d(${sx}, ${sy}, 1)`;
           box.style.opacity = "0";
           void box.offsetWidth;
-
-          requestAnimationFrame(() => {
-            if (!box.isConnected || (overlay && !overlay.isConnected)) return;
-            box.style.transition = "";
-            requestAnimationFrame(() => {
-              if (!box.isConnected || (overlay && !overlay.isConnected)) return;
-              if (overlay) overlay.style.opacity = "1";
-              box.style.removeProperty("border-radius");
-              box.style.transform = "translate3d(0, 0, 0) scale(1)";
-              box.style.opacity = "1";
-            });
+          box.style.transition = "";
+          if (box._tngInlineRaf) {
+            cancelAnimationFrame(box._tngInlineRaf);
+            box._tngInlineRaf = 0;
+          }
+          const inTok = (box._tngInlineTok || 0) + 1;
+          box._tngInlineTok = inTok;
+          beginMorphFlight(box, (box._tngTiming && box._tngTiming.openMs) || 580);
+          box._tngInlineRaf = requestAnimationFrame(() => {
+            box._tngInlineRaf = 0;
+            if (box._tngInlineTok !== inTok || !box.isConnected || (overlay && !overlay.isConnected)) return;
+            if (overlay) overlay.style.opacity = "1";
+            box.style.removeProperty("border-radius");
+            box.style.transform = "translate3d(0, 0, 0) scale(1)";
+            box.style.opacity = "1";
           });
           return box._tngInlineSpec;
         };
@@ -82817,14 +83828,22 @@
         window.__tngCloseInlineBox = (overlay, box, removeAfter = true) => {
           window.__tngTopModalJustClosedTs = performance.now();
           if (!box && !overlay) return 380;
+          if (box && typeof window.__tngCancelPendingMorph === "function") {
+            window.__tngCancelPendingMorph(box);
+          }
           if (overlay) {
             overlay.style.pointerEvents = "none";
             overlay.style.opacity = "0";
           }
           let waitMs = 400;
           if (box) {
-            const fresh =
-              typeof window.__tngComputeCloseMorph === "function"
+            const rapidRev =
+              box._tngInlineSpec &&
+              box._tngExactAppliedTs &&
+              performance.now() - box._tngExactAppliedTs < 240;
+            const fresh = rapidRev
+              ? box._tngInlineSpec
+              : typeof window.__tngComputeCloseMorph === "function"
                 ? window.__tngComputeCloseMorph(box)
                 : null;
             const sp = fresh || box._tngInlineSpec || (overlay && overlay._tngInlineSpec) || null;
@@ -82835,6 +83854,7 @@
             const br = sp && sp.br ? sp.br : "";
             const t = syncFarMorphClass(box, dx, dy, sx, sy);
             if (t && t.closeMs) waitMs = t.closeMs + 75;
+            beginMorphFlight(box, (t && t.closeMs) || 380);
             box.style.setProperty("transform-origin", "50% 50%", "important");
             if (br) box.style.setProperty("border-radius", br, "important");
             box.style.transform = `translate3d(${dx}px, ${dy}px, 0) scale3d(${sx}, ${sy}, 1)`;
@@ -83171,9 +84191,24 @@
           );
           if (rec) {
             triggerMap.set(el, rec);
-            // Ghi nhận chiều cao thực của bảng & gắn sẵn tỷ lệ thu khớp chiều cao nút gốc
-            refreshRecScale(el, rec, false);
-            if (el.id === "viewer-modal" || el.id === "settings-page-overlay") {
+            // V201: Tránh chạy trùng computeExactBoxMorph ở khung hình 1 nếu showWithOrigin/openModalWithOrigin vừa tính (< 180ms)
+            const justApplied =
+              el._tngExactAppliedTs &&
+              performance.now() - el._tngExactAppliedTs < 180 &&
+              el._tngExactAppliedSpec;
+            if (justApplied) {
+              const sp = el._tngExactAppliedSpec;
+              rec.isClassicIos18 = !!sp.isClassic;
+              rec.isExactBox = !sp.isClassic;
+              if (sp.panelW > 20) rec.panelW = sp.panelW;
+              if (sp.panelH > 20) rec.panelH = sp.panelH;
+              if (sp.fingerPt && !rec.fingerPt) rec.fingerPt = sp.fingerPt;
+            } else {
+              refreshRecScale(el, rec, false);
+            }
+            beginMorphFlight(el, (el._tngTiming && el._tngTiming.openMs) || 580);
+            // Chỉ đo bổ sung cho #viewer-modal nếu chưa biết kích thước thực (tránh ép reflow giữa lúc bảng đang bay!)
+            if (el.id === "viewer-modal" && (!rec.panelW || rec.panelW <= 20)) {
               setTimeout(() => {
                 if (!wasOpen.get(el) || !el.isConnected) return;
                 const curRec = triggerMap.get(el);
@@ -83181,11 +84216,8 @@
                   const pSz = measureElSize(resolvePanelBox(el));
                   if (pSz.w > 20) curRec.panelW = pSz.w;
                   if (pSz.h > 20) curRec.panelH = pSz.h;
-                  if (!curRec.returnOriginApplied && !shouldUseParentAnchor(el, curRec)) {
-                    refreshRecScale(el, curRec, false);
-                  }
                 }
-              }, 160);
+              }, 420);
             }
             scheduleReturnAnchorSettle(el, rec);
             // Hủy lịch nảy đang chờ trên chính nút (hoặc thẻ thư) vừa mở lại
@@ -83257,13 +84289,20 @@
                   : resolveLiveTrigger(recAtClose)
                 : null;
             if (isExactBoxMorphTarget(el, liveCard)) {
-              const exactClose = computeExactBoxMorph(
-                el,
-                liveCard,
-                recAtClose || null,
-                useParent,
-                true,
-              );
+              const canReuseSpamSpec =
+                !useParent &&
+                el._tngExactAppliedSpec &&
+                el._tngExactAppliedTs &&
+                performance.now() - el._tngExactAppliedTs < 220;
+              const exactClose = canReuseSpamSpec
+                ? el._tngExactAppliedSpec
+                : computeExactBoxMorph(
+                    el,
+                    liveCard,
+                    recAtClose || null,
+                    useParent,
+                    true,
+                  );
               if (exactClose) {
                 applyExactBoxMorph(el, exactClose);
                 sClose = Math.min(exactClose.sx, exactClose.sy);
@@ -83361,10 +84400,23 @@
             }, Math.round(closeMs * 0.72));
           }
 
+          // V201: Kích hoạt cửa sổ GPU ưu tiên cho pha bay thu
+          beginMorphFlight(el, closeMs);
           // Đồng bộ thời điểm gỡ .tng-ios-closing & nhịp nhún hứng lực theo ĐÚNG closeMs động của quãng đường bay (V189)
           const closingHoldMs = closeMs + 40;
           const shell = resolveShell(el);
-          if (shell) {
+          const skipInnerFadeOnHeavy =
+            el.id === "settings-page-overlay" ||
+            el.id === "tng-notif-modal" ||
+            el.id === "acc-modal" ||
+            el.id === "set-menu" ||
+            el.id === "tng-mailbox-modal" ||
+            (el.classList &&
+              (el.classList.contains("tng-i27-overlay") ||
+                el.classList.contains("tng-routine-box") ||
+                el.classList.contains("tng-plan-pay-box") ||
+                el.classList.contains("tng-sub-activity-box")));
+          if (shell && !skipInnerFadeOnHeavy) {
             clearTimeout(closeTimers.get(shell));
             shell.classList.add("tng-ios-closing");
             closeTimers.set(
@@ -83582,8 +84634,28 @@
           }
         }).observe(document.body, { childList: true });
 
-        // Quét cả các menu/danh sách vẽ động bên trong chat, cài đặt và bảng tài khoản
-        ["chat", "sp-body", "acc-dynamic-area"].forEach((boxId) => {
+        // V202: Tách riêng #chat -> CHỈ theo dõi đúng menu 3 chấm .ai-options-menu, tuyệt đối không quét DOM tin nhắn người dùng/AI!
+        const chatBoxObsTarget = document.getElementById("chat");
+        if (chatBoxObsTarget) {
+          new MutationObserver((mutations) => {
+            for (let i = 0; i < mutations.length; i++) {
+              const nodes = mutations[i].addedNodes;
+              for (let j = 0; j < nodes.length; j++) {
+                const n = nodes[j];
+                if (!n || n.nodeType !== 1) continue;
+                if (n.classList && n.classList.contains("ai-options-menu")) {
+                  watchEl(n);
+                } else if (n.querySelectorAll) {
+                  const aiMenus = n.querySelectorAll(".ai-options-menu");
+                  for (let k = 0; k < aiMenus.length; k++) watchEl(aiMenus[k]);
+                }
+              }
+            }
+          }).observe(chatBoxObsTarget, { childList: true, subtree: true });
+        }
+
+        // Quét các menu/hộp thoại vẽ động bên trong cài đặt và bảng tài khoản
+        ["sp-body", "acc-dynamic-area"].forEach((boxId) => {
           const box = document.getElementById(boxId);
           if (!box) return;
           new MutationObserver((mutations) => {
@@ -90155,10 +91227,10 @@
       })();
     </script>
 
-<script id="tng-v198-header-notif-and-mailbox-engine">
+<script id="tng-v202-header-notif-and-mailbox-engine">
       (function () {
-        if (window.__tngV198Init) return;
-        window.__tngV198Init = true;
+        if (window.__tngV202Init) return;
+        window.__tngV202Init = true;
 
         /* ==================================================================== */
         /* 1. ĐỒNG BỘ TÀI KHOẢN (CURA <-> WINDOW.CURA) & THANH CUỘN HEADER      */
@@ -93560,7 +94632,7 @@
           if (e) e.stopPropagation();
           const nm = document.getElementById("tng-notif-modal");
           if (!nm) return;
-          const isOpen = nm.classList.contains("show");
+          const isOpen = nm.classList.contains("show") || !!(nm._tngNotifRaf || nm._tngNotifRaf2);
           const btn = document.getElementById("tng-notif-btn");
           if (btn && !forceClose && !isOpen) {
             btn.classList.remove("is-ringing");
@@ -93649,21 +94721,18 @@
             void nm.offsetWidth;
             syncAllStackTopHeights(document.getElementById("tng-notif-list"));
 
-            // Double-rAF đảm bảo trình duyệt dựng xong layout trước khung hình 0 -> bung lò xo 120fps không khựng!
+            // Single-rAF sau flush offsetWidth: phản hồi tức thì & chống xung đột khi spam liên tiếp (V201)
+            nm.style.transition = "";
+            const nTok = (nm._tngOriginToken || 0) + 1;
+            nm._tngOriginToken = nTok;
             nm._tngNotifRaf = requestAnimationFrame(() => {
               nm._tngNotifRaf = 0;
-              nm.style.transition = "";
-              nm._tngNotifRaf2 = requestAnimationFrame(() => {
-                nm._tngNotifRaf2 = 0;
-                if (_exNotif && _exNotif.useClip && typeof window.__tngPlayExactClip === "function") {
-                  window.__tngPlayExactClip(nm, _exNotif, "open");
-                }
-                nm.style.transform = "";
-                nm.style.opacity = "";
-                nm.style.filter = "";
-                if (bd) bd.classList.add("show");
-                nm.classList.add("show");
-              });
+              if (nm._tngOriginToken !== nTok || !nm.isConnected) return;
+              nm.style.transform = "";
+              nm.style.opacity = "";
+              nm.style.filter = "";
+              if (bd) bd.classList.add("show");
+              nm.classList.add("show");
             });
           }
         };
@@ -94423,7 +95492,7 @@
         };
 
         const origOpenMailboxReader = window.openMailboxReader;
-        if (typeof origOpenMailboxReader === "function" && !origOpenMailboxReader.__tngV198Wrapped) {
+        if (typeof origOpenMailboxReader === "function" && !origOpenMailboxReader.__tngV202Wrapped) {
           window.openMailboxReader = function (id, e) {
             syncCurABridge();
             const readerBox = document.getElementById("tng-mailbox-reader-box");
@@ -94456,11 +95525,11 @@
             } catch (_) {}
             return res;
           };
-          window.openMailboxReader.__tngV198Wrapped = true;
+          window.openMailboxReader.__tngV202Wrapped = true;
         }
 
         const origToggleMailbox = window.toggleMailbox;
-        if (typeof origToggleMailbox === "function" && !origToggleMailbox.__tngV198Wrapped) {
+        if (typeof origToggleMailbox === "function" && !origToggleMailbox.__tngV202Wrapped) {
           window.toggleMailbox = function (e, forceClose = false) {
             syncCurABridge();
             const modal = document.getElementById("tng-mailbox-modal");
@@ -94476,7 +95545,7 @@
             }
             return origToggleMailbox.apply(this, arguments);
           };
-          window.toggleMailbox.__tngV198Wrapped = true;
+          window.toggleMailbox.__tngV202Wrapped = true;
         }
 
         /* ==================================================================== */
@@ -94774,7 +95843,7 @@
           }
         };
 
-        const bootV198 = () => {
+        const bootV202 = () => {
           syncCurABridge();
           document.querySelectorAll("#tng-mailbox-list .holiday-letter-card").forEach((c) => {
             applyLetterGlassVars(c, c.style.background || c.style.backgroundImage);
@@ -94866,9 +95935,9 @@
         };
 
         if (document.readyState === "loading") {
-          document.addEventListener("DOMContentLoaded", bootV198, { once: true });
+          document.addEventListener("DOMContentLoaded", bootV202, { once: true });
         } else {
-          bootV198();
+          bootV202();
         }
       })();
     </script>
