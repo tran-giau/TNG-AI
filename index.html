@@ -25551,8 +25551,8 @@
           inset 0 1px 3px rgba(15, 23, 42, 0.05) !important;
       }
 
-      /* --- 8. DIỆT TRIỆT ĐỂ CHỚP GIẬT KHI CHẠM & THẢ TAY TRÊN ĐIỆN THOẠI (V208: CHỈ CẤP TẦNG GPU KHI ĐANG CHẠM/NHẤN GIỮ, KHÔNG ĐẺ 200+ LAYER NGẦM!) --- */
-      /* A. Chỉ cấp will-change: transform đúng nút/thẻ đang tương tác -> giữ mượt lún nảy 100% mà giải phóng sạch VRAM cho pha bung/thu! */
+      /* --- 8. DIỆT TRIỆT ĐỂ CHỚP GIẬT KHI CHẠM & THẢ TAY TRÊN ĐIỆN THOẠI (V97) --- */
+      /* A. Giữ ổn định lớp tổng hợp GPU (cấm style[32] tắt will-change: auto gây hủy/tạo lại texture tile lúc chạm & thả) */
       html.tng-touch-device body :is(
         button, .icon-btn, .avatar, .chip, .tool-chip, .upgrade-btn,
         .sub-btn, .mc-btn, .cm-btn, .tng-btn, .tng-saved-btn,
@@ -25563,7 +25563,7 @@
         .mc-learned-row,
         .mc-item-wrap:not(.tng-evap-prep):not(.tng-flip-hold):not(.tng-flip-play),
         .note-card:not(.tng-evap-prep):not(.tng-flip-hold):not(.tng-flip-play)
-      ):is(:active, .tng-ios-active, .tng-ms-holding, .tng-ctx-item-pop, .tng-ctx-btn-pop) {
+      ) {
         will-change: transform !important;
         backface-visibility: hidden;
         -webkit-backface-visibility: hidden;
@@ -26974,7 +26974,7 @@
         -webkit-backface-visibility: hidden;
       }
     </style>
-    <style id="tng-v211-ios27-header-notif-and-mailbox">
+    <style id="tng-v212-ios27-header-notif-and-mailbox">
       /* ====================================================================== */
       /* V128:                                                                  */
       /* 1. QUAN SÁT THÔNG MINH THEO ID MỤC MỚI (KHÔNG BẮT NHẦM CŨ / KHÔNG SÓT) */
@@ -33646,59 +33646,16 @@
         transition: opacity 0.19s cubic-bezier(0.16, 1, 0.3, 1) 0.06s !important;
       }
 
-      /* 16. V208: TỐI ƯU MƯỢT 120FPS TRÊN ĐIỆN THOẠI (GIỮ 100% CHI TIẾT HIỆU ỨNG, 0% CẮT GIẢM!) */
+      /* 16. V206: VẼ LIỀN KHỐI 1 TẦNG GPU (GỠ TÁCH LỚP CONTAIN/TRANSLATEZ & LỚP PREP) + TỐI ƯU DI ĐỘNG AN TOÀN */
 
-      /* A0. V210 — Chống trễ double-tap 300ms + Độc quyền 1 tầng Blur nền + Ghost GPU đóng mượt không cắt hiệu ứng */
+      /* A0. V212 — Chống trễ double-tap 300ms trên điện thoại (thuần CSS tĩnh, 0% giật/chớp!) */
       html,
       body {
         touch-action: manipulation;
       }
 
-      /* Độc quyền 1 tầng kính mờ nền (.tng-bd-yield): khi chồng 2–4 hiệu ứng liên tiếp, CHỈ bảng trên cùng giữ backdrop-filter -> 0% lag GPU, 0% chớp tối kép! */
-      html body .settings-page-overlay.tng-bd-yield::before,
-      html body .custom-modal-overlay.tng-bd-yield::before,
-      html body .tng-modal-overlay.tng-bd-yield::before,
-      html body .tng-mailbox-overlay.tng-bd-yield::before,
-      html body #tng-notif-backdrop.tng-bd-yield {
-        backdrop-filter: none !important;
-        -webkit-backdrop-filter: none !important;
-        opacity: 0 !important;
-      }
-
-      /* Khung Ghost GPU siêu nhẹ (1 tầng duy nhất) cho các bảng dùng chung khi spam chồng nhiều mục liên tiếp */
-      html body .tng-morph-ghost-host {
-        position: fixed !important;
-        inset: 0 !important;
-        width: 100vw !important;
-        height: 100dvh !important;
-        display: flex !important;
-        align-items: center !important;
-        justify-content: center !important;
-        pointer-events: none !important;
-        overflow: hidden !important;
-        background: transparent !important;
-        backdrop-filter: none !important;
-        -webkit-backdrop-filter: none !important;
-        contain: layout style !important;
-      }
-      html body .tng-morph-ghost-box {
-        pointer-events: none !important;
-        will-change: transform, opacity !important;
-        transform-origin: 50% 50% !important;
-        backface-visibility: hidden !important;
-        -webkit-backface-visibility: hidden !important;
-        overflow: hidden !important;
-        contain: layout style paint !important;
-      }
-      html body .tng-morph-ghost-box * {
-        pointer-events: none !important;
-        will-change: auto !important;
-        animation: none !important;
-        transition: none !important;
-      }
-
       /* A. Giải phóng VRAM khi bảng/menu ĐÃ ĐÓNG HẲN (:not(.show):not(.tng-morph-active)),
-            giữ nguyên tầng GPU cho vỏ bảng xuyên suốt lúc bung ra & thu vào */
+            giữ nguyên 1 tầng GPU liền khối xuyên suốt lúc bung ra & thu vào -> 0% mất vỏ, 0% nhấp nháy, 0% chớp bóng! */
       html body .settings-page-overlay:not(.show):not(.tng-morph-active) .anim-wrapper,
       html body .custom-modal-overlay:not(.show):not(.tng-morph-active) .anim-wrapper,
       html body .tng-mailbox-overlay:not(.show):not(.tng-morph-active) .tng-mailbox-box,
@@ -33713,54 +33670,6 @@
       html body .ai-options-menu:not(.show):not(.tng-morph-active),
       html body .tng-routine-box:not(.show):not(.tng-morph-active) {
         will-change: auto !important;
-      }
-
-      /* A2. V208 — GOM PHẲNG ĐÚNG 1 TẦNG GPU DUY NHẤT KHI ĐANG BAY (.tng-morph-active):
-             Gỡ will-change trên toàn bộ thẻ con/nút con BÊN TRONG bảng đang bay để GPU biến hình & cắt bo góc
-             1 tấm texture duy nhất thay vì phải tách & cắt 40–80 layer con ở mỗi khung hình! */
-      html body .settings-page-overlay.tng-morph-active .settings-page-content *,
-      html body .settings-page-overlay.tng-morph-active .tng-i27-shell *,
-      html body .custom-modal-overlay.tng-morph-active .settings-page-content *,
-      html body .custom-modal-overlay.tng-morph-active .custom-modal *,
-      html body .tng-mailbox-overlay.tng-morph-active .tng-mailbox-box *,
-      html body .tng-mailbox-overlay.tng-morph-active .holiday-letter-reader *,
-      html body .tng-modal-overlay.tng-morph-active .tng-modal-box *,
-      html body #tng-notif-modal.tng-morph-active *,
-      html body #acc-modal.tng-morph-active *,
-      html body #set-menu.tng-morph-active *,
-      html body .drop-menu.tng-morph-active *,
-      html body .sub-menu.tng-morph-active *,
-      html body .hist-options-menu.tng-morph-active *,
-      html body .ai-options-menu.tng-morph-active *,
-      html body .tng-routine-box.tng-morph-active * {
-        will-change: auto !important;
-      }
-
-      /* A3. V208 — ĐÓNG BĂNG HOẠT ẢNH TRANG TRÍ NỀN TRỌN VẸN TRONG 400–650MS LÚC BAY (html.tng-morph-flying):
-             Giúp lớp kính mờ backdrop-filter không phải tính lại nền mỗi khung hình, TUYỆT ĐỐI KHÔNG CHẠM #chat / #cb! */
-      html.tng-morph-flying body .greeting h1,
-      html.tng-morph-flying body #live-btn-home,
-      html.tng-morph-flying body #live-btn-chat,
-      html.tng-morph-flying body #send-btn-home,
-      html.tng-morph-flying body #send-btn-chat,
-      html.tng-morph-flying body .chips .chip:first-child .si-ic svg,
-      html.tng-morph-flying body .header-right .upgrade-btn,
-      html.tng-morph-flying body .header-right .upgrade-btn svg,
-      html.tng-morph-flying body .input-box:focus-within::after,
-      html.tng-morph-flying body #tng-ios27-ambient-stage,
-      html.tng-morph-flying body #tng-ios27-ambient-stage *,
-      html.tng-morph-flying body .tng-lg-drop,
-      html.tng-morph-flying body .tng-lg-flow {
-        animation-play-state: paused !important;
-      }
-      html.tng-morph-flying body #chat,
-      html.tng-morph-flying body #chat *,
-      html.tng-morph-flying body #cb,
-      html.tng-morph-flying body #cb .msg-row,
-      html.tng-morph-flying body #cb .user-msg,
-      html.tng-morph-flying body #cb .ai-msg,
-      html.tng-morph-flying body #cb .chat-img {
-        animation-play-state: running !important;
       }
 
       /* B. TỐI ƯU GPU DI ĐỘNG AN TOÀN (<= 768px) — CỐ ĐỊNH TỪ KHUNG 0 TỚI LÚC DỪNG (KHÔNG TÁCH LỚP, KHÔNG CHỚP BÓNG!) */
@@ -41800,15 +41709,15 @@
         let m = document.getElementById(elementId);
         if (!m) return;
         if (m.classList.contains("show") && !m._tngOriginRaf && !m._tngOriginRaf2) return;
-        // V209: Đón đảo chiều giữa không trung khi đang thu dở (spam mở-đóng-mở mượt 0 chớp!)
+        // V212: Đón đảo chiều giữa không trung cho menu đơn mục đang thu dở (0 chớp, 0 reflow)
         if (
           typeof window.__tngTryInterruptOpen === "function" &&
-          window.__tngTryInterruptOpen(m, null)
+          window.__tngTryInterruptOpen(m)
         ) {
           return;
         }
         m.classList.remove("tng-ios-closing");
-        // V210: Mỗi menu quản lý độc lập token/rAF riêng -> không hủy chéo menu khác khi spam chồng nhiều mục!
+        // V212: Mỗi menu dùng token/rAF độc lập -> không hủy chéo menu khác khi spam chồng nhiều mục!
         if (m._tngOriginRaf) {
           cancelAnimationFrame(m._tngOriginRaf);
           m._tngOriginRaf = 0;
@@ -42130,11 +42039,11 @@
             ov._tngCloseBlurTimer = 0;
           }
           ov.classList.remove("tng-ov-closing");
-          // V209: Đón đảo chiều giữa không trung khi spam mở lại đúng bảng đang thu dở!
+          // V212: Chỉ đón đảo chiều tức thì cho bảng đơn mục (Thời tiết/Lịch/Đồng hồ); bảng dùng chung luôn mở sạch đủ nội dung!
           if (
             !ov.classList.contains("show") &&
             typeof window.__tngTryInterruptOpen === "function" &&
-            window.__tngTryInterruptOpen(ov, null)
+            window.__tngTryInterruptOpen(ov)
           ) {
             return;
           }
@@ -42266,30 +42175,8 @@
       }
 
       function openSetting(title, content, showConfirm = false) {
-        const spOv = document.getElementById("settings-page-overlay");
-        const spBodyEl = document.getElementById("sp-body");
-        // V209: Khi đang spam đóng-mở cùng 1 mục Cài đặt giữa đường thu -> giữ nguyên DOM sẵn có, đảo chiều GPU tức thì 0ms!
-        if (
-          spOv &&
-          !spOv.classList.contains("show") &&
-          spOv._tngLastSettingTitle === title &&
-          spOv._tngLastSettingShowConfirm === !!showConfirm &&
-          spBodyEl &&
-          spBodyEl.childNodes.length > 0 &&
-          typeof window.__tngTryInterruptOpen === "function" &&
-          window.__tngTryInterruptOpen(spOv, null)
-        ) {
-          return;
-        }
-        if (spOv) {
-          if (typeof window.__tngSpawnClosingGhost === "function") {
-            window.__tngSpawnClosingGhost(spOv, null);
-          }
-          spOv._tngLastSettingTitle = title;
-          spOv._tngLastSettingShowConfirm = !!showConfirm;
-        }
         document.getElementById("sp-title").innerHTML = title;
-        if (spBodyEl) spBodyEl.innerHTML = content;
+        document.getElementById("sp-body").innerHTML = content;
 
         let footer = document.getElementById("sp-footer");
         footer.style.display = showConfirm ? "block" : "none";
@@ -47249,7 +47136,6 @@
                 }
                 return;
               }
-              // V211: Chỉ hủy rAF chờ nếu chưa kịp .show; nếu đang mở thì gỡ .show để thu mượt về nút gốc, không cắt hiệu ứng!
               if (hasPending && typeof window.__tngCancelPendingMorph === "function") {
                 window.__tngCancelPendingMorph(el);
               }
@@ -47340,7 +47226,7 @@
           "#settings-page-overlay.show, #tng-plan-payment-overlay, #tng-sub-activity-overlay, .custom-modal-overlay.show, .tng-mailbox-overlay.show, .tng-modal-overlay.show, #tng-perm-prompt-overlay.show, .tng-saved-overlay, .tng-zf-overlay, .tng-routine-subpage, #tng-hd-menu-overlay-v37, #custom-gender-modal, #custom-dob-modal, #custom-child-manage-modal, #custom-child-add-modal, #custom-manage-modal, #custom-add-modal, #custom-detail-modal, #liquid-color-modal, #tng-alert-modal-v27, #tng-copy-alert-modal, #tng-media-alert, #note-saved-modal, #tng-alert-routine-v37";
         if (
           window.__tngTopModalJustClosedTs &&
-          performance.now() - window.__tngTopModalJustClosedTs < 32
+          performance.now() - window.__tngTopModalJustClosedTs < 25
         ) {
           return true;
         }
@@ -47879,22 +47765,6 @@
         let files = JSON.parse(localStorage.getItem("tng_f_" + curA.id)) || [];
         let f = files.find((x) => x.id.toString() === fileId.toString());
         if (!f) return;
-        const _vmPre = document.getElementById("viewer-modal");
-        if (_vmPre) {
-          const _sameFile = String(_vmPre._tngLastMediaId || "") === String(fileId);
-          if (
-            _sameFile &&
-            !_vmPre.classList.contains("show") &&
-            typeof window.__tngTryInterruptOpen === "function" &&
-            window.__tngTryInterruptOpen(_vmPre, null)
-          ) {
-            return;
-          }
-          if (!_sameFile && typeof window.__tngSpawnClosingGhost === "function") {
-            window.__tngSpawnClosingGhost(_vmPre, null);
-          }
-          _vmPre._tngLastMediaId = String(fileId);
-        }
         let html = "";
         if (f.type === "image" || f.type.startsWith("image/")) {
           html = `<img src="${f.data}" style="position:absolute;top:0;bottom:0;left:0;right:0;margin:auto;max-width:100%;max-height:calc(100vh - 160px);width:100%;height:auto;object-fit:contain;border-radius:10px;display:block;">`;
@@ -54296,12 +54166,6 @@
         let note = notes.find((n) => n.id === id);
         if (!note) return;
 
-        if (overlay && String(overlay._tngLastNoteId || "") !== String(id)) {
-          if (typeof window.__tngSpawnClosingGhost === "function") {
-            window.__tngSpawnClosingGhost(overlay, null);
-          }
-        }
-        if (overlay) overlay._tngLastNoteId = String(id);
         currentNoteId = id;
         curId = null; // Reset trạng thái chat
 
@@ -63278,20 +63142,14 @@
           }
         }
         if (!pendingWrapRoots.size || wrapRafId) return;
-        wrapRafId = 1;
-        const flushWrapRoots = () => {
+        wrapRafId = requestAnimationFrame(() => {
           wrapRafId = 0;
           const batch = Array.from(pendingWrapRoots);
           pendingWrapRoots.clear();
           for (let i = 0; i < batch.length; i++) {
             if (batch[i].isConnected) fixBareTextNodes(batch[i]);
           }
-        };
-        if (typeof window.__tngDeferAfterMorph === "function") {
-          window.__tngDeferAfterMorph(flushWrapRoots, 360);
-        } else {
-          requestAnimationFrame(flushWrapRoots);
-        }
+        });
       }).observe(document.body, {
         childList: true,
         subtree: true,
@@ -65007,22 +64865,6 @@
 
           let readerModal = document.getElementById("tng-mailbox-reader-modal");
           let readerBox = document.getElementById("tng-mailbox-reader-box");
-          if (readerModal) {
-            const _sameLetter = String(readerModal._tngLastLetterId || "") === String(id);
-            const _lrCardPre = document.getElementById("card-" + id);
-            if (
-              _sameLetter &&
-              !readerModal.classList.contains("show") &&
-              typeof window.__tngTryInterruptOpen === "function" &&
-              window.__tngTryInterruptOpen(readerModal, _lrCardPre)
-            ) {
-              return;
-            }
-            if (!_sameLetter && typeof window.__tngSpawnClosingGhost === "function") {
-              window.__tngSpawnClosingGhost(readerModal, _lrCardPre);
-            }
-            readerModal._tngLastLetterId = String(id);
-          }
           readerBox.style.background = letter.color;
           readerBox.innerHTML = `
                   <div class="letter-glass-overlay"></div>
@@ -65174,7 +65016,7 @@
               mbListEl &&
               mbListEl.childNodes.length > 0 &&
               typeof window.__tngTryInterruptOpen === "function" &&
-              window.__tngTryInterruptOpen(modal, null)
+              window.__tngTryInterruptOpen(modal)
             ) {
               return;
             }
@@ -72485,20 +72327,14 @@
             }
           }
           if (!pendingDynNodes.size || dynObsRaf) return;
-          dynObsRaf = 1;
-          const flushDynNodes = () => {
+          dynObsRaf = requestAnimationFrame(() => {
             dynObsRaf = 0;
             const batch = Array.from(pendingDynNodes);
             pendingDynNodes.clear();
             for (let i = 0; i < batch.length; i++) {
               if (batch[i].isConnected) bindDynamicMenus(batch[i]);
             }
-          };
-          if (typeof window.__tngDeferAfterMorph === "function") {
-            window.__tngDeferAfterMorph(flushDynNodes, 360);
-          } else {
-            requestAnimationFrame(flushDynNodes);
-          }
+          });
         });
         bodyObs.observe(document.body, { childList: true, subtree: true });
       })();
@@ -73957,20 +73793,14 @@
             }
           }
           if (!pendingMenuRoots.size || scanMenusRaf) return;
-          scanMenusRaf = 1;
-          const flushMenuRoots = () => {
+          scanMenusRaf = requestAnimationFrame(() => {
             scanMenusRaf = 0;
             const batch = Array.from(pendingMenuRoots);
             pendingMenuRoots.clear();
             for (let i = 0; i < batch.length; i++) {
               if (batch[i].isConnected) scanMenusInRoot(batch[i]);
             }
-          };
-          if (typeof window.__tngDeferAfterMorph === "function") {
-            window.__tngDeferAfterMorph(flushMenuRoots, 360);
-          } else {
-            requestAnimationFrame(flushMenuRoots);
-          }
+          });
         }).observe(document.body, {
           childList: true,
           subtree: true,
@@ -79554,8 +79384,7 @@
             }
           }
           if (!pendingSilkRoots.size || scanAllRaf) return;
-          scanAllRaf = 1;
-          const flushSilkRoots = () => {
+          scanAllRaf = requestAnimationFrame(() => {
             scanAllRaf = 0;
             const batch = Array.from(pendingSilkRoots);
             pendingSilkRoots.clear();
@@ -79565,12 +79394,7 @@
               if (root.matches && root.matches(MENU_SEL)) bindMenu(root);
               if (root.querySelectorAll) root.querySelectorAll(MENU_SEL).forEach(bindMenu);
             }
-          };
-          if (typeof window.__tngDeferAfterMorph === "function") {
-            window.__tngDeferAfterMorph(flushSilkRoots, 360);
-          } else {
-            requestAnimationFrame(flushSilkRoots);
-          }
+          });
         }).observe(document.body, {
           childList: true,
           subtree: true,
@@ -81803,398 +81627,89 @@
         // V203: Bộ điều phối vòng đời VRAM (chỉ giải phóng will-change khi ĐÃ ĐÓNG HẲN, không cắt bóng/kính mờ) + Hủy chờ khi spam
         const flyingMorphEls = new Set();
         const flightTimers = new WeakMap();
-        const deferredAfterMorphFns = new Set();
-        let deferFlushRaf = 0;
+        window.__tngIsMorphFlying = () => flyingMorphEls.size > 0;
 
-        const flushDeferredAfterMorph = () => {
-          if (!deferredAfterMorphFns.size) return;
-          if (deferFlushRaf) return;
-          deferFlushRaf = requestAnimationFrame(() => {
-            deferFlushRaf = 0;
-            const list = Array.from(deferredAfterMorphFns);
-            deferredAfterMorphFns.clear();
-            for (let i = 0; i < list.length; i++) {
-              const item = list[i];
-              if (item && item.timer) {
-                clearTimeout(item.timer);
-                item.timer = 0;
-              }
-              if (item && !item.ran && typeof item.fn === "function") {
-                item.ran = true;
-                try {
-                  item.fn();
-                } catch (_) {}
-              }
-            }
-          });
+        // V212: Chỉ sắp thứ tự 6 bảng lớn đồng cấp trong dải an toàn 9999991–9999998
+        // -> TUYỆT ĐỐI THẤP HƠN mọi popup con, hộp thoại, bảng chọn, thông báo & trình đọc thư (>= 9999999)!
+        const PEER_BIG_IDS = [
+          "settings-page-overlay",
+          "tng-mailbox-modal",
+          "tng-app-weather",
+          "tng-app-calendar",
+          "tng-app-clock",
+          "notebook-overlay",
+        ];
+        const peerOrder = [];
+        const orderPeerOverlay = (el) => {
+          if (!el || !el.id || PEER_BIG_IDS.indexOf(el.id) === -1) return;
+          const idx = peerOrder.indexOf(el);
+          if (idx !== -1) peerOrder.splice(idx, 1);
+          peerOrder.push(el);
+          for (let i = 0; i < peerOrder.length; i++) {
+            const node = peerOrder[i];
+            if (!node || !node.isConnected) continue;
+            // Bảng mới nhất ở 9999998, các bảng đồng cấp trước đó ở 9999991..9999997 (không dùng !important)
+            const z = 9999998 - (peerOrder.length - 1 - i);
+            node.style.zIndex = String(Math.max(9999991, z));
+          }
         };
 
-        // V209: Bộ điều phối tầng z-index động để spam nhiều hiệu ứng chồng nhau luôn đúng thứ tự trên/dưới!
-        let topStackZ = 10000100;
-        const promotedEls = new Set();
-
-        const isPromotableHost = (el) => {
+        // Chỉ đón đảo chiều giữa không trung cho các bảng/menu ĐƠN MỤC cố định (KHÔNG áp dụng cho bảng dùng chung)
+        const isDedicatedInterruptHost = (el) => {
           if (!el || el.nodeType !== 1) return false;
+          const id = el.id || "";
           if (
-            el.id === "tng-notif-modal" ||
-            el.id === "acc-modal" ||
-            el.id === "set-menu" ||
-            el.id === "tng-perm-prompt-overlay" ||
-            el.id === "tng-mailbox-modal" ||
-            el.id === "tng-mailbox-reader-modal" ||
-            el.id === "tng-mailbox-confirm-modal"
+            id === "acc-modal" ||
+            id === "set-menu" ||
+            id === "tng-notif-modal" ||
+            id === "tng-mailbox-modal" ||
+            id === "tng-app-weather" ||
+            id === "tng-app-calendar" ||
+            id === "tng-app-clock"
           ) {
             return true;
           }
-          if (!el.classList) return false;
-          return (
-            el.classList.contains("settings-page-overlay") ||
-            el.classList.contains("custom-modal-overlay") ||
-            el.classList.contains("tng-mailbox-overlay") ||
-            el.classList.contains("tng-modal-overlay") ||
-            el.classList.contains("drop-menu") ||
-            el.classList.contains("hist-options-menu") ||
-            el.classList.contains("ai-options-menu") ||
-            el.classList.contains("tng-routine-box") ||
-            el.classList.contains("tng-subpage-box") ||
-            el.classList.contains("tng-saved-overlay") ||
-            el.classList.contains("tng-zf-overlay")
-          );
+          return !!(el.classList && el.classList.contains("drop-menu"));
         };
 
-        const promoteToTopLayer = (el) => {
+        const setMorphActiveNodes = (el, active) => {
           if (!el || el.nodeType !== 1) return;
-          let target = el;
-          if (
-            !isPromotableHost(target) &&
-            target.parentElement &&
-            target.parentElement !== document.body &&
-            getComputedStyle(target.parentElement).position === "fixed"
-          ) {
-            target = target.parentElement;
-          }
-          if (!isPromotableHost(target) && getComputedStyle(target).position !== "fixed") {
-            return;
-          }
-          if (target._tngOrigZ === undefined) {
-            target._tngOrigZ = target.style.getPropertyValue("z-index");
-            target._tngOrigZPrio = target.style.getPropertyPriority("z-index");
-          }
-          topStackZ += 2;
-          if (target.id === "tng-notif-modal") {
-            const bd = document.getElementById("tng-notif-backdrop");
-            if (bd) {
-              if (bd._tngOrigZ === undefined) {
-                bd._tngOrigZ = bd.style.getPropertyValue("z-index");
-                bd._tngOrigZPrio = bd.style.getPropertyPriority("z-index");
-              }
-              bd.style.setProperty("z-index", String(topStackZ - 1), "important");
-              promotedEls.add(bd);
-            }
-          }
-          target.style.setProperty("z-index", String(topStackZ), "important");
-          promotedEls.add(target);
-          syncSingleBackdropBlur();
-        };
-        window.__tngPromoteTopLayer = promoteToTopLayer;
-
-        const maybeResetPromotedLayers = () => {
-          if (flyingMorphEls.size > 0 || promotedEls.size === 0) return;
-          let anyOpen = false;
-          promotedEls.forEach((node) => {
-            if (!node || !node.isConnected) return;
-            if (node.classList && node.classList.contains("show")) anyOpen = true;
-            else if (
-              node.style &&
-              node.style.opacity === "1" &&
-              node.style.pointerEvents !== "none"
-            ) {
-              anyOpen = true;
-            }
-          });
-          if (anyOpen) return;
-          promotedEls.forEach((node) => {
-            if (!node || !node.isConnected) return;
-            if (node._tngOrigZ) {
-              node.style.setProperty("z-index", node._tngOrigZ, node._tngOrigZPrio || "");
-            } else {
-              node.style.removeProperty("z-index");
-            }
-          });
-          promotedEls.clear();
-          topStackZ = 10000100;
-        };
-
-        const syncMorphFlyingFlag = () => {
-          const isFlying = flyingMorphEls.size > 0;
-          if (document.documentElement) {
-            document.documentElement.classList.toggle("tng-morph-flying", isFlying);
-          }
-          if (!isFlying) {
-            flushDeferredAfterMorph();
-            maybeResetPromotedLayers();
-          }
-        };
-
-        // V210: Độc quyền 1 tầng kính mờ nền duy nhất -> chồng 3–4 bảng cùng lúc vẫn 0% lag GPU & 0% chớp tối kép!
-        const BACKDROP_HOST_SEL =
-          ".settings-page-overlay, .custom-modal-overlay:not(#viewer-modal), .tng-modal-overlay, .tng-mailbox-overlay, #tng-notif-backdrop";
-        const syncSingleBackdropBlur = () => {
-          if (window.__tngInBackdropSync) return;
-          window.__tngInBackdropSync = true;
-          try {
-            const all = document.querySelectorAll(BACKDROP_HOST_SEL);
-            let winner = null;
-            let winnerRank = -1;
-            let winnerZ = -1;
-            for (let i = 0; i < all.length; i++) {
-              const node = all[i];
-              if (!node || !node.isConnected) continue;
-              const isShow = node.classList.contains("show");
-              const isClosing = node.classList.contains("tng-ov-closing");
-              if (!isShow && !isClosing) {
-                if (node.classList.contains("tng-bd-yield")) node.classList.remove("tng-bd-yield");
-                continue;
-              }
-              const rank = isShow ? 2 : 1;
-              const zInline = parseInt(node.style.zIndex, 10);
-              const z = isFinite(zInline) ? zInline : parseInt(getComputedStyle(node).zIndex, 10) || 0;
-              if (rank > winnerRank || (rank === winnerRank && z >= winnerZ)) {
-                winner = node;
-                winnerRank = rank;
-                winnerZ = z;
-              }
-            }
-            for (let i = 0; i < all.length; i++) {
-              const node = all[i];
-              if (!node || !node.isConnected) continue;
-              if (!node.classList.contains("show") && !node.classList.contains("tng-ov-closing")) continue;
-              const shouldYield = node !== winner;
-              if (shouldYield !== node.classList.contains("tng-bd-yield")) {
-                node.classList.toggle("tng-bd-yield", shouldYield);
-              }
-            }
-          } finally {
-            window.__tngInBackdropSync = false;
-          }
-        };
-        window.__tngSyncSingleBackdropBlur = syncSingleBackdropBlur;
-
-        // V210: Sinh bản sao Ghost GPU 1 tầng để hoàn tất nhịp thu của Mục A khi spam mở đè Mục B trên cùng 1 khung dùng chung!
-        const activeGhosts = [];
-        const MAX_ACTIVE_GHOSTS = 4;
-
-        const stripGhostIdsAndMedia = (root) => {
-          if (!root || root.nodeType !== 1) return;
-          root.removeAttribute("id");
-          root.removeAttribute("onclick");
-          const nodes = root.querySelectorAll("*");
-          for (let i = 0; i < nodes.length; i++) {
-            const n = nodes[i];
-            if (n.hasAttribute("id")) n.removeAttribute("id");
-            if (n.hasAttribute("onclick")) n.removeAttribute("onclick");
-            const tag = n.tagName;
-            if (tag === "VIDEO" || tag === "AUDIO") {
-              try {
-                n.pause();
-                n.muted = true;
-                n.removeAttribute("autoplay");
-              } catch (_) {}
-            }
-          }
-        };
-
-        window.__tngSpawnClosingGhost = (el, incomingTrigOpt) => {
-          if (!el || el.nodeType !== 1 || !el.isConnected) return false;
-          const isOpenOrFlying =
-            el.classList.contains("show") ||
-            flyingMorphEls.has(el) ||
-            el.classList.contains("tng-morph-active");
-          if (!isOpenOrFlying) return false;
-
           const anim = resolveAnimNode(el);
-          if (!anim || !anim.isConnected) return false;
-
-          let liveOp = 0;
-          let liveTf = "";
-          try {
-            const csAnim = getComputedStyle(anim);
-            liveOp = parseFloat(csAnim.opacity) || 0;
-            liveTf = csAnim.transform && csAnim.transform !== "none" ? csAnim.transform : "translate3d(0, 0, 0) scale3d(1, 1, 1)";
-          } catch (_) {
-            return false;
-          }
-          if (liveOp <= 0.05) return false;
-
-          const prevRec = triggerMap.get(el);
-          const nextTrig =
-            incomingTrigOpt ||
-            (lastTriggerSnap && performance.now() - lastTriggerTs < 1200
-              ? lastTriggerSnap.el
-              : null);
-          if (prevRec && prevRec.el && nextTrig) {
-            const sameTrig =
-              prevRec.el === nextTrig ||
-              (prevRec.el.contains && prevRec.el.contains(nextTrig)) ||
-              (nextTrig.contains && nextTrig.contains(prevRec.el));
-            if (sameTrig) return false;
-          }
-
-          // Tìm thẻ vỏ hiển thị thực sự để nhân bản 1 tầng gọn nhẹ
-          const visualNode =
-            el.id === "tng-mailbox-reader-modal"
-              ? document.getElementById("tng-mailbox-reader-box") || anim
-              : (anim.classList && anim.classList.contains("anim-wrapper")
-                  ? anim.firstElementChild || anim
-                  : anim);
-          if (!visualNode || visualNode.offsetWidth < 20 || visualNode.offsetHeight < 20) {
-            return false;
-          }
-
-          // Đọc mục tiêu thu về (tx, ty, sx, sy, br, thời gian đóng) của Mục A cũ
-          const prevSpec =
-            (el._tngPreparedClose && el._tngPreparedClose.spec) ||
-            el._tngExactAppliedSpec ||
-            null;
-          const prevTiming = el._tngTiming || (anim && anim._tngTiming) || null;
-          const closeMs = Math.max(260, Math.min(480, (prevTiming && prevTiming.closeMs) || 380));
-          const isHoriz = !!(
-            (prevSpec && prevSpec.isHorizMorph) ||
-            el.classList.contains("tng-horiz-morph")
-          );
-          const isFar = el.classList.contains("tng-far-morph");
-          const closeEase = isHoriz
-            ? "cubic-bezier(0.32, 0.08, 0.24, 1)"
-            : isFar
-              ? "cubic-bezier(0.32, 0.08, 0.26, 1)"
-              : "cubic-bezier(0.32, 0.08, 0.24, 1)";
-
-          const tx = prevSpec ? prevSpec.tx : parseFloat(anim.style.getPropertyValue("--tng-morph-tx")) || 0;
-          const ty = prevSpec ? prevSpec.ty : parseFloat(anim.style.getPropertyValue("--tng-morph-ty")) || 0;
-          const sx = prevSpec ? prevSpec.sx : parseFloat(anim.style.getPropertyValue("--tng-morph-sx")) || 0.12;
-          const sy = prevSpec ? prevSpec.sy : parseFloat(anim.style.getPropertyValue("--tng-morph-sy")) || sx;
-          const targetBr =
-            (prevSpec && prevSpec.br) ||
-            (visualNode.style && visualNode.style.getPropertyValue("--tng-morph-br")) ||
-            "24px";
-
-          let liveBr = "24px";
-          try {
-            const csVis = getComputedStyle(visualNode);
-            liveBr = csVis.borderRadius || "24px";
-          } catch (_) {}
-
-          // Giới hạn tối đa 4 ghost đồng thời (FIFO) để spam điên cuồng 15 lần/giây vẫn không tốn RAM/VRAM
-          while (activeGhosts.length >= MAX_ACTIVE_GHOSTS) {
-            const oldest = activeGhosts.shift();
-            if (oldest) {
-              if (oldest.timer) clearTimeout(oldest.timer);
-              if (oldest.host && oldest.host.parentNode) oldest.host.remove();
-            }
-          }
-
-          const ghostHost = document.createElement("div");
-          ghostHost.className = "tng-morph-ghost-host";
-          const curZ = parseInt(el.style.zIndex, 10) || parseInt(getComputedStyle(el).zIndex, 10) || topStackZ;
-          ghostHost.style.setProperty("z-index", String(Math.max(10000090, curZ)), "important");
-
-          const ghostBox = visualNode.cloneNode(true);
-          stripGhostIdsAndMedia(ghostBox);
-          ghostBox.classList.add("tng-morph-ghost-box");
-          ghostBox.style.width = `${Math.round(visualNode.offsetWidth)}px`;
-          ghostBox.style.height = `${Math.round(visualNode.offsetHeight)}px`;
-          ghostBox.style.maxWidth = "none";
-          ghostBox.style.maxHeight = "none";
-          ghostBox.style.margin = "0";
-          ghostBox.style.transition = "none";
-          ghostBox.style.setProperty("transform-origin", "50% 50%", "important");
-          ghostBox.style.setProperty("border-radius", liveBr, "important");
-          ghostBox.style.transform = liveTf;
-          ghostBox.style.opacity = String(liveOp);
-
-          ghostHost.appendChild(ghostBox);
-          document.body.appendChild(ghostHost);
-          void ghostBox.offsetWidth;
-
-          const fadeDur = Math.max(110, Math.round(closeMs * 0.42));
-          const fadeDelay = Math.max(40, Math.round(closeMs * 0.45));
-          const entry = { host: ghostHost, timer: 0 };
-          activeGhosts.push(entry);
-
-          requestAnimationFrame(() => {
-            if (!ghostHost.isConnected) return;
-            ghostBox.style.transition = `transform ${closeMs}ms ${closeEase}, border-radius ${closeMs}ms ${closeEase}, opacity ${fadeDur}ms cubic-bezier(0.32, 0.04, 0.58, 1) ${fadeDelay}ms`;
-            ghostBox.style.setProperty("border-radius", targetBr, "important");
-            ghostBox.style.transform = `translate3d(${tx}px, ${ty}px, 0) scale3d(${sx}, ${sy}, 1)`;
-            ghostBox.style.opacity = "0";
-          });
-
-          // Truyền lực nảy iOS 18 lên thẻ gốc A khi Ghost hạ cánh!
-          const origCardA = prevRec ? resolveLiveTrigger(prevRec) : null;
-          if (origCardA && origCardA.isConnected) {
-            const bounceDelay = Math.max(160, Math.round(closeMs * 0.78));
-            setTimeout(() => {
-              if (!origCardA.isConnected) return;
-              if (origCardA.matches && origCardA.matches(":active")) return;
-              const nowB = performance.now();
-              const lastB = btnLastCatchTs.get(origCardA) || 0;
-              if (nowB - lastB < 190) return;
-              btnLastCatchTs.set(origCardA, nowB);
-              playCatchBounce(origCardA);
-            }, bounceDelay);
-          }
-
-          entry.timer = setTimeout(() => {
-            const idx = activeGhosts.indexOf(entry);
-            if (idx !== -1) activeGhosts.splice(idx, 1);
-            if (ghostHost.parentNode) ghostHost.remove();
-          }, closeMs + 70);
-
-          return true;
+          const br = resolveBrNode(el);
+          el.classList.toggle("tng-morph-active", active);
+          if (anim && anim !== el) anim.classList.toggle("tng-morph-active", active);
+          if (br && br !== el && br !== anim) br.classList.toggle("tng-morph-active", active);
         };
 
+        const beginMorphFlight = (el, durMs = 580) => {
+          if (!el || el.nodeType !== 1) return;
+          const prev = flightTimers.get(el);
+          if (prev) clearTimeout(prev);
+          flyingMorphEls.add(el);
+          setMorphActiveNodes(el, true);
+          const hold = Math.max(260, Math.min(860, Math.round(durMs) + 60));
+          flightTimers.set(
+            el,
+            setTimeout(() => {
+              flightTimers.delete(el);
+              flyingMorphEls.delete(el);
+              setMorphActiveNodes(el, false);
+            }, hold),
+          );
+        };
 
-        // V209: Đón đảo chiều mượt ngay giữa không trung khi spam bấm mở lại 1 mục đang thu dở (0 chớp, 0 reflow!)
-        window.__tngTryInterruptOpen = (el, trigOpt) => {
-          if (!el || el.nodeType !== 1 || !el.isConnected) return false;
+        window.__tngTryInterruptOpen = (el) => {
+          if (!isDedicatedInterruptHost(el) || !el.isConnected) return false;
           if (el.classList.contains("show")) return false;
+          if (!flyingMorphEls.has(el)) return false;
           const anim = resolveAnimNode(el);
           if (!anim) return false;
-          const isMidFlight =
-            flyingMorphEls.has(el) ||
-            el.classList.contains("tng-morph-active") ||
-            (anim !== el && anim.classList.contains("tng-morph-active"));
-          if (!isMidFlight) return false;
 
-          // Kiểm tra chắc chắn bảng vẫn đang hiển thị giữa đường thu (opacity > 0.04)
           let curOp = 0;
           try {
             curOp = parseFloat(getComputedStyle(anim).opacity) || 0;
           } catch (_) {}
-          if (curOp <= 0.04) return false;
-
-          // Với bảng dùng chung nhiều nút (Cài đặt, Sổ, Media, Hộp thoại): chỉ đảo chiều nếu đúng cùng nút gốc vừa đóng
-          const isSharedHost =
-            el.id === "settings-page-overlay" ||
-            el.id === "notebook-overlay" ||
-            el.id === "viewer-modal" ||
-            el.id === "custom-modal-overlay" ||
-            el.id === "tng-mailbox-reader-modal";
-          if (isSharedHost) {
-            const prevRec = triggerMap.get(el);
-            const curTrig =
-              trigOpt ||
-              (lastTriggerSnap && performance.now() - lastTriggerTs < 1200
-                ? lastTriggerSnap.el
-                : null);
-            if (prevRec && prevRec.el && curTrig) {
-              const sameTrig =
-                prevRec.el === curTrig ||
-                (prevRec.el.contains && prevRec.el.contains(curTrig)) ||
-                (curTrig.contains && curTrig.contains(prevRec.el));
-              if (!sameTrig) return false;
-            }
-          }
+          if (curOp <= 0.08) return false;
 
           window.__tngCancelPendingMorph(el);
           if (el._tngCloseBlurTimer) {
@@ -82228,10 +81743,9 @@
             brNode.style.transition = "";
           }
 
-          promoteToTopLayer(el);
+          orderPeerOverlay(el);
           el._tngExactAppliedTs = performance.now();
-          el._tngLastOpenTs = performance.now();
-          beginMorphFlight(el, (el._tngTiming && el._tngTiming.openMs) || 580);
+          beginMorphFlight(el, (el._tngTiming && el._tngTiming.openMs) || 560);
 
           const intTok = (anim._tngOriginToken || 0) + 1;
           anim._tngOriginToken = intTok;
@@ -82252,60 +81766,6 @@
             el.classList.add("show");
           });
           return true;
-        };
-
-        window.__tngIsMorphFlying = () => flyingMorphEls.size > 0;
-        window.__tngDeferAfterMorph = (fn, maxWaitMs = 380) => {
-          if (typeof fn !== "function") return;
-          if (flyingMorphEls.size === 0) {
-            requestAnimationFrame(() => {
-              try {
-                fn();
-              } catch (_) {}
-            });
-            return;
-          }
-          const entry = { fn, ran: false, timer: 0 };
-          entry.timer = setTimeout(() => {
-            entry.timer = 0;
-            if (entry.ran) return;
-            entry.ran = true;
-            deferredAfterMorphFns.delete(entry);
-            requestAnimationFrame(() => {
-              try {
-                fn();
-              } catch (_) {}
-            });
-          }, Math.max(120, Math.min(720, maxWaitMs || 380)));
-          deferredAfterMorphFns.add(entry);
-        };
-
-        const setMorphActiveNodes = (el, active) => {
-          if (!el || el.nodeType !== 1) return;
-          const anim = resolveAnimNode(el);
-          const br = resolveBrNode(el);
-          el.classList.toggle("tng-morph-active", active);
-          if (anim && anim !== el) anim.classList.toggle("tng-morph-active", active);
-          if (br && br !== el && br !== anim) br.classList.toggle("tng-morph-active", active);
-        };
-
-        const beginMorphFlight = (el, durMs = 580) => {
-          if (!el || el.nodeType !== 1) return;
-          const prev = flightTimers.get(el);
-          if (prev) clearTimeout(prev);
-          flyingMorphEls.add(el);
-          setMorphActiveNodes(el, true);
-          syncMorphFlyingFlag();
-          const hold = Math.max(260, Math.min(860, Math.round(durMs) + 60));
-          flightTimers.set(
-            el,
-            setTimeout(() => {
-              flightTimers.delete(el);
-              flyingMorphEls.delete(el);
-              setMorphActiveNodes(el, false);
-              syncMorphFlyingFlag();
-            }, hold),
-          );
         };
 
         window.__tngCancelPendingMorph = (el) => {
@@ -84577,8 +84037,6 @@
           if (box._tngInlineRaf2) { cancelAnimationFrame(box._tngInlineRaf2); box._tngInlineRaf2 = 0; }
           const inTok = (box._tngInlineTok || 0) + 1;
           box._tngInlineTok = inTok;
-          promoteToTopLayer(overlay || box);
-          box._tngLastOpenTs = performance.now();
           beginMorphFlight(box, (box._tngTiming && box._tngTiming.openMs) || 580);
 
           box._tngInlineRaf = requestAnimationFrame(() => {
@@ -84703,7 +84161,6 @@
               rec.panelW = exactSpec.panelW;
               rec.panelH = exactSpec.panelH;
               applyExactBoxMorph(el, exactSpec);
-              // V208: Lưu sẵn bộ đệm tọa độ đóng để lúc bấm ĐÓNG không ép reflow/getComputedStyle ở Khung hình 0!
               el._tngPreparedClose = {
                 spec: exactSpec,
                 useParent: !!useParent,
@@ -84711,7 +84168,6 @@
                 winW: window.innerWidth,
                 winH: window.innerHeight,
                 scrollSig: readScrollSig(liveNode),
-                ts: performance.now(),
               };
               return Math.min(exactSpec.sx, exactSpec.sy);
             }
@@ -84943,8 +84399,7 @@
         const markOpen = (el, rootScope) => {
           if (el) {
             el._tngPreparedClose = null;
-            el._tngLastOpenTs = performance.now();
-            promoteToTopLayer(el);
+            orderPeerOverlay(el);
           }
           // Nếu chính khung này đang chờ hẹn giờ nảy đóng mà được mở lại ngay -> hủy lịch cũ của riêng khung đó
           const oldElTimer = elCatchTimers.get(el);
@@ -85095,7 +84550,7 @@
                 el._tngExactAppliedSpec &&
                 el._tngExactAppliedTs &&
                 (flyingMorphEls.has(el) ||
-                  performance.now() - el._tngExactAppliedTs < 850);
+                  performance.now() - el._tngExactAppliedTs < 800);
               const prep = el._tngPreparedClose;
               const canReusePrepared = !!(
                 !canReuseSpamSpec &&
@@ -85220,7 +84675,6 @@
           }
 
           beginMorphFlight(el, closeMs);
-          syncSingleBackdropBlur();
           // Đồng bộ thời điểm gỡ .tng-ios-closing & nhịp nhún hứng lực theo ĐÚNG closeMs động của quãng đường bay (V189)
           const closingHoldMs = closeMs + 40;
           const shell = resolveShell(el);
@@ -85506,17 +84960,12 @@
           }
         };
 
-        // ====================================================================
-        // V209: BỘ ĐIỀU PHỐI SPAM LIÊN TỤC & CHỒNG HIỆU ỨNG ĐA MỤC CHUẨN iOS 18
-        //   1. Chạm nền mờ của bảng đang mở -> đóng bảng cũ + BẤM XUYÊN mở luôn mục mới (chồng 2+ hiệu ứng song song)
-        //   2. Chạm đúng nút vừa mở -> chỉ đóng lại để spam luân phiên mở <-> đóng liên tục
-        //   3. Trên điện thoại (bảng đang bung ra che lên vị trí nút vừa bấm trong < 360ms):
-        //      chạm lặp lại vào đúng vùng nút gốc -> lập tức đảo chiều thu về giữa không trung!
-        // ====================================================================
+        // V212: Bấm vùng nền tối bên ngoài bảng đang mở -> đóng bảng cũ + mở xuyên luôn mục mới phía dưới (nếu khác nút gốc)
+        // TUYỆT ĐỐI KHÔNG can thiệp bất kỳ cú chạm nào bên trong nội dung bảng!
         const PASSTHROUGH_TRIG_SEL =
           "button, .avatar, .avt-wrapper, .icon-btn, .upgrade-btn, .tool-chip, .chip, .sb-item, .d-item, .m-item, .s-item, .sv-item, .qa-item, .note-card, .mc-item-wrap, .holiday-letter-card, .letter-detail-btn, .tng-notif-item, .am-item, .act-card, .tng-wcard, .plan-card, .tng-priv-row, .acc-manage-btn, .acc-row-btn, .acc-collapse-header, [onclick]";
 
-        const closeOverlayById = (ov) => {
+        const closeOverlayClean = (ov) => {
           if (!ov) return;
           const id = ov.id || "";
           if (id === "settings-page-overlay" && typeof closeSettingPage === "function") {
@@ -85549,6 +84998,19 @@
           }
         };
 
+        const isOverlayBackdropNode = (el) =>
+          !!(
+            el &&
+            el.classList &&
+            (el.classList.contains("settings-page-overlay") ||
+              el.classList.contains("custom-modal-overlay") ||
+              el.classList.contains("tng-mailbox-overlay") ||
+              el.classList.contains("tng-modal-overlay") ||
+              el.classList.contains("anim-wrapper") ||
+              el.classList.contains("sb-overlay") ||
+              el.id === "tng-notif-backdrop")
+          );
+
         const isSameTriggerAsOverlay = (cand, ov, rec) => {
           if (!cand || !ov) return false;
           if (ov.id === "tng-notif-modal" && (cand.id === "tng-notif-btn" || (cand.closest && cand.closest("#tng-notif-btn")))) {
@@ -85568,20 +85030,7 @@
           return false;
         };
 
-        const isOverlayBackdropNode = (el) =>
-          !!(
-            el &&
-            el.classList &&
-            (el.classList.contains("settings-page-overlay") ||
-              el.classList.contains("custom-modal-overlay") ||
-              el.classList.contains("tng-mailbox-overlay") ||
-              el.classList.contains("tng-modal-overlay") ||
-              el.classList.contains("anim-wrapper") ||
-              el.classList.contains("sb-overlay") ||
-              el.id === "tng-notif-backdrop")
-          );
-
-        const findTriggerUnderPoint = (x, y, excludeOv) => {
+        const findTriggerUnderBackdrop = (x, y, excludeOv) => {
           if (typeof document.elementsFromPoint !== "function") return null;
           const stack = document.elementsFromPoint(x, y);
           const notifBd = document.getElementById("tng-notif-backdrop");
@@ -85590,14 +85039,13 @@
             if (!node || node === document.documentElement || node === document.body) continue;
             if (excludeOv && (node === excludeOv || excludeOv.contains(node))) continue;
             if (notifBd && node === notifBd) {
-              // Nếu #tng-notif-backdrop đang mở cho 1 bảng thông báo tầng dưới (khác excludeOv) -> dừng, không xuyên qua!
               if (excludeOv && excludeOv.id !== "tng-notif-modal" && notifBd.classList.contains("show")) {
                 return null;
               }
               continue;
             }
             if (isOverlayBackdropNode(node)) {
-              // Lớp overlay đang ẩn hoặc đang thu -> bỏ qua; nhưng nếu là 1 bảng ĐANG MỞ ở tầng dưới -> dừng lại, không xuyên qua nền bảng mẹ!
+              // Nếu bên dưới vẫn còn 1 bảng khác đang mở -> dừng lại, chỉ đóng tầng trên!
               if (node.classList.contains("show")) return null;
               if (
                 node.classList.contains("anim-wrapper") &&
@@ -85621,42 +85069,14 @@
           return null;
         };
 
-        const firePassthroughTrigger = (underTrig, ptX, ptY) => {
-          if (!underTrig || !underTrig.isConnected) return;
-          // V210: Đồng bộ chuẩn 100% điểm chạm & nút kích hoạt mới trước khi gọi .click() -> mục mới bung chuẩn 1:1 từ đúng nút dưới tay!
-          if (typeof window.__tngSyncPassthroughPoint === "function") {
-            window.__tngSyncPassthroughPoint(ptX, ptY);
-          }
-          lastPointerPoint = { x: Math.round(ptX), y: Math.round(ptY), ts: performance.now() };
-          const freshSnap = captureTriggerSnap(underTrig, { x: ptX, y: ptY });
-          if (freshSnap) {
-            lastTriggerSnap = freshSnap;
-            lastTriggerTs = performance.now();
-          }
-          window.__tngTopModalJustClosedTs = 0;
-          inPassthroughClick = true;
-          try {
-            underTrig.click();
-          } catch (_) {}
-          inPassthroughClick = false;
-        };
-
-        const isSharedOverlayId = (id) =>
-          id === "settings-page-overlay" ||
-          id === "notebook-overlay" ||
-          id === "viewer-modal" ||
-          id === "tng-mailbox-reader-modal" ||
-          id === "custom-modal-overlay";
-
-        let inPassthroughClick = false;
+        let inBackdropPassthrough = false;
         document.addEventListener(
           "click",
           (e) => {
-            if (inPassthroughClick || !e || !e.isTrusted) return;
+            if (inBackdropPassthrough || !e || !e.isTrusted) return;
             const t = e.target;
             if (!t || t.nodeType !== 1) return;
 
-            // A. CHẠM VÀO NỀN MỜ (BACKDROP) CỦA BẢNG ĐANG MỞ -> ĐÓNG/GHOST BẢNG CŨ + XUYÊN MỞ MỤC MỚI CHỒNG LÊN NHAU!
             let backdropOv = null;
             if (t.id === "tng-notif-backdrop") {
               const nm = document.getElementById("tng-notif-modal");
@@ -85678,73 +85098,30 @@
               backdropOv = t;
             }
 
-            if (backdropOv) {
-              const rec = triggerMap.get(backdropOv);
-              const underTrig = findTriggerUnderPoint(e.clientX, e.clientY, backdropOv);
-              e.preventDefault();
-              e.stopImmediatePropagation();
-              if (underTrig && !isSameTriggerAsOverlay(underTrig, backdropOv, rec)) {
-                // V211: Luôn gọi closeOverlayById sạch (dọn state/audio đầy đủ); nếu nút mới mở cùng khung dùng chung thì chính hàm mở sẽ tự thả Ghost 1 tầng!
-                closeOverlayById(backdropOv);
-                firePassthroughTrigger(underTrig, e.clientX, e.clientY);
-              } else {
-                closeOverlayById(backdropOv);
-              }
-              return;
-            }
+            if (!backdropOv) return;
 
-            // B. SPAM LIÊN TỤC TRONG PHA BUNG (< 360MS) TRÊN CẢ ĐIỆN THOẠI & PC:
-            //    1. Chạm lại đúng vùng nút vừa mở -> đảo chiều thu về tức thì!
-            //    2. Chạm vùng trống trên bảng đang bung (< 260ms) đúng vị trí MỤC KHÁC phía dưới -> đóng cũ + mở chồng mục mới song song!
-            const openHost =
-              t.closest &&
-              t.closest(
-                ".settings-page-overlay.show, .custom-modal-overlay.show, .tng-mailbox-overlay.show, #tng-notif-modal.show",
-              );
-            if (
-              openHost &&
-              openHost._tngLastOpenTs &&
-              flyingMorphEls.has(openHost)
-            ) {
-              const elapsed = performance.now() - openHost._tngLastOpenTs;
-              if (elapsed < 360) {
-                // Tuyệt đối không bao giờ chặn nút Đóng/Trở lại hoặc ô nhập liệu thật bên trong bảng!
-                if (
-                  t.closest(
-                    ".sp-back-btn, .viewer-close, .acc-close, .tng-notif-close, [onclick*='close'], [onclick*='Close'], [onclick*='toggleMailbox'], [onclick*='toggleNotif'], input, textarea, select",
-                  )
-                ) {
-                  return;
-                }
-                const rec = triggerMap.get(openHost);
-                if (rec && rec.triggerCenter) {
-                  const halfW = Math.max(26, (rec.triggerW || 44) * 0.5) + 18;
-                  const halfH = Math.max(26, (rec.triggerH || 44) * 0.5) + 18;
-                  if (
-                    Math.abs(e.clientX - rec.triggerCenter.x) <= halfW &&
-                    Math.abs(e.clientY - rec.triggerCenter.y) <= halfH
-                  ) {
-                    e.preventDefault();
-                    e.stopImmediatePropagation();
-                    closeOverlayById(openHost);
-                    return;
-                  }
-                }
-                // Chỉ cho bấm xuyên sang mục khác khi chạm vào vùng nền/thân bảng không phải nút tương tác bên trong!
-                const isInteractiveInside = !!t.closest(
-                  "button, a, label, .letter-detail-btn, .holiday-letter-card, .tng-notif-item, .am-item, .tng-priv-row, .tng-sub-tab, .crop-tab-btn, .tng-i27-witem, .tng-wcard, .act-card, .qa-item, [onclick]",
-                );
-                if (elapsed < 260 && !isInteractiveInside) {
-                  const underTrig = findTriggerUnderPoint(e.clientX, e.clientY, openHost);
-                  if (underTrig && !isSameTriggerAsOverlay(underTrig, openHost, rec)) {
-                    e.preventDefault();
-                    e.stopImmediatePropagation();
-                    closeOverlayById(openHost);
-                    firePassthroughTrigger(underTrig, e.clientX, e.clientY);
-                    return;
-                  }
-                }
+            const rec = triggerMap.get(backdropOv);
+            const underTrig = findTriggerUnderBackdrop(e.clientX, e.clientY, backdropOv);
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            closeOverlayClean(backdropOv);
+
+            if (underTrig && !isSameTriggerAsOverlay(underTrig, backdropOv, rec)) {
+              if (typeof window.__tngSyncPassthroughPoint === "function") {
+                window.__tngSyncPassthroughPoint(e.clientX, e.clientY);
               }
+              lastPointerPoint = { x: Math.round(e.clientX), y: Math.round(e.clientY), ts: performance.now() };
+              const freshSnap = captureTriggerSnap(underTrig, { x: e.clientX, y: e.clientY });
+              if (freshSnap) {
+                lastTriggerSnap = freshSnap;
+                lastTriggerTs = performance.now();
+              }
+              window.__tngTopModalJustClosedTs = 0;
+              inBackdropPassthrough = true;
+              try {
+                underTrig.click();
+              } catch (_) {}
+              inBackdropPassthrough = false;
             }
           },
           true,
@@ -89821,7 +89198,6 @@
           const overlayEls = OVERLAY_IDS.map((id) => document.getElementById(id)).filter(Boolean);
           const prevOpenMap = new WeakMap();
           const syncOverlayFlag = () => {
-            if (window.__tngInBackdropSync) return;
             let anyOpen = false;
             for (let i = 0; i < overlayEls.length; i++) {
               const el = overlayEls[i];
@@ -89837,7 +89213,7 @@
                   el.classList.remove("tng-ov-closing");
                 }
               } else if (wasOpen) {
-                // Giữ lớp mờ ::before & đóng băng nền xuyên suốt 260ms fade-out để tuyệt đối không chớp sáng hay tụt khung hình khi đóng!
+                // Giữ lớp mờ ::before & đóng băng nền xuyên suốt 260ms fade-out để không chớp hay giật khi đóng!
                 anyOpen = true;
                 el.classList.add("tng-ov-closing");
                 if (el._tngCloseBlurTimer) clearTimeout(el._tngCloseBlurTimer);
@@ -89854,9 +89230,6 @@
               prevOpenMap.set(el, isOpen);
             }
             document.body.classList.toggle("tng-overlay-open", anyOpen);
-            if (typeof window.__tngSyncSingleBackdropBlur === "function") {
-              window.__tngSyncSingleBackdropBlur();
-            }
           };
           const ovFlagObs = new MutationObserver(syncOverlayFlag);
           overlayEls.forEach((el) => ovFlagObs.observe(el, { attributes: true, attributeFilter: ["class"] }));
@@ -92296,10 +91669,10 @@
       })();
     </script>
 
-<script id="tng-v211-header-notif-and-mailbox-engine">
+<script id="tng-v212-header-notif-and-mailbox-engine">
       (function () {
-        if (window.__tngV211Init) return;
-        window.__tngV211Init = true;
+        if (window.__tngV212Init) return;
+        window.__tngV212Init = true;
 
         /* ==================================================================== */
         /* 1. ĐỒNG BỘ TÀI KHOẢN (CURA <-> WINDOW.CURA) & THANH CUỘN HEADER      */
@@ -95657,9 +95030,6 @@
                 bd._tngCloseBlurTimer = 0;
                 if (!bd.classList.contains("show")) {
                   bd.classList.remove("tng-ov-closing");
-                  if (typeof window.__tngSyncSingleBackdropBlur === "function") {
-                    window.__tngSyncSingleBackdropBlur();
-                  }
                 }
               }, 260);
             }
@@ -95762,7 +95132,7 @@
               nmListEl &&
               nmListEl.childNodes.length > 0 &&
               typeof window.__tngTryInterruptOpen === "function" &&
-              window.__tngTryInterruptOpen(nm, null)
+              window.__tngTryInterruptOpen(nm)
             ) {
               return;
             }
@@ -96588,7 +95958,7 @@
         };
 
         const origOpenMailboxReader = window.openMailboxReader;
-        if (typeof origOpenMailboxReader === "function" && !origOpenMailboxReader.__tngV211Wrapped) {
+        if (typeof origOpenMailboxReader === "function" && !origOpenMailboxReader.__tngV212Wrapped) {
           window.openMailboxReader = function (id, e) {
             syncCurABridge();
             const readerBox = document.getElementById("tng-mailbox-reader-box");
@@ -96621,11 +95991,11 @@
             } catch (_) {}
             return res;
           };
-          window.openMailboxReader.__tngV211Wrapped = true;
+          window.openMailboxReader.__tngV212Wrapped = true;
         }
 
         const origToggleMailbox = window.toggleMailbox;
-        if (typeof origToggleMailbox === "function" && !origToggleMailbox.__tngV211Wrapped) {
+        if (typeof origToggleMailbox === "function" && !origToggleMailbox.__tngV212Wrapped) {
           window.toggleMailbox = function (e, forceClose = false) {
             syncCurABridge();
             const modal = document.getElementById("tng-mailbox-modal");
@@ -96641,7 +96011,7 @@
             }
             return origToggleMailbox.apply(this, arguments);
           };
-          window.toggleMailbox.__tngV211Wrapped = true;
+          window.toggleMailbox.__tngV212Wrapped = true;
         }
 
         /* ==================================================================== */
@@ -96939,7 +96309,7 @@
           }
         };
 
-        const bootV211 = () => {
+        const bootV212 = () => {
           syncCurABridge();
           document.querySelectorAll("#tng-mailbox-list .holiday-letter-card").forEach((c) => {
             applyLetterGlassVars(c, c.style.background || c.style.backgroundImage);
@@ -97003,9 +96373,6 @@
             nmSyncEl._tngBackdropObs = new MutationObserver(() => {
               const bd = document.getElementById("tng-notif-backdrop");
               if (bd) bd.classList.toggle("show", nmSyncEl.classList.contains("show"));
-              if (typeof window.__tngSyncSingleBackdropBlur === "function") {
-                window.__tngSyncSingleBackdropBlur();
-              }
             });
             nmSyncEl._tngBackdropObs.observe(nmSyncEl, { attributes: true, attributeFilter: ["class"] });
           }
@@ -97042,9 +96409,9 @@
         };
 
         if (document.readyState === "loading") {
-          document.addEventListener("DOMContentLoaded", bootV211, { once: true });
+          document.addEventListener("DOMContentLoaded", bootV212, { once: true });
         } else {
-          bootV211();
+          bootV212();
         }
       })();
     </script>
