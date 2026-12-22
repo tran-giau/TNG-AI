@@ -26892,7 +26892,7 @@
         -webkit-backface-visibility: hidden;
       }
     </style>
-    <style id="tng-v227-ios27-header-notif-and-mailbox">
+    <style id="tng-v228-ios27-header-notif-and-mailbox">
       /* ====================================================================== */
       /* V128:                                                                  */
       /* 1. QUAN SÁT THÔNG MINH THEO ID MỤC MỚI (KHÔNG BẮT NHẦM CŨ / KHÔNG SÓT) */
@@ -33726,7 +33726,7 @@
         }
       }
 </style>
-    <style id="tng-v227-glass-and-perf-harmony">
+    <style id="tng-v228-glass-and-perf-harmony">
       /* ====================================================================== */
       /* V221: KHÔI PHỤC TOÀN DIỆN LÀM MỜ NỀN (BACKDROP-FILTER) & HIỆU ỨNG WEB   */
       /* • Tách biệt tuyệt đối hiệu ứng bung thu iOS 18 khỏi làm mờ nền & hiệu  */
@@ -34295,15 +34295,42 @@
           border: 1px solid rgba(15, 23, 42, 0.09) !important;
         }
 
-        /* D. Thuần GPU (transform + opacity) cho các bảng lớn lúc bung/thu trên mobile -> không re-clip border-radius từng khung hình */
-        html body .settings-page-overlay .anim-wrapper.tng-exact-morph:not([style*="transition: none"]):not([style*="transition:none"]),
-        html body .custom-modal-overlay .anim-wrapper.tng-exact-morph:not([style*="transition: none"]):not([style*="transition:none"]),
-        html body .tng-mailbox-overlay .tng-mailbox-box.tng-exact-morph:not([style*="transition: none"]):not([style*="transition:none"]),
-        html body .tng-mailbox-overlay .holiday-letter-reader.tng-exact-morph:not([style*="transition: none"]):not([style*="transition:none"]) {
-          transition-property: transform, opacity !important;
+        /* D. V228: GIỮ NGUYÊN 100% ÉP HÌNH DẠNG (border-radius + transform + opacity) NHƯNG TỐI ƯU SÂU GPU LÚC BAY */
+        /* D1. Cô lập khung nội dung cuộn bên trong lúc đang bung/thu (body.tng-morph-flying) -> không vẽ lại từng mục con khi bo góc thay đổi */
+        html body.tng-morph-flying :is(
+          #sp-body,
+          #tng-mailbox-list,
+          #tng-notif-list,
+          #tng-wx-body,
+          #tng-cal-body,
+          #tng-clk-body
+        ) {
+          contain: layout paint !important;
         }
-        html body #tng-notif-modal.tng-notif-modal.tng-exact-morph:not([style*="transition: none"]):not([style*="transition:none"]) {
-          transition-property: transform, opacity, visibility !important;
+        /* D2. Gọn bóng đổ đa tầng (64px–78px) xuống 1 lớp bóng sắc gọn cho vỏ bảng lớn trên mobile -> giảm tải rasterize từng khung border-radius */
+        html body .settings-page-overlay .settings-page-content,
+        html body .tng-i27-overlay .tng-i27-shell,
+        html body #tng-mailbox-box.tng-mailbox-box,
+        html body #tng-mailbox-reader-box.holiday-letter-reader,
+        html body #tng-notif-modal.tng-notif-modal {
+          box-shadow:
+            0 16px 34px -8px rgba(0, 0, 0, 0.56),
+            inset 0 1px 0 rgba(255, 255, 255, 0.22) !important;
+        }
+        html body[data-theme="light"] .settings-page-overlay .settings-page-content,
+        html body[data-theme="light"] .tng-i27-overlay .tng-i27-shell,
+        html body[data-theme="light"] #tng-mailbox-box.tng-mailbox-box,
+        html body[data-theme="light"] #tng-mailbox-reader-box.holiday-letter-reader,
+        html body[data-theme="light"] #tng-notif-modal.tng-notif-modal {
+          box-shadow:
+            0 14px 30px -8px rgba(15, 23, 42, 0.16),
+            inset 0 1px 0 rgba(255, 255, 255, 0.96) !important;
+        }
+        /* D3. Cấp lớp GPU đúng khoảnh khắc bảng đang bay (.tng-morph-active) rồi tự giải phóng về auto khi đáp */
+        html body .tng-morph-active {
+          will-change: transform, opacity !important;
+          backface-visibility: hidden !important;
+          -webkit-backface-visibility: hidden !important;
         }
 
         /* E. Khi mở bảng lớn / đang bay morph / đang cuộn trên mobile -> tạm dừng animation trang trí nền để GPU cache 1 lần lớp blur thay vì vẽ lại 60/120fps! */
@@ -83697,55 +83724,82 @@
             rBL = 14;
 
           if (cardEl && cardEl.isConnected) {
-            try {
-              const cs = getComputedStyle(cardEl);
-              const tlStr = (cs && cs.borderTopLeftRadius) || "";
-              if (
-                tlStr.includes("%") &&
-                parseFloat(tlStr) >= 48 &&
-                Math.abs(targetW - targetH) <= 6
-              ) {
+            const cKey = `${Math.round(targetW)}x${Math.round(targetH)}`;
+            const cached = cardEl._tngCornerCache;
+            const nowTs = performance.now();
+            if (
+              cached &&
+              cached.k === cKey &&
+              (!cached.fromAnc || nowTs - cached.ts < 3500)
+            ) {
+              if (cached.circle) {
                 return `${(panelW * 0.5).toFixed(2)}px / ${(panelH * 0.5).toFixed(2)}px`;
               }
-              rTL = parseCornerPx(cs.borderTopLeftRadius, targetW, targetH);
-              rTR = parseCornerPx(cs.borderTopRightRadius, targetW, targetH);
-              rBR = parseCornerPx(cs.borderBottomRightRadius, targetW, targetH);
-              rBL = parseCornerPx(cs.borderBottomLeftRadius, targetW, targetH);
-
-              // V200: Nếu dòng gốc có border-radius = 0px nhưng nằm trong khung bo góc overflow:hidden
-              // (như .am-item trong .am-group, .tng-priv-row trong .tng-priv-card, .d-item trong menu)
-              // -> tự kế thừa đúng góc bo 20px cho dòng đầu (trên), 0px cho dòng giữa, 20px cho dòng cuối (dưới)!
-              if (rTL <= 0.5 && rTR <= 0.5 && rBR <= 0.5 && rBL <= 0.5) {
-                const cRect = cardEl.getBoundingClientRect();
-                let anc = cardEl.parentElement;
-                for (let step = 0; step < 3 && anc && anc !== document.body; step++) {
-                  const acs = getComputedStyle(anc);
-                  const ovClip =
-                    acs.overflow === "hidden" ||
-                    acs.overflow === "clip" ||
-                    acs.overflowX === "hidden" ||
-                    acs.overflowY === "hidden";
-                  const aTL = parseCornerPx(acs.borderTopLeftRadius, anc.offsetWidth || targetW, anc.offsetHeight || targetH);
-                  const aTR = parseCornerPx(acs.borderTopRightRadius, anc.offsetWidth || targetW, anc.offsetHeight || targetH);
-                  const aBR = parseCornerPx(acs.borderBottomRightRadius, anc.offsetWidth || targetW, anc.offsetHeight || targetH);
-                  const aBL = parseCornerPx(acs.borderBottomLeftRadius, anc.offsetWidth || targetW, anc.offsetHeight || targetH);
-                  if (ovClip && Math.max(aTL, aTR, aBR, aBL) > 1) {
-                    const aRect = anc.getBoundingClientRect();
-                    const tol = 5;
-                    const atTop = Math.abs(cRect.top - aRect.top) <= tol;
-                    const atBottom = Math.abs(aRect.bottom - cRect.bottom) <= tol;
-                    const atLeft = Math.abs(cRect.left - aRect.left) <= tol;
-                    const atRight = Math.abs(aRect.right - cRect.right) <= tol;
-                    rTL = atTop && atLeft ? aTL : 0;
-                    rTR = atTop && atRight ? aTR : 0;
-                    rBR = atBottom && atRight ? aBR : 0;
-                    rBL = atBottom && atLeft ? aBL : 0;
-                    break;
-                  }
-                  anc = anc.parentElement;
+              rTL = cached.r[0];
+              rTR = cached.r[1];
+              rBR = cached.r[2];
+              rBL = cached.r[3];
+            } else {
+              try {
+                const cs = getComputedStyle(cardEl);
+                const tlStr = (cs && cs.borderTopLeftRadius) || "";
+                if (
+                  tlStr.includes("%") &&
+                  parseFloat(tlStr) >= 48 &&
+                  Math.abs(targetW - targetH) <= 6
+                ) {
+                  cardEl._tngCornerCache = { k: cKey, circle: true, fromAnc: false, ts: nowTs };
+                  return `${(panelW * 0.5).toFixed(2)}px / ${(panelH * 0.5).toFixed(2)}px`;
                 }
-              }
-            } catch (_) {}
+                rTL = parseCornerPx(cs.borderTopLeftRadius, targetW, targetH);
+                rTR = parseCornerPx(cs.borderTopRightRadius, targetW, targetH);
+                rBR = parseCornerPx(cs.borderBottomRightRadius, targetW, targetH);
+                rBL = parseCornerPx(cs.borderBottomLeftRadius, targetW, targetH);
+                let fromAnc = false;
+
+                // V200: Nếu dòng gốc có border-radius = 0px nhưng nằm trong khung bo góc overflow:hidden
+                // (như .am-item trong .am-group, .tng-priv-row trong .tng-priv-card, .d-item trong menu)
+                // -> tự kế thừa đúng góc bo 20px cho dòng đầu (trên), 0px cho dòng giữa, 20px cho dòng cuối (dưới)!
+                if (rTL <= 0.5 && rTR <= 0.5 && rBR <= 0.5 && rBL <= 0.5) {
+                  fromAnc = true;
+                  const cRect = cardEl.getBoundingClientRect();
+                  let anc = cardEl.parentElement;
+                  for (let step = 0; step < 3 && anc && anc !== document.body; step++) {
+                    const acs = getComputedStyle(anc);
+                    const ovClip =
+                      acs.overflow === "hidden" ||
+                      acs.overflow === "clip" ||
+                      acs.overflowX === "hidden" ||
+                      acs.overflowY === "hidden";
+                    const aTL = parseCornerPx(acs.borderTopLeftRadius, anc.offsetWidth || targetW, anc.offsetHeight || targetH);
+                    const aTR = parseCornerPx(acs.borderTopRightRadius, anc.offsetWidth || targetW, anc.offsetHeight || targetH);
+                    const aBR = parseCornerPx(acs.borderBottomRightRadius, anc.offsetWidth || targetW, anc.offsetHeight || targetH);
+                    const aBL = parseCornerPx(acs.borderBottomLeftRadius, anc.offsetWidth || targetW, anc.offsetHeight || targetH);
+                    if (ovClip && Math.max(aTL, aTR, aBR, aBL) > 1) {
+                      const aRect = anc.getBoundingClientRect();
+                      const tol = 5;
+                      const atTop = Math.abs(cRect.top - aRect.top) <= tol;
+                      const atBottom = Math.abs(aRect.bottom - cRect.bottom) <= tol;
+                      const atLeft = Math.abs(cRect.left - aRect.left) <= tol;
+                      const atRight = Math.abs(aRect.right - cRect.right) <= tol;
+                      rTL = atTop && atLeft ? aTL : 0;
+                      rTR = atTop && atRight ? aTR : 0;
+                      rBR = atBottom && atRight ? aBR : 0;
+                      rBL = atBottom && atLeft ? aBL : 0;
+                      break;
+                    }
+                    anc = anc.parentElement;
+                  }
+                }
+                cardEl._tngCornerCache = {
+                  k: cKey,
+                  circle: false,
+                  fromAnc,
+                  r: [rTL, rTR, rBR, rBL],
+                  ts: nowTs,
+                };
+              } catch (_) {}
+            }
           }
 
           // V203: Công thức giảm chồng góc chuẩn đặc tả CSS Backgrounds & Borders Level 3 -> chuẩn từng 0.01px cho mọi hình dạng (tròn, viên thuốc, thẻ bo lệch)
@@ -84731,10 +84785,7 @@
           );
           const brNode = resolveBrNode(el);
           if (brNode) {
-            const isMobileNoBr =
-              window.innerWidth <= 768 ||
-              document.documentElement.classList.contains("tng-touch-device");
-            if (!isMobileNoBr && spec.br) {
+            if (spec.br) {
               brNode.style.setProperty("--tng-morph-br", spec.br);
             } else {
               brNode.style.removeProperty("--tng-morph-br");
@@ -92408,10 +92459,10 @@
       })();
     </script>
 
-<script id="tng-v227-header-notif-and-mailbox-engine">
+<script id="tng-v228-header-notif-and-mailbox-engine">
       (function () {
-        if (window.__tngV227Init) return;
-        window.__tngV227Init = true;
+        if (window.__tngV228Init) return;
+        window.__tngV228Init = true;
 
         /* ==================================================================== */
         /* 1. ĐỒNG BỘ TÀI KHOẢN (CURA <-> WINDOW.CURA) & THANH CUỘN HEADER      */
@@ -96904,7 +96955,7 @@
         };
 
         const origOpenMailboxReader = window.openMailboxReader;
-        if (typeof origOpenMailboxReader === "function" && !origOpenMailboxReader.__tngV227Wrapped) {
+        if (typeof origOpenMailboxReader === "function" && !origOpenMailboxReader.__tngV228Wrapped) {
           window.openMailboxReader = function (id, e) {
             syncCurABridge();
             const readerBox = document.getElementById("tng-mailbox-reader-box");
@@ -96937,11 +96988,11 @@
             } catch (_) {}
             return res;
           };
-          window.openMailboxReader.__tngV227Wrapped = true;
+          window.openMailboxReader.__tngV228Wrapped = true;
         }
 
         const origToggleMailbox = window.toggleMailbox;
-        if (typeof origToggleMailbox === "function" && !origToggleMailbox.__tngV227Wrapped) {
+        if (typeof origToggleMailbox === "function" && !origToggleMailbox.__tngV228Wrapped) {
           window.toggleMailbox = function (e, forceClose = false) {
             syncCurABridge();
             const modal = document.getElementById("tng-mailbox-modal");
@@ -96957,7 +97008,7 @@
             }
             return origToggleMailbox.apply(this, arguments);
           };
-          window.toggleMailbox.__tngV227Wrapped = true;
+          window.toggleMailbox.__tngV228Wrapped = true;
         }
 
         /* ==================================================================== */
@@ -97644,7 +97695,7 @@
           }
         };
 
-        const bootV227 = () => {
+        const bootV228 = () => {
           syncCurABridge();
           document.querySelectorAll("#tng-mailbox-list .holiday-letter-card").forEach((c) => {
             applyLetterGlassVars(c, c.style.background || c.style.backgroundImage);
@@ -97765,13 +97816,13 @@
         };
 
         if (document.readyState === "loading") {
-          document.addEventListener("DOMContentLoaded", bootV227, { once: true });
+          document.addEventListener("DOMContentLoaded", bootV228, { once: true });
         } else {
-          bootV227();
+          bootV228();
         }
       })();
     </script>
-    <style id="tng-v227-tail-glass-guard">
+    <style id="tng-v228-tail-glass-guard">
       @media (max-width: 768px), (hover: none) and (pointer: coarse) {
         html body #viewer-modal:is(.show, .tng-ov-closing):has(.tng-ios-music-card)::before {
           backdrop-filter: blur(10px) saturate(155%) !important;
