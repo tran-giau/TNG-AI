@@ -60,11 +60,11 @@
         display: none;
       }
     </style>
-    <script id="tng-v238-ram-cache-and-loader">
+    <script id="tng-v239-ram-cache-and-loader">
       /* V230: BỘ NHỚ ĐỆM RAM CHO LOCALSTORAGE + TẢI LƯỜI THƯ VIỆN NẶNG + CACHE API ỨNG DỤNG */
       (function () {
-        if (window.__tngV238RamCacheInit) return;
-        window.__tngV238RamCacheInit = true;
+        if (window.__tngV239RamCacheInit) return;
+        window.__tngV239RamCacheInit = true;
 
         // A. Đồng bộ màu thanh trạng thái điện thoại (theme-color) + gắn Web Manifest inline
         const syncThemeColorMeta = (theme) => {
@@ -245,7 +245,7 @@
               LIB_URLS.three,
             ];
             caches
-              .open("tng-ai-app-shell-v238")
+              .open("tng-ai-app-shell-v239")
               .then((cache) => {
                 cacheUrls.forEach((u) => {
                   cache
@@ -18798,9 +18798,7 @@
         gap: 10px;
         padding: 14px 18px;
         border-bottom: 1px solid rgba(255, 255, 255, 0.085);
-        background: rgba(255, 255, 255, 0.03);
-        backdrop-filter: blur(22px);
-        -webkit-backdrop-filter: blur(22px);
+        background: rgba(20, 24, 36, 0.72);
         flex-shrink: 0;
       }
       html body[data-theme="light"] .tng-i27-header {
@@ -18883,9 +18881,6 @@
         );
         border: 1px solid rgba(255, 255, 255, 0.11);
         box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 8px 24px rgba(0, 0, 0, 0.22);
-        will-change: transform, opacity;
-        backface-visibility: hidden;
-        -webkit-backface-visibility: hidden;
       }
       html body[data-theme="light"] .tng-i27-card {
         background: linear-gradient(160deg, rgba(255, 255, 255, 0.88) 0%, rgba(255, 255, 255, 0.74) 100%);
@@ -18939,7 +18934,6 @@
         min-width: 100%;
         padding: 4px 6px 6px;
         box-sizing: border-box;
-        will-change: transform, opacity;
       }
 
       /* Ngăn kéo mở/đóng mượt bằng CSS Grid Accordion (0fr <-> 1fr) */
@@ -18965,20 +18959,20 @@
 
       /* Chuyển cảnh nhỏ tinh tế cho chữ/số cập nhật tại chỗ */
       @keyframes tngI27SlideFromRight {
-        0% { opacity: 0; transform: translate3d(26px, 0, 0) scale(0.985); filter: blur(4px); }
-        100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); filter: blur(0px); }
+        0% { opacity: 0; transform: translate3d(26px, 0, 0) scale(0.985); }
+        100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
       }
       @keyframes tngI27SlideFromLeft {
-        0% { opacity: 0; transform: translate3d(-26px, 0, 0) scale(0.985); filter: blur(4px); }
-        100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); filter: blur(0px); }
+        0% { opacity: 0; transform: translate3d(-26px, 0, 0) scale(0.985); }
+        100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
       }
       @keyframes tngI27SoftSwap {
-        0% { opacity: 0; transform: translate3d(0, 8px, 0) scale(0.986); filter: blur(4px); }
-        100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); filter: blur(0px); }
+        0% { opacity: 0; transform: translate3d(0, 8px, 0) scale(0.986); }
+        100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
       }
       @keyframes tngI27PopIn {
-        0% { opacity: 0; transform: translate3d(0, 12px, 0) scale(0.92); filter: blur(6px); }
-        100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); filter: blur(0px); }
+        0% { opacity: 0; transform: translate3d(0, 12px, 0) scale(0.92); }
+        100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
       }
       .tng-i27-anim-r { animation: tngI27SlideFromRight 0.48s cubic-bezier(0.16, 1, 0.3, 1) both; }
       .tng-i27-anim-l { animation: tngI27SlideFromLeft 0.48s cubic-bezier(0.16, 1, 0.3, 1) both; }
@@ -19181,13 +19175,13 @@
       html body[data-theme="light"] #tng-app-weather .tng-wx-sky[data-sky="partly-day"] { background: linear-gradient(175deg, #b6dbff 0%, #dfeeff 46%, #f8fafd 100%); }
       html body[data-theme="light"] #tng-app-weather .tng-wx-sky[data-sky="night"] { background: linear-gradient(175deg, #ccd7f5 0%, #e2e8fa 52%, #f4f6fc 100%); }
       #tng-app-weather .tng-wx-orb {
-        position: absolute; border-radius: 50%; filter: blur(55px); opacity: 0.42;
-        will-change: transform; animation: tngWxOrbFloat 11s ease-in-out infinite alternate; animation-play-state: paused;
+        position: absolute; border-radius: 50%; filter: none !important; opacity: 0.48;
+        animation: tngWxOrbFloat 11s ease-in-out infinite alternate; animation-play-state: paused;
       }
       #tng-app-weather.show .tng-wx-orb { animation-play-state: running; }
-      #tng-app-weather .tng-wx-orb.a { width: 280px; height: 280px; top: -70px; right: -40px; background: radial-gradient(circle, rgba(255,206,98,0.55) 0%, transparent 72%); }
-      #tng-app-weather .tng-wx-sky[data-sky="night"] .tng-wx-orb.a { background: radial-gradient(circle, rgba(130,152,255,0.52) 0%, transparent 72%); }
-      #tng-app-weather .tng-wx-orb.b { width: 260px; height: 260px; top: 180px; left: -80px; background: radial-gradient(circle, rgba(96,165,250,0.4) 0%, transparent 72%); animation-delay: -5s; }
+      #tng-app-weather .tng-wx-orb.a { width: 380px; height: 380px; top: -120px; right: -90px; background: radial-gradient(circle, rgba(255,206,98,0.46) 0%, rgba(255,206,98,0.24) 28%, rgba(255,206,98,0.07) 54%, transparent 74%); }
+      #tng-app-weather .tng-wx-sky[data-sky="night"] .tng-wx-orb.a { background: radial-gradient(circle, rgba(130,152,255,0.44) 0%, rgba(130,152,255,0.22) 28%, rgba(130,152,255,0.06) 54%, transparent 74%); }
+      #tng-app-weather .tng-wx-orb.b { width: 360px; height: 360px; top: 130px; left: -130px; background: radial-gradient(circle, rgba(96,165,250,0.34) 0%, rgba(96,165,250,0.16) 30%, rgba(96,165,250,0.04) 56%, transparent 75%); animation-delay: -5s; }
       @keyframes tngWxOrbFloat { 0% { transform: translate3d(0, 0, 0) scale(1); } 100% { transform: translate3d(24px, 18px, 0) scale(1.1); } }
 
       #tng-app-weather .tng-wx-search-bar { display: flex; align-items: center; gap: 7px; padding-bottom: 10px; }
@@ -20312,7 +20306,7 @@
 
         /* Giữ nguyên 2 quả cầu ánh sáng nền Thời tiết trên Mobile (tối ưu blur gọn GPU) */
         html body #tng-app-weather .tng-wx-orb {
-          filter: blur(36px) !important;
+          filter: none !important;
         }
       }
     
@@ -24085,7 +24079,7 @@
         }
         html body #tng-app-weather .tng-wx-orb {
           display: block !important;
-          filter: blur(36px) !important;
+          filter: none !important;
         }
       }
 
@@ -26893,7 +26887,7 @@
         -webkit-backface-visibility: hidden;
       }
     </style>
-    <style id="tng-v238-ios27-header-notif-and-mailbox">
+    <style id="tng-v239-ios27-header-notif-and-mailbox">
       /* ====================================================================== */
       /* V128:                                                                  */
       /* 1. QUAN SÁT THÔNG MINH THEO ID MỤC MỚI (KHÔNG BẮT NHẦM CŨ / KHÔNG SÓT) */
@@ -32947,11 +32941,11 @@
       /* 11. V193: TAN CHỮ MƯỢT CHO TRÌNH ĐỌC THƯ (MỞ TỪ NÚT CHI TIẾT) & CÁC MỤC TÀI LIỆU / ÂM THANH TRONG THƯ VIỆN */
       html body #tng-mailbox-reader-modal.tng-exact-morph:not(.show) #tng-mailbox-reader-box > :not(.letter-glass-overlay) {
         opacity: 0;
-        transition: opacity 0.13s cubic-bezier(0.32, 0.04, 0.58, 1) 0.04s !important;
+        transition: opacity 0.20s cubic-bezier(0.32, 0.04, 0.58, 1) 0.06s !important;
       }
       html body #tng-mailbox-reader-modal.tng-exact-morph.show #tng-mailbox-reader-box > :not(.letter-glass-overlay) {
         opacity: 1;
-        transition: opacity 0.22s cubic-bezier(0.16, 1, 0.3, 1) 0.06s !important;
+        transition: opacity 0.20s cubic-bezier(0.16, 1, 0.3, 1) 0.02s !important;
       }
 
       html body #viewer-modal.tng-exact-morph.tng-viewer-card-morph:not(.show) .anim-wrapper {
@@ -33207,7 +33201,7 @@
           opacity var(--tng-fade-in-dur, 0.18s) var(--tng-ios18-fade-in) 0s !important;
       }
 
-      /* Tan chữ mượt đồng bộ cho mọi bảng/hộp thoại đang ép 1:1 */
+      /* Tan chữ mượt đồng bộ cho mọi bảng/hộp thoại đang ép 1:1 (V239: đồng pha vỏ hộp, hết vỏ trống không chữ) */
       html body .settings-page-overlay.tng-exact-morph:not(.show) .settings-page-content > *,
       html body .custom-modal-overlay.tng-exact-morph:not(.show) .custom-modal > *,
       html body .tng-mailbox-overlay.tng-exact-morph:not(.show) .tng-mailbox-box > *,
@@ -33216,7 +33210,7 @@
       html body #acc-modal.account-modal.tng-exact-morph:not(.show) > *,
       html body #tng-notif-modal.tng-notif-modal.tng-exact-morph:not(.show) > * {
         opacity: 0;
-        transition: opacity 0.12s cubic-bezier(0.32, 0.04, 0.58, 1) 0.03s !important;
+        transition: opacity 0.20s cubic-bezier(0.32, 0.04, 0.58, 1) 0.07s !important;
       }
       html body .settings-page-overlay.tng-exact-morph.show .settings-page-content > *,
       html body .custom-modal-overlay.tng-exact-morph.show .custom-modal > *,
@@ -33226,7 +33220,7 @@
       html body #acc-modal.account-modal.tng-exact-morph.show > *,
       html body #tng-notif-modal.tng-notif-modal.tng-exact-morph.show > * {
         opacity: 1;
-        transition: opacity 0.22s cubic-bezier(0.16, 1, 0.3, 1) 0.06s !important;
+        transition: opacity 0.20s cubic-bezier(0.16, 1, 0.3, 1) 0.02s !important;
       }
 
       /* Gỡ override scale3d(0.02) cũ trên #custom-modal-overlay.tng-am-classic-modal */
@@ -33451,7 +33445,7 @@
         #note-saved-modal > div
       ).tng-exact-morph:not(.show):not([style*="scale(1)"]):not([style*="scale3d(1"]) > * {
         opacity: 0 !important;
-        transition: opacity 0.09s cubic-bezier(0.32, 0.04, 0.58, 1) 0s !important;
+        transition: opacity 0.18s cubic-bezier(0.32, 0.04, 0.58, 1) 0.04s !important;
       }
       html body .settings-page-overlay.tng-horiz-morph.show .settings-page-content > *,
       html body .custom-modal-overlay.tng-horiz-morph.show .custom-modal > *,
@@ -33481,7 +33475,7 @@
         #note-saved-modal > div
       ).tng-exact-morph:is(.show, [style*="scale(1)"], [style*="scale3d(1"]) > * {
         opacity: 1 !important;
-        transition: opacity 0.19s cubic-bezier(0.16, 1, 0.3, 1) 0.06s !important;
+        transition: opacity 0.19s cubic-bezier(0.16, 1, 0.3, 1) 0.02s !important;
       }
 
       /* Đồng bộ giao diện Sáng & Tối cho lớp Thanh toán VietQR độc lập (#tng-plan-payment-overlay) */
@@ -33551,11 +33545,11 @@
       }
       html body #tng-mailbox-reader-modal.tng-exact-morph.tng-horiz-morph:not(.show) #tng-mailbox-reader-box > :not(.letter-glass-overlay) {
         opacity: 0 !important;
-        transition: opacity 0.09s cubic-bezier(0.32, 0.04, 0.58, 1) 0s !important;
+        transition: opacity 0.18s cubic-bezier(0.32, 0.04, 0.58, 1) 0.04s !important;
       }
       html body #tng-mailbox-reader-modal.tng-exact-morph.tng-horiz-morph.show #tng-mailbox-reader-box > :not(.letter-glass-overlay) {
         opacity: 1 !important;
-        transition: opacity 0.19s cubic-bezier(0.16, 1, 0.3, 1) 0.06s !important;
+        transition: opacity 0.19s cubic-bezier(0.16, 1, 0.3, 1) 0.02s !important;
       }
 
       /* 16. V206: VẼ LIỀN KHỐI 1 TẦNG GPU (GỠ TÁCH LỚP CONTAIN/TRANSLATEZ & LỚP PREP) + TỐI ƯU DI ĐỘNG AN TOÀN */
@@ -33714,7 +33708,7 @@
         /* V238: Khôi phục đầy đủ hiệu ứng tan chữ mượt (> * opacity) 1:1 PC trên 4 bảng lớn ở di động */
       }
 </style>
-    <style id="tng-v238-glass-and-perf-harmony">
+    <style id="tng-v239-glass-and-perf-harmony">
       /* ====================================================================== */
       /* V221: KHÔI PHỤC TOÀN DIỆN LÀM MỜ NỀN (BACKDROP-FILTER) & HIỆU ỨNG WEB   */
       /* • Tách biệt tuyệt đối hiệu ứng bung thu iOS 18 khỏi làm mờ nền & hiệu  */
@@ -33728,7 +33722,7 @@
       html body #tng-wx-body,
       html body #tng-cal-body,
       html body #tng-clk-body {
-        contain: layout style;
+        contain: style;
       }
       html body #history-list,
       html body #my-content-body,
@@ -34287,23 +34281,47 @@
           -webkit-backface-visibility: hidden !important;
         }
 
-        /* D. CÔ LẬP SƠN GPU (contain: layout style paint) TRÊN CÁC VÙNG CUỘN NỘI DUNG (0% KHÁC HÌNH ẢNH, CẮT OVERDRAW KHI BUNG/THU & CUỘN) */
+        /* D. V239: CHỈ DÙNG contain: style AN TOÀN CHO SKIA ANDROID (HẾT 100% LỖI RỚT TILE / TÀNG HÌNH Ở THƯ, THỜI TIẾT, LỊCH, ĐỒNG HỒ, NÚT TRỞ LẠI) */
         html body #sp-body,
         html body #tng-notif-list,
         html body #tng-mailbox-list,
         html body #tng-wx-body,
         html body #tng-cal-body,
         html body #tng-clk-body,
-        html body #tng-mailbox-reader-box .letter-body-scroll {
-          contain: layout style paint;
-        }
+        html body #tng-mailbox-reader-box .letter-body-scroll,
         html body .sp-header,
         html body #tng-notif-modal .tng-notif-hdr,
         html body #tng-mailbox-box .tng-mb-hdr,
         html body .tng-i27-header,
         html body #acc-modal .acc-header,
         html body #acc-modal .acc-dynamic-area {
-          contain: layout style;
+          contain: style !important;
+        }
+        /* Giữ ổn định nền #set-menu đúng lúc accordion Giao diện/Trợ giúp đang giãn chiều cao -> 0% rớt mất 5 dòng giữa trên Chrome Android */
+        html body #set-menu.set-menu.tng-acc-animating {
+          backdrop-filter: none !important;
+          -webkit-backdrop-filter: none !important;
+          background:
+            linear-gradient(
+              152deg,
+              rgba(255, 255, 255, 0.095) 0%,
+              rgba(255, 255, 255, 0.02) 44%,
+              rgba(168, 199, 250, 0.05) 100%
+            ),
+            linear-gradient(
+              162deg,
+              rgba(22, 26, 42, 0.89) 0%,
+              rgba(14, 17, 29, 0.93) 100%
+            ) !important;
+        }
+        html body[data-theme="light"] #set-menu.set-menu.tng-acc-animating {
+          background:
+            linear-gradient(
+              152deg,
+              rgba(255, 255, 255, 0.94) 0%,
+              rgba(244, 249, 255, 0.91) 52%,
+              rgba(240, 246, 255, 0.95) 100%
+            ) !important;
         }
 
         /* E. TẠM DỪNG ANIMATION VÔ HẠN Ở NỀN KHI BỊ CHE (.tng-overlay-open) & TRONG ĐÚNG NHỊP BAY (.tng-morph-flying) -> ĐỨNG YÊN CHẠY ĐỦ 100% NHƯ PC */
@@ -42997,17 +43015,13 @@
             if (anim._tngOriginToken !== token || !anim.isConnected) return;
             anim.style.transition = "";
             if (_shellBox) _shellBox.style.transition = "";
-            anim._tngOriginRaf2 = requestAnimationFrame(() => {
-              anim._tngOriginRaf2 = 0;
-              if (anim._tngOriginToken !== token || !anim.isConnected) return;
-              anim.style.transform = "";
-              anim.style.opacity = "";
-              anim.style.filter = "";
-              if (ov) {
-                ov.classList.remove("tng-i27-sleeping", "tng-ov-closing");
-                ov.classList.add("show");
-              }
-            });
+            anim.style.transform = "";
+            anim.style.opacity = "";
+            anim.style.filter = "";
+            if (ov) {
+              ov.classList.remove("tng-i27-sleeping", "tng-ov-closing");
+              ov.classList.add("show");
+            }
           });
         } else if (ov) {
           ov.classList.add("show");
@@ -73764,12 +73778,11 @@
         };
 
         const updateSetMenuOpenFlag = () => {
-          const anyOpen = subs.some(
-            (s) =>
-              s.classList.contains("show") ||
-              s.classList.contains("tng-sub-animating"),
-          );
+          const anyAnim = subs.some((s) => s.classList.contains("tng-sub-animating"));
+          const anyOpen =
+            anyAnim || subs.some((s) => s.classList.contains("show"));
           setMenu.classList.toggle("tng-has-sub-open", isMobile() && anyOpen);
+          setMenu.classList.toggle("tng-acc-animating", isMobile() && anyAnim);
         };
 
         const measureHeaderHeight = (parent, sub) => {
@@ -83891,7 +83904,10 @@
               (!cached.fromAnc || nowTs - cached.ts < 3500)
             ) {
               if (cached.circle) {
-                return `${(panelW * 0.5).toFixed(2)}px / ${(panelH * 0.5).toFixed(2)}px`;
+                const isBigSheet = panelW > 280 || panelH > 320;
+                const crX = isBigSheet ? Math.min(panelW * 0.24, 58) : panelW * 0.5;
+                const crY = isBigSheet ? Math.min(panelH * 0.16, 62) : panelH * 0.5;
+                return `${crX.toFixed(2)}px / ${crY.toFixed(2)}px`;
               }
               rTL = cached.r[0];
               rTR = cached.r[1];
@@ -83907,7 +83923,10 @@
                   Math.abs(targetW - targetH) <= 6
                 ) {
                   cardEl._tngCornerCache = { k: cKey, circle: true, fromAnc: false, ts: nowTs };
-                  return `${(panelW * 0.5).toFixed(2)}px / ${(panelH * 0.5).toFixed(2)}px`;
+                  const isBigSheet = panelW > 280 || panelH > 320;
+                  const crX = isBigSheet ? Math.min(panelW * 0.24, 58) : panelW * 0.5;
+                  const crY = isBigSheet ? Math.min(panelH * 0.16, 62) : panelH * 0.5;
+                  return `${crX.toFixed(2)}px / ${crY.toFixed(2)}px`;
                 }
                 rTL = parseCornerPx(cs.borderTopLeftRadius, targetW, targetH);
                 rTR = parseCornerPx(cs.borderTopRightRadius, targetW, targetH);
@@ -83977,9 +83996,12 @@
           const safeSx = Math.max(0.01, sx);
           const safeSy = Math.max(0.01, sy);
 
-          // Chia trực tiếp bán kính màn hình cho (sx, sy) -> khi áp scale3d(sx, sy, 1), đường cong hiển thị trùng khớp 1:1 0.00px!
-          const rxArr = corners.map((r) => Math.min(panelW * 0.5, r / safeSx));
-          const ryArr = corners.map((r) => Math.min(panelH * 0.5, r / safeSy));
+          // V239: Chia bán kính theo (sx, sy) có trần hài hòa cho bảng lớn -> giữ nguyên ép hình dạng nhưng 0% méo hình trứng cắt lẹm tiêu đề!
+          const isBigSheet = panelW > 280 || panelH > 320;
+          const capRx = isBigSheet ? Math.min(panelW * 0.24, 58) : panelW * 0.5;
+          const capRy = isBigSheet ? Math.min(panelH * 0.16, 62) : panelH * 0.5;
+          const rxArr = corners.map((r) => Math.min(capRx, r / safeSx));
+          const ryArr = corners.map((r) => Math.min(capRy, r / safeSy));
 
           const allSame =
             Math.abs(corners[0] - corners[1]) < 0.15 &&
@@ -84871,14 +84893,29 @@
             };
           }
 
-          // V203: Ép chuẩn xác đến từng 0.01px hình dạng, kích thước, tâm hộp (bù cả lệch tâm box trong anim-wrapper) & 4 góc bo độc lập!
+          // V239: Ép chuẩn xác hình dạng, khóa tỷ lệ chênh lệch tối đa <= 1.65 cho hộp thoại nhỏ/tài khoản để avatar tròn & nút không bị ép dẹt biến dạng!
           const maxRatio = 3.2;
-          const sx = Number(
-            Math.max(0.02, Math.min(maxRatio, targetW / vis.w)).toFixed(5),
-          );
-          const sy = Number(
-            Math.max(0.02, Math.min(maxRatio, targetH / vis.h)).toFixed(5),
-          );
+          let rawSx = Math.max(0.02, Math.min(maxRatio, targetW / vis.w));
+          let rawSy = Math.max(0.02, Math.min(maxRatio, targetH / vis.h));
+          const isCompactDialog =
+            !isPureMedia &&
+            !isLibraryItemExact &&
+            (isAccountManagePopup(el) ||
+              (el.id &&
+                /^(?:custom-modal-overlay|custom-(?:gender|dob|child-manage|child-add|manage|add|detail)-modal|liquid-color-modal|note-saved-modal)$/.test(
+                  el.id,
+                )) ||
+              (el.classList && el.classList.contains("tng-modal-overlay")));
+          if (isCompactDialog) {
+            const maxAspectDiff = 1.65;
+            if (rawSx > rawSy * maxAspectDiff) {
+              rawSy = Math.min(1.0, rawSx / maxAspectDiff);
+            } else if (rawSy > rawSx * maxAspectDiff) {
+              rawSx = Math.min(1.0, rawSy / maxAspectDiff);
+            }
+          }
+          const sx = Number(rawSx.toFixed(5));
+          const sy = Number(rawSy.toFixed(5));
           const tx = Number((cx - center.x - offX * sx).toFixed(2));
           const ty = Number((cy - center.y - offY * sy).toFixed(2));
           const aniso = Math.max(sx / Math.max(0.02, sy), sy / Math.max(0.02, sx));
@@ -92616,10 +92653,10 @@
       })();
     </script>
 
-<script id="tng-v238-header-notif-and-mailbox-engine">
+<script id="tng-v239-header-notif-and-mailbox-engine">
       (function () {
-        if (window.__tngV238Init) return;
-        window.__tngV238Init = true;
+        if (window.__tngV239Init) return;
+        window.__tngV239Init = true;
 
         /* ==================================================================== */
         /* 1. ĐỒNG BỘ TÀI KHOẢN (CURA <-> WINDOW.CURA) & THANH CUỘN HEADER      */
@@ -97141,7 +97178,7 @@
         };
 
         const origOpenMailboxReader = window.openMailboxReader;
-        if (typeof origOpenMailboxReader === "function" && !origOpenMailboxReader.__tngV238Wrapped) {
+        if (typeof origOpenMailboxReader === "function" && !origOpenMailboxReader.__tngV239Wrapped) {
           window.openMailboxReader = function (id, e) {
             syncCurABridge();
             const readerBox = document.getElementById("tng-mailbox-reader-box");
@@ -97174,11 +97211,11 @@
             } catch (_) {}
             return res;
           };
-          window.openMailboxReader.__tngV238Wrapped = true;
+          window.openMailboxReader.__tngV239Wrapped = true;
         }
 
         const origToggleMailbox = window.toggleMailbox;
-        if (typeof origToggleMailbox === "function" && !origToggleMailbox.__tngV238Wrapped) {
+        if (typeof origToggleMailbox === "function" && !origToggleMailbox.__tngV239Wrapped) {
           window.toggleMailbox = function (e, forceClose = false) {
             syncCurABridge();
             const modal = document.getElementById("tng-mailbox-modal");
@@ -97194,7 +97231,7 @@
             }
             return origToggleMailbox.apply(this, arguments);
           };
-          window.toggleMailbox.__tngV238Wrapped = true;
+          window.toggleMailbox.__tngV239Wrapped = true;
         }
 
         /* ==================================================================== */
@@ -97891,7 +97928,7 @@
           }
         };
 
-        const bootV238 = () => {
+        const bootV239 = () => {
           syncCurABridge();
           document.querySelectorAll("#tng-mailbox-list .holiday-letter-card").forEach((c) => {
             applyLetterGlassVars(c, c.style.background || c.style.backgroundImage);
@@ -98084,13 +98121,13 @@
         };
 
         if (document.readyState === "loading") {
-          document.addEventListener("DOMContentLoaded", bootV238, { once: true });
+          document.addEventListener("DOMContentLoaded", bootV239, { once: true });
         } else {
-          bootV238();
+          bootV239();
         }
       })();
     </script>
-    <style id="tng-v238-tail-glass-guard">
+    <style id="tng-v239-tail-glass-guard">
       @media (max-width: 768px), (hover: none) and (pointer: coarse) {
         html body #viewer-modal:is(.show, .tng-ov-closing):has(.tng-ios-music-card)::before {
           backdrop-filter: blur(11.5px) saturate(155%) !important;
