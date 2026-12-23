@@ -60,11 +60,11 @@
         display: none;
       }
     </style>
-    <script id="tng-v234-ram-cache-and-loader">
+    <script id="tng-v237-ram-cache-and-loader">
       /* V230: BỘ NHỚ ĐỆM RAM CHO LOCALSTORAGE + TẢI LƯỜI THƯ VIỆN NẶNG + CACHE API ỨNG DỤNG */
       (function () {
-        if (window.__tngV234RamCacheInit) return;
-        window.__tngV234RamCacheInit = true;
+        if (window.__tngV237RamCacheInit) return;
+        window.__tngV237RamCacheInit = true;
 
         // A. Đồng bộ màu thanh trạng thái điện thoại (theme-color) + gắn Web Manifest inline
         const syncThemeColorMeta = (theme) => {
@@ -245,7 +245,7 @@
               LIB_URLS.three,
             ];
             caches
-              .open("tng-ai-app-shell-v234")
+              .open("tng-ai-app-shell-v237")
               .then((cache) => {
                 cacheUrls.forEach((u) => {
                   cache
@@ -15264,77 +15264,7 @@
         html body #set-menu.show .tng-sub-water-pill .tng-lg-flow {
           animation-play-state: running !important;
         }
-        /* Chỉ bỏ mask-composite trên riêng #set-menu (đã có .tng-lg-r1/r2 làm dịu), giữ nguyên viền khúc xạ 1px trong veo cho toàn bộ menu khác */
-        html body #set-menu .tng-lg-rim {
-          -webkit-mask: none !important;
-          mask: none !important;
-          -webkit-mask-composite: initial !important;
-          mask-composite: initial !important;
-          background: none !important;
-          padding: 0 !important;
-          border: 1px solid rgba(255, 255, 255, 0.22) !important;
-          box-shadow:
-            inset 0 1px 0 rgba(255, 255, 255, 0.28),
-            inset 0 -1px 0 rgba(190, 228, 255, 0.18) !important;
-        }
-        html body[data-theme="light"] #set-menu .tng-lg-rim {
-          border-color: rgba(15, 23, 42, 0.12) !important;
-          box-shadow:
-            inset 0 1px 0 rgba(255, 255, 255, 0.9),
-            inset 0 -1px 0 rgba(15, 23, 42, 0.08) !important;
-        }
-        /* Tắt tách lớp GPU con & transition chồng chéo trên vệt sáng trong #set-menu, chỉnh độ trong veo dịu mắt */
-        html body #set-menu .tng-lg-r1,
-        html body #set-menu .tng-lg-r2,
-        html body #set-menu .tng-lg-in {
-          will-change: auto !important;
-          transition: none !important;
-        }
-        html body #set-menu .tng-lg-r1 {
-          width: 170px !important;
-          height: 64px !important;
-          margin: -32px 0 0 -85px !important;
-          background: radial-gradient(
-            ellipse 50% 50% at 50% 50%,
-            rgba(255, 255, 255, 0.17) 0%,
-            rgba(196, 228, 255, 0.07) 42%,
-            transparent 72%
-          ) !important;
-        }
-        html body #set-menu .tng-lg-r2 {
-          width: 150px !important;
-          height: 56px !important;
-          margin: -28px 0 0 -75px !important;
-          background: radial-gradient(
-            ellipse 50% 50% at 50% 50%,
-            rgba(180, 220, 255, 0.12) 0%,
-            rgba(226, 210, 255, 0.05) 45%,
-            transparent 74%
-          ) !important;
-        }
-        html body #set-menu .tng-lg-rs {
-          background: radial-gradient(
-            ellipse 50% 50% at 50% 50%,
-            rgba(255, 255, 255, 0.44) 0%,
-            rgba(192, 228, 255, 0.18) 45%,
-            transparent 74%
-          ) !important;
-        }
-        html body[data-theme="light"] #set-menu .tng-lg-r1 {
-          background: radial-gradient(
-            ellipse 50% 50% at 50% 50%,
-            rgba(255, 255, 255, 0.56) 0%,
-            rgba(186, 220, 255, 0.2) 45%,
-            transparent 72%
-          ) !important;
-        }
-        html body[data-theme="light"] #set-menu .tng-lg-r2 {
-          background: radial-gradient(
-            ellipse 50% 50% at 50% 50%,
-            rgba(56, 139, 253, 0.11) 0%,
-            transparent 72%
-          ) !important;
-        }
+        /* V235: Đã gỡ ghi đè phẳng trên #set-menu .tng-lg-rim/r1/r2 để giọt nước khớp 1:1 PC */
         html
           body
           #set-menu.set-menu
@@ -25124,62 +25054,7 @@
           animation: tngI27PopInMob 0.4s cubic-bezier(0.22, 1.18, 0.36, 1) both !important;
         }
 
-        /* 4B. Thời tiết: thay filter:blur(36px) + animation vô hạn của .tng-wx-orb bằng radial-gradient tán mềm sẵn (0% blur GPU) */
-        html body #tng-app-weather .tng-wx-orb {
-          filter: none !important;
-          -webkit-filter: none !important;
-          animation: none !important;
-          will-change: auto !important;
-          opacity: 0.56 !important;
-        }
-        html body #tng-app-weather .tng-wx-orb.a {
-          width: 340px !important;
-          height: 340px !important;
-          top: -100px !important;
-          right: -70px !important;
-          background: radial-gradient(
-            circle,
-            rgba(255, 206, 98, 0.42) 0%,
-            rgba(255, 206, 98, 0.16) 38%,
-            transparent 72%
-          ) !important;
-        }
-        html body #tng-app-weather .tng-wx-sky[data-sky="night"] .tng-wx-orb.a {
-          background: radial-gradient(
-            circle,
-            rgba(130, 152, 255, 0.4) 0%,
-            rgba(130, 152, 255, 0.14) 38%,
-            transparent 72%
-          ) !important;
-        }
-        html body #tng-app-weather .tng-wx-orb.b {
-          width: 320px !important;
-          height: 320px !important;
-          top: 150px !important;
-          left: -110px !important;
-          background: radial-gradient(
-            circle,
-            rgba(96, 165, 250, 0.32) 0%,
-            rgba(96, 165, 250, 0.11) 40%,
-            transparent 72%
-          ) !important;
-        }
-        html body #tng-app-weather .tng-wx-hero-svg svg {
-          filter: none !important;
-        }
-
-        /* 4C. Tắt backdrop-filter lồng nhau bên trong các bảng đang mở trên nền đã blur */
-        html body .tng-i27-header,
-        html body #tng-app-calendar #tng-cal-hdr-btn {
-          backdrop-filter: none !important;
-          -webkit-backdrop-filter: none !important;
-        }
-        html body .tng-i27-header {
-          background: rgba(20, 23, 34, 0.88) !important;
-        }
-        html body[data-theme="light"] .tng-i27-header {
-          background: rgba(255, 255, 255, 0.92) !important;
-        }
+        /* V235: Khôi phục vầng sáng Thời tiết & kính mờ thanh tiêu đề 3 App 1:1 PC */
 
         /* 4D. Giải phóng VRAM GPU: gỡ will-change cố định ở trạng thái nghỉ trên thẻ & trang */
         html body #sp-body .plan-card,
@@ -25276,83 +25151,7 @@
           z-index: 1;
         }
 
-        /* 3B. BỎ TẤT CẢ OFFSCREEN MASK (`mask-composite: exclude`) BÊN TRONG CÁC BẢNG NẶNG
-               Thay bằng viền border 1px sắc nét thuần GPU (0 offscreen render target) */
-        html body .settings-page-overlay .sp-back-btn::before,
-        html body .settings-page-overlay .tng-i27-gbtn::before,
-        html body .settings-page-overlay #tng-cal-hdr-btn::before,
-        html body .settings-page-overlay #tng-tmr-repeat::before,
-        html body .settings-page-overlay #tng-cal-save-ev::before,
-        html body .settings-page-overlay .sub-btn::before,
-        html body .settings-page-overlay .mc-btn::before,
-        html body .settings-page-overlay .tng-upd-ios-btn::before,
-        html body .settings-page-overlay .tng-upd-restart-btn::before,
-        html body .settings-page-overlay .sp-footer button::before,
-        html body .settings-page-overlay .tng-lg-rim,
-        html body .tng-i27-overlay .tng-lg-rim {
-          display: none !important;
-          content: none !important;
-          -webkit-mask: none !important;
-          mask: none !important;
-        }
-
-        /* Giữ viền kính mảnh sắc nét thay thế cho ::before mask đã gỡ */
-        html body .settings-page-overlay .sp-back-btn,
-        html body .settings-page-overlay .tng-i27-gbtn,
-        html body .settings-page-overlay #tng-cal-hdr-btn {
-          border: 1px solid rgba(255, 255, 255, 0.16) !important;
-        }
-        html body[data-theme="light"] .settings-page-overlay .sp-back-btn,
-        html body[data-theme="light"] .settings-page-overlay .tng-i27-gbtn,
-        html body[data-theme="light"] .settings-page-overlay #tng-cal-hdr-btn {
-          border: 1px solid rgba(15, 23, 42, 0.11) !important;
-        }
-        html body .settings-page-overlay .tng-i27-gbtn.is-active {
-          border: 1px solid rgba(168, 199, 250, 0.45) !important;
-        }
-        html body .settings-page-overlay .sub-btn {
-          border: 1px solid rgba(255, 255, 255, 0.15) !important;
-        }
-        html body .settings-page-overlay .sub-btn.primary {
-          border: 1px solid rgba(168, 199, 250, 0.48) !important;
-        }
-        html body .settings-page-overlay .sub-btn.pro-btn {
-          border: 1px solid rgba(255, 255, 255, 0.55) !important;
-        }
-        html body .settings-page-overlay .sub-btn.ultra-btn {
-          border: 1px solid rgba(255, 224, 130, 0.65) !important;
-        }
-        html body .settings-page-overlay .tng-lg-drop,
-        html body .tng-i27-overlay .tng-lg-drop {
-          border: 1px solid rgba(255, 255, 255, 0.24) !important;
-        }
-        html body[data-theme="light"] .settings-page-overlay .tng-lg-drop,
-        html body[data-theme="light"] .tng-i27-overlay .tng-lg-drop {
-          border: 1px solid rgba(0, 91, 181, 0.24) !important;
-        }
-
-        /* 3C. TẮT ANIMATION THỞ VÔ HẠN CỦA GIỌT NƯỚC (tngLgIdle + tngLgFlow) TRONG CÁC BẢNG NẶNG
-               (Vẫn giữ nguyên animation trượt, nhấn lún, bật nảy, đụng mép khi người dùng chạm!) */
-        html body .settings-page-overlay .tng-lg-drop:not(.tng-lg-sliding):not(.tng-lg-sliding-x):not(.tng-lg-release):not(.tng-hit-top):not(.tng-hit-bottom):not(.tng-hit-left):not(.tng-hit-right),
-        html body .tng-i27-overlay .tng-lg-drop:not(.tng-lg-sliding):not(.tng-lg-sliding-x):not(.tng-lg-release):not(.tng-hit-top):not(.tng-hit-bottom):not(.tng-hit-left):not(.tng-hit-right) {
-          animation: none !important;
-        }
-        html body .settings-page-overlay .tng-lg-flow,
-        html body .tng-i27-overlay .tng-lg-flow,
-        html body .settings-page-overlay .tng-lg-r1,
-        html body .settings-page-overlay .tng-lg-r2,
-        html body .settings-page-overlay .tng-lg-in,
-        html body .tng-i27-overlay .tng-lg-r1,
-        html body .tng-i27-overlay .tng-lg-r2,
-        html body .tng-i27-overlay .tng-lg-in {
-          display: none !important;
-          animation: none !important;
-        }
-
-        /* 3D. BỎ TRANSITION: HEIGHT TRÊN DECK (KHÔNG LAYOUT THRASH SUỐT 520MS KHI CHUYỂN TAB/THÁNG/TP) */
-        html body .tng-i27-deck {
-          transition: none !important;
-        }
+        /* V235: Đã gỡ 3B/3C/3D để khôi phục 100% mặt nạ mask giọt nước, ánh sáng khúc xạ & viền nút chuẩn PC (0 lỗi bệt màu, 0 viền kép) */
 
         /* 3E. GỌN BÓNG ĐỔ VỎ NGOÀI CỦA MODAL LỚN & TẮT TẦNG AMBIENT THỪA KHI MỞ QUẢN LÝ GÓI */
         html body .settings-page-overlay .settings-page-content,
@@ -25558,31 +25357,7 @@
         html body #set-menu.set-menu::-webkit-scrollbar {
           display: none;
         }
-        html body #set-menu .tng-lg-rim,
-        html body #set-menu .tng-lg-flow,
-        html body #set-menu .tng-lg-r1,
-        html body #set-menu .tng-lg-r2,
-        html body #set-menu .tng-lg-in {
-          display: none !important;
-          animation: none !important;
-        }
-        html body #set-menu .tng-lg-drop {
-          animation: none !important;
-          border: 1px solid rgba(255, 255, 255, 0.16) !important;
-        }
-        html body[data-theme="light"] #set-menu .tng-lg-drop {
-          border: 1px solid rgba(15, 23, 42, 0.1) !important;
-        }
-        html body #set-menu .d-item.flex-between > .sub-menu > .d-item,
-        html body #set-menu .d-item.flex-between > .sub-menu.show > .d-item {
-          transform: none !important;
-          will-change: auto !important;
-          transition:
-            opacity 0.18s ease,
-            background-color 0.14s ease,
-            color 0.14s ease !important;
-          transition-delay: 0s !important;
-        }
+        /* V235: Khôi phục giọt nước 1:1 PC & trượt mục con trong #set-menu */
         html body #set-menu .d-item.flex-between > .sub-menu > .d-item > * {
           will-change: auto !important;
         }
@@ -27119,7 +26894,7 @@
         -webkit-backface-visibility: hidden;
       }
     </style>
-    <style id="tng-v234-ios27-header-notif-and-mailbox">
+    <style id="tng-v237-ios27-header-notif-and-mailbox">
       /* ====================================================================== */
       /* V128:                                                                  */
       /* 1. QUAN SÁT THÔNG MINH THEO ID MỤC MỚI (KHÔNG BẮT NHẦM CŨ / KHÔNG SÓT) */
@@ -33225,9 +33000,11 @@
       }
 
       /* 14. V195: ĐỒNG BỘ ÉP HÌNH DẠNG & GÓC BO BÙ TRỪ (BORDER-RADIUS MORPH) CHO TOÀN BỘ MỌI MỤC + MENU 3 CHẤM HÌNH TRÒN */
-      html body .hist-options-menu.tng-circle-3dot-morph:not(.show),
-      html body .ai-options-menu.tng-circle-3dot-morph:not(.show) {
-        border-radius: 50% !important;
+      @media (min-width: 769px) {
+        html body .hist-options-menu.tng-circle-3dot-morph:not(.show),
+        html body .ai-options-menu.tng-circle-3dot-morph:not(.show) {
+          border-radius: 50% !important;
+        }
       }
       /* V198: Toàn bộ 5 menu 3 chấm nhịp êm rõ hiệu ứng (0.64s mở / 0.44s đóng), giữ nguyên ép hình tròn 50% */
       html body .hist-options-menu.tng-circle-3dot-morph:not([style*="transition: none"]):not([style*="transition:none"]),
@@ -33289,29 +33066,31 @@
       }
 
       /* Đồng bộ góc bo bù trừ (--tng-morph-br) ĐỦ ĐỘ ƯU TIÊN #ID để vượt mọi luật 32px/28px !important (V206) */
-      html body #settings-page-overlay.settings-page-overlay.tng-exact-morph:not(.show) .settings-page-content,
-      html body .settings-page-overlay.tng-exact-morph:not(.show) .settings-page-content,
-      html body .settings-page-overlay.tng-exact-morph:not(.show) .tng-i27-shell,
-      html body #notebook-overlay.custom-modal-overlay.tng-exact-morph:not(.show) .settings-page-content,
-      html body .custom-modal-overlay.tng-exact-morph:not(.show) .settings-page-content,
-      html body #custom-modal-overlay.custom-modal-overlay.tng-exact-morph:not(.show) .custom-modal,
-      html body #crop-modal-overlay.custom-modal-overlay.tng-exact-morph:not(.show) .custom-modal.crop-studio-modal,
-      html body .custom-modal-overlay.tng-exact-morph:not(.show) .custom-modal,
-      html body #viewer-modal.custom-modal-overlay.tng-exact-morph.tng-viewer-card-morph:not(.show) #viewer-modal-body:not(.is-music-player-mode),
-      html body #viewer-modal.custom-modal-overlay.tng-exact-morph.tng-viewer-card-morph:not(.show) .tng-ios-music-card,
-      html body #tng-mailbox-modal.tng-mailbox-overlay.tng-exact-morph:not(.show) #tng-mailbox-box.tng-mailbox-box,
-      html body .tng-mailbox-overlay.tng-exact-morph:not(.show) .tng-mailbox-box,
-      html body #tng-mailbox-reader-modal.tng-mailbox-overlay.tng-exact-morph:not(.show) #tng-mailbox-reader-box.holiday-letter-reader,
-      html body #tng-mailbox-confirm-modal.tng-mailbox-overlay.tng-exact-morph:not(.show) .holiday-letter-reader,
-      html body .tng-mailbox-overlay.tng-exact-morph:not(.show) .holiday-letter-reader,
-      html body .tng-modal-overlay.tng-exact-morph:not(.show) .tng-modal-box,
-      html body #tng-perm-prompt-overlay.tng-exact-morph:not(.show) .tng-perm-card,
-      html body #tng-notif-modal.tng-notif-modal.tng-exact-morph:not(.show),
-      html body #acc-modal.account-modal.tng-exact-morph:not(.show),
-      html body #set-menu.set-menu.tng-exact-morph:not(.show),
-      html body .drop-menu.tng-exact-morph:not(.show),
-      html body .tng-routine-box.tng-exact-morph:not(.show) {
-        border-radius: var(--tng-morph-br, 24px) !important;
+      @media (min-width: 769px) {
+        html body #settings-page-overlay.settings-page-overlay.tng-exact-morph:not(.show) .settings-page-content,
+        html body .settings-page-overlay.tng-exact-morph:not(.show) .settings-page-content,
+        html body .settings-page-overlay.tng-exact-morph:not(.show) .tng-i27-shell,
+        html body #notebook-overlay.custom-modal-overlay.tng-exact-morph:not(.show) .settings-page-content,
+        html body .custom-modal-overlay.tng-exact-morph:not(.show) .settings-page-content,
+        html body #custom-modal-overlay.custom-modal-overlay.tng-exact-morph:not(.show) .custom-modal,
+        html body #crop-modal-overlay.custom-modal-overlay.tng-exact-morph:not(.show) .custom-modal.crop-studio-modal,
+        html body .custom-modal-overlay.tng-exact-morph:not(.show) .custom-modal,
+        html body #viewer-modal.custom-modal-overlay.tng-exact-morph.tng-viewer-card-morph:not(.show) #viewer-modal-body:not(.is-music-player-mode),
+        html body #viewer-modal.custom-modal-overlay.tng-exact-morph.tng-viewer-card-morph:not(.show) .tng-ios-music-card,
+        html body #tng-mailbox-modal.tng-mailbox-overlay.tng-exact-morph:not(.show) #tng-mailbox-box.tng-mailbox-box,
+        html body .tng-mailbox-overlay.tng-exact-morph:not(.show) .tng-mailbox-box,
+        html body #tng-mailbox-reader-modal.tng-mailbox-overlay.tng-exact-morph:not(.show) #tng-mailbox-reader-box.holiday-letter-reader,
+        html body #tng-mailbox-confirm-modal.tng-mailbox-overlay.tng-exact-morph:not(.show) .holiday-letter-reader,
+        html body .tng-mailbox-overlay.tng-exact-morph:not(.show) .holiday-letter-reader,
+        html body .tng-modal-overlay.tng-exact-morph:not(.show) .tng-modal-box,
+        html body #tng-perm-prompt-overlay.tng-exact-morph:not(.show) .tng-perm-card,
+        html body #tng-notif-modal.tng-notif-modal.tng-exact-morph:not(.show),
+        html body #acc-modal.account-modal.tng-exact-morph:not(.show),
+        html body #set-menu.set-menu.tng-exact-morph:not(.show),
+        html body .drop-menu.tng-exact-morph:not(.show),
+        html body .tng-routine-box.tng-exact-morph:not(.show) {
+          border-radius: var(--tng-morph-br, 24px) !important;
+        }
       }
       /* V198: Đã gỡ ép border-radius cho .sub-menu trên PC (dạng 0.02 <-> 1, nhịp rõ mượt chuẩn iOS 18: 0.64s mở / 0.44s đóng) */
 
@@ -33953,7 +33732,7 @@
         }
       }
 </style>
-    <style id="tng-v234-glass-and-perf-harmony">
+    <style id="tng-v237-glass-and-perf-harmony">
       /* ====================================================================== */
       /* V221: KHÔI PHỤC TOÀN DIỆN LÀM MỜ NỀN (BACKDROP-FILTER) & HIỆU ỨNG WEB   */
       /* • Tách biệt tuyệt đối hiệu ứng bung thu iOS 18 khỏi làm mờ nền & hiệu  */
@@ -34239,12 +34018,8 @@
         -webkit-backdrop-filter: none !important;
       }
 
-      /* 3. KHÔI PHỤC KÍNH MỜ PHÍA SAU MỌI MENU NỔI, POPOVER & MỤC BẬT LÊN (PC & MOBILE) */
+      /* 3. KHÔI PHỤC KÍNH MỜ PHÍA SAU MỌI MENU NỔI, POPOVER & MENU 3 CHẤM (1:1 NGUYÊN BẢN PC CHO CẢ PC & MOBILE) */
       html body .drop-menu,
-      html body .ai-options-menu,
-      html body .hist-options-menu,
-      html body #tng-hd-menu-overlay-v37 > div,
-      html body #tng-hd-menu-overlay-v37 > .tng-rp-menu,
       html body #set-menu.set-menu,
       html body #acc-modal.account-modal,
       html body #notebook-overlay #custom-dropdown-menu,
@@ -34265,10 +34040,6 @@
         -webkit-backdrop-filter: blur(22px) saturate(185%) !important;
       }
       html body[data-theme="light"] .drop-menu,
-      html body[data-theme="light"] .ai-options-menu,
-      html body[data-theme="light"] .hist-options-menu,
-      html body[data-theme="light"] #tng-hd-menu-overlay-v37 > div,
-      html body[data-theme="light"] #tng-hd-menu-overlay-v37 > .tng-rp-menu,
       html body[data-theme="light"] #set-menu.set-menu,
       html body[data-theme="light"] #acc-modal.account-modal,
       html body[data-theme="light"] #notebook-overlay #custom-dropdown-menu,
@@ -34284,50 +34055,83 @@
         -webkit-backdrop-filter: blur(22px) saturate(180%) !important;
       }
 
-      /* Menu con (Giao diện / Trợ giúp) dạng nổi trên PC -> bật kính mờ 1:1 với menu Cài đặt */
+      /* V237: Khôi phục chuẩn 100% nguyên bản V86 cho toàn bộ 5 menu 3 chấm (kính trong xuyên thấu sắc nét, KHÔNG nhòe blur(22px) làm mờ đục nền phía sau) */
+      html body .ai-options-menu,
+      html body .hist-options-menu,
+      html body #tng-hd-menu-overlay-v37 > div,
+      html body #tng-hd-menu-overlay-v37 > .tng-rp-menu {
+        background:
+          linear-gradient(
+            152deg,
+            rgba(255, 255, 255, 0.108) 0%,
+            rgba(255, 255, 255, 0.021) 43%,
+            rgba(168, 199, 250, 0.058) 100%
+          ),
+          linear-gradient(
+            162deg,
+            rgba(22, 26, 41, 0.74) 0%,
+            rgba(14, 17, 28, 0.795) 100%
+          ) !important;
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+      }
+      html body[data-theme="light"] .ai-options-menu,
+      html body[data-theme="light"] .hist-options-menu,
+      html body[data-theme="light"] #tng-hd-menu-overlay-v37 > div,
+      html body[data-theme="light"] #tng-hd-menu-overlay-v37 > .tng-rp-menu {
+        background:
+          linear-gradient(
+            152deg,
+            rgba(255, 255, 255, 0.805) 0%,
+            rgba(244, 249, 255, 0.79) 52%,
+            rgba(241, 247, 255, 0.825) 100%
+          ) !important;
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+      }
+
+      /* Menu con (Giao diện / Trợ giúp) dạng nổi trên PC -> đồng bộ nguyên bản V115 1:1 với menu 3 chấm */
       @media (min-width: 769px) {
         html body #set-menu .sub-menu {
           background:
             linear-gradient(
               152deg,
-              rgba(255, 255, 255, 0.105) 0%,
-              rgba(255, 255, 255, 0.022) 44%,
-              rgba(168, 199, 250, 0.055) 100%
+              rgba(255, 255, 255, 0.108) 0%,
+              rgba(255, 255, 255, 0.021) 43%,
+              rgba(168, 199, 250, 0.058) 100%
             ),
             linear-gradient(
               162deg,
-              rgba(22, 26, 42, 0.78) 0%,
-              rgba(14, 17, 29, 0.84) 100%
+              rgba(22, 26, 41, 0.74) 0%,
+              rgba(14, 17, 28, 0.795) 100%
             ) !important;
-          backdrop-filter: blur(22px) saturate(185%) !important;
-          -webkit-backdrop-filter: blur(22px) saturate(185%) !important;
+          backdrop-filter: none !important;
+          -webkit-backdrop-filter: none !important;
         }
         html body[data-theme="light"] #set-menu .sub-menu {
           background:
             linear-gradient(
               152deg,
-              rgba(255, 255, 255, 0.84) 0%,
-              rgba(244, 249, 255, 0.80) 52%,
-              rgba(240, 246, 255, 0.86) 100%
+              rgba(255, 255, 255, 0.805) 0%,
+              rgba(244, 249, 255, 0.79) 52%,
+              rgba(241, 247, 255, 0.825) 100%
             ) !important;
-          backdrop-filter: blur(22px) saturate(180%) !important;
-          -webkit-backdrop-filter: blur(22px) saturate(180%) !important;
+          backdrop-filter: none !important;
+          -webkit-backdrop-filter: none !important;
         }
       }
 
-      /* Mobile (<= 768px): V234 ĐỒNG BỘ 1:1 KÍNH LỎNG & LÀM MỜ NỀN NHƯ PC + CHỈ GIỮ TỐI ƯU GPU VÔ HÌNH (0% THAY ĐỔI HÌNH ẢNH) */
+      /* Mobile (<= 768px): V235 ĐỒNG BỘ 1:1 PC HOÀN HẢO (SỬA SẠCH LỖI GIỌT NƯỚC/VIỀN) + BUNG/THU THUẦN GPU 120FPS */
       @media (max-width: 768px) {
-        /* A. Khôi phục 100% độ trong suốt & làm mờ nền 1:1 với PC cho Sidebar, Header, Thanh chat, Chip, Thẻ danh sách, Hộp thoại & Trình phát nhạc */
-        /* (Menu nổi: .drop-menu, .ai-options-menu, .hist-options-menu, #set-menu, #acc-modal, .tng-rp-list tự động dùng chung rule 1:1 của mục 3 ở trên: opacity 0.78–0.84 + blur(22px) saturate(185%)!) */
-
-        /* Menu con accordion nằm lồng bên trong #set-menu trên mobile giữ trong suốt để không blur 2 tầng lên chính cha nó */
+        /* A. 100% ĐỘ TRONG SUỐT & LÀM MỜ NỀN 1:1 PC KHI ĐỨNG YÊN */
+        /* Menu con accordion bên trong #set-menu giữ trong suốt để không blur 2 tầng lên chính cha nó */
         html body #set-menu .d-item.flex-between > .sub-menu {
           background: transparent !important;
           backdrop-filter: none !important;
           -webkit-backdrop-filter: none !important;
         }
 
-        /* Sidebar đồng bộ 1:1 độ trong suốt & blur PC (0.54–0.64 Dark / 0.56–0.66 Light + blur 22px saturate 165%) */
+        /* Sidebar đồng bộ 1:1 PC */
         html body .sidebar:not(.collapsed) {
           background:
             linear-gradient(
@@ -34363,7 +34167,7 @@
           -webkit-backdrop-filter: none !important;
         }
 
-        /* Header: vỏ .header không blur trùng với ::before (tối ưu vô hình), ::before khi cuộn & các nút viên thuốc đồng bộ 1:1 PC */
+        /* Header, nút viên thuốc, Thanh chat, Chip, Thẻ danh sách, Hộp thoại & Trình phát nhạc đồng bộ 1:1 PC */
         html body .header {
           backdrop-filter: none !important;
           -webkit-backdrop-filter: none !important;
@@ -34382,8 +34186,6 @@
           backdrop-filter: blur(20px) saturate(185%) !important;
           -webkit-backdrop-filter: blur(20px) saturate(185%) !important;
         }
-
-        /* Thanh chat, Thanh chọn nhiều, Chip gợi ý, Thẻ Thư viện/Sổ ghi chú & Trình phát nhạc đồng bộ 1:1 PC */
         html body .input-box {
           backdrop-filter: blur(34px) saturate(185%) !important;
           -webkit-backdrop-filter: blur(34px) saturate(185%) !important;
@@ -34409,8 +34211,6 @@
           backdrop-filter: blur(32px) saturate(160%) !important;
           -webkit-backdrop-filter: blur(32px) saturate(160%) !important;
         }
-
-        /* Các hộp thoại nhỏ (Nhập liệu, Xóa, Báo cáo, Lưu sổ...) đồng bộ 1:1 kính trong suốt PC */
         html body #custom-modal-overlay .custom-modal,
         html body #crop-modal-overlay .custom-modal,
         html body .tng-modal-box,
@@ -34433,50 +34233,112 @@
           -webkit-backdrop-filter: blur(30px) saturate(180%) !important;
         }
 
-        /* B. Tối ưu vô hình: chỉ gỡ blur lồng tầng 2 ở thanh tiêu đề nằm sẵn trong vỏ bảng đặc (không ảnh hưởng độ mờ/trong suốt nhìn thấy) */
-        html body .sp-header,
-        html body .tng-i27-header,
-        html body .holiday-letter-card .letter-glass-overlay,
-        html body #tng-mailbox-reader-box .letter-glass-overlay {
+        /* B. TẮT HOÀN TOÀN BACKDROP-FILTER ẨN Ở NỀN PHÍA SAU KHI ĐANG MỞ BẢNG PHỦ (100% VÔ HÌNH, GIẢM >60% TẢI GPU DI ĐỘNG!) */
+        html body.tng-overlay-open .input-box,
+        html body.tng-overlay-open #multi-action-bar.multi-action-bar,
+        html body.tng-overlay-open .chips .chip,
+        html body.tng-overlay-open #my-content-body .mc-item-wrap,
+        html body.tng-overlay-open #my-content-body .mc-learned-row,
+        html body.tng-overlay-open #my-content-body .mc-empty-card,
+        html body.tng-overlay-open #my-content-body .mc-file-square,
+        html body.tng-overlay-open #all-notes-grid .note-card,
+        html body.tng-overlay-open #search-view .sv-item,
+        html body.tng-overlay-open .header.tng-hdr-scrolled::before,
+        html body.tng-overlay-open button.tng-brand-pill,
+        html body.tng-overlay-open .tng-header-right-pill,
+        html body.tng-overlay-open .header .btn-out,
+        html body.tng-overlay-open .sidebar:not(.open) {
           backdrop-filter: none !important;
           -webkit-backdrop-filter: none !important;
         }
 
-        /* C. Khôi phục 100% lớp giọt nước khúc xạ trong #set-menu & các bảng (gỡ ẩn từ V90/V95 cũ để giống 1:1 PC) */
-        html body #set-menu .tng-lg-rim,
-        html body #set-menu .tng-lg-flow,
-        html body #set-menu .tng-lg-r1,
-        html body #set-menu .tng-lg-r2,
-        html body #set-menu .tng-lg-in,
-        html body .settings-page-overlay .tng-lg-rim,
-        html body .settings-page-overlay .tng-lg-flow,
-        html body .tng-i27-overlay .tng-lg-rim,
-        html body .tng-i27-overlay .tng-lg-flow {
-          display: block !important;
+        /* V236: Giữ liền mạch backdrop-filter từ khung 0 trên toàn bộ menu nổi, menu 3 chấm & hộp thoại -> 0% lỗi kẹt mất kính mờ trên iOS/Safari */
+
+        /* C. BUNG / THU THUẦN GPU COMPOSITOR 120FPS (BỎ ANIMATE BORDER-RADIUS GÂY PAINT MỖI KHUNG HÌNH TRÊN DI ĐỘNG) */
+        html body .settings-page-overlay.tng-exact-morph .settings-page-content,
+        html body .settings-page-overlay.tng-exact-morph .tng-i27-shell,
+        html body .settings-page-overlay.tng-horiz-morph .settings-page-content,
+        html body .settings-page-overlay.tng-horiz-morph .tng-i27-shell,
+        html body .custom-modal-overlay.tng-exact-morph .settings-page-content,
+        html body .custom-modal-overlay.tng-exact-morph .custom-modal,
+        html body .custom-modal-overlay.tng-exact-morph.tng-viewer-card-morph #viewer-modal-body:not(.is-music-player-mode),
+        html body .custom-modal-overlay.tng-exact-morph.tng-viewer-card-morph .tng-ios-music-card {
+          transition: none !important;
         }
-        html body #set-menu .tng-lg-drop,
-        html body .settings-page-overlay .tng-lg-drop,
-        html body .tng-i27-overlay .tng-lg-drop {
-          border: none !important;
+        html body .tng-mailbox-overlay.tng-exact-morph.show .tng-mailbox-box:not([style*="transition: none"]):not([style*="transition:none"]),
+        html body .tng-mailbox-overlay.tng-exact-morph.show .holiday-letter-reader:not([style*="transition: none"]):not([style*="transition:none"]) {
+          transition:
+            transform var(--tng-dur-open, 0.54s) var(--tng-ios18-exact-open),
+            opacity var(--tng-fade-in-dur, 0.16s) cubic-bezier(0.2, 0.9, 0.3, 1) 0s !important;
         }
-        html body .settings-page-overlay .sp-back-btn::before,
-        html body .settings-page-overlay .tng-i27-gbtn::before,
-        html body .settings-page-overlay #tng-cal-hdr-btn::before,
-        html body .settings-page-overlay .sub-btn::before,
-        html body .settings-page-overlay .mc-btn::before,
-        html body .settings-page-overlay .tng-upd-ios-btn::before,
-        html body .settings-page-overlay .tng-upd-restart-btn::before,
-        html body .settings-page-overlay .sp-footer button::before {
-          display: block !important;
-          content: "" !important;
-          -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0) !important;
-          -webkit-mask-composite: xor !important;
-          mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0) !important;
-          mask-composite: exclude !important;
+        html body .tng-mailbox-overlay.tng-exact-morph:not(.show) .tng-mailbox-box:not([style*="transition: none"]):not([style*="transition:none"]),
+        html body .tng-mailbox-overlay.tng-exact-morph:not(.show) .holiday-letter-reader:not([style*="transition: none"]):not([style*="transition:none"]) {
+          transition:
+            transform var(--tng-dur-close, 0.34s) var(--tng-ios18-exact-close),
+            opacity var(--tng-fade-out-dur, 0.15s) cubic-bezier(0.35, 0, 0.68, 1) var(--tng-fade-out-delay, 0.15s) !important;
+        }
+        html body .tng-modal-overlay.tng-exact-morph.show .tng-modal-box:not([style*="transition: none"]):not([style*="transition:none"]),
+        html body #tng-perm-prompt-overlay.tng-exact-morph.show .tng-perm-card:not([style*="transition: none"]):not([style*="transition:none"]) {
+          transition:
+            transform var(--tng-dur-open, 0.52s) var(--tng-ios18-exact-open),
+            opacity var(--tng-fade-in-dur, 0.16s) cubic-bezier(0.2, 0.9, 0.3, 1) 0s !important;
+        }
+        html body .tng-modal-overlay.tng-exact-morph:not(.show) .tng-modal-box:not([style*="transition: none"]):not([style*="transition:none"]),
+        html body #tng-perm-prompt-overlay.tng-exact-morph:not(.show) .tng-perm-card:not([style*="transition: none"]):not([style*="transition:none"]) {
+          transition:
+            transform var(--tng-dur-close, 0.34s) var(--tng-ios18-exact-close),
+            opacity var(--tng-fade-out-dur, 0.15s) cubic-bezier(0.35, 0, 0.68, 1) var(--tng-fade-out-delay, 0.15s) !important;
+        }
+        html body #tng-notif-modal.tng-notif-modal.tng-exact-morph.show:not([style*="transition: none"]):not([style*="transition:none"]):not(.tng-nm-h-expand):not(.tng-nm-h-shrink):not(.tng-nm-h-lock) {
+          transition:
+            transform var(--tng-dur-open, 0.52s) var(--tng-ios18-exact-open),
+            opacity var(--tng-fade-in-dur, 0.16s) cubic-bezier(0.2, 0.9, 0.3, 1) 0s,
+            visibility 0s linear 0s !important;
+        }
+        html body #tng-notif-modal.tng-notif-modal.tng-exact-morph:not(.show):not([style*="transition: none"]):not([style*="transition:none"]):not(.tng-nm-h-expand):not(.tng-nm-h-shrink):not(.tng-nm-h-lock) {
+          transition:
+            transform var(--tng-dur-close, 0.34s) var(--tng-ios18-exact-close),
+            opacity var(--tng-fade-out-dur, 0.15s) cubic-bezier(0.35, 0, 0.68, 1) var(--tng-fade-out-delay, 0.15s),
+            visibility 0s linear var(--tng-vis-delay, 0.36s) !important;
+        }
+        html body .hist-options-menu:not([style*="transition: none"]):not([style*="transition:none"]),
+        html body .ai-options-menu:not([style*="transition: none"]):not([style*="transition:none"]) {
+          transition:
+            transform var(--tng-dur-close, 0.38s) var(--tng-ios18-close),
+            opacity var(--tng-fade-out-dur, 0.16s) var(--tng-ios18-fade-out) var(--tng-fade-out-delay, 0.16s),
+            visibility 0s linear var(--tng-vis-delay, 0.40s) !important;
+        }
+        html body .hist-options-menu.show:not([style*="transition: none"]):not([style*="transition:none"]),
+        html body .ai-options-menu.show:not([style*="transition: none"]):not([style*="transition:none"]) {
+          transition:
+            transform var(--tng-dur-open, 0.56s) var(--tng-ios18-pop),
+            opacity var(--tng-fade-in-dur, 0.18s) var(--tng-ios18-fade-in) 0s,
+            visibility 0s linear 0s !important;
+        }
+        html body #tng-hd-menu-overlay-v37 > .tng-rp-menu:not([style*="transition: none"]):not([style*="transition:none"]) {
+          transition:
+            transform var(--tng-dur-close, 0.38s) var(--tng-ios18-close),
+            opacity var(--tng-fade-out-dur, 0.16s) var(--tng-ios18-fade-out) var(--tng-fade-out-delay, 0.16s) !important;
+        }
+        html body #tng-hd-menu-overlay-v37 > .tng-rp-menu[style*="scale(1)"]:not([style*="transition: none"]):not([style*="transition:none"]) {
+          transition:
+            transform var(--tng-dur-open, 0.56s) var(--tng-ios18-pop),
+            opacity var(--tng-fade-in-dur, 0.18s) var(--tng-ios18-fade-in) 0s !important;
+        }
+        html body .tng-routine-box.tng-horiz-morph:not(.show):not([style*="transition: none"]):not([style*="transition:none"]),
+        html body :is(.tng-plan-pay-box, .tng-sub-activity-box).tng-horiz-morph:not(.show):not([style*="transition: none"]):not([style*="transition:none"]) {
+          transition:
+            transform var(--tng-dur-close, 0.36s) var(--tng-ios18-horiz-close),
+            opacity var(--tng-fade-out-dur, 0.15s) var(--tng-ios18-fade-out) var(--tng-fade-out-delay, 0.15s) !important;
+        }
+        html body .tng-routine-box.tng-horiz-morph.show:not([style*="transition: none"]):not([style*="transition:none"]),
+        html body :is(.tng-plan-pay-box, .tng-sub-activity-box).tng-horiz-morph.show:not([style*="transition: none"]):not([style*="transition:none"]) {
+          transition:
+            transform var(--tng-dur-open, 0.56s) var(--tng-ios18-horiz-open),
+            opacity var(--tng-fade-in-dur, 0.10s) cubic-bezier(0.2, 0.9, 0.3, 1) 0s !important;
         }
 
-        /* D. TỐI ƯU GPU VÔ HÌNH CHO HIỆU ỨNG BUNG/THU ÉP KÍCH THƯỚC + HÌNH DẠNG 120FPS (0% THAY ĐỔI GIAO DIỆN) */
-        /* D1. Giữ lớp GPU tĩnh cho lớp nền mờ ::before -> tan mờ blur(11.5px) saturate(140%) mượt 0 chớp */
+        /* D. KHÓA LỚP GPU TĨNH CHO VỎ BUNG/THU & VÙNG NỘI DUNG (0 RE-RASTERIZE, 0 KHỰNG KHUNG ĐẦU) */
         html body .settings-page-overlay::before,
         html body .custom-modal-overlay::before,
         html body .tng-modal-overlay::before,
@@ -34485,8 +34347,6 @@
           transform: translate3d(0, 0, 0);
           will-change: opacity !important;
         }
-
-        /* D2. Giữ lớp GPU tĩnh vĩnh viễn cho đúng 8 vỏ bung/thu chính -> không khựng cấp phát texture ở khung đầu */
         html body #settings-page-overlay .anim-wrapper,
         html body #tng-app-weather .anim-wrapper,
         html body #tng-app-calendar .anim-wrapper,
@@ -34505,8 +34365,6 @@
           backface-visibility: hidden !important;
           -webkit-backface-visibility: hidden !important;
         }
-
-        /* D3. Cô lập vùng cuộn bên trong thành lớp GPU tĩnh -> khi vỏ bảng ngoài đang ép border-radius, 30+ thẻ con bên trong KHÔNG bị vẽ lại từng khung hình! */
         html body #sp-body,
         html body .sp-header,
         html body #tng-notif-list,
@@ -34524,60 +34382,19 @@
           contain: layout style;
         }
 
-        /* D4. Tách nhịp bo góc (border-radius) kết thúc êm trước đoạn nảy đuôi lò xo -> giữ trọn 100% ép hình dạng, đoạn hãm phanh đáp 100% thuần GPU! */
-        html body .settings-page-overlay.tng-exact-morph.show .settings-page-content:not([style*="transition: none"]):not([style*="transition:none"]),
-        html body .settings-page-overlay.tng-exact-morph.show .tng-i27-shell:not([style*="transition: none"]):not([style*="transition:none"]),
-        html body .custom-modal-overlay.tng-exact-morph.show .settings-page-content:not([style*="transition: none"]):not([style*="transition:none"]),
-        html body .custom-modal-overlay.tng-exact-morph.show .custom-modal:not([style*="transition: none"]):not([style*="transition:none"]),
-        html body .tng-modal-overlay.tng-exact-morph.show .tng-modal-box:not([style*="transition: none"]):not([style*="transition:none"]) {
-          transition: border-radius 0.34s cubic-bezier(0.22, 1, 0.36, 1) !important;
-        }
-        html body .settings-page-overlay.tng-exact-morph:not(.show) .settings-page-content:not([style*="transition: none"]):not([style*="transition:none"]),
-        html body .settings-page-overlay.tng-exact-morph:not(.show) .tng-i27-shell:not([style*="transition: none"]):not([style*="transition:none"]),
-        html body .custom-modal-overlay.tng-exact-morph:not(.show) .settings-page-content:not([style*="transition: none"]):not([style*="transition:none"]),
-        html body .custom-modal-overlay.tng-exact-morph:not(.show) .custom-modal:not([style*="transition: none"]):not([style*="transition:none"]),
-        html body .tng-modal-overlay.tng-exact-morph:not(.show) .tng-modal-box:not([style*="transition: none"]):not([style*="transition:none"]) {
-          transition: border-radius 0.24s cubic-bezier(0.32, 0.08, 0.24, 1) !important;
-        }
-        html body .tng-mailbox-overlay.tng-exact-morph.show .tng-mailbox-box:not([style*="transition: none"]):not([style*="transition:none"]),
-        html body .tng-mailbox-overlay.tng-exact-morph.show .holiday-letter-reader:not([style*="transition: none"]):not([style*="transition:none"]) {
-          transition:
-            transform var(--tng-dur-open, 0.56s) var(--tng-ios18-exact-open),
-            border-radius 0.34s cubic-bezier(0.22, 1, 0.36, 1),
-            opacity var(--tng-fade-in-dur, 0.16s) cubic-bezier(0.2, 0.9, 0.3, 1) 0s !important;
-        }
-        html body .tng-mailbox-overlay.tng-exact-morph:not(.show) .tng-mailbox-box:not([style*="transition: none"]):not([style*="transition:none"]),
-        html body .tng-mailbox-overlay.tng-exact-morph:not(.show) .holiday-letter-reader:not([style*="transition: none"]):not([style*="transition:none"]) {
-          transition:
-            transform var(--tng-dur-close, 0.36s) var(--tng-ios18-exact-close),
-            border-radius 0.24s cubic-bezier(0.32, 0.08, 0.24, 1),
-            opacity var(--tng-fade-out-dur, 0.15s) cubic-bezier(0.35, 0, 0.68, 1) var(--tng-fade-out-delay, 0.16s) !important;
-        }
-        html body #tng-notif-modal.tng-notif-modal.tng-exact-morph.show:not([style*="transition: none"]):not([style*="transition:none"]):not(.tng-nm-h-expand):not(.tng-nm-h-shrink):not(.tng-nm-h-lock) {
-          transition:
-            transform var(--tng-dur-open, 0.54s) var(--tng-ios18-exact-open),
-            border-radius 0.34s cubic-bezier(0.22, 1, 0.36, 1),
-            opacity var(--tng-fade-in-dur, 0.16s) cubic-bezier(0.2, 0.9, 0.3, 1) 0s,
-            visibility 0s linear 0s !important;
-        }
-        html body #tng-notif-modal.tng-notif-modal.tng-exact-morph:not(.show):not([style*="transition: none"]):not([style*="transition:none"]):not(.tng-nm-h-expand):not(.tng-nm-h-shrink):not(.tng-nm-h-lock) {
-          transition:
-            transform var(--tng-dur-close, 0.34s) var(--tng-ios18-exact-close),
-            border-radius 0.24s cubic-bezier(0.32, 0.08, 0.24, 1),
-            opacity var(--tng-fade-out-dur, 0.15s) cubic-bezier(0.35, 0, 0.68, 1) var(--tng-fade-out-delay, 0.15s),
-            visibility 0s linear var(--tng-vis-delay, 0.36s) !important;
-        }
-
-        /* E. Giữ trọn 100% nhịp thở phát sáng AI giống PC khi đang dùng trang chính; chỉ tạm dừng vô hình ở lớp nền bị che mờ khi đang mở bảng phủ (.tng-overlay-open) để GPU dồn lực cho chuyển động bảng! */
-        html body.tng-overlay-open .greeting h1,
-        html body.tng-overlay-open #live-btn-home,
-        html body.tng-overlay-open #live-btn-chat,
-        html body.tng-overlay-open #send-btn-home,
-        html body.tng-overlay-open #send-btn-chat,
-        html body.tng-overlay-open .chips .chip:first-child .si-ic svg,
-        html body.tng-overlay-open .header-right .upgrade-btn,
-        html body.tng-overlay-open .header-right .upgrade-btn svg,
-        html body.tng-overlay-open .input-box:focus-within::after {
+        /* E. TẠM DỪNG TOÀN BỘ ANIMATION NỀN TRONG ĐÚNG ~350MS ĐANG BUNG/THU (.tng-morph-flying) & KHI ĐANG BỊ CHE (.tng-overlay-open) -> 100% ĐẸP NHƯ PC KHI ĐỨNG YÊN */
+        html body:is(.tng-overlay-open, .tng-morph-flying) .greeting h1,
+        html body:is(.tng-overlay-open, .tng-morph-flying) #live-btn-home,
+        html body:is(.tng-overlay-open, .tng-morph-flying) #live-btn-chat,
+        html body:is(.tng-overlay-open, .tng-morph-flying) #send-btn-home,
+        html body:is(.tng-overlay-open, .tng-morph-flying) #send-btn-chat,
+        html body:is(.tng-overlay-open, .tng-morph-flying) .chips .chip:first-child .si-ic svg,
+        html body:is(.tng-overlay-open, .tng-morph-flying) .header-right .upgrade-btn,
+        html body:is(.tng-overlay-open, .tng-morph-flying) .header-right .upgrade-btn svg,
+        html body:is(.tng-overlay-open, .tng-morph-flying) .input-box:focus-within::after,
+        html body.tng-morph-flying .tng-lg-drop,
+        html body.tng-morph-flying .tng-lg-flow,
+        html body.tng-morph-flying #tng-app-weather .tng-wx-orb {
           animation-play-state: paused !important;
         }
 
@@ -82982,19 +82799,30 @@
           if (br && br !== el && br !== anim) br.classList.toggle("tng-morph-active", active);
         };
 
+        const syncBodyMorphFlying = () => {
+          try {
+            document.body.classList.toggle("tng-morph-flying", flyingMorphEls.size > 0);
+          } catch (_) {}
+        };
+
         const beginMorphFlight = (el, durMs = 580) => {
           if (!el || el.nodeType !== 1) return;
           const prev = flightTimers.get(el);
           if (prev) clearTimeout(prev);
           flyingMorphEls.add(el);
           setMorphActiveNodes(el, true);
-          const hold = Math.max(260, Math.min(860, Math.round(durMs) + 60));
+          syncBodyMorphFlying();
+          const isMob = window.innerWidth <= 768;
+          const hold = isMob
+            ? Math.max(240, Math.min(620, Math.round(durMs) + 30))
+            : Math.max(260, Math.min(860, Math.round(durMs) + 60));
           flightTimers.set(
             el,
             setTimeout(() => {
               flightTimers.delete(el);
               flyingMorphEls.delete(el);
               setMorphActiveNodes(el, false);
+              syncBodyMorphFlying();
             }, hold),
           );
         };
@@ -85160,7 +84988,7 @@
           );
           const brNode = resolveBrNode(el);
           if (brNode) {
-            if (spec.br) {
+            if (spec.br && window.innerWidth > 768) {
               brNode.style.setProperty("--tng-morph-br", spec.br);
             } else {
               brNode.style.removeProperty("--tng-morph-br");
@@ -85233,6 +85061,7 @@
           const spec = computeExactBoxMorph(el, liveCard, rec, useParent, true);
           if (spec) {
             applyExactBoxMorph(el, spec);
+            beginMorphFlight(el, (el._tngTiming && el._tngTiming.closeMs) || 380);
             return spec;
           }
           return null;
@@ -85295,7 +85124,7 @@
           box.classList.toggle("tng-horiz-morph", isHoriz);
           box.style.transition = "none";
           box.style.setProperty("transform-origin", "50% 50%", "important");
-          if (br) box.style.setProperty("border-radius", br, "important");
+          if (br && window.innerWidth > 768) box.style.setProperty("border-radius", br, "important");
           box.style.transform = `translate3d(${dx}px, ${dy}px, 0) scale3d(${sx}, ${sy}, 1)`;
           box.style.opacity = "0";
           void box.offsetWidth;
@@ -85352,7 +85181,7 @@
             if (t && t.closeMs) waitMs = t.closeMs + 75;
             beginMorphFlight(box, (t && t.closeMs) || 380);
             box.style.setProperty("transform-origin", "50% 50%", "important");
-            if (br) box.style.setProperty("border-radius", br, "important");
+            if (br && window.innerWidth > 768) box.style.setProperty("border-radius", br, "important");
             box.style.transform = `translate3d(${dx}px, ${dy}px, 0) scale3d(${sx}, ${sy}, 1)`;
             box.style.opacity = "0";
           }
@@ -90307,6 +90136,8 @@
             "crop-modal-overlay",
             "viewer-modal",
             "notebook-overlay",
+            "tng-notif-modal",
+            "tng-notif-backdrop",
             "tng-mailbox-modal",
             "tng-mailbox-reader-modal",
             "tng-mailbox-confirm-modal",
@@ -92830,10 +92661,10 @@
       })();
     </script>
 
-<script id="tng-v234-header-notif-and-mailbox-engine">
+<script id="tng-v237-header-notif-and-mailbox-engine">
       (function () {
-        if (window.__tngV234Init) return;
-        window.__tngV234Init = true;
+        if (window.__tngV237Init) return;
+        window.__tngV237Init = true;
 
         /* ==================================================================== */
         /* 1. ĐỒNG BỘ TÀI KHOẢN (CURA <-> WINDOW.CURA) & THANH CUỘN HEADER      */
@@ -97344,7 +97175,7 @@
         };
 
         const origOpenMailboxReader = window.openMailboxReader;
-        if (typeof origOpenMailboxReader === "function" && !origOpenMailboxReader.__tngV234Wrapped) {
+        if (typeof origOpenMailboxReader === "function" && !origOpenMailboxReader.__tngV237Wrapped) {
           window.openMailboxReader = function (id, e) {
             syncCurABridge();
             const readerBox = document.getElementById("tng-mailbox-reader-box");
@@ -97377,11 +97208,11 @@
             } catch (_) {}
             return res;
           };
-          window.openMailboxReader.__tngV234Wrapped = true;
+          window.openMailboxReader.__tngV237Wrapped = true;
         }
 
         const origToggleMailbox = window.toggleMailbox;
-        if (typeof origToggleMailbox === "function" && !origToggleMailbox.__tngV234Wrapped) {
+        if (typeof origToggleMailbox === "function" && !origToggleMailbox.__tngV237Wrapped) {
           window.toggleMailbox = function (e, forceClose = false) {
             syncCurABridge();
             const modal = document.getElementById("tng-mailbox-modal");
@@ -97397,7 +97228,7 @@
             }
             return origToggleMailbox.apply(this, arguments);
           };
-          window.toggleMailbox.__tngV234Wrapped = true;
+          window.toggleMailbox.__tngV237Wrapped = true;
         }
 
         /* ==================================================================== */
@@ -98084,7 +97915,7 @@
           }
         };
 
-        const bootV234 = () => {
+        const bootV237 = () => {
           syncCurABridge();
           document.querySelectorAll("#tng-mailbox-list .holiday-letter-card").forEach((c) => {
             applyLetterGlassVars(c, c.style.background || c.style.backgroundImage);
@@ -98277,13 +98108,13 @@
         };
 
         if (document.readyState === "loading") {
-          document.addEventListener("DOMContentLoaded", bootV234, { once: true });
+          document.addEventListener("DOMContentLoaded", bootV237, { once: true });
         } else {
-          bootV234();
+          bootV237();
         }
       })();
     </script>
-    <style id="tng-v234-tail-glass-guard">
+    <style id="tng-v237-tail-glass-guard">
       @media (max-width: 768px), (hover: none) and (pointer: coarse) {
         html body #viewer-modal:is(.show, .tng-ov-closing):has(.tng-ios-music-card)::before {
           backdrop-filter: blur(11.5px) saturate(155%) !important;
